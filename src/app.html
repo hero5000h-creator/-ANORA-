@@ -1421,7 +1421,7 @@ html[data-theme="dark"] .dnb .dn-m{transform:none;opacity:1}
 .cf-h{display:flex;align-items:center;gap:8px}.cf-h svg{width:24px;height:24px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.cf-h b{font-family:var(--f-display);font-size:19px;color:var(--gold)}
 .coffee p{margin:0;font-size:14px;line-height:1.7}.coffee small{font-size:12.5px;line-height:1.6;color:var(--muted)}
 .cf-acc{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 10px;border-radius:12px;background:var(--sel)}.cf-via{font-size:13px;color:var(--muted);flex-basis:100%}
-.cf-num{flex:1;min-width:0;font:600 20px/1.3 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;color:var(--bar-ink);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;text-align:left}
+.cf-num{flex:1 0 auto;max-width:100%;min-width:0;font:600 20px/1.3 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.06em;color:var(--bar-ink);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;text-align:left}/* the number keeps its width and the copy button moves under it, instead of the number breaking into pieces beside it */
 .cf-acc .ctb{flex:none;min-height:40px}.src-by b{font-family:var(--f-display);font-size:19px;font-weight:700;color:var(--gold)}
 #sInfo.on{opacity:1}
 .si{width:min(400px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;box-sizing:border-box;background:var(--bar);color:var(--bar-ink);border-radius:22px;padding:14px 16px 16px;display:grid;gap:12px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);transform:translateY(22px) scale(.96);transition:transform .38s var(--spring)}
@@ -1571,7 +1571,7 @@ html[data-paper="sky"] .spl svg{color:var(--gold);filter:drop-shadow(0 0 14px rg
 .az-home{flex:1;overflow-y:auto;padding-bottom:24px;animation:fadeUp .45s var(--ease)}
 .az-home[hidden]{display:none}
 .az-hero{text-align:center;padding:14px 0 18px}
-.az-moon{width:46px;height:46px;fill:#f0c98a;filter:drop-shadow(0 0 14px rgba(240,180,110,.55));animation:azFloat 6s ease-in-out infinite}
+.az-moon{width:46px;height:46px;fill:#f0c98a;filter:drop-shadow(0 0 14px rgba(240,180,110,.55));animation:azFloat 6s ease-in-out 3}/* floats a little when the adhkar open, then rests: a loop forever kept the screen redrawing */
 @keyframes azFloat{50%{transform:translateY(-5px) rotate(-6deg)}}
 .az-hero h2{margin:8px 0 4px;font-family:var(--f-display);font-size:30px;font-weight:700}
 .az-hero p{margin:0;color:rgba(234,230,220,.78);font-size:14px}
@@ -1735,6 +1735,8 @@ html[data-paper="sky"] .spl svg{color:var(--gold);filter:drop-shadow(0 0 14px rg
 /* the whole category as a list, for reading without counting */
 .az-list{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);background:rgba(6,8,13,.97);animation:fadeUp .3s var(--ease)}
 .az-list[hidden]{display:none}
+/* the qibla, prayer settings and adhkar list panels fade out as they close, the way they came in */
+.az-list.out{animation:fadeO .2s forwards;pointer-events:none}
 .az-list .lh{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
 .az-list .lh b{flex:1;font-family:var(--f-display);font-size:18px}
 .az-list ol{flex:1;overflow-y:auto;margin:0;padding:0 0 24px;list-style:none;display:grid;gap:10px;align-content:start;overscroll-behavior:contain}
@@ -3847,6 +3849,9 @@ function hex(c){c=c.trim();if(c[0]!=="#")return [128,128,128];if(c.length===4)c=
 const mixC=(a,b,t)=>"#"+a.map((v,i)=>Math.round(v*(1-t)+b[i]*t).toString(16).padStart(2,"0")).join("");
 function ornaments(){
   const cs=getComputedStyle(root),G=hex(cs.getPropertyValue("--gold")),P=hex(cs.getPropertyValue("--paper")),O=hex(cs.getPropertyValue("--orn"));
+  /* drawn only when its colours change: at start it was asked twice for the same paper, and each time the dozen large
+     pictures it sets restyled the whole page */
+  const oKey=[G,P,O,cs.getPropertyValue("--ink").trim()].join("|");if(ornaments.k===oKey)return;ornaments.k=oKey;
   const g=mixC(G,P,.05),gl=mixC(G,P,.45),t=mixC(G,P,.84),o=mixC(O,P,.15),ot=mixC(O,P,.82),p=mixC(P,P,0);
   const svg=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`;
   const star=(cx,cy,r)=>{let d="";for(let i=0;i<16;i++){const a=Math.PI*i/8,rr=i%2?r*.55:r;d+=(i?"L":"M")+(cx+rr*Math.sin(a)).toFixed(2)+" "+(cy-rr*Math.cos(a)).toFixed(2)}return d+"Z"};
@@ -4481,7 +4486,8 @@ const nPl=n=>n===1?"موضع واحد":n===2?"موضعان":`${ar(n)} ${n<11?"م
 const muted=t=>`<p style="color:var(--muted)">${t}</p>`;
 function ghHTML(t){
   if(!t)return muted("لا كلمات غريبة في هذه الآية، ومعناها ظاهر من التفسير.");
-  return t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(﴿[^﴾]*﴾)\s*:?\s*(.*)$/);
+  /* an entry with no meaning written (one ayah has only «.») is left out */
+  return t.split(/\n+/).map(l=>l.trim()).filter(l=>l&&!/^﴿[^﴾]*﴾\s*:?\s*[.\s]*$/.test(l)).map(l=>{const m=l.match(/^(﴿[^﴾]*﴾)\s*:?\s*(.*)$/);
     return m?`<div class="gw"><span class="q">${escH(m[1].slice(1,-1))}</span><span>${escH(m[2])}</span></div>`:`<p>${escH(l)}</p>`}).join("");
 }
 /* some tafsirs explain several ayat in one passage; say so, so the reader knows it is not about this ayah alone */
@@ -4534,7 +4540,7 @@ const surN=loc=>{const id=loc>>8;return `${SUR[sOf(id)][0]} ${ar(aOf(id))}`};
 function wxSnip(loc){const id=loc>>8,j=loc&255,a=AW[id],b=Math.max(0,j-3),e=Math.min(a.length,j+4);
   return (b?"… ":"")+a.slice(b,e).map((w,i)=>b+i===j?`<mark>${escH(w)}</mark>`:escH(w)).join(" ")+(e<a.length?" …":"")}
 function wxMeaning(id,w){if(!GH||!GH[id-1])return "";const k=bareA(w);if(k.length<2)return "";
-  for(const l of GH[id-1].split(/\n+/)){const m=l.match(/^﴿([^﴾]*)﴾\s*:?\s*(.*)$/);if(m&&m[1].split(/\s+/).some(x=>bareA(x)===k))return m[1].split(/\s+/).length>1?`<small>معنى ﴿${escH(m[1])}﴾</small>${escH(m[2])}`:`<small>معناها</small>${escH(m[2])}`}
+  for(const l of GH[id-1].split(/\n+/)){const m=l.match(/^﴿([^﴾]*)﴾\s*:?\s*(.*)$/);if(m&&/[\u0621-\u064A]/.test(m[2])&&m[1].split(/\s+/).some(x=>bareA(x)===k))return m[1].split(/\s+/).length>1?`<small>معنى ﴿${escH(m[1])}﴾</small>${escH(m[2])}`:`<small>معناها</small>${escH(m[2])}`}
   return ""}
 function wxHTML(id,j){
   const a=WD.W[id-1];if(!a||!a.length)return muted("لا تحليل لهذه الآية.");if(j>=a.length)j=wSel=0;
@@ -6569,13 +6575,13 @@ function qbHeading(e){let h=null;
 async function qbOpen(){const p=ptGet();if(!ptReady(p)){ptPanel();toast("حدّد مدينتك أولاً حتى نحسب اتجاه القبلة");return}
   qbTicks();qb.b=qbBearing(p.lat,p.lng);qb.h=null;qb.x=qb.y=0;qb.lit=false;qb.seen=false;
   $("qbDeg").textContent=`${ar(Math.round(qb.b))}° من الشمال · ${ar(Math.round(qbKm(p.lat,p.lng)))} كم إلى مكة`;
-  $("azQb").hidden=false;qbDraw();
+  $("azQb").classList.remove("out");$("azQb").hidden=false;qbDraw();
   /* iPhone asks the person first; newer Chromium has the same call but answers without asking, so only a refusal stops here */
   try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r==="denied"){$("qbMsg").textContent="اسمح لأنورا باستعمال البوصلة من إعدادات الهاتف، أو وجّه أعلى الهاتف نحو الشمال";return}}}catch(e){}
   if($("azQb").hidden)return;
   if(!qb.on){qb.on=true;addEventListener("deviceorientationabsolute",qbHeading);addEventListener("deviceorientation",qbHeading)}
   clearTimeout(qb.t);qb.t=setTimeout(()=>{if(!qb.seen&&!$("azQb").hidden)$("qbMsg").textContent="جهازك لا يعطي اتجاه البوصلة هنا. وجّه أعلى الهاتف نحو الشمال (ش)، فتكون القبلة عند علامة الكعبة"},2500)}
-function qbClose(){$("azQb").hidden=true;if(qb.on){qb.on=false;removeEventListener("deviceorientationabsolute",qbHeading);removeEventListener("deviceorientation",qbHeading)}cancelAnimationFrame(qb.raf);clearTimeout(qb.t)}
+function qbClose(){if(azOpen)softHide($("azQb"));else $("azQb").hidden=true;if(qb.on){qb.on=false;removeEventListener("deviceorientationabsolute",qbHeading);removeEventListener("deviceorientation",qbHeading)}cancelAnimationFrame(qb.raf);clearTimeout(qb.t)}
 $("azQbX").onclick=qbClose;
 setInterval(()=>{if(azOpen&&!azCat)ptCard()},30000);
 /* the settings: place, method, Asr, minute corrections, notifications */
@@ -6590,9 +6596,9 @@ function ptPanel(){const p=ptGet(),sug=PT_SUGG[p.cc]||[];
    <h4>تنبيه عند دخول الوقت</h4><div class="az-set"><div class="az-row"><span>إشعار لكل صلاة<small>${PLAT==="electron"?"إشعار من ويندوز ما دام أنورا مفتوحاً أو مصغّراً":NATIVE?"إشعار قصير بصوت الهاتف · افتح التطبيق مرة كل أسبوع ليبقى التنبيه مضبوطاً":"التنبيه يعمل في تطبيق الهاتف"}</small></span><button class="az-sw" data-ps="n" role="switch" aria-checked="${NATIVE&&!!p.n}" ${NATIVE?"":"disabled"} aria-label="إشعار لكل صلاة"></button></div></div>
    ${p.n&&NATIVE?`<div class="chips">${PT_SAL.map(k=>`<button class="az-chip" data-np="${k}" aria-pressed="${!!p.np[k]}">${PT_NAMES[k]}</button>`).join("")}</div>`:""}
    ${p.n&&PLAT==="android"&&PT_ADHAN?`<h4>صوت التنبيه</h4><button class="opt" role="radio" aria-checked="${!p.snd}" data-snd="0"><span>إشعار قصير<small>صوت الإشعار المضبوط في هاتفك</small></span></button><button class="opt" role="radio" aria-checked="${!!p.snd}" data-snd="1"><span>الأذان كاملاً<small>يُرفع الأذان عند دخول الوقت، ويتوقف إذا سحبت الإشعار. يتبع صوت الرنين في هاتفك</small></span></button>`:""}`;
-  $("azPS").hidden=false}
+  $("azPS").classList.remove("out");$("azPS").hidden=false}
 function ptChanged(p){ptSave(p);ptCache.d="";ptCard();try{azMarkDue()}catch(e){}ptPanel();ptNotify()}
-$("azPSX").onclick=()=>{$("azPS").hidden=true;ptCard()};
+$("azPSX").onclick=()=>{softHide($("azPS"));ptCard()};
 $("azPS").addEventListener("pointerdown",e=>e.stopPropagation());
 $("azPSO").addEventListener("change",e=>{if(e.target.id!=="ptCity"||!e.target.value)return;const [g,n,a,b]=e.target.value.split("|"),p=ptGet();
   Object.assign(p,{lat:+a,lng:+b,city:n,cc:g});if(!p.m&&(PT_SUGG[g]||[]).length===1)p.m=PT_SUGG[g][0];ptChanged(p);if(!p.m)toast("اختر طريقة الحساب التي يتّبعها مسجدك")});
@@ -6725,9 +6731,9 @@ function azFsSet(v){azF=AZ_FS.includes(v)?v:1;$("az").style.setProperty("--azf",
 azFsSet(azF);$("azFs").onclick=e=>{e.stopPropagation();azFsSet(AZ_FS[(AZ_FS.indexOf(azF)+1)%AZ_FS.length]);if(azCat&&!$("azList").hidden)azListUI()};
 /* the whole category to read through, with what is done and a way to jump in */
 function azListUI(){const p=azSt.get().p[azCat.k];$("azListT").textContent=azCat.name;
-  $("azListO").innerHTML=azList.map((x,i)=>{const ok=azDoneN(x,p);return `<li class="${ok?"ok":""}"><div class="t${x.q?" q":""}">${x.q?azQText(x.q):escH(x.t)}</div><div class="m">${x.n>1?`<span class="c">${ar(x.n)} مرات</span>`:""}${ok?`<span class="ok">✓ تمّ</span>`:""}<button data-go="${i}">${ok?"أعدها":"ابدأ هنا"}</button></div></li>`}).join("");$("azList").hidden=false;$("azListO").scrollTop=0}
-$("azLs").onclick=e=>{e.stopPropagation();if(!azCat||azCat.k==="free")return;$("azList").hidden?azListUI():($("azList").hidden=true)};
-$("azListX").onclick=()=>{$("azList").hidden=true};
+  $("azListO").innerHTML=azList.map((x,i)=>{const ok=azDoneN(x,p);return `<li class="${ok?"ok":""}"><div class="t${x.q?" q":""}">${x.q?azQText(x.q):escH(x.t)}</div><div class="m">${x.n>1?`<span class="c">${ar(x.n)} مرات</span>`:""}${ok?`<span class="ok">✓ تمّ</span>`:""}<button data-go="${i}">${ok?"أعدها":"ابدأ هنا"}</button></div></li>`}).join("");$("azList").classList.remove("out");$("azList").hidden=false;$("azListO").scrollTop=0}
+$("azLs").onclick=e=>{e.stopPropagation();if(!azCat||azCat.k==="free")return;$("azList").hidden?azListUI():softHide($("azList"))};
+$("azListX").onclick=()=>{softHide($("azList"))};
 $("azListO").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const i=+b.dataset.go,x=azList[i];
   const d=azSt.get();if(azDoneN(x,d.p[azCat.k])){d.p[azCat.k][x.ix]=0;azSt.save(d)}$("azList").hidden=true;azGo(i,0)});
 $("azList").addEventListener("pointerdown",e=>e.stopPropagation());
@@ -6795,7 +6801,7 @@ $("azFree").addEventListener("click",e=>{const b=e.target.closest(".az-chip");if
   run.addEventListener("pointerup",end);run.addEventListener("pointercancel",end);
 }
 document.addEventListener("keydown",e=>{if(!azOpen)return;e.stopPropagation();
-  if(e.key==="Escape"){if(!$("azQb").hidden){qbClose();return}if(!$("azPS").hidden){$("azPS").hidden=true;ptCard();return}if(!$("azList").hidden){$("azList").hidden=true;return}azCat?azHome():azClose();return}
+  if(e.key==="Escape"){if(!$("azQb").hidden){qbClose();return}if(!$("azPS").hidden){softHide($("azPS"));ptCard();return}if(!$("azList").hidden){softHide($("azList"));return}azCat?azHome():azClose();return}
   if(!azCat)return;if(e.key===" "||e.key==="Enter"){e.preventDefault();azTap()}else if(e.key==="ArrowLeft")azNext(1);else if(e.key==="ArrowRight")azNext(-1)},true);
 addEventListener("resize",()=>{if(!azOpen)return;azSky(true);if(azCat)azBeadsInit()});
 $("bAdhkar").onclick=()=>azOpenUI();
@@ -7060,7 +7066,7 @@ const WB_FAM={
 const WB_RF=new Map();for(const f in WB_FAM)for(const r of WB_FAM[f].r.split(" "))if(!WB_RF.has(r))WB_RF.set(r,WB_FAM[f]);
 const WB_DRAW=[wbBridge,wbDunes,wbRings,wbOrbit,wbRays,wbVeil,wbDrops,wbStrata,wbBloom,wbFlame,wbPath,wbPages,wbHeart];
 function wbMean(id,w){if(!GH||!GH[id-1])return null;const k=bareA(w);if(k.length<2)return null;
-  for(const l of GH[id-1].split(/\n+/)){const m=l.match(/^﴿([^﴾]*)﴾\s*:?\s*(.*)$/);if(m&&m[1].split(/\s+/).some(x=>bareA(x)===k))return {ph:m[1].split(/\s+/).length>1?m[1]:"",tx:m[2].trim().replace(/\.$/,"")}}
+  for(const l of GH[id-1].split(/\n+/)){const m=l.match(/^﴿([^﴾]*)﴾\s*:?\s*(.*)$/);if(m&&/[\u0621-\u064A]/.test(m[2])&&m[1].split(/\s+/).some(x=>bareA(x)===k))return {ph:m[1].split(/\s+/).length>1?m[1]:"",tx:m[2].trim().replace(/\.$/,"")}}
   return null}
 const wbShort=t=>{const w=t.replace(/[،,.:؛(].*$/,"").trim().split(/\s+/);return w.slice(0,5).join(" ")+(w.length>5?"…":"")};
 const wbNum=j=>ar(j+1);
