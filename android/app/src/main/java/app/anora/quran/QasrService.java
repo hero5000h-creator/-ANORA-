@@ -12,6 +12,8 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
 import android.os.Messenger;
+import android.os.PowerManager;
+import android.os.Build;
 import android.os.RemoteException;
 import android.util.Log;
 import java.io.File;
@@ -53,6 +55,41 @@ public class QasrService extends Service {
     /** the words due next (follow-along); kept for a listener that starts after they came */
     private volatile String[] expectWords = null;
     private volatile Thread thread;
+    /** the phone's thermal status, as 0 (cool) .. 3 (very hot): the listener decodes less often when warm */
+    private volatile int warm = 0;
+    private Object thermal;
+
+    private static int warmOf(int status) {
+        // NONE, LIGHT: as usual; MODERATE: a little less often; SEVERE: less; CRITICAL and above: least
+        return status >= 4 ? 3 : status == 3 ? 2 : status == 2 ? 1 : 0;
+    }
+
+    private void thermalOn() {
+        if (Build.VERSION.SDK_INT < 29 || thermal != null) return;
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return;
+            warm = warmOf(pm.getCurrentThermalStatus());
+            PowerManager.OnThermalStatusChangedListener t = s -> {
+                warm = warmOf(s);
+                QuranListen l = listen;
+                if (l != null) l.warm = warm;
+            };
+            pm.addThermalStatusListener(t);
+            thermal = t;
+        } catch (Throwable e) {
+            Log.w(TAG, "thermal", e);
+        }
+    }
+
+    private void thermalOff() {
+        if (Build.VERSION.SDK_INT < 29 || thermal == null) return;
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm != null) pm.removeThermalStatusListener((PowerManager.OnThermalStatusChangedListener) thermal);
+        } catch (Throwable ignored) {}
+        thermal = null;
+    }
 
     private final Messenger inbox = new Messenger(new Handler(Looper.getMainLooper(), m -> {
         switch (m.what) {
@@ -169,6 +206,8 @@ public class QasrService extends Service {
      */
     private void phrase(float[] a, int n, Thread me) {
         if (!checkVowels || thread != me) return;
+        // a hot phone skips the vowel check (a second model, run after every phrase) until it cools down
+        if (warm >= 2) return;
         int seq = ++phraseSeq;
         // a file per phrase (64 names in turn): with only four, a vowel check four phrases behind read newer audio
         // and marked the vowels of the wrong words
@@ -205,6 +244,7 @@ public class QasrService extends Service {
 
     private void begin(Messenger to) {
         end();
+        thermalOn();
         client = to;
         on = true;
         Thread t = new Thread(() -> run(Thread.currentThread()), "anora-qasr");
@@ -215,6 +255,7 @@ public class QasrService extends Service {
 
     private void end() {
         on = false;
+        thermalOff();
         Thread t = thread;
         thread = null;
         if (t != null && t != Thread.currentThread()) {
@@ -265,6 +306,7 @@ public class QasrService extends Service {
                 QasrService.this.phrase(x, n, me);
             }
         });
+        l.warm = warm;
         String[] ew = expectWords;
         if (ew != null) l.expect(ew);
         listen = l;

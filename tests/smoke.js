@@ -292,10 +292,15 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         window.__L.Speechheard({text:ws.slice(i0+1,i0+4).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(150);const back=ws.indexOf(nx())-i0;
         /* the recogniser lost ten words: the next ones heard are found further on and followed from there */
         window.__L.Speechheard({text:ws.slice(i0+15,i0+18).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(150);const gap=ws.indexOf(nx())-i0;
-        /* a slip: another word of the Quran said in the place of the one due, then the reading goes on: that word turns red */
+        /* a slip: another word of the Quran said in the place of the one due, then the reading goes on: that word turns
+           red and the follow-along stops, two words back; words read past it move nothing; read again from there, right, it goes on */
         const i1=ws.indexOf(nx()),swap=bare(ws[i1].textContent)==="السماء"?"الارض":"السماء";const red0=document.querySelectorAll("#book .pg .err").length;
         window.__L.Speechheard({text:[swap,...ws.slice(i1+1,i1+4).map(w=>bare(w.textContent))].join(" "),final:true,engine:"q"});await W(150);
         const slipRed=ws[i1].classList.contains("err")&&document.querySelectorAll("#book .pg .err").length===red0+1,after=ws.indexOf(nx())-i1;
+        window.__L.Speechheard({text:ws.slice(i1+4,i1+6).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(150);const still=ws.indexOf(nx())-i1;
+        const msg=document.getElementById("mSub").textContent;
+        window.__L.Speechheard({text:ws.slice(i1-2,i1+2).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(150);
+        const again=ws.indexOf(nx())-i1,fixed=!ws[i1].classList.contains("err")&&ws[i1].classList.contains("fx");
         /* vowels: after a phrase the vowel model's script is lined up with how the lit words must sound; an exact
            reading turns nothing red, a kasra heard in the place of a fatha turns its word red */
         await window.__smk.hphGet();const vw=async(seq,swap)=>{const i2=ws.indexOf(nx()),four=ws.slice(i2,i2+4);
@@ -313,14 +318,23 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         /* a wrong word alone: the word due turns red at once and the follow-along waits on it; said right, it goes on */
         const hold=await(async()=>{const i3=ws.indexOf(nx()),swap=bare(ws[i3].textContent)==="السماء"?"الارض":"السماء";
           window.__L.Speechheard({text:swap,final:true,engine:"q"});await W(150);const red=ws[i3].classList.contains("err"),wait=ws.indexOf(nx())-i3;
+          /* read on past it, without going back, for six words: the follow-along goes on from there, the word stays red */
+          window.__L.Speechheard({text:ws.slice(i3+1,i3+4).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(100);const held=ws.indexOf(nx())-i3;
+          window.__L.Speechheard({text:ws.slice(i3+4,i3+7).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(150);const past=ws.indexOf(nx())-i3,kept=ws[i3].classList.contains("err");
+          return {red,wait,held,past,kept}})();
+        const hold2=await(async()=>{const i3=ws.indexOf(nx()),swap=bare(ws[i3].textContent)==="السماء"?"الارض":"السماء";
+          window.__L.Speechheard({text:swap,final:true,engine:"q"});await W(150);const red=ws[i3].classList.contains("err"),wait=ws.indexOf(nx())-i3;
+          window.__L.Speechheard({text:ws.slice(i3-2,i3).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(150);
           window.__L.Speechheard({text:bare(ws[i3].textContent),final:false,engine:"q"});await W(150);
           return {red,wait,on:ws.indexOf(nx())-i3,cleared:!ws[i3].classList.contains("err"),fx:ws[i3].classList.contains("fx")}})();
-        return {lit,moved,back,gap,slipRed,after,red0,vOk,vBad,vFix,hold,red:document.querySelectorAll("#book .pg .err").length,sample:bare(ws[i0+1].textContent)}});
+        return {lit,moved,back,gap,slipRed,after,still,msg,again,fixed,red0,vOk,vBad,vFix,hold,hold2,red:document.querySelectorAll("#book .pg .err").length,sample:bare(ws[i0+1].textContent)}});
       ok(r.lit&&r.moved===5&&!r.red0,`${name}: the Quran recogniser's letters follow the page word by word ${JSON.stringify(r)}`);
-      ok(r.slipRed&&r.after===4,`${name}: following along, a word said wrong turns red and the reading goes on ${JSON.stringify(r)}`);
+      ok(r.slipRed&&r.after===-2&&r.still===-2&&/الحمراء/.test(r.msg),`${name}: following along, a word said wrong turns red and the follow-along stops two words back ${JSON.stringify(r)}`);
+      ok(r.again===2&&r.fixed,`${name}: following along, read again from there with the word right, the follow-along goes on ${JSON.stringify(r)}`);
       ok(r.vOk&&r.vOk.red==="0000"&&r.vBad&&r.vBad.red==="0100"&&!/(^|,)0(,|$)/.test(r.vOk.sounds),`${name}: following along, a vowel said wrong turns its word red and an exact reading nothing ${JSON.stringify({vOk:r.vOk,vBad:r.vBad})}`);
       ok(r.vFix&&r.vFix.moved===0&&r.vFix.red==="0000"&&r.vFix.fx==="0100",`${name}: following along, a vowel said wrong and then read again right loses its red ${JSON.stringify(r.vFix)}`);
-      ok(r.hold&&r.hold.red&&r.hold.wait===0&&r.hold.on===1&&r.hold.cleared&&r.hold.fx,`${name}: following along, a word said wrong waits in red until it is said right ${JSON.stringify(r.hold)}`);
+      ok(r.hold&&r.hold.red&&r.hold.wait===-2&&r.hold.held===-2&&r.hold.past===7&&r.hold.kept,`${name}: following along, reading on six words past a red word goes on from there, the word stays red ${JSON.stringify(r.hold)}`);
+      ok(r.hold2&&r.hold2.red&&r.hold2.wait===-2&&r.hold2.on===1&&r.hold2.cleared&&r.hold2.fx,`${name}: following along, a word said wrong waits in red until it is said right ${JSON.stringify(r.hold2)}`);
       ok(r.back===5&&r.gap===18,`${name}: following along, a repeated stretch moves nothing and a lost stretch is caught up ${JSON.stringify(r)}`);
       /* a word said wrong offers the reader's recitation of that ayah: it plays, the ayah's words stand out, and the chip goes */
       {const h=await p.evaluate(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),c=document.getElementById("flHear");if(!c||c.hidden)return {shown:false};

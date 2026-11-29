@@ -124,6 +124,11 @@ public final class QuranAsr implements AutoCloseable {
     private static OrtSession.SessionOptions options(int threads) throws Exception {
         OrtSession.SessionOptions o = new OrtSession.SessionOptions();
         o.setIntraOpNumThreads(threads);
+        o.setInterOpNumThreads(1);
+        // the worker threads sleep between decodes instead of spinning on the cores waiting for work (ONNX
+        // Runtime spins by default: over half an hour of follow-along that alone kept the big cores busy and warm)
+        o.addConfigEntry("session.intra_op.allow_spinning", "0");
+        o.addConfigEntry("session.inter_op.allow_spinning", "0");
         return o;
     }
 

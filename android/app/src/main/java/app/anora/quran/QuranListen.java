@@ -39,6 +39,7 @@ public final class QuranListen {
     private long phraseFrom = -1;                           // where the phrase being said began (total)
     private long total = 0;                                 // samples heard since start
     private long lastDecode = 0, lastVoice = -1;
+    private long since = 0;                                 // nothing heard before this (a reset) is decoded again
     private static final int STEP = RATE * 35 / 100;        // decode every 350 ms on a quick phone
     private int step = STEP;                                // grows if the phone decodes slowly
     private int sameLast = 0;                               // decodes in a row ending on the same unfinished word
@@ -51,6 +52,13 @@ public final class QuranListen {
     private String[] prevNew = new String[0];               // the new words of the previous decode
     public long decodeMs = 0;
     public static boolean DEBUG = false;
+
+    /**
+     * How warm the phone is (0 cool .. 3 very hot, from the phone's thermal status; any thread): a warm phone
+     * decodes less often (350 ms, 500 ms, 700 ms, 1 s apart), so a long follow-along does not keep heating it.
+     */
+    public volatile int warm = 0;
+    private static final int[] WARM_STEP = { RATE * 35 / 100, RATE / 2, RATE * 7 / 10, RATE };
 
     // The words due next on the page (their bare consonants), so a word that is clearly the one due is given out
     // the moment it is heard instead of waiting for a second decode to agree on it. Free decoding wavers on a long
@@ -221,6 +229,12 @@ public final class QuranListen {
     private void doReset() {
         resetAsked = false;
         phraseFrom = -1;
+        // the words read again after a reset (a tap, or a word said wrong: the reader goes back a little) are new:
+        // what was heard before is not decoded again, and nothing is decoded until the reader speaks
+        since = total;
+        lastVoice = -1;
+        quiet = 0;
+        sameLast = 0;
         said.clear();
         pending = "";
         prevNew = new String[0];
@@ -267,12 +281,12 @@ public final class QuranListen {
             }
             return;
         }
-        if (lastVoice >= 0 && quiet < PAUSE && total - lastDecode >= step) decode(false);
+        if (lastVoice >= 0 && quiet < PAUSE && total - lastDecode >= Math.max(step, WARM_STEP[Math.max(0, Math.min(3, warm))])) decode(false);
     }
 
     private void decode(boolean pause) throws Exception {
         lastDecode = total;
-        int n = (int) Math.min(total, WIN);
+        int n = (int) Math.min(total - since, WIN);
         long start = total - n;
         for (int i = 0; i < n; i++) win[i] = ring[(int) ((start + i) % WIN)];
         long t0 = System.nanoTime();
