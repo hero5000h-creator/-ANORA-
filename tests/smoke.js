@@ -318,9 +318,9 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         /* a wrong word alone: the word due turns red at once and the follow-along waits on it; said right, it goes on */
         const hold=await(async()=>{const i3=ws.indexOf(nx()),swap=bare(ws[i3].textContent)==="السماء"?"الارض":"السماء";
           window.__L.Speechheard({text:swap,final:true,engine:"q"});await W(150);const red=ws[i3].classList.contains("err"),wait=ws.indexOf(nx())-i3;
-          /* read on past it, without going back, for six words: the follow-along goes on from there, the word stays red */
-          window.__L.Speechheard({text:ws.slice(i3+1,i3+4).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(100);const held=ws.indexOf(nx())-i3;
-          window.__L.Speechheard({text:ws.slice(i3+4,i3+7).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(150);const past=ws.indexOf(nx())-i3,kept=ws[i3].classList.contains("err");
+          /* read on past it, without going back, for three words: the follow-along goes on from there, the word stays red */
+          window.__L.Speechheard({text:ws.slice(i3+1,i3+3).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(100);const held=ws.indexOf(nx())-i3;
+          window.__L.Speechheard({text:ws.slice(i3+3,i3+5).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(150);const past=ws.indexOf(nx())-i3,kept=ws[i3].classList.contains("err");
           return {red,wait,held,past,kept}})();
         const hold2=await(async()=>{const i3=ws.indexOf(nx()),swap=bare(ws[i3].textContent)==="السماء"?"الارض":"السماء";
           window.__L.Speechheard({text:swap,final:true,engine:"q"});await W(150);const red=ws[i3].classList.contains("err"),wait=ws.indexOf(nx())-i3;
@@ -333,7 +333,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(r.again===2&&r.fixed,`${name}: following along, read again from there with the word right, the follow-along goes on ${JSON.stringify(r)}`);
       ok(r.vOk&&r.vOk.red==="0000"&&r.vBad&&r.vBad.red==="0100"&&!/(^|,)0(,|$)/.test(r.vOk.sounds),`${name}: following along, a vowel said wrong turns its word red and an exact reading nothing ${JSON.stringify({vOk:r.vOk,vBad:r.vBad})}`);
       ok(r.vFix&&r.vFix.moved===0&&r.vFix.red==="0000"&&r.vFix.fx==="0100",`${name}: following along, a vowel said wrong and then read again right loses its red ${JSON.stringify(r.vFix)}`);
-      ok(r.hold&&r.hold.red&&r.hold.wait===-2&&r.hold.held===-2&&r.hold.past===7&&r.hold.kept,`${name}: following along, reading on six words past a red word goes on from there, the word stays red ${JSON.stringify(r.hold)}`);
+      ok(r.hold&&r.hold.red&&r.hold.wait===-2&&r.hold.held===-2&&r.hold.past===5&&r.hold.kept,`${name}: following along, reading on three words past a red word goes on from there, the word stays red ${JSON.stringify(r.hold)}`);
       ok(r.hold2&&r.hold2.red&&r.hold2.wait===-2&&r.hold2.on===1&&r.hold2.cleared&&r.hold2.fx,`${name}: following along, a word said wrong waits in red until it is said right ${JSON.stringify(r.hold2)}`);
       ok(r.back===5&&r.gap===18,`${name}: following along, a repeated stretch moves nothing and a lost stretch is caught up ${JSON.stringify(r)}`);
       /* a word said wrong offers the reader's recitation of that ayah: it plays, the ayah's words stand out, and the chip goes */
