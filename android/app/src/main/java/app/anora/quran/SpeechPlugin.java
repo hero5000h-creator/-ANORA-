@@ -278,6 +278,8 @@ public class SpeechPlugin extends Plugin {
         Message m = Message.obtain(null, QasrService.EXPECT);
         Bundle b = new Bundle();
         b.putStringArray("words", expect);
+        b.putBoolean("back", expectBack);
+        expectBack = false;
         m.setData(b);
         try {
             s.send(m);
@@ -430,6 +432,8 @@ public class SpeechPlugin extends Plugin {
     }
     /** follow-along: the words due next on the page, in order, for the own Quran recogniser */
     private String[] expect = new String[0];
+    /** the page went back (a word said wrong): the recogniser lines up only what is said from now on */
+    private boolean expectBack = false;
 
     private void takeBias(PluginCall call) {
         JSArray nx = call.getArray("next", null);
@@ -440,6 +444,7 @@ public class SpeechPlugin extends Plugin {
                 if (!w.isEmpty()) e.add(w);
             }
             expect = e.toArray(new String[0]);
+            if (call.getBoolean("back", false)) expectBack = true;
             main.post(this::qExpect);
         }
         JSArray a = call.getArray("words", null);

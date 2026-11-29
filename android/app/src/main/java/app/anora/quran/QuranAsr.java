@@ -134,8 +134,14 @@ public final class QuranAsr implements AutoCloseable {
 
     /** Bare Uthmani letters of what was recited in wave[0..n), words separated by single spaces. */
     public String decode(float[] wave, int n) throws Exception {
+        float[][] lp = scores(wave, n);
+        return lp == null ? "" : greedy(lp, 0, lp.length);
+    }
+
+    /** One frame (40 ms) of the model's scores per row, over its tokens (blank, 29 letters, word separator); null for too short audio. */
+    public float[][] scores(float[] wave, int n) throws Exception {
         // the model's front end needs some frames to work on (under ~0.1 s it refuses the input): 0.25 s at least
-        if (n < RATE / 4) return "";
+        if (n < RATE / 4) return null;
         float[] feats = fbank(wave, n);
         int t = feats.length / BINS;
         Map<String, OnnxTensor> in = new HashMap<>();
@@ -148,23 +154,36 @@ public final class QuranAsr implements AutoCloseable {
                 int len = lp[0].length;
                 Object lens = r.get(1).getValue();
                 if (lens instanceof long[]) len = (int) Math.min(len, ((long[]) lens)[0]);
-                StringBuilder sb = new StringBuilder();
-                int prev = -1;
-                for (int f = 0; f < len; f++) {
-                    float[] p = lp[0][f];
-                    int best = 0;
-                    for (int k = 1; k < p.length; k++) if (p[k] > p[best]) best = k;
-                    if (best != prev && best != BLANK) {
-                        if (best == WORD) {
-                            if (sb.length() > 0 && sb.charAt(sb.length() - 1) != ' ') sb.append(' ');
-                        } else if (best - 1 < LETTERS.length()) sb.append(LETTERS.charAt(best - 1));
-                    }
-                    prev = best;
-                }
-                return sb.toString().trim();
+                return len == lp[0].length ? lp[0] : java.util.Arrays.copyOf(lp[0], len);
             }
         }
     }
+
+    /** Greedy CTC over frames [from, to) of scores: bare letters, words separated by single spaces. */
+    public static String greedy(float[][] lp, int from, int to) {
+        StringBuilder sb = new StringBuilder();
+        int prev = -1;
+        for (int f = Math.max(0, from); f < Math.min(to, lp.length); f++) {
+            float[] p = lp[f];
+            int best = 0;
+            for (int k = 1; k < p.length; k++) if (p[k] > p[best]) best = k;
+            if (best != prev && best != BLANK) {
+                if (best == WORD) {
+                    if (sb.length() > 0 && sb.charAt(sb.length() - 1) != ' ') sb.append(' ');
+                } else if (best - 1 < LETTERS.length()) sb.append(LETTERS.charAt(best - 1));
+            }
+            prev = best;
+        }
+        return sb.toString().trim();
+    }
+
+    /** The model's token for a bare letter, or -1. */
+    public static int token(char c) {
+        int i = LETTERS.indexOf(c);
+        return i < 0 ? -1 : i + 1;
+    }
+
+    public static final int TOKEN_BLANK = BLANK, TOKEN_WORD = WORD;
 
     @Override
     public void close() {
