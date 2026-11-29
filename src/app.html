@@ -5000,6 +5000,8 @@ if(window.__anora&&!window.Capacitor){const B=window.__anora,HAVE=["Filesystem",
   window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"electron",isPluginAvailable:n=>HAVE.includes(n),convertFileSrc:u=>u,
     nativePromise:(pl,m,o)=>HAVE.includes(pl)?B.invoke(pl,m,JSON.stringify(o||{})):Promise.reject(new Error(pl+" is not available on Windows")),
     addListener:(pl,ev,fn)=>B.on(pl,ev,fn)}}
+/* the desktop build names its system in messages: ويندوز or لينكس */
+const DESK=window.__anora&&window.__anora.os==="linux"?"لينكس":"ويندوز";
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PLAT=NATIVE&&CAP.getPlatform?CAP.getPlatform():"web";
 if(NATIVE)root.classList.add("native",PLAT);if(PLAT==="android")setTimeout(()=>nat("Playback","insets").then(c=>{if(!c)return;const st=root.style;st.setProperty("--cutT",(c.t|0)+"px");st.setProperty("--cutR",(c.r|0)+"px");st.setProperty("--cutB",(c.b|0)+"px");st.setProperty("--cutL",(c.l|0)+"px");
   /* a phone set to a larger font: the first run picks the matching app text size (the mushaf page itself always fits its width) */
@@ -5802,7 +5804,7 @@ function micStart(){LS.lit=[];LS.ph.clear();LS.hw=[];LS.hp="";
   const no=m=>{micStop();$("mSub").textContent=m;toast(m)};
   if(PLAT==="android"&&NATIVE){LS.on=true;LS.nat=true;LS.done=0;LS.miss=0;$("mMic").classList.add("on");$("mMic").setAttribute("aria-pressed","true");$("mSub").textContent=micMsg();
     nat("Speech","start",{words:biasWords(),next:nextWords(),offline:navigator.onLine===false,quick:!!memo.follow,vowels:!!memo.follow&&vowelsOn()&&(hphGet(),true)}).then(r=>{LS.dev=!!(r&&r.device);LS.q=!!(r&&r.quran);if(LS.on)$("mSub").textContent=micMsg()}).catch(e=>{const m=String(e&&e.message||e);LS.nat=false;no(/denied/.test(m)?"لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات الجهاز ثم أعد المحاولة.":/unavailable/.test(m)?"لم نجد خدمة التعرّف على الكلام في الجهاز. ثبّت تطبيق Google أو فعّل الكتابة بالصوت.":"تعذّر تشغيل الاستماع.")});return}
-  if(!SR){no(PLAT==="electron"?"التسميع بالصوت متاح بتطبيق الهاتف، وما زال غير متاح بنسخة الويندوز. تقدر تسمّع بإظهار الكلمات واحدة واحدة.":"التسميع بالصوت غير متاح في هذا المتصفح. جرّبه في Chrome، وسيكون مدمجاً في التطبيق.");return}
+  if(!SR){no(PLAT==="electron"?"التسميع بالصوت متاح بتطبيق الهاتف، وما زال غير متاح بنسخة "+DESK+". تقدر تسمّع بإظهار الكلمات واحدة واحدة.":"التسميع بالصوت غير متاح في هذا المتصفح. جرّبه في Chrome، وسيكون مدمجاً في التطبيق.");return}
   const r=new SR();r.lang="ar-SA";r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
   LS.rec=r;LS.on=true;LS.used=0;LS.miss=0;
   r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;heardWords(bestAlt([...e.results[i]].map(x=>x.transcript)).trim().split(/\s+/),true)}};
@@ -6645,7 +6647,7 @@ function ptPanel(){const p=ptGet(),sug=PT_SUGG[p.cc]||[];
    <h4>صلاة العصر</h4><button class="opt" role="radio" aria-checked="${!p.hz}" data-hz="0"><span>الجمهور<small>حين يصير ظل الشيء مثله</small></span></button><button class="opt" role="radio" aria-checked="${!!p.hz}" data-hz="1"><span>الحنفي<small>حين يصير ظل الشيء مثليه</small></span></button>
    <h4>تعديل الدقائق</h4><div class="az-set">${PT_KEYS.map(k=>{const v=(p.adj||{})[k]||0;return `<div class="adj"><span>${PT_NAMES[k]}</span><button data-adj="${k}" data-d="-1" aria-label="${PT_NAMES[k]} دقيقة أقل">−</button><b>${v?(v>0?"+":"−")+ar(Math.abs(v)):"٠"} د</b><button data-adj="${k}" data-d="1" aria-label="${PT_NAMES[k]} دقيقة أكثر">+</button></div>`}).join("")}</div>
    <p class="note">المرجع هو أذان مسجد بلدك. إذا اختلف وقت هنا عن مسجدك فعدّله بالدقائق.</p>
-   <h4>تنبيه عند دخول الوقت</h4><div class="az-set"><div class="az-row"><span>إشعار لكل صلاة<small>${PLAT==="electron"?"إشعار من ويندوز ما دام أنورا مفتوحاً أو مصغّراً":NATIVE?"إشعار قصير بصوت الهاتف · افتح التطبيق مرة كل أسبوع ليبقى التنبيه مضبوطاً":"التنبيه يعمل في تطبيق الهاتف"}</small></span><button class="az-sw" data-ps="n" role="switch" aria-checked="${NATIVE&&!!p.n}" ${NATIVE?"":"disabled"} aria-label="إشعار لكل صلاة"></button></div></div>
+   <h4>تنبيه عند دخول الوقت</h4><div class="az-set"><div class="az-row"><span>إشعار لكل صلاة<small>${PLAT==="electron"?"إشعار من "+DESK+" ما دام أنورا مفتوحاً أو مصغّراً":NATIVE?"إشعار قصير بصوت الهاتف · افتح التطبيق مرة كل أسبوع ليبقى التنبيه مضبوطاً":"التنبيه يعمل في تطبيق الهاتف"}</small></span><button class="az-sw" data-ps="n" role="switch" aria-checked="${NATIVE&&!!p.n}" ${NATIVE?"":"disabled"} aria-label="إشعار لكل صلاة"></button></div></div>
    ${p.n&&NATIVE?`<div class="chips">${PT_SAL.map(k=>`<button class="az-chip" data-np="${k}" aria-pressed="${!!p.np[k]}">${PT_NAMES[k]}</button>`).join("")}</div>`:""}
    ${p.n&&PLAT==="android"&&PT_ADHAN?`<h4>صوت التنبيه</h4><button class="opt" role="radio" aria-checked="${!p.snd}" data-snd="0"><span>إشعار قصير<small>صوت الإشعار المضبوط في هاتفك</small></span></button><button class="opt" role="radio" aria-checked="${!!p.snd}" data-snd="1"><span>الأذان كاملاً<small>يُرفع الأذان عند دخول الوقت، ويتوقف إذا سحبت الإشعار. يتبع صوت الرنين في هاتفك</small></span></button>`:""}`;
   $("azPS").classList.remove("out");$("azPS").hidden=false}
@@ -6661,7 +6663,7 @@ $("azPSO").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(b.dataset.np){p.np[b.dataset.np]=p.np[b.dataset.np]?0:1;ptChanged(p);return}
   if(b.dataset.snd){p.snd=+b.dataset.snd;ptChanged(p);toast(p.snd?"سيُرفع الأذان عند دخول كل وقت":"إشعار قصير عند دخول كل وقت");return}
   if(b.dataset.ps==="n"){if(!p.n){let ok=false;try{let q=await nat("LocalNotifications","checkPermissions");if(q.display!=="granted")q=await nat("LocalNotifications","requestPermissions");ok=q.display==="granted"}catch(x){}
-      if(!ok){toast((PLAT==="electron"?"اسمح لأنورا بالإشعارات من إعدادات ويندوز":"اسمح لأنورا بالإشعارات من إعدادات الهاتف")+" حتى يصلك التنبيه");return}}
+      if(!ok){toast((PLAT==="electron"?"اسمح لأنورا بالإشعارات من إعدادات "+DESK:"اسمح لأنورا بالإشعارات من إعدادات الهاتف")+" حتى يصلك التنبيه");return}}
     p.n=!p.n;ptChanged(p);if(p.n)toast("سيصلك إشعار عند دخول وقت كل صلاة");return}
   if(b.dataset.ps==="geo"){if(!navigator.geolocation){toast("الموقع غير متاح، اختر مدينتك من القائمة");return}b.textContent="أحدّد موقعك…";
     navigator.geolocation.getCurrentPosition(pos=>{const q=ptGet();q.lat=+pos.coords.latitude.toFixed(4);q.lng=+pos.coords.longitude.toFixed(4);q.city="موقعي الحالي";q.cc=ptNear(q.lat,q.lng);ptChanged(q);if(!q.m)toast("اختر طريقة الحساب التي يتّبعها مسجدك")},
@@ -6794,7 +6796,7 @@ const AZ_REM={m:{id:7101,k:"sab",title:"أذكار الصباح",body:"صباح 
 function azRemGet(){const r=jget("mushaf.azRem",{});return {m:{on:false,t:"06:30",...r.m},e:{on:false,t:"17:30",...r.e}}}
 function azSetUI(){const r=azRemGet();
   for(const w of ["m","e"]){const sw=$(w==="m"?"azRemMs":"azRemEs"),ti=$(w==="m"?"azRemM":"azRemE");sw.setAttribute("aria-checked",String(NATIVE&&r[w].on));sw.disabled=!NATIVE;ti.value=r[w].t;ti.disabled=!NATIVE||!r[w].on}
-  $("azRemNote").textContent=PLAT==="electron"?"إشعار من ويندوز كل يوم بالوقت الذي تختاره، ما دام أنورا مفتوحاً أو مصغّراً":NATIVE?"إشعار هادئ كل يوم في الوقت الذي تختاره":"التذكير يعمل في تطبيق الهاتف";
+  $("azRemNote").textContent=PLAT==="electron"?"إشعار من "+DESK+" كل يوم بالوقت الذي تختاره، ما دام أنورا مفتوحاً أو مصغّراً":NATIVE?"إشعار هادئ كل يوم في الوقت الذي تختاره":"التذكير يعمل في تطبيق الهاتف";
   $("azWeak").setAttribute("aria-checked",String(azWeakOff))}
 let azChan=false;
 async function azRemApply(){if(!NATIVE)return;const r=azRemGet();
@@ -6806,7 +6808,7 @@ async function azRemApply(){if(!NATIVE)return;const r=azRemGet();
   try{await nat("LocalNotifications","schedule",{notifications:list})}catch(e){toast("تعذّر ضبط التذكير")}}
 async function azRemToggle(w){const r=azRemGet();r[w].on=!r[w].on;
   if(r[w].on){let ok=false;try{let p=await nat("LocalNotifications","checkPermissions");if(p.display!=="granted")p=await nat("LocalNotifications","requestPermissions");ok=p.display==="granted"}catch(e){}
-    if(!ok){toast((PLAT==="electron"?"اسمح لأنورا بالإشعارات من إعدادات ويندوز":"اسمح لأنورا بالإشعارات من إعدادات الهاتف")+" حتى يصلك التذكير");r[w].on=false}}
+    if(!ok){toast((PLAT==="electron"?"اسمح لأنورا بالإشعارات من إعدادات "+DESK:"اسمح لأنورا بالإشعارات من إعدادات الهاتف")+" حتى يصلك التذكير");r[w].on=false}}
   store.set("mushaf.azRem",JSON.stringify(r));azSetUI();await azRemApply();if(r[w].on)toast(`سيصلك تذكير ${AZ_REM[w].title} كل يوم الساعة ${ar(r[w].t)}`)}
 $("azRemMs").onclick=()=>azRemToggle("m");$("azRemEs").onclick=()=>azRemToggle("e");
 for(const [id,w] of [["azRemM","m"],["azRemE","e"]])$(id).addEventListener("change",e=>{const r=azRemGet();if(!/^\d\d:\d\d$/.test(e.target.value))return;r[w].t=e.target.value;store.set("mushaf.azRem",JSON.stringify(r));azRemApply()});

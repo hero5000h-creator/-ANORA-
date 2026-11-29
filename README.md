@@ -31,6 +31,13 @@ The workflow **Windows** builds `anora-windows-setup.exe` and `anora-windows-por
 `test` release. They are unsigned, so SmartScreen asks once (More info → Run anyway).
 Not on Windows yet: reciting into the mic for memorisation, the media notification and widgets (Android only).
 
+## Linux (Fedora)
+
+The same `desktop/` app. The workflow **Linux** builds `anora-linux.x86_64.rpm` (Fedora 45 and later:
+`sudo dnf install ./anora-linux.x86_64.rpm`) and `anora-linux.x86_64.AppImage` (any distribution: `chmod +x`, then
+open it), installs the rpm on a clean Fedora 45 container to check it starts, and adds both to the `test` release.
+Locally: `cd desktop && npm run dist:linux` (the rpm needs `rpmbuild`).
+
 ```sh
 python3 tools/build.py
 cd desktop && npm ci && npm start
