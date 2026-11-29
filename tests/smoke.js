@@ -4,7 +4,7 @@ const {chromium}=require("playwright");const fs=require("fs"),path=require("path
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
 const src=fs.readFileSync(path.join(WWW,"index.html"),"utf8"),hook='recUI();audData(reciter).then(d=>{if(!aud)aud=d});';
 if(!src.includes(hook))throw new Error("test hook point not found in www/index.html");
-fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W}};"));
+fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w)};"));
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -336,6 +336,28 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(r.hold&&r.hold.red&&r.hold.wait===-2&&r.hold.held===-2&&r.hold.past===5&&r.hold.kept,`${name}: following along, reading on three words past a red word goes on from there, the word stays red ${JSON.stringify(r.hold)}`);
       ok(r.hold2&&r.hold2.red&&r.hold2.wait===-2&&r.hold2.on===1&&r.hold2.cleared&&r.hold2.fx,`${name}: following along, a word said wrong waits in red until it is said right ${JSON.stringify(r.hold2)}`);
       ok(r.back===5&&r.gap===18,`${name}: following along, a repeated stretch moves nothing and a lost stretch is caught up ${JSON.stringify(r)}`);
+      /* the recogniser lines the page's words up itself ("=" finals): the page's words as they are move the follow-along;
+         "?word" shows it with an orange line (not heard clearly); "!heard", a word of the Quran unlike the one due, turns
+         it red two words back, and read again right it goes on; a scrap in its place is no slip; the whole phrase at a
+         pause ("#") catches a slip that lined up letter by letter (المفسدين for المفسدون) */
+      {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),nx=()=>{const l=+localStorage.getItem("mushaf.last");return document.querySelector(`#book .pg[data-p="${l}"] .nx,#book .pg[data-p="${l+1}"] .nx`)};
+        const H=(t,f=true)=>window.__L.Speechheard({text:t,final:f,engine:"q"}),M=el=>__smk.mk(el.textContent);
+        const a=nx();if(!a)return {err:"no cursor"};const ws=[...a.closest(".pg").querySelectorAll(".lb [data-a][data-w]")],i0=ws.indexOf(a),at=()=>ws.indexOf(nx())-i0;
+        H("="+ws.slice(i0,i0+3).map(M).join(" "));await W(150);const m3=at();
+        const long=M(ws[i0+3]).length>3;H("=?"+M(ws[i0+3])+" "+M(ws[i0+4]));await W(150);const m5=at(),uns=ws[i0+3].classList.contains("uns")===long;
+        H("=!زززز");await W(150);const scrap=at(),scrapRed=ws[i0+5].classList.contains("err");
+        const i1=ws.indexOf(nx()),swap=M(ws[i1])==="السماء"?"الارض":"السماء";H("=!"+swap);await W(150);
+        const red=ws[i1].classList.contains("err"),back=ws.indexOf(nx())-i1;
+        H("="+ws.slice(i1-2,i1+1).map(M).join(" "));await W(150);const on=ws.indexOf(nx())-i1,fixed=!ws[i1].classList.contains("err")&&ws[i1].classList.contains("fx");
+        /* a word lined up and taken as said right; the phrase heard as a whole says a word of the Quran close to it */
+        let ph=null;{const j=ws.indexOf(nx()),sw=t=>/ون$/.test(t)?t.slice(0,-2)+"ين":/ين$/.test(t)?t.slice(0,-2)+"ون":"",c=ws.slice(j,j+60).findIndex(el=>{const t=M(el);return t.length>=5&&__smk.qx(sw(t))});
+          if(c>=0){const k=j+c;H("="+ws.slice(j,k+1).map(M).join(" "));await W(150);const t=M(ws[k]);H("#"+[...ws.slice(Math.max(j,k-2),k).map(M),sw(t)].join(" "));await W(150);
+            ph={red:ws[k].classList.contains("err"),back:ws.indexOf(nx())-k}}}
+        __smk.LS().al=false;
+        return {m3,m5,uns,scrap,scrapRed,red,back,on,fixed,ph}});
+      ok(r.m3===3&&r.m5===5&&r.uns,`${name}: following along, the words the recogniser lined up move the follow-along, one not heard clearly gets an orange line ${JSON.stringify(r)}`);
+      ok(r.scrap===6&&!r.scrapRed&&r.red&&r.back===-2&&r.on===1&&r.fixed,`${name}: following along, a word of the Quran heard in the place of the one due turns it red two words back, a scrap does not ${JSON.stringify(r)}`);
+      ok(!r.ph||(r.ph.red&&r.ph.back===-2),`${name}: following along, the whole phrase heard at a pause catches a slip that lined up ${JSON.stringify(r.ph)}`);}
       /* a word said wrong offers the reader's recitation of that ayah: it plays, the ayah's words stand out, and the chip goes */
       {const h=await p.evaluate(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),c=document.getElementById("flHear");if(!c||c.hidden)return {shown:false};
           const txt=c.textContent;c.querySelector(".fh-go").click();let lit=0,stop="";for(let i=0;i<30&&!lit;i++){await W(100);lit=document.querySelectorAll("#book .hear").length}

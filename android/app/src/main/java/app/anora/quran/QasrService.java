@@ -108,7 +108,7 @@ public class QasrService extends Service {
                 String[] w = m.getData().getStringArray("words");
                 expectWords = w;
                 QuranListen e = listen;
-                if (e != null) e.expect(w);
+                if (e != null) e.expect(w, m.getData().getBoolean("back", false));
                 return true;
             default:
                 return false;
