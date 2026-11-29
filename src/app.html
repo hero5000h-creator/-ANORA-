@@ -5614,6 +5614,10 @@ function heardWords(words,fin,q){const key=q?mk:sk;
   const strict=q&&memo.follow;
   if(LS.hold&&!nx.some(x=>x[1]===LS.hold))LS.hold=null;            /* passed by a tap or a page turn: nothing held */
   const hI=strict&&LS.hold?nx.findIndex(x=>x[1]===LS.hold):-1;
+  /* waiting on a red word: words heard that run on past it count first, before anything else is weighed (the
+     Quran says the same words again: وإذا قيل لهم read on past the red word were once taken for the reader going
+     back over the last ayah, and the place sat still) */
+  if(hI>=0&&fin&&holdPast(W,key))return;
   let st=align(W,T);let k=0;
   /* following with the Quran recogniser (it hears the words well, so a poor fit means something real):
      - a reader going back over what they just read (often, while memorising) moves nothing, unless it reaches the
@@ -5630,7 +5634,7 @@ function heardWords(words,fin,q){const key=q?mk:sk;
   for(const [hi,hu,at,n] of st){
     /* waiting on a red word: words heard past it (the reader read on without saying it right) move nothing, unless
        the reader keeps on reading well past it (holdPast) */
-    if(hI>=0&&LS.hold&&at>hI){if(fin)holdPast(W.slice(hi),key);return}
+    if(hI>=0&&LS.hold&&at>hI)return;
     /* hidden words passed over: one meaningful word right before a match was probably really skipped by the
        reader (marked to revise); more than one is the recogniser missing a stretch, so they are just shown */
     if(at-k===1&&T[k].length>=4&&!memo.follow)sErr(nx[k][1]);
@@ -5650,7 +5654,7 @@ function heardWords(words,fin,q){const key=q?mk:sk;
       revealNext(nx[q][0]);if(memo.follow)LS.lit.push(el)}k=at+n;skipMarks()}
   if(st.length){LS.miss=0;return}
   /* waiting on a red word: nothing else moves the place (no catching up further on), only reading well past it */
-  if(strict&&LS.hold){if(fin)holdPast(W,key);return}
+  if(strict&&LS.hold)return;
   /* following along: the recogniser lost a stretch (or the reader skipped one) and the words heard lie further
      on than the usual look-ahead: find them on the page when two or more run on there, and carry on from them */
   if(memo.follow&&fin&&resync(W,key))return;
@@ -5680,19 +5684,20 @@ function stopAt(el){sErr(el);LS.hold=el;LS.hEl=null;LS.hRun=0;LS.miss=0;
   /* the recogniser keeps what it heard (so a reader who reads on is still heard as reading on); it is told the words
      due from the new place, and the words read again there are new to it */
   if(LS.nat)nat("Speech","bias",{words:biasWords(),next:nextWords()}).catch(()=>{})}
-/* waiting on a red word, the reader reads on without going back to it: once six words or more in a row are read
-   past it (over one phrase or several), the follow-along goes on from there; the word stays red to revise */
-const HOLD_ON=6;
-function holdPast(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textContent)),hI=nx.findIndex(x=>x[1]===LS.hold);if(hI<0)return;
+/* waiting on a red word, the reader reads on without going back to it: once three words in a row are read past it
+   (over one phrase or several), the follow-along goes on from there; the word stays red to revise. (Six made the
+   place sit still for a whole ayah and then jump a dozen words at once: the reader saw it skip words.) */
+const HOLD_ON=3;
+function holdPast(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textContent)),hI=nx.findIndex(x=>x[1]===LS.hold);if(hI<0)return false;
   /* each word heard is looked for a word or three on from the last one found past the red word (the recogniser
      loses a word here and there, and hears a phrase in pieces; a longer word is looked for up to six on); a short
      scrap counts only when it is exactly the word */
   let pos=LS.hEl?nx.findIndex(x=>x[1]===LS.hEl):-1;if(pos<hI)pos=hI;
   for(const w of W){const far=w.length>=4?6:3;for(let p=pos+1;p<=pos+far&&p<T.length;p++)if(w===T[p]||(w.length>=3&&near(w,T[p]))){pos=p;LS.hRun=(LS.hRun||0)+1;break}}
   if(pos>hI)LS.hEl=nx[pos][1];
-  if((LS.hRun||0)<HOLD_ON)return;
+  if((LS.hRun||0)<HOLD_ON)return false;
   const end=pos+1;LS.hold=null;LS.hEl=null;LS.hRun=0;
-  for(let q=0;q<end;q++){revealNext(nx[q][0]);LS.lit.push(nx[q][1])}skipMarks();LS.miss=0}
+  for(let q=0;q<end;q++){revealNext(nx[q][0]);LS.lit.push(nx[q][1])}skipMarks();LS.miss=0;return true}
 const heard=word=>heardWords([word],true);
 /* every word of the Quran in bare letters (built once, on first use): a recogniser's garbled word is seldom one */
 let QLX=null;function qLex(){if(!QLX){QLX=new Set();for(let i=1;i<=NA;i++)toks(i).forEach(w=>QLX.add(mk(w[0])))}return QLX}
