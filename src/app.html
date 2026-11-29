@@ -786,7 +786,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #app.memo #book .lb [data-a].serr:not(.hid){color:var(--tj-md);background:linear-gradient(var(--tj-md),var(--tj-md)) left 82%/100% 2px no-repeat}
 #app.memo #book .lb [data-a].serr.hid{background:linear-gradient(var(--tj-md),var(--tj-md)) left 78%/100% 2px no-repeat}
 @keyframes miss{0%,100%{background-color:transparent}40%{background-color:color-mix(in srgb,var(--tj-md) 28%,transparent)}}
-#mMic.on{background:var(--orn);color:var(--bar);animation:micp 1.6s ease-in-out infinite}
+#mMic.on{background:var(--orn);color:var(--bar);animation:micp 1.6s ease-in-out 3}
 #mMic.on svg{stroke:var(--bar)}
 @keyframes micp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--orn) 45%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
 .qz-p{font-family:var(--f-quran);font-size:25px;line-height:2;color:var(--ink);text-align:center;padding:8px 6px;margin:0 0 14px;border-block:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent)}
@@ -3736,7 +3736,9 @@ function rasterPage(p){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["'
 /* after a page turn only pages not yet drawn are added; a change to what pages show redraws them all */
 let rasterKey="";
 function rasterDirtyLazy(){const k=[bmNow(),/* only classes that change how a page looks: passing UI states (calm bars, a toast) must not throw the page images away */["memo","mhint","follow","tajweed","mut","full"].filter(c=>$("app").classList.contains(c)).join(" "),root.dataset.paper,memo.on?JSON.stringify([...memo.rev])+JSON.stringify(memo.range)+(store.get("mushaf.memoErr")||""):""].join("|");
-  if(k!==rasterKey){rasterKey=k;rasterDirty()}else{clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,350)}}
+  /* while following by voice the words change every moment: the page images wait until the reader rests */
+  const dl=memo.on&&memo.follow&&LS.on?2500:350;
+  if(k!==rasterKey){rasterKey=k;RS.ver++;RS.img.clear();clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}else{clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}}
 function rasterSoon(){
   /* only the phone's curl uses page images; the spread's 3D leaf moves the pages themselves */
   if(reduce||mode==="spread"||turnPick()!=="curl")return;
@@ -5372,7 +5374,10 @@ function applyMemo(p){
 }
 function paintMemo(){
   if(!memo.on)return;
-  cache.forEach((_,p)=>{if(p>=1&&p<=NP)applyMemo(p)});   /* neighbours too, so a page turn never flashes the text */
+  /* neighbours too, so a page turn never flashes the text; but only a neighbour whose state changed (every word
+     heard while following once re-styled every page kept, about twenty, for as long as the reader recited) */
+  {const dk=deckPages(),sg=[LS.se.size,LS.fx.size,store.get("mushaf.memoErr")||"",memo.hint,JSON.stringify(memo.range),memo.follow].join("|");
+    cache.forEach((el,p)=>{if(p<1||p>NP||dk.includes(p))return;const k=(memo.rev.get(p)||0)+"|"+sg;if(el._ms===k)return;el._ms=k;applyMemo(p)})}
   let left=0;
   deckPages().forEach(p=>{left+=cache.has(p)?applyMemo(p):0});
   {const act=memoAct();deckPages().forEach(p=>{if(p!==act&&cache.has(p))cache.get(p).querySelectorAll(".nx").forEach(w=>w.classList.remove("nx"))})}
@@ -5604,43 +5609,55 @@ function align(W,T){const st=[];let k=0;
 function heardWords(words,fin,q){const key=q?mk:sk;
   skipMarks();const nx=hiddenNext(LOOK*Math.max(2,words.length));if(!nx.length)return;
   const T=nx.map(x=>key(x[1].textContent)),W=words.map(key).filter(w=>w&&!/^\d+$/.test(w));if(!W.length)return;
+  /* following with the Quran recogniser, a word said wrong stops the follow-along (stopAt): the place goes back two
+     words and waits there. The words up to the red one move it again as they are read; the red one said right goes on */
+  const strict=q&&memo.follow;
+  if(LS.hold&&!nx.some(x=>x[1]===LS.hold))LS.hold=null;            /* passed by a tap or a page turn: nothing held */
+  const hI=strict&&LS.hold?nx.findIndex(x=>x[1]===LS.hold):-1;
   let st=align(W,T);let k=0;
   /* following with the Quran recogniser (it hears the words well, so a poor fit means something real):
-     - a reader going back over what they just read (often, while memorising) moves nothing;
+     - a reader going back over what they just read (often, while memorising) moves nothing, unless it reaches the
+       red word the follow-along waits on;
      - a short word (لا، ما، من) found further on is taken only when the next heard word follows it there;
      - a two-letter scrap counts only when it is exactly the word */
-  if(q&&memo.follow){if(fin&&(W.length>1?repeated(W,st):!st.length&&shownBefore(12).some(w=>mk(w.textContent)===W[0]))){
+  if(strict){const hit=hI>=0&&st.some(([,,at,n])=>at<=hI&&hI<at+n);
+    if(!hit&&fin&&(W.length>1?repeated(W,st):!st.length&&shownBefore(12).some(w=>mk(w.textContent)===W[0]))){
       /* read again over a vowel said wrong: those words are in this phrase's vowel check, which clears the red when it is right now */
       const R=W.length>1&&repeated.els;if(R&&R.some(w=>w.classList.contains("vw")))LS.lit.push(...R);return}
     const ok=[];let kk=0;for(let j=0;j<st.length;j++){const [,,at,n]=st[j],nb=st[j+1];
       if(at>kk&&n===1&&T[at].length<=3&&!(nb&&nb[2]===at+n))break;if(W[st[j][0]].length<=2&&W[st[j][0]]!==T[at])break;ok.push(st[j]);kk=at+n}st=ok}
   let hp=0;
   for(const [hi,hu,at,n] of st){
+    /* waiting on a red word: words heard past it (the reader read on without saying it right) move nothing, unless
+       the reader keeps on reading well past it (holdPast) */
+    if(hI>=0&&LS.hold&&at>hI){if(fin)holdPast(W.slice(hi),key);return}
     /* hidden words passed over: one meaningful word right before a match was probably really skipped by the
        reader (marked to revise); more than one is the recogniser missing a stretch, so they are just shown */
     if(at-k===1&&T[k].length>=4&&!memo.follow)sErr(nx[k][1]);
-    /* following with the Quran recogniser: a word said in the place of the mushaf's word (one or two of them,
-       heard clearly and unlike it) is a slip in the recitation, shown in red */
-    else if(q&&memo.follow&&at-k===1&&hi-hp===1&&slip(W[hp],T[k])&&!recent().some(r=>near(W[hp],r)))sErr(nx[k][1]);
+    /* following with the Quran recogniser: a word said in the place of the mushaf's word (heard clearly and unlike
+       it) is a slip in the recitation: it turns red, and the follow-along stops there. A short one (three letters,
+       وهم for وما) is as often the recogniser's own slip: red only, the reading goes on */
+    else if(strict&&at-k===1&&hi-hp===1&&slip(W[hp],T[k])&&!recent().some(r=>near(W[hp],r))){if(W[hp].length>=4){stopAt(nx[k][1]);return}sErr(nx[k][1])}
     hp=hi+hu;
     /* following with the Quran recogniser: a word heard clearly as another word of the Quran, close to the one due
        but not it (مصلحون → مصبحين, المفسدون → المفسدين, قيل → قال): a slip. The word turns red and the follow-along
-       waits on it until it is said right */
-    if(q&&memo.follow&&fin&&hu===1&&n===1&&wrongWord(W[hi],T[at])){for(let q=k;q<at;q++){const el=nx[q][1];if(el===LS.hold)LS.hold=null;revealNext(nx[q][0]);LS.lit.push(el)}
-      const el=nx[at][1];if(LS.hold!==el){sErr(el);LS.hold=el}k=at;skipMarks();LS.miss=0;return}
+       stops on it, two words back, until it is said right */
+    if(strict&&fin&&hu===1&&n===1&&wrongWord(W[hi],T[at])){for(let q=k;q<at;q++){const el=nx[q][1];revealNext(nx[q][0]);LS.lit.push(el)}
+      stopAt(nx[at][1]);return}
     for(let q=k;q<at+n;q++){const el=nx[q][1];
-      /* the word held in red: said right now (it is this match's own word), or passed over by the reader going on */
-      if(el===LS.hold){LS.hold=null;if(q>=at)sFix(el)}
+      /* the word held in red, said right now (it is this match's own word) */
+      if(el===LS.hold){LS.hold=null;LS.hEl=null;LS.hRun=0;if(q>=at)sFix(el)}
       revealNext(nx[q][0]);if(memo.follow)LS.lit.push(el)}k=at+n;skipMarks()}
   if(st.length){LS.miss=0;return}
+  /* waiting on a red word: nothing else moves the place (no catching up further on), only reading well past it */
+  if(strict&&LS.hold){if(fin)holdPast(W,key);return}
   /* following along: the recogniser lost a stretch (or the reader skipped one) and the words heard lie further
      on than the usual look-ahead: find them on the page when two or more run on there, and carry on from them */
   if(memo.follow&&fin&&resync(W,key))return;
   /* following with the Quran recogniser: a real Quran word heard where the word due should be, unlike it, turns
-     that word red at once; the follow-along waits on it until it is said right (or the reader reads on) */
-  if(q&&memo.follow&&fin){const el=nx[0][1];
-    if(W.some(w=>slip(w,T[0])&&!fromRecent(w))){if(LS.hold!==el){sErr(el);LS.hold=el}LS.miss=0;return}
-    if(LS.hold===el)return}
+     that word red at once; the follow-along stops on it until it is said right */
+  if(strict&&fin){const el=nx[0][1];
+    const sl=W.filter(w=>slip(w,T[0])&&!fromRecent(w));if(sl.some(w=>w.length>=4)){stopAt(el);return}if(sl.length){sErr(el);return}}
   /* nothing in the final text of a phrase fits: flash the word due, and after two such phrases show it in red */
   if(!fin||W.every(w=>w.length<=2))return;
   const el=nx[0][1];el.classList.remove("miss");void el.offsetWidth;el.classList.add("miss");
@@ -5649,13 +5666,41 @@ function heardWords(words,fin,q){const key=q?mk:sk;
   if(memo.follow&&!W.some(w=>w.length>=3&&qLex().has(w)&&!recent().some(r=>near(w,r))))return;
   if(++LS.miss>=2&&(!memo.follow||q)){sErr(el);revealNext(nx[0][0]);LS.miss=0;skipMarks()}
 }
+/* A word said wrong while following: it turns red, and the place goes back two words before it (the ayah-end
+   markers are not counted), which go faint again to be read once more; the follow-along waits there until the red
+   word is said right. */
+function stopAt(el){sErr(el);LS.hold=el;LS.hEl=null;LS.hRun=0;LS.miss=0;
+  const L=[];for(const p of deckPages())pageWords(p).forEach((w,i)=>L.push([p,i,w]));
+  let j=L.findIndex(x=>x[2]===el);
+  if(j>=0){for(let c=0;j>0&&c<2;){j--;if(!isMk(L[j][2]))c++}
+    const [tp,ti]=L[j];let after=false;
+    for(const p of deckPages()){if(p===tp){memo.rev.set(p,Math.min(memo.rev.get(p)||0,ti));after=true}else if(after)memo.rev.set(p,0)}
+    const back=new Set(L.slice(j).map(x=>x[2]));LS.lit=LS.lit.filter(w=>!back.has(w))}
+  paintMemo();rasterDirtyLazy();
+  /* the recogniser keeps what it heard (so a reader who reads on is still heard as reading on); it is told the words
+     due from the new place, and the words read again there are new to it */
+  if(LS.nat)nat("Speech","bias",{words:biasWords(),next:nextWords()}).catch(()=>{})}
+/* waiting on a red word, the reader reads on without going back to it: once six words or more in a row are read
+   past it (over one phrase or several), the follow-along goes on from there; the word stays red to revise */
+const HOLD_ON=6;
+function holdPast(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textContent)),hI=nx.findIndex(x=>x[1]===LS.hold);if(hI<0)return;
+  /* each word heard is looked for a word or three on from the last one found past the red word (the recogniser
+     loses a word here and there, and hears a phrase in pieces; a longer word is looked for up to six on); a short
+     scrap counts only when it is exactly the word */
+  let pos=LS.hEl?nx.findIndex(x=>x[1]===LS.hEl):-1;if(pos<hI)pos=hI;
+  for(const w of W){const far=w.length>=4?6:3;for(let p=pos+1;p<=pos+far&&p<T.length;p++)if(w===T[p]||(w.length>=3&&near(w,T[p]))){pos=p;LS.hRun=(LS.hRun||0)+1;break}}
+  if(pos>hI)LS.hEl=nx[pos][1];
+  if((LS.hRun||0)<HOLD_ON)return;
+  const end=pos+1;LS.hold=null;LS.hEl=null;LS.hRun=0;
+  for(let q=0;q<end;q++){revealNext(nx[q][0]);LS.lit.push(nx[q][1])}skipMarks();LS.miss=0}
 const heard=word=>heardWords([word],true);
 /* every word of the Quran in bare letters (built once, on first use): a recogniser's garbled word is seldom one */
 let QLX=null;function qLex(){if(!QLX){QLX=new Set();for(let i=1;i<=NA;i++)toks(i).forEach(w=>QLX.add(mk(w[0])))}return QLX}
 /* a heard word that is a slip of the reader, not of the recogniser: a real word of the Quran, unlike the one due */
 /* the last words read, in bare letters: what the reader says again while going back */
 const recent=()=>shownBefore(30).map(w=>mk(w.textContent));
-const slip=(w,t)=>w.length>=3&&!near(w,t)&&ck(w)!==ck(t)&&qLex().has(w);
+/* (not the word due cut short or run on: the recogniser gives out a word now and then before its end, كفر for كفروا) */
+const slip=(w,t)=>w.length>=3&&!near(w,t)&&ck(w)!==ck(t)&&!t.startsWith(w)&&!w.startsWith(t)&&qLex().has(w);
 /* a word heard as another real word of the Quran, close to the one due: a slip, unless one is the other cut short
    (the recogniser drops a word's tail now and then) */
 /* the same word in another spelling: the mushaf leaves out many long alifs (تبرك) that the recogniser may write (تبارك) */
@@ -5693,7 +5738,7 @@ natOn("Speech","heard",d=>{if(!LS.on||!d||!d.text)return;
     if(memo.follow&&ws.length){if(d.final)LS.hw=(LS.hw||[]).concat(ws.slice(LS.done)).slice(-4);LS.hp=d.final?"":ws[ws.length-1];$("mSub").textContent=micMsg()}
     if(d.final){
       /* the word lit from the partial came out as another word of the Quran in the end: it was a slip after all */
-      if(LS.done&&LS.pl&&memo.follow&&ws[0]&&wrongWord(mk(ws[0]),LS.pl.t))sErr(LS.pl.el);LS.pl=null;
+      if(LS.done&&LS.pl&&memo.follow&&ws[0]&&wrongWord(mk(ws[0]),LS.pl.t)&&LS.pl.el.isConnected)stopAt(LS.pl.el);LS.pl=null;
       if(ws.length>LS.done)heardWords(ws.slice(LS.done),true,true);LS.done=0}
     else{const nx=hiddenNext(1)[0],w=mk(ws[ws.length-1]||""),t=nx?mk(nx[1].textContent):"";
       /* the word being said lights at once when it is the word due: exactly, or a long word a letter or two off
@@ -5762,6 +5807,8 @@ function micStart(){LS.lit=[];LS.ph.clear();LS.hw=[];LS.hp="";
   $("mMic").classList.add("on");$("mMic").setAttribute("aria-pressed","true");$("mSub").textContent=micMsg();
 }
 const micMsg=()=>{const eng=LS.q?"محرّك القرآن":LS.dev?"Google على الجهاز":LS.nat?"Google":"",hw=memo.follow&&LS.hw?LS.hw.concat(LS.hp?[LS.hp]:[]).slice(-4):[];
+  /* stopped on a red word: what to do, first */
+  if(memo.follow&&LS.hold)return "أعد الكلمة الحمراء صح"+(hw.length?" · سمعت: "+hw.slice(-2).join(" "):"");
   if(hw.length)return (eng?eng+" · ":"")+"سمعت: "+hw.join(" ");
   return (memo.follow?"أتابعك… اقرأ والكلمات تتلوّن":"أسمعك… اقرأ من حفظك")+(eng?" · "+eng:"")};
 $("mMic").onclick=()=>{LS.on?micStop():micStart()};
