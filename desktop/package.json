@@ -2,15 +2,19 @@
   "name": "anora-desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "أنورا · ANORA — The Holy Quran Experience, for Windows",
+  "description": "أنورا · ANORA — The Holy Quran Experience, for Windows and Linux",
   "license": "GPL-3.0-or-later",
-  "author": "ANORA",
+  "author": {
+    "name": "ANORA",
+    "email": "anora@users.noreply.github.com"
+  },
   "homepage": "https://github.com/hero5000h-creator/-ANORA-",
   "main": "main.js",
   "scripts": {
     "www": "python3 ../tools/build.py && node copy-www.js",
     "start": "npm run www && electron .",
-    "dist": "npm run www && electron-builder --win --publish never"
+    "dist": "npm run www && electron-builder --win --publish never",
+    "dist:linux": "npm run www && electron-builder --linux --publish never"
   },
   "devDependencies": {
     "electron": "45.1.0",
@@ -20,19 +24,47 @@
     "appId": "app.anora.quran",
     "productName": "ANORA",
     "copyright": "ANORA · GPL-3.0-or-later",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "package.json", "www/**/*"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "build/icon.png",
+      "www/**/*"
+    ],
     "extraFiles": [
-      { "from": "../LICENSE", "to": "LICENSE.txt" },
-      { "from": "../NOTICE.md", "to": "NOTICE.md" },
-      { "from": "../licenses", "to": "licenses" }
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../NOTICE.md",
+        "to": "NOTICE.md"
+      },
+      {
+        "from": "../licenses",
+        "to": "licenses"
+      }
     ],
     "compression": "normal",
     "win": {
       "icon": "build/icon.ico",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -48,6 +80,66 @@
     },
     "portable": {
       "artifactName": "anora-windows-portable.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "executableName": "anora",
+      "category": "Education",
+      "synopsis": "The Holy Quran Experience",
+      "description": "أنورا · القرآن الكريم • التلاوة • التفسير",
+      "maintainer": "ANORA",
+      "vendor": "ANORA",
+      "desktop": {
+        "entry": {
+          "Name": "ANORA",
+          "Name[ar]": "أنورا",
+          "GenericName": "Quran",
+          "GenericName[ar]": "القرآن الكريم",
+          "Comment": "The Holy Quran Experience",
+          "Comment[ar]": "القرآن الكريم • التلاوة • التفسير",
+          "Keywords": "Quran;Mushaf;Islam;قرآن;مصحف;"
+        }
+      },
+      "target": [
+        {
+          "target": "rpm",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "syncDesktopName": true
+    },
+    "rpm": {
+      "artifactName": "anora-linux.x86_64.${ext}",
+      "packageName": "anora",
+      "depends": [
+        "gtk3",
+        "nss",
+        "libnotify",
+        "xdg-utils",
+        "at-spi2-core",
+        "libXtst",
+        "libuuid",
+        "alsa-lib"
+      ],
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none"
+      ]
+    },
+    "appImage": {
+      "artifactName": "anora-linux.x86_64.${ext}"
     }
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hero5000h-creator/-ANORA-.git"
+  },
+  "desktopName": "anora.desktop"
 }

@@ -1,4 +1,4 @@
-/* أنورا · ANORA for Windows.
+/* أنورا · ANORA for Windows and Linux (Fedora rpm, AppImage).
    The same web app as the Android build (../src/app.html, built into www/ by tools/build.py) runs in an Electron
    window. The few phone-only native pieces it calls through Capacitor have a desktop stand-in here:
      - Filesystem + FileTransfer: surah downloads for listening offline, kept in the user's AppData folder;
@@ -11,7 +11,8 @@ const path=require("path"),fs=require("fs"),fsp=require("fs/promises"),{Readable
 
 const APP_ID="app.anora.quran";
 const WWW=path.join(__dirname,"www");
-const ICON=path.join(__dirname,"build","icon.ico");
+/* Windows takes the .ico; Linux (Fedora, AppImage) takes a 512 px png */
+const ICON=path.join(__dirname,"build",process.platform==="win32"?"icon.ico":"icon.png");
 app.setAppUserModelId(APP_ID);
 /* one window only: a second launch brings the first one forward */
 if(!app.requestSingleInstanceLock()){app.quit();return}

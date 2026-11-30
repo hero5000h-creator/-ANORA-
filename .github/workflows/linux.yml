@@ -1,0 +1,84 @@
+name: Linux
+
+# Builds the Linux version (desktop/, Electron) from the same web app as the APK and the Windows exe:
+#   anora-linux.x86_64.rpm       for Fedora (45 and later): sudo dnf install ./anora-linux.x86_64.rpm
+#   anora-linux.x86_64.AppImage  runs on any distribution without installing: chmod +x, then open it
+# A second job installs the rpm on a clean Fedora 45 to prove its dependencies resolve there.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/linux.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: rpm packaging tools
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - name: Build the web app (with the Quran text lock check)
+        run: python tools/build.py
+      - name: Install Electron and the packager
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: Build the Fedora rpm and the AppImage
+        working-directory: desktop
+        run: |
+          node copy-www.js
+          npx electron-builder --linux --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anora-linux
+          path: |
+            desktop/dist/anora-linux.x86_64.rpm
+            desktop/dist/anora-linux.x86_64.AppImage
+
+  fedora:
+    needs: build
+    runs-on: ubuntu-latest
+    container: fedora:45
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: anora-linux
+      - name: Install the rpm on Fedora 45 and start the app once
+        run: |
+          dnf -y install ./anora-linux.x86_64.rpm xorg-x11-server-Xvfb
+          rpm -qi anora
+          test -x /opt/ANORA/anora
+          test -f /usr/share/applications/anora.desktop && cat /usr/share/applications/anora.desktop
+          # opens with no screen of its own: should still be running after 15 s
+          Xvfb :99 & export DISPLAY=:99; sleep 2
+          /opt/ANORA/anora --no-sandbox > run.log 2>&1 & P=$!
+          sleep 15; kill -0 $P && echo "ANORA is running on Fedora 45" || { cat run.log; exit 1; }
+          kill $P || true
+
+  publish:
+    needs: [build, fedora]
+    # main, and pull requests from this repository that change the desktop app, refresh the public test download
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: anora-linux
+      - name: Publish to the test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "أنورا - نسخة تجريبية" --notes "نسخة تجريبية تتحدث مع كل تعديل."
+          gh release upload test anora-linux.x86_64.rpm anora-linux.x86_64.AppImage --clobber
