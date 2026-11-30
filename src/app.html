@@ -838,6 +838,13 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #app.memo.follow #book .lb [data-a].hid.nx *{color:var(--ink)}
 :root:is([data-paper="night"],[data-paper="black"]) #app.memo.follow{--flp:color-mix(in srgb,#5b8cff 30%,transparent)}
 #app.follow #memo .mb.step:not(#mReset),#app.follow #memo .rate{display:none}
+#memo .mb.fo{display:none}#app.follow #memo #mHide,#app.follow.flhide #memo #mPeek{display:inline-flex;align-items:center}
+#mHide[aria-pressed="true"]{background:var(--orn);color:var(--bar)}
+/* hide the words to come (follow-along from memory): only the pill shows where you are; a peek shows the word due for a moment */
+#app.memo.follow.flhide #book .lb [data-a].hid,#app.memo.follow.flhide #book .lb [data-a].hid *,#app.memo.follow.flhide #book .lb [data-a].hid.nx,#app.memo.follow.flhide #book .lb [data-a].hid.nx *{color:transparent}
+#app.follow.flhide #rcTx .w.hid{color:transparent}
+#app.memo.follow.flhide #book .lb [data-a].hid.pk,#app.memo.follow.flhide #book .lb [data-a].hid.pk *{color:var(--tj-md);transition:color .2s}
+#app.follow.flhide #rcTx .w.hid.pk{color:var(--tj-md)}
 /* follow-along in large text: the pages in view flow as one large text; the word due rides in a soft glass lens that
    glides from word to word, recited words take the reading colour, words to come wait faint, and the text rolls up
    so the reading line stays a little above the middle. Pinch out on the page to come in, pinch in to go back. */
@@ -896,6 +903,11 @@ html.lite #rcTx .w.nx{transform:none}
 .due.late{color:var(--gold)}
 
 /* khatma planner card (top of the index) and today's wird in the footer */
+.kh-mean{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center}.kh-mean small{flex-basis:100%;padding-inline-start:24px;font-size:11.5px;color:var(--muted)}
+.kh-stop{margin-top:2px}
+.kh-rem{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.kh-rem .kh-row{font-size:13px;font-weight:600}
+.kh-rt{display:flex;align-items:center;gap:10px}.kh-rt .tg::before{content:none}.kh-rt input{direction:ltr;min-width:96px}.kh-rt input{font:inherit;font-size:13px;background:var(--sel);color:var(--ink);border:0;border-radius:8px;padding:4px 6px}
+.kh-wd{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.kh-wd .chip{min-width:34px;justify-content:center}.kh-wd .chip:disabled{opacity:.45}
 #recent{margin:0 0 10px;padding:0 16px}
 #recent h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
 .rcl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -1558,6 +1570,11 @@ html[data-paper="sky"] .spl svg{color:var(--gold);filter:drop-shadow(0 0 14px rg
 .jp{height:32px;border-radius:7px;border:1px solid var(--line);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted);transition:transform .16s var(--ease)}
 .jp.rd{color:var(--bar-ink)}
 .jp.mz{box-shadow:inset 0 0 0 2px var(--gold)}
+:root{--st1:#d9772b;--st2:#c9a227;--st3:#3f9a5b}
+.jp.mz.st1,.k.st1{box-shadow:inset 0 0 0 2px var(--st1)}.jp.mz.st2,.k.st2{box-shadow:inset 0 0 0 2px var(--st2)}.jp.mz.st3,.k.st3{box-shadow:inset 0 0 0 2px var(--st3)}
+.jdh.stk{margin-top:-4px;justify-content:flex-end}
+.row .star.st{position:relative}.row .star.st::after{content:"";position:absolute;bottom:2px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--muted);opacity:.5}
+.row .star.st1::after{background:var(--st1);opacity:1}.row .star.st2::after{background:var(--st2);opacity:1}.row .star.st3::after{background:var(--st3);opacity:1}
 .jp.cur{border-color:var(--orn);color:var(--orn);font-weight:700}
 .jp:active{transform:scale(.92)}
 .jmap.re .jc{animation:none}
@@ -2482,6 +2499,8 @@ html.lite .wbw.on q{text-shadow:none}
       <button class="mb step" id="mAll">أظهر الكل</button>
       <button class="ib" id="mBig" aria-pressed="false" title="خط كبير" aria-label="خط كبير"><svg viewBox="0 0 24 24"><path d="M4 4h5M4 4v5M20 4h-5M20 4v5M4 20h5M4 20v-5M20 20h-5M20 20v-5"/><path d="M9.5 15.5l2.5-7 2.5 7M10.4 13h3.2"/></svg></button>
       <button class="mb step" id="mReset" aria-label="أخفِ الصفحة من جديد">أخفِ</button>
+      <button class="mb fo" id="mHide" aria-pressed="false" title="أخفِ الكلمات القادمة كلياً لتسمّع من حفظك">إخفاء</button>
+      <button class="mb fo" id="mPeek" title="اكشف الكلمة التالية لحظة، وتنحسب خطأ">لمحة</button>
       <span class="rate"><button class="mb" id="mAgain">راجعها غداً</button><button class="mb solid" id="mGood">أتقنتها</button></span>
     </div>
     <div id="player" hidden>
@@ -5607,6 +5626,18 @@ function rcSet(on,how){on=!!on;if(on===RC.on)return;const el=$("rcBig"),bw=$("bo
   Bg.animate([{opacity:getComputedStyle(Bg).opacity},{opacity:0}],{duration:dur*.8,easing:"ease-in",fill:"forwards"});
   bw.animate([{transform:pageTo(r0,r1,f),opacity:0},{opacity:.9,offset:.55},{transform:getComputedStyle(bw).transform,opacity:1}],{duration:dur,easing:ease})}
 $("mBig").onclick=()=>{const on=!RC.on;store.set("mushaf.rcBig",on?"1":"0");rcSet(on,"zoom")};
+/* «إخفاء»: in follow-along the words to come are hidden, not faint, so the page tests what you hold by heart.
+   «لمحة» shows the word due for two seconds and counts it as a mistake (kept in the mistake history, page back tomorrow) */
+const flHideOn=()=>store.get("mushaf.flHide")==="1";
+function flHidePaint(){const on=flHideOn();$("app").classList.toggle("flhide",on);$("mHide").setAttribute("aria-pressed",String(on))}
+flHidePaint();
+$("mHide").onclick=()=>{store.set("mushaf.flHide",flHideOn()?"0":"1");flHidePaint();rasterDirtyLazy();toast(flHideOn()?"الكلمات القادمة مخفية، و«لمحة» تكشف الكلمة وتنحسب خطأ":"الكلمات القادمة باهتة")};
+function peekDue(){const w=deckPages().map(p=>cache.has(p)&&pageWords(p)[memo.rev.get(p)||0]).find(Boolean);if(!w){toast("ما بقت كلمة مخفية بالصفحة");return null}
+  errLogAdd(w);paintMemo();
+  const twins=[w,...RC.pairs.filter(x=>x[0]===w).map(x=>x[1])];twins.forEach(x=>x.classList.add("pk"));
+  clearTimeout(peekDue.t);peekDue.t=setTimeout(()=>twins.forEach(x=>x.classList.remove("pk")),2000);
+  toast("انحسبت خطأ، وراح ترجعلك الصفحة باجر");return w}
+$("mPeek").onclick=peekDue;
 {const sc=$("rcSc"),In=$("rcIn");let P=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
   sc.addEventListener("click",e=>{const m=e.target.closest&&e.target.closest("#rcTx .w");if(!m)return;const pr=RC.pairs.find(x=>x[1]===m);if(pr){followFromW(pr[0]);RC.uy=0}});
   sc.addEventListener("touchstart",e=>{RC.uy=performance.now();if(e.touches.length!==2)return;const t=e.touches,ib=In.getBoundingClientRect();
@@ -5901,6 +5932,11 @@ let errAC=null;function errCue(){if(!errBuzz())return;try{navigator.vibrate&&nav
    the words marked to revise (memoErr: shaded in review), its page comes back for review tomorrow, and a word said
    wrong again and again is shaded stronger (s2: twice, s3: three times or more) */
 const errLog=()=>{try{return JSON.parse(store.get("mushaf.errLog")||"{}")}catch(e){return {}}};
+/* how strong each memorised page is: 3 strong, 2 fair, 1 weak, 0 not reviewed yet. From its review step, an overdue
+   review, and the words that turned red on it while following in the last month */
+const STR_N=["لم تُراجع","ضعيفة","متوسطة","قوية"];
+function pStrMap(){const db=memo.db(),t=today(),E={};Object.values(errLog()).forEach(r=>{if(r&&r.a&&t-(r.d||0)<=30){const p=pOf(r.a);E[p]=(E[p]||0)+(r.n||1)}});
+  const m={};for(const k in db){const r=db[k];let v=!r.n?0:r.lv>=4?3:r.lv>=2?2:1;if(v&&r.due<t)v=Math.max(1,v-1);if(E[k]>=3)v=Math.min(v,1);else if(E[k])v=Math.min(v,2);m[k]=v}return m}
 function errLogAdd(w){const k=mKey(w),L=errLog(),r=L[k]||{n:0,a:+w.dataset.a};r.n++;r.d=today();r.t=w.textContent;L[k]=r;
   const ks=Object.keys(L);if(ks.length>800)ks.sort((x,y)=>L[x].d-L[y].d).slice(0,ks.length-800).forEach(x=>delete L[x]);store.set("mushaf.errLog",JSON.stringify(L));
   const E=mErrs();E.add(k);store.set("mushaf.memoErr",JSON.stringify([...E]));
@@ -5988,14 +6024,19 @@ $("mGood").onclick=()=>rate(true);$("mAgain").onclick=()=>rate(false);
    remaining days instead of piling up. Reading counts when pages are reached in order. */
 /* a khatma read back only when its numbers are whole: a damaged entry used to send the page to NaN */
 const kh={get(){const k=jget("mushaf.khatma",null);return k&&[k.start,k.days,k.prog].every(Number.isFinite)&&k.days>0?k:null},save(k){store.set("mushaf.khatma",k?JSON.stringify(k):"")}};
-let khDays=30,khHere=false,khSure=false,khOpen=false;
+let khDays=30,khHere=false,khSure=false,khOpen=false,khMean=store.get("mushaf.khMean")!=="0";
 const plural=(n,one,few,many)=>n===1?one:n===2?(one==="يوم"?"يومان":one+"ان"):n>=3&&n<=10?few:many;
 function khToday(k){
   const t=today();
   if(!k.mark||k.mark.d!==t)k.mark={d:t,at:k.prog};          // where today began
   const end=k.start+k.days-1,daysLeft=Math.max(1,end-t+1),left=NP-k.mark.at;
-  const quota=Math.max(1,Math.ceil(left/daysLeft));
-  return {t,daysLeft,quota,done:Math.min(quota,k.prog-k.mark.at),from:k.mark.at+1,to:Math.min(NP,k.mark.at+quota),over:t>end,day:Math.min(k.days,t-k.start+1)};
+  let quota=Math.max(1,Math.ceil(left/daysLeft)),stop=0;
+  /* «على المعنى»: the wird ends where a quarter of a hizb begins (the page it begins on), the nearest one to the
+     even share, so a day's reading closes on a complete passage instead of the middle of a story */
+  if(k.mean&&k.mark.at+quota<NP){const want=k.mark.at+quota;let best=0,bd=1e9;
+    for(const id of QTR){const pg=pOf(id);if(pg<=k.mark.at)continue;const dd=Math.abs(pg-want);if(dd<bd){bd=dd;best=id}if(pg>want+quota)break}
+    if(best){quota=Math.max(1,pOf(best)-k.mark.at);stop=best}}
+  return {t,daysLeft,quota,stop,done:Math.min(quota,k.prog-k.mark.at),from:k.mark.at+1,to:Math.min(NP,k.mark.at+quota),over:t>end,day:Math.min(k.days,t-k.start+1)};
 }
 function khTrack(){
   const k=kh.get(),w=$("wird");if(!k){w.hidden=true;return}
@@ -6009,6 +6050,25 @@ function khTrack(){
   if(indexOpen)khCard();
 }
 let khMode=store.get("mushaf.khmode")||"me";
+/* the wird reminder: on the days of the week the reader picks (some read only on workdays, some only at the weekend),
+   at one time. Capacitor's weekday: 1 Sunday … 7 Saturday. Ids 7201-7207. */
+const KWD=[[7,"س"],[1,"ح"],[2,"ن"],[3,"ث"],[4,"ر"],[5,"خ"],[6,"ج"]],WDN={1:"الأحد",2:"الاثنين",3:"الثلاثاء",4:"الأربعاء",5:"الخميس",6:"الجمعة",7:"السبت"};
+function khRemGet(){const r=jget("mushaf.khRem",{});const d=Array.isArray(r.d)?r.d.filter(x=>x>=1&&x<=7):[];return {on:!!r.on,t:/^\d\d:\d\d$/.test(r.t)?r.t:"20:00",d:d.length?d:[1,2,3,4,5,6,7]}}
+function khRemHTML(){if(!NATIVE)return "";const r=khRemGet();
+  return `<div class="kh-rem"><div class="kh-row" style="justify-content:space-between"><span>تذكير الورد</span><span class="kh-rt"><input type="time" dir="ltr" id="khRemT" value="${r.t}" aria-label="وقت تذكير الورد"${r.on?"":" disabled"}><button class="tg" id="khRemS" role="switch" aria-checked="${r.on}" aria-label="تذكير الورد"></button></span></div>
+    <div class="kh-wd" role="group" aria-label="أيام التذكير">${KWD.map(([d,l])=>`<button class="chip" data-wd="${d}" aria-pressed="${r.d.includes(d)}" aria-label="${WDN[d]}"${r.on?"":" disabled"}>${l}</button>`).join("")}</div></div>`}
+let khChan=false;
+async function khRemApply(){if(!NATIVE)return;try{await nat("LocalNotifications","cancel",{notifications:[1,2,3,4,5,6,7].map(d=>({id:7200+d}))})}catch(e){}
+  const r=khRemGet();if(!r.on||!kh.get()||kh.get().prog>=NP)return;const [h,m]=r.t.split(":").map(Number);
+  if(!khChan&&PLAT==="android"){try{await nat("LocalNotifications","createChannel",{id:"wird",name:"تذكير الورد",description:"تذكير بورد الختمة في الأيام التي تختارها",importance:3,visibility:1});khChan=true}catch(e){}}
+  const list=r.d.map(d=>({id:7200+d,title:"ورد اليوم",body:"حان وقت وردك من الختمة",channelId:"wird",smallIcon:"ic_stat_anora",iconColor:"#D9B46C",extra:{wird:1},schedule:{on:{weekday:d,hour:h,minute:m},allowWhileIdle:true}}));
+  try{await nat("LocalNotifications","schedule",{notifications:list})}catch(e){toast("تعذّر ضبط التذكير")}}
+async function khRemToggle(){const r=khRemGet();r.on=!r.on;
+  if(r.on){let ok=false;try{let p=await nat("LocalNotifications","checkPermissions");if(p.display!=="granted")p=await nat("LocalNotifications","requestPermissions");ok=p.display==="granted"}catch(e){}
+    if(!ok){toast((PLAT==="electron"?"اسمح لأنورا بالإشعارات من إعدادات "+DESK:"اسمح لأنورا بالإشعارات من إعدادات الهاتف")+" حتى يصلك التذكير");r.on=false}}
+  store.set("mushaf.khRem",JSON.stringify(r));khCard();await khRemApply();
+  if(r.on)toast(`سيصلك تذكير الورد ${r.d.length===7?"كل يوم":"أيام "+r.d.map(d=>WDN[d]).join("، ")} الساعة ${ar(r.t)}`)}
+if(NATIVE)setTimeout(()=>{if(khRemGet().on)khRemApply()},4000);
 function khCard(){
   const c=$("kh"),sw=`<div class="kh-sw" role="tablist"><button data-km="me" aria-pressed="${khMode==="me"}">ختمتي</button><button data-km="g" aria-pressed="${khMode==="g"}">ختمة جماعية</button></div>`;
   if(khMode==="g"){c.innerHTML=sw+gkHTML();gkNames();return}
@@ -6022,6 +6082,7 @@ function khCard0(){
   if(!k){
     c.innerHTML=`<div class="kh-t"><b>ختمة جديدة</b><small>نقسّم لك الورد على الأيام</small></div>
       <div class="kh-row">${[7,15,30,60].map(n=>`<button class="chip" data-days="${n}" aria-pressed="${n===khDays}">${ar(n)} ${n<=10?"أيام":"يوماً"}</button>`).join("")}</div>
+      <label class="kh-c kh-mean"><input type="checkbox" id="khMean"${khMean?" checked":""}>الورد ينتهي عند تمام المعنى<small>عند أقرب ربع حزب، فيختلف عدد الصفحات قليلاً من يوم ليوم</small></label>
       <div class="kh-row" style="justify-content:space-between"><label class="kh-c"><input type="checkbox" id="khHere"${khHere?" checked":""}>ابدأ من الصفحة ${ar(cur)}</label>
       <button class="kh-go" id="khStart">ابدأ · ${ar(Math.ceil((NP-(khHere?cur-1:0))/khDays))} صفحة يومياً</button></div>`;
     return;
@@ -6030,25 +6091,28 @@ function khCard0(){
   if(k.prog>=NP){c.innerHTML=`<div class="kh-t"><b>أتممت الختمة</b><small>في ${ar(Math.min(d.day,k.days))} ${plural(d.day,"يوم","أيام","يوماً")}</small></div><div class="kh-p">بارك الله لك فيما قرأت.</div><div class="kh-row"><button class="kh-go" id="khNew">ختمة جديدة</button></div>`;return}
   const pct=Math.round(100*d.done/d.quota),all=Math.round(100*k.prog/NP);
   c.innerHTML=`<div class="kh-t"><b>${d.done>=d.quota?"أتممت ورد اليوم":"ورد اليوم"}</b><small>${d.over?"انتهت المدة · نكمل بهدوء":`اليوم ${ar(d.day)} من ${ar(k.days)}`}</small></div>
-    <div class="kh-w">${d.done>=d.quota?`غداً من صفحة ${ar(Math.min(NP,k.prog+1))}`:`من صفحة ${ar(Math.max(d.from,k.prog+1))} إلى ${ar(d.to)}`}</div>
+    <div class="kh-w">${d.done>=d.quota?`غداً من صفحة ${ar(Math.min(NP,k.prog+1))}`:`من صفحة ${ar(Math.max(d.from,k.prog+1))} إلى ${ar(d.to)}`}</div>${d.stop&&d.done<d.quota?`<div class="kh-p kh-stop">تقف عند ${QLAB[qOf(d.stop)%4]||"الحزب "+ar((qOf(d.stop)>>2)+1)}: «${escH(words(d.stop,4))}»</div>`:""}
     <div class="kh-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="تقدم ورد اليوم"><i style="transform:scaleX(${pct/100})"></i></div>
     <div class="kh-p">قرأت ${ar(k.prog)} من ${ar(NP)} صفحة (${ar(all)}٪) · باقي ${ar(d.daysLeft)} ${plural(d.daysLeft,"يوم","أيام","يوماً")}</div>
-    <div class="kh-row"><button class="kh-go" id="khGo">${d.done>=d.quota?"أكمل القراءة":"اقرأ الورد"}</button><button class="kh-x${khSure?" sure":""}" id="khStop">${khSure?"اضغط مرة أخرى لإلغاء الختمة":"إلغاء الختمة"}</button></div>`;
+    <div class="kh-row"><button class="kh-go" id="khGo">${d.done>=d.quota?"أكمل القراءة":"اقرأ الورد"}</button><button class="kh-x${khSure?" sure":""}" id="khStop">${khSure?"اضغط مرة أخرى لإلغاء الختمة":"إلغاء الختمة"}</button></div>${khRemHTML()}`;
 }
 $("kh").addEventListener("click",e=>{
   const b=e.target.closest("button,input");if(!b)return;
   if(b.id==="khOpen"){khOpen=true;khCard();return}
   if(b.dataset.days){khDays=+b.dataset.days;khCard();return}
   if(b.id==="khHere"){khHere=b.checked;khCard();return}
-  if(b.id==="khStart"){const t=today(),st=khHere?cur-1:0;kh.save({start:t,days:khDays,prog:st,from:st,mark:{d:t,at:st}});khSure=false;khCard();khTrack();toast(`بدأت ختمتك · ${ar(Math.ceil((NP-st)/khDays))} صفحة يومياً`);return}
+  if(b.id==="khMean"){khMean=b.checked;store.set("mushaf.khMean",khMean?"1":"0");return}
+  if(b.id==="khRemS"){khRemToggle();return}
+  if(b.dataset.wd){const r=khRemGet(),d=+b.dataset.wd,i=r.d.indexOf(d);if(i>=0){if(r.d.length>1)r.d.splice(i,1);else{toast("اختر يوماً واحداً على الأقل");return}}else r.d.push(d);r.d.sort();store.set("mushaf.khRem",JSON.stringify(r));khCard();khRemApply();return}
+  if(b.id==="khStart"){const t=today(),st=khHere?cur-1:0;kh.save({start:t,days:khDays,prog:st,from:st,mark:{d:t,at:st},mean:khMean});khSure=false;khCard();khTrack();toast(`بدأت ختمتك · ${ar(Math.ceil((NP-st)/khDays))} صفحة يومياً`);return}
   if(b.id==="khGo"){const k=kh.get();closeIndex();setTimeout(()=>goTo(Math.min(NP,k.prog+1)),reduce?0:260);return}
-  if(b.id==="khStop"){if(!khSure){khSure=true;khCard();setTimeout(()=>{if(khSure){khSure=false;indexOpen&&khCard()}},4000);return}khSure=false;kh.save(null);khTrack();khCard();toast("أُلغيت الختمة");return}
+  if(b.id==="khStop"){if(!khSure){khSure=true;khCard();setTimeout(()=>{if(khSure){khSure=false;indexOpen&&khCard()}},4000);return}khSure=false;kh.save(null);khTrack();khCard();khRemApply();toast("أُلغيت الختمة");return}
   if(b.id==="khNew"){kh.save(null);khTrack();khCard()}
   if(b.dataset.km){khMode=b.dataset.km;store.set("mushaf.khmode",khMode);khCard();if(khMode==="g")gkStart();return}
   gkClick(b);
 });
 $("kh").addEventListener("click",()=>requestAnimationFrame(()=>bump($("kh"))));
-$("kh").addEventListener("change",e=>{if(e.target.id==="gkPick"){GK.gid=e.target.value;store.set("mushaf.gk",GK.gid);GK.open=0;gkWatch();khCard()}});
+$("kh").addEventListener("change",e=>{if(e.target.id==="khRemT"){if(!/^\d\d:\d\d$/.test(e.target.value))return;const r=khRemGet();r.t=e.target.value;store.set("mushaf.khRem",JSON.stringify(r));khRemApply();return}if(e.target.id==="gkPick"){GK.gid=e.target.value;store.set("mushaf.gk",GK.gid);GK.open=0;gkWatch();khCard()}});
 
 /* ---------- group khatma ----------
    Shared with everyone the mushaf is shared with: a group's thirty juz are taken one by one, each person
@@ -6254,8 +6318,8 @@ function renderList(anim){
     });
   }else if(tab==="r"){
     const db=memo.db(),t=today(),ps=Object.keys(db).map(Number).filter(p=>!q||strip(SUR[sOf(pStart(p))][0]).includes(q)).sort((a,b)=>db[a].due-db[b].due||a-b);
-    const row=p=>{const r=db[p],d=r.due-t,id=pStart(p);
-      return `<button class="row" data-p="${p}" data-memo="1"><span class="star">${ar(p)}</span><span class="rn"><b>صفحة ${ar(p)}</b><small>${SUR[sOf(id)][0]} · روجعت ${ar(r.n)} ${r.n>2&&r.n<11?"مرات":"مرة"}</small></span><span class="due${d<0?" late":""}">${d<0?`متأخرة ${ar(-d)} ${-d===1?"يوم":"أيام"}`:d===0?"اليوم":d===1?"غداً":`بعد ${ar(d)} ${d<=10?"أيام":"يوماً"}`}</span></button>`};
+    const SM=pStrMap(),row=p=>{const r=db[p],d=r.due-t,id=pStart(p),v=SM[p]||0;
+      return `<button class="row" data-p="${p}" data-memo="1"><span class="star st st${v}">${ar(p)}</span><span class="rn"><b>صفحة ${ar(p)}</b><small>${SUR[sOf(id)][0]} · ${STR_N[v]} · روجعت ${ar(r.n)} ${r.n>2&&r.n<11?"مرات":"مرة"}</small></span><span class="due${d<0?" late":""}">${d<0?`متأخرة ${ar(-d)} ${-d===1?"يوم":"أيام"}`:d===0?"اليوم":d===1?"غداً":`بعد ${ar(d)} ${d<=10?"أيام":"يوماً"}`}</span></button>`};
     const due=ps.filter(p=>db[p].due<=t),later=ps.filter(p=>db[p].due>t);
     if(!q)h+=`<button class="row" id="qzOpen"><span class="star" style="color:var(--orn)">؟</span><span class="rn"><b>اختبرني</b><small>عشرة أسئلة سريعة: الآية التالية، أكمل الآية، في أي سورة</small></span><span class="pg-n"></span></button>`;
     if(!q&&PLAT!=="electron")h+=`<button class="row" id="spOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.8 10.8a6.2 6.2 0 0 0 12.4 0M12 17v3"/></svg></span><span class="rn"><b>اختبرني بصوتي</b><small>موضع عشوائي من محفوظك، كمّل منه بصوتك وخذ درجة</small></span><span class="pg-n"></span></button>`;
@@ -6314,8 +6378,8 @@ function jmapHTML(){
   for(let j=1;j<=30;j++){const a=pOf(JUZ[j-1]),b=j<30?pOf(JUZ[j])-1:NP;let rd=0,mz=0;for(let p=a;p<=b;p++){if(seenS[p-1]==="1")rd++;if(md[p]&&md[p].lv>=1)mz++}tot+=rd;
     const pc=rd/(b-a+1),here=jOf(pStart(cur))===j;
     cells+=`<button class="jc${here?" here":""}${jmOpen===j?" open":""}${pc>=1?" full":""}" data-jm="${j}" style="--pc:${(pc*100).toFixed(0)}%" aria-label="الجزء ${JNAMES[j-1]}: قرأت ${ar(rd)} من ${ar(b-a+1)} صفحة${mz?`، حفظت ${ar(mz)}`:""}"><b>${ar(j)}</b>${mz?`<i style="--mz:${(mz/(b-a+1)*100).toFixed(0)}%"></i>`:""}</button>`}
-  let det="";if(jmOpen){const j=jmOpen,a=pOf(JUZ[j-1]),b=j<30?pOf(JUZ[j])-1:NP;let ps="";for(let p=a;p<=b;p++){const m=md[p]&&md[p].lv>=1;ps+=`<button class="jp${seenS[p-1]==="1"?" rd":""}${m?" mz":""}${p===cur||(mode==="spread"&&p===cur+1)?" cur":""}" data-p="${p}" aria-label="صفحة ${ar(p)}">${ar(p)}</button>`}
-    det=`<div class="jdet"><div class="jdh"><b>الجزء ${JNAMES[j-1]}</b><span><i class="k rd"></i>مقروءة <i class="k mz"></i>محفوظة</span></div><div class="jps">${ps}</div></div>`}
+  let det="";if(jmOpen){const j=jmOpen,a=pOf(JUZ[j-1]),b=j<30?pOf(JUZ[j])-1:NP,SM=pStrMap();let ps="";for(let p=a;p<=b;p++){const m=md[p]&&md[p].lv>=1;ps+=`<button class="jp${seenS[p-1]==="1"?" rd":""}${m?" mz":""}${p in SM?" st st"+SM[p]:""}${p===cur||(mode==="spread"&&p===cur+1)?" cur":""}" data-p="${p}" aria-label="صفحة ${ar(p)}">${ar(p)}</button>`}
+    det=`<div class="jdet"><div class="jdh"><b>الجزء ${JNAMES[j-1]}</b><span><i class="k rd"></i>مقروءة <i class="k mz"></i>محفوظة</span></div><div class="jdh stk"><span><i class="k st st3"></i>قوية <i class="k st st2"></i>متوسطة <i class="k st st1"></i>ضعيفة</span></div><div class="jps">${ps}</div></div>`}
   return `<div class="jmap"><div class="jmh"><b>خريطة المصحف</b><small>قرأت ${ar(tot)} من ${ar(NP)} صفحة · ${ar(Math.round(tot/NP*100))}٪</small></div><div class="jgrid">${cells}</div>${det}</div>`;
 }
 const stats={get(){return jget("mushaf.stats",{})},save(d){store.set("mushaf.stats",JSON.stringify(d))}};
@@ -6997,7 +7061,7 @@ if(PLAT==="android"){setTimeout(wgTake,900);setTimeout(()=>wgPush(true),2500);
   $("azWgRow").addEventListener("click",async e=>{const b=e.target.closest("[data-wg]");if(!b)return;let ok=false;
     try{ok=!!(await nat("Widget","pin",{kind:b.dataset.wg})).ok}catch(err){}
     toast(ok?"اختر مكانها على الشاشة الرئيسية":"اضغط مطوّلاً على الشاشة الرئيسية، ثم «أدوات» أو «Widgets»، وابحث عن أنورا")})}
-natOn("LocalNotifications","localNotificationActionPerformed",a=>{const k=a&&a.notification&&a.notification.extra&&a.notification.extra.az;azOpenUI();if(k&&k!=="pt")azStart(k)});
+natOn("LocalNotifications","localNotificationActionPerformed",a=>{const x=a&&a.notification&&a.notification.extra;if(x&&x.wird){const k=kh.get();if(azOpen)azClose();if(k&&k.prog<NP)goTo(Math.min(NP,k.prog+1));return}const k=x&&x.az;azOpenUI();if(k&&k!=="pt")azStart(k)});
 $("azFree").addEventListener("click",e=>{const b=e.target.closest(".az-chip");if(!b)return;e.stopPropagation();const d=azSt.get();
   if(b.dataset.fp!==undefined){d.fp=+b.dataset.fp;azList[0].t=AZ_FREE[d.fp]}if(b.dataset.ft!==undefined){d.ft=+b.dataset.ft;azList[0].n=d.ft}azSt.save(d);azCount=0;azFreeUI();azShow(0)});
 {let pd=null;const run=$("azRun");
