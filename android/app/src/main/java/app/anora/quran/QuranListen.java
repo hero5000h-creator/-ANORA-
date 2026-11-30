@@ -579,7 +579,9 @@ public final class QuranListen {
                     }
                     for (String h1 : slip.split("\\|")) suspectH.merge(h1, 1, Integer::sum);
                     suspect = key;
-                    if (over && (pause || again)) {               // heard wrong twice in a row, or the reader stopped
+                    // heard wrong twice in a row, or the reader stopped after it: a word still held at the pause (a long
+                    // madd, the breath before the rest of it) waits for the next decode
+                    if (over && (again || (pause && (r.end[w] < 0 || r.done[w])))) {
                         done.append(done.length() > 0 ? " !" : "!").append(heardList());
                         slipKey = word;
                         slips++;
