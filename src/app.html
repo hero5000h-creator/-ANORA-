@@ -646,7 +646,7 @@ html.uzL.thumb #prefs{max-height:calc((100dvh - var(--fh,56px) - 90px) / var(--u
 html.uzL .si,html.uzL .sbx{width:min(400px,calc((100vw - 32px) / var(--uz,1)));max-height:calc((100dvh - 32px) / var(--uz,1))}
 /* open Fold: settings are a full-height side panel between the bars, scrolling inside, not a floating card */
 html.thumb body #prefs{top:calc(var(--bh,56px) / var(--uz,1));bottom:calc((var(--fh,56px) + env(safe-area-inset-bottom,0px)) / var(--uz,1));left:0;max-height:none;width:50vw;border-radius:0;border:0;border-inline-start:1px solid var(--line);padding:18px max(18px,calc((50vw - 520px) / 2));box-shadow:14px 0 40px -18px var(--shadow);transform-origin:left center;animation:dockIn .34s var(--ease)}
-.pclose{display:flex;position:sticky;bottom:-18px;order:99;margin:4px 0 -18px;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:0;align-items:center;justify-content:center;gap:8px;min-height:56px;background:var(--bar);color:var(--bar-ink);font-size:16px;font-weight:600;border-top:1px solid var(--line);box-shadow:0 -14px 18px -8px var(--bar)}
+.pclose{display:flex;position:sticky;bottom:-18px;order:99;margin:4px 0 -18px;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:0;align-items:center;justify-content:center;gap:8px;min-height:56px;background:var(--bar);color:var(--bar-ink);font-size:16px;font-weight:600;border-top:1px solid var(--line);box-shadow:0 -26px 22px -8px var(--bar)}
 .pclose svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* open Fold: the sources page is a side panel over the left page too */
 html.thumb #srcBox{place-items:stretch end;padding:0;background:transparent}
@@ -661,6 +661,23 @@ html.simple .adv{display:none!important}
 html.simple .bar .tools .ib{flex-direction:column;display:inline-flex;align-items:center;justify-content:flex-end;gap:1px;width:auto;min-width:42px;height:52px;padding:0 1px 5px}
 html.simple .bar .tools .dnb svg{inset:6px 0 auto 0}html.simple .bar .tools .ib:not(.dnb) svg{margin-bottom:auto;margin-top:6px}
 html.simple .bar .tools .tcap{display:block;font-size:11.5px;line-height:1.2;white-space:nowrap;color:var(--bar-ink);font-family:var(--f-ui)}
+/* 2026-12-01: «المزيد» is a captioned tile like its neighbours. Its own id rules (38px grey circle, and 34px with big
+   interface text) outranked the simple-mode tile, so on wider phones its word spilled out of a circle; open, the black
+   fill hid the word (the caption kept the bar's ink colour) */
+html.simple:not(.phoneM) .bar .tools #bPrefs{flex-direction:column;display:inline-flex;align-items:center;justify-content:flex-end;gap:1px;width:auto;min-width:42px;height:52px;padding:0 1px 5px}
+html[data-skin="clean"].simple:not(.phoneM) .bar .tools #bPrefs{background:var(--k-sf);border:1px solid var(--k-hair2);border-radius:16px;color:var(--k-ink)}
+html[data-skin="clean"].simple:not(.phoneM) .bar .tools #bPrefs[aria-expanded="true"]{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
+html.simple .bar .tools .ib[aria-expanded="true"] .tcap,html.simple .bar .tools .ib[aria-pressed="true"] .tcap,html.simple .bar .tools .ib:active .tcap{color:inherit}
+/* the captions never touch their tile's edge («ليل/نهار» is the widest word) */
+html.simple:not(.phoneM) .bar .tools .ib,html.simple:not(.phoneM) .bar .tools #bPrefs{padding-inline:5px}
+/* with big interface text the five captioned tiles left the surah name «البـ…»: «كلمة» steps into the menu (it is a tile there) */
+@media (max-width:599px){html.simple.uzL:not(.phoneM) #bWbH{display:none}}
+/* phones, simple mode, big interface text: the 54px tiles left the surah name «البـ…» on a 360-400px phone */
+html.phoneM.simple.uzL .bar .tools .ib,html.phoneM.simple.uzL .bar #bPrefs{min-width:44px;padding-inline:4px;flex:none}
+/* while the menu is open the page behind it is dimmed: the strip of page between the bar and the menu read as a glitch */
+#pScrim{position:fixed;inset:0;z-index:9;background:rgba(12,12,12,.3);opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}
+:root:is([data-paper="night"],[data-paper="black"],[data-paper="sky"]) #pScrim{background:rgba(0,0,0,.5)}
+html.pOpn #pScrim{opacity:1;pointer-events:auto}
 .rpt{display:flex;align-items:center;gap:8px;margin:18px auto 4px;padding:8px 14px;border-radius:18px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
 .rpt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dlbar{height:4px;border-radius:2px;background:var(--sel);overflow:hidden}.dlbar i{display:block;height:100%;background:var(--orn);border-radius:2px;transform:scaleX(0);transform-origin:right;transition:transform .3s var(--ease)}
@@ -684,6 +701,10 @@ html.simple .bar .tools .tcap{display:block;font-size:11.5px;line-height:1.2;whi
 @media (min-width:380px){#repBox{width:min(420px,calc(100% - 24px));grid-template-columns:1fr 1fr;column-gap:14px;row-gap:10px}
   .rbh,.rbb{grid-column:1/-1}.rbr{grid-template-columns:34px 1fr 34px;row-gap:5px}.rbr>span{grid-column:1/-1;font-size:12.5px}.rseg{grid-column:1/-1}.rbr>b{font-size:14px}}
 @keyframes boxOut{to{opacity:0;transform:translate(-50%,14px) scale(.96)}}
+/* big interface text: the two-column box is zoomed past its room on a phone («البقر…», «مرة»/«عادية» wider than their pill),
+   so it keeps the one-column rows it has on small phones */
+@media (max-width:559px){html.uzL #repBox:not(.side){grid-template-columns:minmax(0,1fr)}
+  html.uzL #repBox:not(.side) .rbr{grid-template-columns:52px 34px 1fr 34px;row-gap:0}html.uzL #repBox:not(.side) .rbr>span{grid-column:auto;font-size:13px}html.uzL #repBox:not(.side) .rseg{grid-column:2/5}html.uzL #repBox:not(.side) .rbr>b{font-size:15px}}
 #repBox.out{animation:boxOut .2s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
 .rbhint{grid-column:1/-1;font-size:12.5px;color:var(--muted);text-align:center}
 html.thumb #repBox.side{top:calc(var(--bh,56px) / var(--uz,1));bottom:calc((var(--fh,56px) + env(safe-area-inset-bottom,0px)) / var(--uz,1));left:0;width:calc(50vw / var(--uz,1));max-width:none;transform:none;border-radius:0;border:0;border-inline-start:1px solid var(--line);padding:22px max(18px,calc((50vw - 460px) / 2));overflow:auto;box-shadow:14px 0 40px -18px var(--shadow);animation:dockIn .34s var(--ease);row-gap:16px}
@@ -2139,6 +2160,8 @@ html.uzL .tabs [role=tab]{flex:1 1 auto;padding-inline:6px;min-width:0}
 /* index > memorisation: the quiz row's line wraps */
 #qzOpen .rn small{white-space:normal}
 #spOpen .rn small{white-space:normal}
+/* big interface text on the Fold cover and small phones: the surah line wraps instead of ending «…الجز» */
+html.uzL .rn small{white-space:normal;text-overflow:clip}
 .sp-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .sp-g[data-g="0"]{color:var(--orn)}.sp-g[data-g="3"]{color:var(--tj-md)}
 .sp-w{text-align:center}.sp-w small{font-family:var(--f-ui);font-size:13px;color:var(--muted)}
@@ -2347,6 +2370,7 @@ html.lite .wbw.on q{text-shadow:none}
 
 
 <div id="app" dir="rtl">
+  <div id="pScrim" aria-hidden="true"></div>
   <header class="bar">
     <div id="prefs" hidden>
       <div class="qa q4">
@@ -2854,7 +2878,7 @@ function buildPage(p){
   if(p<1||p>NP){el.classList.add("blank");el.innerHTML='<div class="gut"></div>';return el}
   const id=pStart(p);
   if(p<=2) el.classList.add("opening");
-  el.innerHTML=`<div class="frame"><div class="ph"><span class="j">الجزء ${ar(jOf(id))}</span><span>سورة ${SUR[sOf(id)][0]}</span></div>
+  el.innerHTML=`<div class="frame"><div class="ph"><span class="j">الجزء\u00a0${ar(jOf(id))}</span><span>سورة ${SUR[sOf(id)][0]}</span></div>
     <div class="box"><div class="lines">${pageHTML(p)}</div></div><div class="pf"><span>${ar(p)}</span></div></div><div class="gut"></div>`;
   if(tajOn)tajPage(el);mutPage(el,p);
   el.classList.add("pk","bld");book.appendChild(el);
@@ -3551,11 +3575,11 @@ function ui(){fitGuard();
   const pages=mode==="spread"?`الصفحتان ${ar(cur)}–${ar(Math.min(cur+1,NP))}`:`صفحة ${ar(cur)}`;
   /* a new hizb that starts on the pages in view shows as a range, as the ayah sheet does */
   const h1=(q>>2)+1,h2=(qOf(pEnd(mode==="spread"?Math.min(cur+1,NP):cur))>>2)+1;
-  const wm=$("wMeta");wm.textContent=`الجزء ${ar(jOf(id))} · الحزب ${h2>h1?ar(h1)+"–"+ar(h2):ar(h1)} · ${pages}`;
+  const wm=$("wMeta");wm.textContent=`الجزء\u00a0${ar(jOf(id))} · الحزب ${h2>h1?ar(h1)+"–"+ar(h2):ar(h1)} · ${pages}`;
   /* on a narrow screen the page number already shows in the footer */
   /* the widths are read at the start of the next frame, where the layout is due anyway: read here they forced the whole
      page to be laid out in the middle of every turn */
-  {const short=`الجزء ${ar(jOf(id))} · ${pages}`,least=mode==="spread"?pages:`الجزء ${ar(jOf(id))}`,sn=ui.ws;cancelAnimationFrame(ui.raf);
+  {const short=`الجزء\u00a0${ar(jOf(id))} · ${pages}`,least=mode==="spread"?pages:`الجزء\u00a0${ar(jOf(id))}`,sn=ui.ws;cancelAnimationFrame(ui.raf);
     ui.raf=requestAnimationFrame(()=>{const ws=$("wSurah"),wb=ws.parentNode,over=()=>wb.scrollWidth>wb.clientWidth+.5;
       /* a long name in a full row of buttons: first the little diamonds go, then the word "سورة", then the name gets a size
          smaller; it is never cut */
@@ -3592,7 +3616,7 @@ function renderFlow(){
   flush();
   h+=`<div class="flend"><i></i>${cur+(mode==="spread"?1:0)<NP?"اسحب لليمين للصفحة التالية":"تمّ المصحف"}</div>`;
   const b=$("flBody");b.innerHTML=h;b.style.setProperty("--flz",FLZ);
-  const id=pStart(cur);$("flInfo").textContent=`سورة ${SUR[sOf(id)][0]} · الجزء ${ar(jOf(id))} · ${last>cur?`الصفحتان ${ar(cur)}–${ar(last)}`:`صفحة ${ar(cur)}`}`;
+  const id=pStart(cur);$("flInfo").textContent=`سورة ${SUR[sOf(id)][0]} · الجزء\u00a0${ar(jOf(id))} · ${last>cur?`الصفحتان ${ar(cur)}–${ar(last)}`:`صفحة ${ar(cur)}`}`;
   if(!samePage){f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");void b.offsetWidth;b.classList.add(dir>0?"in":"inr")}}
 }
 /* a soft cross-fade for changes that repaint the whole screen (paper, cover, layout, large print) */
@@ -3644,7 +3668,7 @@ const shown=p=>p===cur||(mode==="spread"&&p===cur+1);
 const range=$("range"),bubble=$("bubble");
 range.addEventListener("input",()=>{
   const p=+range.value,id=pStart(p);bubble.hidden=false;
-  bubble.innerHTML=`<b>سورة ${SUR[sOf(id)][0]}</b><small>الجزء ${ar(jOf(id))} · صفحة ${ar(p)}</small>`;
+  bubble.innerHTML=`<b>سورة ${SUR[sOf(id)][0]}</b><small>الجزء\u00a0${ar(jOf(id))} · صفحة ${ar(p)}</small>`;
   const r=range.getBoundingClientRect(),x=10+(r.width-20)*(1-(p-1)/(NP-1)),bw=bubble.offsetWidth/2+4;
   bubble.style.left=Math.max(bw,Math.min(r.width-bw,x))+"px";$("trk").classList.add("drag");trkFill(p);
 });
@@ -4175,7 +4199,7 @@ function openAyah(id){contHide();
   selA=id;wSel=lastW;lastW=0;wxLemma=-1;wxN=WX_PAGE;paintHL();hideHint();sheetAt=performance.now();
   const sh=$("sheet");
   $("shTitle").textContent="سورة "+SUR[sOf(id)][0];$("shNum").textContent=ar(aOf(id));$("shPos").textContent=`الآية ${ar(aOf(id))} من ${ar(SUR[sOf(id)][1])}`;$("sheet").setAttribute("aria-label",ref(id));
-  $("shMeta").textContent=`الآية ${ar(aOf(id))} · الجزء ${ar(jOf(id))}${document.documentElement.classList.contains("uzL")&&innerWidth<700?"":` · الحزب ${ar((qOf(id)>>2)+1)}`} · صفحة ${ar(pOf(id))} · حفص\u00a0عن\u00a0عاصم`;
+  $("shMeta").textContent=`الآية ${ar(aOf(id))} · الجزء\u00a0${ar(jOf(id))}${document.documentElement.classList.contains("uzL")&&innerWidth<700?"":` · الحزب ${ar((qOf(id)>>2)+1)}`} · صفحة ${ar(pOf(id))} · حفص\u00a0عن\u00a0عاصم`;
   if(!deckPages().includes(pOf(id)))showAyahPage(id);
   if(flowActive())requestAnimationFrame(()=>{renderFlow();const s=$("flBody").querySelector(".fa.sel");if(s)s.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"})});
   $("shText").innerHTML=`${mutLine(id,mutOn&&MUT&&mutWords(id)?mutCols(pOf(id)).get(id):0,"w")} <span class="an">۝${ar(aOf(id))}</span>`;
@@ -6272,7 +6296,7 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
 });
 $("q").addEventListener("focus",()=>setTimeout(wIndex,60),{once:true}); // the word index is ready by the first letter
 let qT;$("q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(()=>{renderList();$("list").scrollTop=0},180)});
-const surRow=(s,i,cs)=>`<button class="row${i===cs?" cur":""}" data-p="${pOf(s[3])}"><span class="star">${ar(i+1)}</span><span class="rn"><b>${s[0]}</b><small>${s[2]?"مكية":"مدنية"} · ${ar(s[1])} ${s[1]>10||s[1]<3?"آية":"آيات"} · الجزء ${ar(jOf(s[3]))}</small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(s[3]))}</span></button>`;
+const surRow=(s,i,cs)=>`<button class="row${i===cs?" cur":""}" data-p="${pOf(s[3])}"><span class="star">${ar(i+1)}</span><span class="rn"><b>${s[0]}</b><small>${s[2]?"مكية":"مدنية"} · ${ar(s[1])}\u00a0${s[1]>10||s[1]<3?"آية":"آيات"} · الجزء\u00a0${ar(jOf(s[3]))}</small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(s[3]))}</span></button>`;
 /* one search box for everything: surah names and numbers, a juz or page number, and the text of the Quran */
 function findHTML(raw){
   const q=strip(raw),num=parseInt(q.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),10),cs=sOf(pStart(cur));let h="";
@@ -6280,7 +6304,7 @@ function findHTML(raw){
   if(su.length)h+=`<div class="grp"><span>السور</span><span>${ar(su.length)}</span></div>`+su.map(([s,i])=>surRow(s,i,cs)).join("");
   if(num>=1&&num<=NP){h+=`<div class="grp"><span>انتقال</span><span></span></div>`;
     if(num<=30){const id=JUZ[num-1];h+=`<button class="row" data-p="${pOf(id)}"><span class="star">${ar(num)}</span><span class="rn"><b>الجزء ${JNAMES[num-1]}</b><small><q>${words(id,4)}</q></small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`}
-    const id=pStart(num);h+=`<button class="row" data-p="${num}"><span class="star">${ar(num)}</span><span class="rn"><b>صفحة ${ar(num)}</b><small>سورة ${SUR[sOf(id)][0]} · الجزء ${ar(jOf(id))}</small></span><span class="pg-n"></span></button>`}
+    const id=pStart(num);h+=`<button class="row" data-p="${num}"><span class="star">${ar(num)}</span><span class="rn"><b>صفحة ${ar(num)}</b><small>سورة ${SUR[sOf(id)][0]} · الجزء\u00a0${ar(jOf(id))}</small></span><span class="pg-n"></span></button>`}
   if(isNaN(num)&&norm(raw,false).n.replace(/ /g,"").length>=2){const t=searchHTML(raw);if(t.indexOf('class="grp"')>=0)h+=t;else if(!h)h=t}
   return h||'<div class="empty">لا توجد نتيجة. اكتب اسم سورة، أو رقم جزء أو صفحة، أو كلمة من القرآن.</div>'}
 /* ألواني: every highlighted ayah, grouped by colour (with the colour's own topic name, renamable) or by surah, searchable */
@@ -6307,7 +6331,7 @@ function renderList(anim){
   const s2=mode==="spread"&&cur<NP?sOf(pEnd(cur+1)):-1,curId=s2>=0&&SST[s2]>pEnd(cur)?SST[s2]:pStart(cur), cs=sOf(curId), cj=jOf(curId), cq=qOf(curId);
   let h="";
   const bm=+store.get("mushaf.bookmark");
-  if(bm&&!q&&tab!=="m"&&tab!=="r"&&tab!=="q"){const id=pStart(bm);h+=`<button class="row" data-p="${bm}"><span class="star" style="color:var(--gold)">★</span><span class="rn"><b>العلامة المحفوظة</b><small>سورة ${SUR[sOf(id)][0]} · الجزء ${ar(jOf(id))}</small></span><span class="pg-n"><em>صفحة</em>${ar(bm)}</span></button>`}
+  if(bm&&!q&&tab!=="m"&&tab!=="r"&&tab!=="q"){const id=pStart(bm);h+=`<button class="row" data-p="${bm}"><span class="star" style="color:var(--gold)">★</span><span class="rn"><b>العلامة المحفوظة</b><small>سورة ${SUR[sOf(id)][0]} · الجزء\u00a0${ar(jOf(id))}</small></span><span class="pg-n"><em>صفحة</em>${ar(bm)}</span></button>`}
   if(tab==="s"){
     SUR.forEach((s,i)=>{h+=surRow(s,i,cs)});
   }else if(tab==="j"){
@@ -6340,7 +6364,7 @@ function renderList(anim){
   }else if(tab==="m"){
     const all=marks.get(),m=all.filter(id=>(!q||strip(SUR[sOf(id)][0]).includes(q))&&(!mFilt||mgrp.of(id)===mFilt));
     if(all.length&&!q){const cnt=k=>all.filter(id=>mgrp.of(id)===k).length;h+=`<div class="mfilt" id="mFilt"><button data-mf="" aria-pressed="${!mFilt}">الكل <b>${ar(all.length)}</b></button>`+MG.filter(g=>cnt(g.k)).map(g=>`<button data-mf="${g.k}" style="--c:${g.c}" aria-pressed="${mFilt===g.k}"><i></i>${escH(g.n)} <b>${ar(cnt(g.k))}</b></button>`).join("")+`</div>`}
-    if(bm&&!q){const id=pStart(bm);h+=`<button class="row" data-p="${bm}"><span class="star" style="color:var(--gold)">★</span><span class="rn"><b>علامة الصفحة</b><small>سورة ${SUR[sOf(id)][0]} · الجزء ${ar(jOf(id))}</small></span><span class="pg-n"><em>صفحة</em>${ar(bm)}</span></button>`}
+    if(bm&&!q){const id=pStart(bm);h+=`<button class="row" data-p="${bm}"><span class="star" style="color:var(--gold)">★</span><span class="rn"><b>علامة الصفحة</b><small>سورة ${SUR[sOf(id)][0]} · الجزء\u00a0${ar(jOf(id))}</small></span><span class="pg-n"><em>صفحة</em>${ar(bm)}</span></button>`}
     m.forEach(id=>{h+=`<button class="row" data-p="${pOf(id)}" data-a="${id}"><span class="star mk" style="--c:${mgC(mgrp.of(id))}">${ar(aOf(id))}</span><span class="rn"><b>${SUR[sOf(id)][0]}</b><small><q>${words(id,6)}</q></small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`});
     const nt=notes.get(),nk=Object.keys(nt).map(Number).filter(id=>!q||strip(SUR[sOf(id)][0]).includes(q)).sort((a,b)=>nt[b].at-nt[a].at||a-b);
     if(nk.length)h+=`<div class="grp"><span>تأمّلاتي</span><span>${ar(nk.length)}</span></div>`+nk.map(id=>`<button class="row" data-p="${pOf(id)}" data-a="${id}" data-note="1"><span class="star" style="color:var(--orn)">${ar(aOf(id))}</span><span class="rn"><b>${SUR[sOf(id)][0]} · ${dayLabel(nt[id].at)}</b><small>${escH(nt[id].t.slice(0,90))}</small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`).join("");
