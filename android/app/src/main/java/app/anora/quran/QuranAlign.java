@@ -235,8 +235,10 @@ final class QuranAlign {
             if (r.end[w] < 0) continue;
             for (int i = 0; i < words[w].length; i++) {
                 int s = base[w] + 2 * i + 1;
-                // an alif stepped over is the mushaf's spelling, not the reader (the model often leaves a long alif out)
-                if (lmin[s] > BAD && !(lmin[s] > 1e8 && words[w][i] == ALIF)) r.bad[w]++;
+                // an alif not heard is the mushaf's spelling or a long a said short, not a slip: the model often
+                // leaves a long alif out (والقانتين heard والقنتين), and then lines it up on a poor frame or steps
+                // over it; counted, it kept such a word from ever being heard and the follow-along sat on it
+                if (lmin[s] > BAD && words[w][i] != ALIF) r.bad[w]++;
             }
         }
         for (int w = 0; w < W; w++) {
@@ -281,6 +283,56 @@ final class QuranAlign {
             }
         }
         return r;
+    }
+
+    /**
+     * How well one word's letters fit frames [f0, f1) by themselves (CTC Viterbi): the sum, over the frames, of how
+     * far the path's token is below the frame's best token (0 = the model wrote exactly this word there). Blanks
+     * and the word separator may come before, between and after the letters; each letter takes one frame at least.
+     * Comparing two words over the same frames says which of them was said, and by how much.
+     */
+    static double fit(float[][] lp, int f0, int f1, int[] w, int blank, int sep) {
+        f0 = Math.max(0, f0);
+        f1 = Math.min(lp.length, f1);
+        int n = w.length, S = 2 * n + 1;                          // blank, letter, blank, letter, ..., blank
+        if (n == 0 || f1 - f0 < n) return 1e9;
+        final double INF = 1e18;
+        double[] pv = new double[S], cu = new double[S];
+        Arrays.fill(pv, INF);
+        for (int f = f0; f < f1; f++) {
+            float[] p = lp[f];
+            float mx = p[0];
+            for (int k = 1; k < p.length; k++) if (p[k] > mx) mx = p[k];
+            float gapS = Math.max(p[blank], p[sep]);
+            for (int s = 0; s < S; s++) {
+                boolean letter = (s & 1) == 1;
+                double best;
+                if (f == f0) best = s == 0 || s == 1 ? 0 : INF;
+                else {
+                    best = pv[s];
+                    if (s > 0) best = Math.min(best, pv[s - 1]);
+                    // a letter may follow the letter before it straight away when they differ
+                    if (letter && s > 1 && w[s / 2] != w[s / 2 - 1]) best = Math.min(best, pv[s - 2]);
+                }
+                if (best >= INF) { cu[s] = INF; continue; }
+                double c = letter ? mx - score(p, w[s / 2], s / 2 == n - 1) : mx - gapS;
+                cu[s] = best + c;
+            }
+            double[] t = pv; pv = cu; cu = t;
+        }
+        return Math.min(pv[S - 1], pv[S - 2]);
+    }
+
+    /**
+     * fit() of a word of the page, said with or without its long alifs inside it (the model often leaves a long a
+     * out, and the mushaf's small alif is said as one): the better of the two.
+     */
+    static double fitWord(float[][] lp, int f0, int f1, int[] w, int blank, int sep) {
+        double a = fit(lp, f0, f1, w, blank, sep);
+        int[] b = new int[w.length];
+        int n = 0;
+        for (int i = 0; i < w.length; i++) if (i == 0 || w[i] != ALIF) b[n++] = w[i];
+        return n == w.length ? a : Math.min(a, fit(lp, f0, f1, Arrays.copyOf(b, n), blank, sep));
     }
 
     static int YA = QuranAsr.token('\u064A');
