@@ -121,6 +121,9 @@ const MAXT=2147483647;
 function fireAt(id,when,fn){clearTimeout(timers.get(id));const d=when-Date.now();if(d<-60000)return;
   timers.set(id,setTimeout(()=>{if(when-Date.now()>1000)fireAt(id,when,fn);else fn()},Math.max(0,Math.min(MAXT,d))))}
 function nextDaily(h,m){const t=new Date();t.setHours(h,m,0,0);if(t.getTime()<=Date.now()+1000)t.setDate(t.getDate()+1);return t.getTime()}
+/* a weekly one: Capacitor's weekday is 1 for Sunday to 7 for Saturday */
+function nextOn(on){if(!on.weekday)return nextDaily(on.hour,on.minute||0);const t=new Date();t.setHours(on.hour,on.minute||0,0,0);
+  while((t.getDay()+1)!==on.weekday||t.getTime()<=Date.now()+1000)t.setDate(t.getDate()+1);return t.getTime()}
 function show(n){
   if(!Notification.isSupported())return;
   const x=new Notification({title:String(n.title||"أنورا"),body:String(n.body||""),icon:ICON,silent:false});
@@ -132,7 +135,7 @@ H.LocalNotifications={
   async requestPermissions(){return {display:Notification.isSupported()?"granted":"denied"}},
   async createChannel(){return {}},
   async schedule({notifications}){for(const n of notifications||[]){const s=n.schedule||{};
-      if(s.on&&s.on.hour!=null){const run=()=>{show(n);fireAt(n.id,nextDaily(s.on.hour,s.on.minute||0),run)};fireAt(n.id,nextDaily(s.on.hour,s.on.minute||0),run)}
+      if(s.on&&s.on.hour!=null){const run=()=>{show(n);fireAt(n.id,nextOn(s.on),run)};fireAt(n.id,nextOn(s.on),run)}
       else if(s.at){fireAt(n.id,new Date(s.at).getTime(),()=>{timers.delete(n.id);show(n)})}
       else show(n)}
     return {notifications:(notifications||[]).map(n=>({id:n.id}))}},

@@ -4,7 +4,7 @@ const {chromium}=require("playwright");const fs=require("fs"),path=require("path
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
 const src=fs.readFileSync(path.join(WWW,"index.html"),"utf8"),hook='recUI();audData(reciter).then(d=>{if(!aud)aud=d});';
 if(!src.includes(hook))throw new Error("test hook point not found in www/index.html");
-fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w)};"));
+fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,setFollow:o=>setFollow(o),khRemGet:()=>khRemGet()};"));
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -353,10 +353,21 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         let ph=null;{const j=ws.indexOf(nx()),sw=t=>/ون$/.test(t)?t.slice(0,-2)+"ين":/ين$/.test(t)?t.slice(0,-2)+"ون":"",c=ws.slice(j,j+60).findIndex(el=>{const t=M(el);return t.length>=5&&__smk.qx(sw(t))});
           if(c>=0){const k=j+c;H("="+ws.slice(j,k+1).map(M).join(" "));await W(150);const t=M(ws[k]);H("#"+[...ws.slice(Math.max(j,k-2),k).map(M),sw(t)].join(" "));await W(150);
             ph={red:ws[k].classList.contains("err"),back:ws.indexOf(nx())-k}}}
+        /* "not a mistake" on the chip: the red goes, the page goes on from the word, and the word is remembered */
+        const longDue=async()=>{for(let g=0;g<6&&M(nx()).length<3;g++){H("="+M(nx()));await W(120)}};
+        let no=null;{const L0=__smk.LS();L0.hold=null;await longDue();const i2=ws.indexOf(nx()),sw2=M(ws[i2])==="الجبال"?"النهار":"الجبال";H("=!"+sw2);await W(150);const red2=ws[i2].classList.contains("err"),b=document.querySelector("#flHear .fh-no");
+          const shown=!!b&&!b.hidden;b&&b.click();await W(150);no={red2,shown,gone:!ws[i2].classList.contains("err"),on:ws.indexOf(nx())-i2,kept:(localStorage.getItem("mushaf.notErr")||"").includes(ws[i2].dataset.a+":")}}
+        /* "don't go on until it is fixed" off: the word turns red and the follow-along goes on past it */
+        let go=null;{localStorage.setItem("mushaf.errStop","0");await longDue();const i2=ws.indexOf(nx()),sw2=M(ws[i2])==="الشمس"?"القمر":"الشمس";H("=!"+sw2);await W(150);
+          go={red:ws[i2].classList.contains("err"),on:ws.indexOf(nx())-i2,hold:!!__smk.LS().hold};localStorage.removeItem("mushaf.errStop")}
+        const log=Object.keys(JSON.parse(localStorage.getItem("mushaf.errLog")||"{}")).length;
         __smk.LS().al=false;
-        return {m3,m5,uns,scrap,scrapRed,red,back,on,fixed,ph}});
+        return {m3,m5,uns,scrap,scrapRed,red,back,on,fixed,ph,no,go,log}});
       ok(r.m3===3&&r.m5===5&&r.uns,`${name}: following along, the words the recogniser lined up move the follow-along, one not heard clearly gets an orange line ${JSON.stringify(r)}`);
       ok(r.scrap===6&&!r.scrapRed&&r.red&&r.back===-2&&r.on===1&&r.fixed,`${name}: following along, a word of the Quran heard in the place of the one due turns it red two words back, a scrap does not ${JSON.stringify(r)}`);
+      ok(r.no&&r.no.red2&&r.no.shown&&r.no.gone&&r.no.on===1&&r.no.kept,`${name}: following along, «مو خطأ» takes the red away and goes on from the word ${JSON.stringify(r.no)}`);
+      ok(r.go&&r.go.red&&r.go.on===1&&!r.go.hold,`${name}: following along, with stopping on mistakes off a wrong word turns red and the follow-along goes on ${JSON.stringify(r.go)}`);
+      ok(r.log>=2,`${name}: following along, the words that turned red are kept in the mistake history ${JSON.stringify({log:r.log})}`);
       ok(!r.ph||(r.ph.red&&r.ph.back===-2),`${name}: following along, the whole phrase heard at a pause catches a slip that lined up ${JSON.stringify(r.ph)}`);}
       /* a word said wrong offers the reader's recitation of that ayah: it plays, the ayah's words stand out, and the chip goes */
       {const h=await p.evaluate(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),c=document.getElementById("flHear");if(!c||c.hidden)return {shown:false};
@@ -364,6 +375,37 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
           stop=c.textContent;c.querySelector(".fh-go").click();await W(100);const off=!document.querySelector("#book .hear");c.querySelector(".fh-x").click();
           return {shown:true,txt,lit,stop,off,gone:c.hidden}});
         ok(h.shown&&/اسمع الآية/.test(h.txt)&&h.lit>0&&/إيقاف/.test(h.stop)&&h.off&&h.gone,`${name}: following along, a word said wrong offers to hear that ayah from the reciter ${JSON.stringify(h)}`)}
+      /* «اختبرني بصوتي»: a random memorised spot opens in follow-along at its ayah; recited right, a grade sheet and a kept result */
+      {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),H=t=>window.__L.Speechheard({text:t,final:true,engine:"q"}),M=el=>__smk.mk(el.textContent);
+        const m0=localStorage.getItem("mushaf.memo"),pg0=+localStorage.getItem("mushaf.last")||1;localStorage.setItem("mushaf.memo",JSON.stringify({"5":{due:0,lv:1,n:1}}));localStorage.removeItem("mushaf.spot");
+        __smk.spotStart();for(let g=0;g<40&&!__smk.spot().on;g++)await W(100);const S=__smk.spot();
+        const nx=document.querySelector(`#book .pg[data-p="5"] .nx`),at=nx&&+nx.dataset.a===S.a,flw=document.getElementById("app").classList.contains("follow");
+        const ws=[...document.querySelectorAll(`#book .pg[data-p="5"] .lb [data-a][data-w]`)].filter(w=>+w.dataset.a>=S.a&&+w.dataset.a<=S.b);
+        for(let i=0;i<ws.length;i+=3){H("="+ws.slice(i,i+3).map(M).join(" "));await W(140)}
+        for(let g=0;g<30&&document.getElementById("quiz").hidden;g++)await W(100);await W(300);
+        const q=document.getElementById("quiz"),txt=document.getElementById("qzBody").textContent,log=JSON.parse(localStorage.getItem("mushaf.spot")||"[]");
+        const left=!document.getElementById("app").classList.contains("follow");const sheet=!q.hidden&&q.classList.contains("on");document.getElementById("qzClose").click();
+        if(m0==null)localStorage.removeItem("mushaf.memo");else localStorage.setItem("mushaf.memo",m0);
+        await W(400);__smk.goTo(pg0);await W(900);return {p:S.p,a:S.a,b:S.b,at,flw,n:ws.length,sheet,top:/ممتاز/.test(txt),log:log.length,r:log[0]&&log[0].r,left}});
+      ok(r.p===5&&r.at&&r.flw&&r.n>0,`${name}: «اختبرني بصوتي» opens a memorised page in follow-along at a random ayah ${JSON.stringify(r)}`);
+      ok(r.sheet&&r.top&&r.log===1&&r.r===0&&r.left,`${name}: «اختبرني بصوتي» recited right gives «ممتاز» and keeps the result ${JSON.stringify(r)}`);}
+      /* page strength, a peek that counts as a mistake, the wird that ends on a quarter of a hizb */
+      {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),t=__smk.today(),m0=localStorage.getItem("mushaf.memo");
+        localStorage.setItem("mushaf.memo",JSON.stringify({"10":{n:5,lv:5,due:t+10},"11":{n:1,lv:0,due:t-3},"12":{n:0,lv:-1,due:t}}));const SM=__smk.pStrMap();
+        if(m0==null)localStorage.removeItem("mushaf.memo");else localStorage.setItem("mushaf.memo",m0);
+        const k=__smk.khToday({start:t,days:30,prog:0,mark:{d:t,at:0},mean:true}),k0=__smk.khToday({start:t,days:30,prog:0,mark:{d:t,at:0}});
+        const meanOk=__smk.QTR.includes(k.stop)&&k.to===__smk.pOf(k.stop)&&Math.abs(k.to-k0.to)<=6&&!k0.stop;
+        const L0=Object.keys(JSON.parse(localStorage.getItem("mushaf.errLog")||"{}")).length;
+        __smk.setFollow(true);await W(400);localStorage.setItem("mushaf.flHide","0");document.getElementById("mHide").click();await W(100);
+        const hideBtn=getComputedStyle(document.getElementById("mHide")).display!=="none",peekBtn=getComputedStyle(document.getElementById("mPeek")).display!=="none",cls=document.getElementById("app").classList.contains("flhide");
+        const nx=document.querySelector("#book .lb [data-a].hid.nx"),col=nx?getComputedStyle(nx).color:"";
+        document.getElementById("mPeek").click();await W(100);const pk=!!document.querySelector("#book .pk"),L1=Object.keys(JSON.parse(localStorage.getItem("mushaf.errLog")||"{}")).length;
+        document.getElementById("mHide").click();__smk.setFollow(false);await W(200);const peekGone=getComputedStyle(document.getElementById("mPeek")).display==="none";
+        return {sm:[SM[10],SM[11],SM[12]].join(""),meanOk,k:[k0.to,k.to,k.stop],hideBtn,peekBtn,cls,col,pk,log:L1-L0,peekGone,rem:__smk.khRemGet().d.length}});
+      ok(r.sm==="310",`${name}: memorised pages coloured by strength (strong, weak, not reviewed) ${JSON.stringify(r)}`);
+      ok(r.meanOk,`${name}: a khatma «على المعنى» ends the wird where a quarter of a hizb begins ${JSON.stringify(r.k)}`);
+      ok(r.hideBtn&&r.peekBtn&&r.cls&&/rgba\(.*, 0\)|transparent/.test(r.col)&&r.pk&&r.log===1,`${name}: following along with the words hidden, «لمحة» shows the word and counts it as a mistake ${JSON.stringify(r)}`);
+      ok(r.rem===7,`${name}: the wird reminder starts on every day of the week ${JSON.stringify(r)}`);}
       await p.keyboard.press("Escape");await p.waitForTimeout(400)}
     if(name==="phone"){/* prayer times are computed on the device: Baghdad, Ja'fari, a fixed day, in Baghdad time */
       const r=await p.evaluate(()=>{const c=new adhan.Coordinates(33.3152,44.3661),d=new Date(Date.UTC(2026,10,4,9));
