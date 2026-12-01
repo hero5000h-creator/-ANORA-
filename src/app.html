@@ -5824,6 +5824,9 @@ function holdPast(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textConten
    - partial "~word": the word due sounds unlike itself; a second hearing decides (orange, in doubt).
    Each event replaces the doubt shown before it. */
 function alHeard(ws,fin){LS.al=true;document.querySelectorAll("#book .sus").forEach(w=>w.classList.remove("sus"));
+  /* the whole phrase weighed at the reader's pause: "^n:word:heard|heard" a word given out n words back was said
+     wrong (another word fits the audio clearly better), "+n:word" a word not heard clearly fits well after all */
+  const J=ws.filter(w=>w[0]==="^"||w[0]==="+");if(J.length){ws=ws.filter(w=>w[0]!=="^"&&w[0]!=="+");if(!ws.length){judged(J);return}}
   const plain=ws.map(w=>w.replace(/^[!?~]/,"").split("|")[0].replace(/_/g," "));
   if(memo.follow&&ws.length){if(fin)LS.hw=(LS.hw||[]).concat(plain.slice(LS.done)).slice(-4);LS.hp=fin?"":plain[plain.length-1];$("mSub").textContent=micMsg()}
   const due=()=>hiddenNext(1)[0];
@@ -5852,8 +5855,19 @@ function alHeard(ws,fin){LS.al=true;document.querySelectorAll("#book .sus").forE
       continue}
     acc.push(w)}
   flush();
+  if(J.length&&judged(J))return;
   /* the recogniser lines the audio up with the words due: it gets the list again from where the page is now */
   if(memo.follow&&LS.nat)nat("Speech","bias",{words:biasWords(),next:nextWords()}).catch(()=>{})}
+/* The recogniser's verdict on the phrase just read (see alHeard): a word said wrong turns red and the follow-along
+   goes back to it (stopAt); a word not heard clearly that fits after all loses its orange line. True when it went back. */
+function judged(J){if(!memo.follow)return false;let back=false;
+  for(const j of J){const m=/^([\^+])(\d+):([^:]+)(?::(.*))?$/.exec(j);if(!m)continue;
+    /* n words back, or a word or so either side: the page may have lit a word or two more (from a partial) or fewer */
+    const B=shownBefore(+m[2]+4);let el=null;for(const d of [0,1,-1,2,3,-2]){const e=B[B.length-1-(+m[2])-d];if(e&&mk(e.textContent)===m[3]){el=e;break}}if(!el)continue;
+    if(m[1]==="+"){el.classList.remove("uns");LS.un.delete(mKey(el));continue}
+    if(back||LS.hold||notErr.has(mKey(el)))continue;
+    if((m[4]||"").split("|").some(h=>slipOk(h,m[3]))){stopAt(el);back=true}}
+  if(!back)rcRender();return back}
 /* At the reader's pause, the phrase as the recogniser wrote it by itself. A word of it that is a word of the Quran
    close to one of the words just taken as said right (the same letters but for a long vowel or one letter:
    المفسدين for المفسدون, مصبحين for مصلحون) was a slip after all: it turns red and the follow-along goes back to it */

@@ -369,6 +369,21 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(r.go&&r.go.red&&r.go.on===1&&!r.go.hold,`${name}: following along, with stopping on mistakes off a wrong word turns red and the follow-along goes on ${JSON.stringify(r.go)}`);
       ok(r.log>=2,`${name}: following along, the words that turned red are kept in the mistake history ${JSON.stringify({log:r.log})}`);
       ok(!r.ph||(r.ph.red&&r.ph.back===-2),`${name}: following along, the whole phrase heard at a pause catches a slip that lined up ${JSON.stringify(r.ph)}`);}
+      /* the recogniser weighs the whole phrase at the reader's pause: "+n:word" takes the orange line off a word that fits
+         after all, "^n:word:heard" turns the word n words back red (a word of the Quran heard in its place) and goes back
+         two words before it; a scrap heard there turns nothing red */
+      {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),nx=()=>{const l=+localStorage.getItem("mushaf.last");return document.querySelector(`#book .pg[data-p="${l}"] .nx,#book .pg[data-p="${l+1}"] .nx`)};
+        const H=(t,f=true)=>window.__L.Speechheard({text:t,final:f,engine:"q"}),M=el=>__smk.mk(el.textContent);__smk.LS().hold=null;
+        const a=nx();if(!a)return {err:"no cursor"};const ws=[...a.closest(".pg").querySelectorAll(".lb [data-a][data-w]")],i0=ws.indexOf(a);
+        let j=i0;while(j<ws.length-3&&!(M(ws[j]).length>3&&M(ws[j+1]).length>=3))j++;if(j>=ws.length-3)return {err:"no long words"};
+        if(j>i0){H("="+ws.slice(i0,j).map(M).join(" "));await W(150)}
+        H("=?"+M(ws[j])+" "+M(ws[j+1])+" "+M(ws[j+2]));await W(150);const unsBefore=ws[j].classList.contains("uns");
+        H("=+2:"+M(ws[j]));await W(150);const unsAfter=ws[j].classList.contains("uns");
+        H("=^1:"+M(ws[j+1])+":زززز");await W(150);const scrapRed=ws[j+1].classList.contains("err");
+        const alt=M(ws[j+1])==="الجبال"?"النهار":"الجبال";H("=^1:"+M(ws[j+1])+":"+alt);await W(150);
+        const red=ws[j+1].classList.contains("err"),back=ws.indexOf(nx())-(j+1);
+        __smk.LS().hold=null;__smk.LS().al=false;return {unsBefore,unsAfter,scrapRed,red,back}});
+      ok(r.unsBefore&&!r.unsAfter&&!r.scrapRed&&r.red&&r.back===-2,`${name}: following along, the phrase weighed at the pause clears an orange line and turns a word said wrong red, two words back ${JSON.stringify(r)}`);}
       /* a word said wrong offers the reader's recitation of that ayah: it plays, the ayah's words stand out, and the chip goes */
       {const h=await p.evaluate(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),c=document.getElementById("flHear");if(!c||c.hidden)return {shown:false};
           const txt=c.textContent;c.querySelector(".fh-go").click();let lit=0,stop="";for(let i=0;i<30&&!lit;i++){await W(100);lit=document.querySelectorAll("#book .hear").length}
