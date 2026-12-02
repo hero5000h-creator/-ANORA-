@@ -1,6 +1,6 @@
-# مشكاة · Mishkat
+# مرام · Maram
 
-_(formerly مشكاة · ANORA)_
+_(formerly أنورا · ANORA, then مشكاة)_
 
 **The Holy Quran Experience** · القرآن الكريم • التلاوة • التفسير
 

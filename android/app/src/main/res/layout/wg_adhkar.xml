@@ -70,7 +70,7 @@
                 android:id="@+id/wgOpen"
                 android:layout_width="34dp"
                 android:layout_height="34dp"
-                android:contentDescription="افتح مشكاة"
+                android:contentDescription="افتح مرام"
                 android:padding="8dp"
                 android:src="@drawable/wg_star" />
         </LinearLayout>

@@ -52,5 +52,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "مشكاة - نسخة تجريبية" --notes "نسخة تجريبية تتحدث مع كل تعديل."
+          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "مرام - نسخة تجريبية" --notes "نسخة تجريبية تتحدث مع كل تعديل."
           gh release upload test anora-unsigned.ipa --clobber

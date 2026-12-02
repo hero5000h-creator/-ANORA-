@@ -1,4 +1,4 @@
-/* مشكاة · Mishkat (formerly ANORA) for Windows and Linux (Fedora rpm, AppImage).
+/* مرام · Maram (formerly ANORA, then Mishkat) for Windows and Linux (Fedora rpm, AppImage).
    The same web app as the Android build (../src/app.html, built into www/ by tools/build.py) runs in an Electron
    window. The few phone-only native pieces it calls through Capacitor have a desktop stand-in here:
      - Filesystem + FileTransfer: surah downloads for listening offline, kept in the user's AppData folder;
@@ -63,7 +63,7 @@ function createWindow(){
   /* first run: a comfortable two-page size, centred */
   const def={width:Math.min(1400,Math.round(wa.width*.86)),height:Math.min(940,Math.round(wa.height*.9))};
   const b=onScreen(st.bounds)?st.bounds:def;
-  win=new BrowserWindow({...b,minWidth:480,minHeight:560,show:false,title:"مشكاة",icon:ICON,backgroundColor:"#12291f",autoHideMenuBar:true,
+  win=new BrowserWindow({...b,minWidth:480,minHeight:560,show:false,title:"مرام",icon:ICON,backgroundColor:"#12291f",autoHideMenuBar:true,
     webPreferences:{preload:path.join(__dirname,"preload.js"),contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,
       /* the recitation keeps its ayah steps going while the window is minimised */
       backgroundThrottling:false}});
@@ -126,7 +126,7 @@ function nextOn(on){if(!on.weekday)return nextDaily(on.hour,on.minute||0);const 
   while((t.getDay()+1)!==on.weekday||t.getTime()<=Date.now()+1000)t.setDate(t.getDate()+1);return t.getTime()}
 function show(n){
   if(!Notification.isSupported())return;
-  const x=new Notification({title:String(n.title||"مشكاة"),body:String(n.body||""),icon:ICON,silent:false});
+  const x=new Notification({title:String(n.title||"مرام"),body:String(n.body||""),icon:ICON,silent:false});
   x.on("click",()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus()}
     send("LocalNotifications","localNotificationActionPerformed",{actionId:"tap",notification:{id:n.id,title:n.title,body:n.body,extra:n.extra||null}})});
   x.show()}

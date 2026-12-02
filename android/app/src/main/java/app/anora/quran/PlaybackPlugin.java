@@ -29,7 +29,7 @@ public class PlaybackPlugin extends Plugin {
     @PluginMethod
     public void start(PluginCall call) {
         askNotif();
-        String t = call.getString("title", "مشكاة"), x = call.getString("text", "");
+        String t = call.getString("title", "مرام"), x = call.getString("text", "");
         boolean p = call.getBoolean("playing", true);
         long[] st = starts(call);
         keepPageAwake(true);
@@ -52,7 +52,7 @@ public class PlaybackPlugin extends Plugin {
     @PluginMethod
     public void update(PluginCall call) {
         if (PlaybackService.inst != null) {
-            PlaybackService.inst.update(call.getString("title", "مشكاة"), call.getString("text", ""), call.getBoolean("playing", true), starts(call));
+            PlaybackService.inst.update(call.getString("title", "مرام"), call.getString("text", ""), call.getBoolean("playing", true), starts(call));
         }
         call.resolve();
     }

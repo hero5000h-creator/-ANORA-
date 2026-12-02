@@ -79,7 +79,7 @@ for fn, t in SCRIPTS.items():
     open(os.path.join(www, fn), 'w', encoding='utf-8').write(t)
 head = ('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-        '<meta name="theme-color" content="#12291f"><title>مشكاة</title>'
+        '<meta name="theme-color" content="#12291f"><title>مرام</title>'
         '<style>body{margin:0}[hidden]{display:none!important}</style></head><body>')
 open(os.path.join(www, 'index.html'), 'w', encoding='utf-8').write(head + app + '</body></html>')
 print('www/index.html', os.path.getsize(os.path.join(www, 'index.html')))
