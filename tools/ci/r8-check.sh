@@ -20,9 +20,24 @@ if [ -z "$PID" ]; then echo "::error::the app is not running"; ok=0; fi
 if grep -E "FATAL EXCEPTION|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|NoClassDefFoundError|not implemented on android|Unable to load plugin" r8-logcat.txt; then
   echo "::error::the shrunk app logged a missing class, method or plugin (see r8-logcat.txt)"; ok=0
 fi
-# the page must have drawn: the WebView's text shows up in the accessibility tree
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml r8-ui.xml >/dev/null 2>&1
-N=$(grep -o 'text="[^"]\+"' r8-ui.xml 2>/dev/null | wc -l)
-echo "text nodes on screen: $N"
-if [ "${N:-0}" -lt 5 ]; then echo "::error::the page did not draw (only $N text nodes on screen)"; ok=0; fi
+# the page must have drawn: a blank WebView is one flat colour, a drawn mushaf page has many
+adb exec-out screencap -p > r8-screen.png
+python3 - <<'PY' > r8-colours.txt
+import zlib, struct
+d = open('r8-screen.png', 'rb').read(); i = 8; w = h = 0; idat = b''
+while i < len(d):
+    n, t = struct.unpack('>I4s', d[i:i+8]); c = d[i+8:i+8+n]; i += 12 + n
+    if t == b'IHDR': w, h, bd, ct = struct.unpack('>IIBB', c[:10])
+    elif t == b'IDAT': idat += c
+raw = zlib.decompress(idat); bpp = 4 if ct == 6 else 3; stride = w * bpp
+# sample the raw scanlines (filters make exact pixels fuzzy, but a flat screen still gives very few distinct values)
+seen = set()
+for y in range(h // 4, 3 * h // 4, 7):
+    row = raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)]
+    for x in range(0, len(row) - bpp, bpp * 5): seen.add(row[x:x + 3])
+print(len(seen))
+PY
+C=$(cat r8-colours.txt); echo "distinct colour samples on screen: $C"
+if [ "${C:-0}" -lt 40 ]; then echo "::error::the page looks blank (only $C distinct colours)"; ok=0; fi
+echo "---- last lines the app logged ----"; tail -n 60 r8-logcat.txt
 [ $ok = 1 ] && echo "R8 check passed" || exit 1
