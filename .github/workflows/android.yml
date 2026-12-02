@@ -70,6 +70,8 @@ jobs:
       # shows in the Play bundle is caught here and not on launch day; the signed one comes from release.yml
       - name: Check the Play Store bundle builds
         working-directory: android
+        env:
+          ANORA_MINIFY: "1"
         run: ./gradlew bundleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
@@ -83,3 +85,55 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk anora.apk
           gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "أنورا - نسخة تجريبية" --notes "نسخة تجريبية تتحدث مع كل تعديل."
           gh release upload test anora.apk --clobber
+
+  # The Play bundle is shrunk with R8, which can drop code that is only found by name. This builds the same
+  # shrunk code as an APK, starts it on an emulator and fails on a crash or a plugin that did not load.
+  r8-check:
+    needs: smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run sync
+      - name: Build the shrunk release APK
+        working-directory: android
+        env:
+          ANORA_MINIFY: "1"
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - name: Sign it with a throwaway key
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/r8.jks" -storepass r8check -keypass r8check -alias r8 \
+            -keyalg RSA -keysize 2048 -validity 1 -dname "CN=r8check" >/dev/null
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/r8.jks" --ks-pass pass:r8check --out "$RUNNER_TEMP/r8.apk" "$RUNNER_TEMP/aligned.apk"
+          cp "$RUNNER_TEMP/r8.apk" r8.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash tools/ci/r8-check.sh r8.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r8-check-logcat
+          path: |
+            r8-logcat.txt
+            r8-logcat-all.txt
+            r8-ui.xml

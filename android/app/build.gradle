@@ -55,8 +55,11 @@ android {
         }
         release {
             if (System.getenv("ANORA_KEYSTORE")) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            /* R8 shrinks and renames the library code only for the Google Play bundle (ANORA_MINIFY=1 in release.yml),
+               because Play asks for it; the GitHub APK and debug builds stay as they were. The app's own classes,
+               Capacitor, Cordova and ONNX Runtime are kept whole in proguard-rules.pro (they are found by name). */
+            minifyEnabled System.getenv("ANORA_MINIFY") == "1"
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
