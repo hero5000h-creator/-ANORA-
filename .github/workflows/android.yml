@@ -133,4 +133,7 @@ jobs:
         if: always()
         with:
           name: r8-check-logcat
-          path: r8-logcat.txt
+          path: |
+            r8-logcat.txt
+            r8-logcat-all.txt
+            r8-ui.xml
