@@ -136,4 +136,4 @@ jobs:
           path: |
             r8-logcat.txt
             r8-logcat-all.txt
-            r8-ui.xml
+            r8-screen.png
