@@ -2,7 +2,8 @@ name: Android release (Play Store)
 
 # Manual run (Actions -> "Android release (Play Store)" -> Run workflow, type the version).
 # Builds, from the same commit:
-#   - the signed .aab for Google Play and a signed .apk (artifact "anora-release")
+#   - the signed .aab for Google Play (no developer account card, Play payments policy) and a signed .apk
+#     for the GitHub download (artifact "anora-release"); versionCode = this workflow's run number
 #   - the Windows installer and portable exe
 # and, with "publish" ticked, makes the public GitHub release v<version> with the APK and both exe files.
 # The signing needs these repository secrets:
@@ -49,11 +50,20 @@ jobs:
           printf %s "$K" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/upload.jks"
           if ! keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$P" -alias "$A" >/dev/null 2>&1; then
             echo "::error::The keystore secrets do not match: ANORA_KEYSTORE_PASSWORD does not open ANORA_KEYSTORE_B64, or ANORA_KEY_ALIAS is not in it."; exit 1; fi
+      - name: Check the version
+        env:
+          V: ${{ inputs.version }}
+        run: |
+          echo "$V" | grep -Eq '^[0-9]+(\.[0-9]+){1,3}$' || { echo "::error::Version must look like 1.0.3"; exit 1; }
+          # Google Play refuses a bundle whose versionCode is not higher than the last upload; it is this workflow's run number
+          echo "versionCode will be $GITHUB_RUN_NUMBER"
       - run: python3 tools/build.py
+        env:
+          ANORA_VERSION_NAME: ${{ inputs.version }}
       - name: Smoke test
         run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium && node tests/smoke.js
       - run: npm ci && npx cap sync android
-      - name: Build the signed bundle and APK
+      - name: Build the signed APK (GitHub download)
         working-directory: android
         env:
           ANORA_VERSION_NAME: ${{ inputs.version }}
@@ -61,7 +71,25 @@ jobs:
           ANORA_KEYSTORE_PASSWORD: ${{ secrets.ANORA_KEYSTORE_PASSWORD }}
           ANORA_KEY_ALIAS: ${{ secrets.ANORA_KEY_ALIAS }}
           ANORA_KEY_PASSWORD: ${{ secrets.ANORA_KEY_PASSWORD }}
-        run: chmod +x gradlew && ./gradlew bundleRelease assembleRelease --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      # the Google Play bundle: the same app without the developer account card (Play payments policy)
+      - name: Web files for Google Play
+        env:
+          ANORA_VERSION_NAME: ${{ inputs.version }}
+          ANORA_STORE: play
+        run: |
+          python3 tools/build.py
+          grep -q 'const DONATE={number:""' www/index.html
+          npx cap copy android
+      - name: Build the signed bundle (Google Play)
+        working-directory: android
+        env:
+          ANORA_VERSION_NAME: ${{ inputs.version }}
+          ANORA_KEYSTORE: ${{ runner.temp }}/upload.jks
+          ANORA_KEYSTORE_PASSWORD: ${{ secrets.ANORA_KEYSTORE_PASSWORD }}
+          ANORA_KEY_ALIAS: ${{ secrets.ANORA_KEY_ALIAS }}
+          ANORA_KEY_PASSWORD: ${{ secrets.ANORA_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon
       - name: Name the files
         run: |
           mkdir out
@@ -83,6 +111,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/build.py
+        env:
+          ANORA_VERSION_NAME: ${{ inputs.version }}
       - name: Install Electron and the packager
         working-directory: desktop
         run: npm ci --no-audit --no-fund

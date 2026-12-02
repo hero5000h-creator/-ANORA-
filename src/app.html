@@ -6597,7 +6597,7 @@ $("where").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.pre
 $("siX").onclick=sInfoClose;
 /* «اشتريلي قهوة»: the developer's account, shown only as text to copy (no payment inside the app, nothing sent anywhere).
    DONATE is the one place to change it: number empty hides the card; via is an optional bank/wallet name */
-const APP_VER="1.0.2";
+const APP_VER="1.0.3";
 const DONATE={number:"7164088093",via:""};
 $("devVer").textContent=APP_VER.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 {const num=String(DONATE.number||"").trim();$("coffee").hidden=!num;$("bDev").querySelector("span").textContent=num?"عن المطوّر · اشتريلي قهوة":"عن المطوّر";
