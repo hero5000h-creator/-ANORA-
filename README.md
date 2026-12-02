@@ -1,4 +1,6 @@
-# أنورا · ANORA
+# مشكاة · Mishkat
+
+_(formerly مشكاة · ANORA)_
 
 **The Holy Quran Experience** · القرآن الكريم • التلاوة • التفسير
 
