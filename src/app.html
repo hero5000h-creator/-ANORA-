@@ -838,8 +838,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
    colour with a thin red line under it, so the slip can be revised later */
 #app.memo.follow #book .lb [data-a].err,#app.memo.follow #book .lb [data-a].err *{color:var(--tj-md)}
 #app.memo.follow #book .lb [data-a].err.hid{background:color-mix(in srgb,var(--tj-md) 14%,transparent);border-radius:4px}
-#app.memo.follow #book .lb [data-a].sus{background:color-mix(in srgb,#e39a2d 24%,transparent);border-radius:4px}
-#app.memo.follow #book .lb [data-a].uns:not(.err):not(.fx){background:linear-gradient(color-mix(in srgb,#e39a2d 80%,transparent),color-mix(in srgb,#e39a2d 80%,transparent)) left 82%/100% 1.5px no-repeat}
+/* a word in doubt (.sus) or shown though not heard clearly (.uns) carries no mark: on a right reading it is no mistake, and an orange line read as one */
 #app.memo.follow #book .lb [data-a].fx:not(.err){background:linear-gradient(color-mix(in srgb,var(--tj-md) 70%,transparent),color-mix(in srgb,var(--tj-md) 70%,transparent)) left 82%/100% 1.5px no-repeat}
 #flPill{position:absolute;left:0;top:0;border-radius:999px;background:var(--flp);pointer-events:none;z-index:2;transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease}
 #flPill.jump{transition:none}
@@ -882,8 +881,8 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #rcTx .w.hid{color:color-mix(in srgb,var(--ink) 30%,transparent)}
 #rcTx .w.nx{color:var(--ink);transform:scale(1.07)}
 #rcTx .w.err{color:var(--tj-md)}
-#rcTx .w.sus{background:color-mix(in srgb,#e39a2d 24%,transparent);border-radius:.15em}
-#rcTx .w.uns:not(.err):not(.fx){background:linear-gradient(color-mix(in srgb,#e39a2d 80%,transparent),color-mix(in srgb,#e39a2d 80%,transparent)) left 80%/100% .045em no-repeat}
+
+
 #rcTx .w.fx:not(.err){background:linear-gradient(color-mix(in srgb,var(--tj-md) 70%,transparent),color-mix(in srgb,var(--tj-md) 70%,transparent)) left 80%/100% .045em no-repeat}
 #rcTx .am{display:inline-grid;place-items:center;width:1.05em;height:1.05em;vertical-align:-.12em;margin:0 .1em;background:var(--o-num) center/contain no-repeat;color:var(--orn);-webkit-text-stroke:0}
 #rcTx .am b{font:700 .34em/1 var(--f-ui)}
@@ -2893,6 +2892,8 @@ let textK=1;
 /* every page of one size has the same text block, so its measures are taken once per size and kind of page: a page
    built after that is laid out once instead of three times (a third of a turn's work on a mid phone) */
 const fitG=new Map();
+/* how much the transforms around an element scale it on screen (the element itself carries none) */
+const zk=e=>{const r=e.getBoundingClientRect().width,o=e.offsetWidth;return r>0&&o>0?r/o:1};
 function fit(el,fresh){
   const box=el.querySelector(".lines"); if(!box) return;
   const opening=el.classList.contains("opening"), phoneM=root.classList.contains("phoneM"), gk=W+"x"+H+(opening?"o":"")+(phoneM?"p":"");
@@ -2917,16 +2918,18 @@ function fit(el,fresh){
      outer.style.setProperty("--sX",(24*u-S/2).toFixed(1)+"px");outer.style.setProperty("--sY",Math.max(1,24*u*k-S/2).toFixed(1)+"px")}
     box.style.setProperty("--lh",Math.min(rowH*(phoneM?1.4:1.1),(bh-capH*2)/rows)+"px")}
   else box.style.setProperty("--lh",rowH+"px");
-  g={fs:box.style.fontSize,cx:box.style.getPropertyValue("--cx"),lh:box.style.getPropertyValue("--lh"),cap:outer.style.getPropertyValue("--capH"),sX:outer.style.getPropertyValue("--sX"),sY:outer.style.getPropertyValue("--sY"),sS:outer.style.getPropertyValue("--sS"),inW:box.getBoundingClientRect().width};
+  g={fs:box.style.fontSize,cx:box.style.getPropertyValue("--cx"),lh:box.style.getPropertyValue("--lh"),cap:outer.style.getPropertyValue("--capH"),sX:outer.style.getPropertyValue("--sX"),sY:outer.style.getPropertyValue("--sY"),sS:outer.style.getPropertyValue("--sS"),inW:box.getBoundingClientRect().width/zk(box)};
   if(rowH>0&&bw>0)fitG.set(gk,g)}
   /* a device whose shaping runs wider than the print data would push words past the frame: narrow that line */
   /* and whatever the cause (a device font size, display size, an odd screen), no line may run wider than the frame's inside */
-  const inW=g.inW;
+  /* measured on screen, a line carries whatever scales the page around it (a pinch zoom, the page growing into the
+     large text while following): that is taken back out, or a page fitted while scaled up kept lines a quarter wide */
+  const inW=g.inW,k=zk(box);
   /* all writes, then all reads, then all writes: reading each line right after changing the one before forced a
      full layout per line (15 per page, several pages at start), the biggest single cost of opening the app */
   const L=[...box.querySelectorAll(".lb")];L.forEach(l=>l.style.removeProperty("--fx"));
   const M=L.map(l=>{const sw=l.scrollWidth,cw=l.clientWidth;let fx=sw>cw+.5?cw/sw:1;
-    const lw=l.getBoundingClientRect().width*fx;if(inW>0&&lw>inW*.998+.5)fx*=inW*.995/lw;return fx});
+    const lw=l.getBoundingClientRect().width/k*fx;if(inW>0&&lw>inW*.998+.5)fx*=inW*.995/lw;return fx});
   L.forEach((l,i)=>{if(M[i]<.9999)l.style.setProperty("--fx",M[i].toFixed(4))});
   el._sig=M.map(x=>x.toFixed(3)).join();
 }
@@ -4973,11 +4976,11 @@ function spotTick(){if(!SPOT.on)return spotStop();
   const res={a:SPOT.a,b:SPOT.b,n,r,u,s:Math.round((Date.now()-SPOT.t)/1000),d:today()};spotStop();SPOT.end=true;clearTimeout(followNext.t);followNext.t=0;
   const L=spotLog();L.push(res);store.set("mushaf.spot",JSON.stringify(L.slice(-60)));
   setTimeout(()=>{if(memo.on&&memo.follow)setFollow(false);SPOT.end=false;spotShow(res)},reduce?100:900)}
-const spotGrade=x=>x.r===0&&x.u<=1?["ممتاز","حفظ متقن، ما شاء الله"]:x.r<=1?["جيد جداً","خطأ واحد، راجعه مرة"]:x.r<=3?["جيد","راجع هذا الموضع قبل أن يثبت الخطأ"]:["تحتاج مراجعة","افتح الصفحة واقرأها بعين قبل أن تختبر نفسك"];
+const spotGrade=x=>x.r===0?["ممتاز","حفظ متقن، ما شاء الله"]:x.r<=1?["جيد جداً","خطأ واحد، راجعه مرة"]:x.r<=3?["جيد","راجع هذا الموضع قبل أن يثبت الخطأ"]:["تحتاج مراجعة","افتح الصفحة واقرأها بعين قبل أن تختبر نفسك"];
 function spotShow(x){const sh=$("quiz"),g=spotGrade(x),L=spotLog().slice(-10),good=L.filter(y=>y.r===0).length;
   $("qzTitle").textContent="اختبرني بصوتي";$("qzMeta").textContent=L.length>1?`آخر ${ar(L.length)} اختبارات: ${ar(good)} بلا خطأ`:"";
   $("qzBody").innerHTML=`<div class="qz-s sp-g" data-g="${x.r===0?0:x.r<=1?1:x.r<=3?2:3}">${g[0]}</div><p class="kh-p" style="text-align:center">${g[1]}</p>
-    <p class="qz-p sp-w">سورة ${SUR[sOf(x.a)][0]} · ${x.a===x.b?`الآية ${ar(aOf(x.a))}`:`الآيتان ${ar(aOf(x.a))} و${ar(aOf(x.b))}`}<br><small>${ar(x.n)} كلمة · ${x.r?`${ar(x.r)} ${x.r===1?"خطأ":x.r===2?"خطآن":"أخطاء"}`:"بلا أخطاء"}${x.u?` · ${ar(x.u)} لم تُسمع بوضوح`:""}</small></p>
+    <p class="qz-p sp-w">سورة ${SUR[sOf(x.a)][0]} · ${x.a===x.b?`الآية ${ar(aOf(x.a))}`:`الآيتان ${ar(aOf(x.a))} و${ar(aOf(x.b))}`}<br><small>${ar(x.n)} كلمة · ${x.r?`${ar(x.r)} ${x.r===1?"خطأ":x.r===2?"خطآن":"أخطاء"}`:"بلا أخطاء"}</small></p>
     <div class="qz-f"><button class="kh-x" id="spSee" data-sp="${x.a}">افتح الموضع</button><button class="kh-go" id="spAgain">موضع ثانٍ</button></div>`;
   if(sh.hidden){sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
 

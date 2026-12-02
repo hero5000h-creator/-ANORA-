@@ -274,9 +274,13 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         const lr=L.getBoundingClientRect(),nr=nx&&nx.getBoundingClientRect(),lensOn=!!nr&&!L.classList.contains("off")&&Math.abs((lr.left+lr.width/2)-(nr.left+nr.width/2))<nr.width;
         const big1=nx?parseFloat(getComputedStyle(nx).fontSize):0,pg1=parseFloat(getComputedStyle(document.querySelector("#book .pg .lb [data-w]")).fontSize),same=!!nx&&[...document.querySelectorAll("#book .pg .nx")].some(w=>w.textContent===nx.textContent);
         document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));await W(800);
-        return {on,under,lit,same,lensOn,bigger:big1>pg1*1.3,back:big.hidden&&document.getElementById("app").classList.contains("follow"),seen:getComputedStyle(document.getElementById("bookwrap")).visibility}});
+        /* pages laid out while the page is scaled up (the zoom into the large text, a pinch) */
+        {const bw=document.getElementById("bookwrap");bw.style.transform="scale(3.8)";dispatchEvent(new Event("resize"));await W(1500);bw.style.transform=""}
+        return {on,under,lit,same,lensOn,bigger:big1>pg1*1.3,back:big.hidden&&document.getElementById("app").classList.contains("follow"),seen:getComputedStyle(document.getElementById("bookwrap")).visibility,
+          narrow:[...document.querySelectorAll("#book .pg .lb")].filter(l=>parseFloat(l.style.getPropertyValue("--fx")||"1")<.9).length}});
       ok(r.on&&r.under==="hidden"&&r.lit>=4&&r.same&&r.lensOn&&r.bigger,`${name}: follow-along in large text copies the recited words and the lens sits on the word due ${JSON.stringify(r)}`);
       ok(r.back&&r.seen==="visible",`${name}: back from the large text returns to the page, still following ${JSON.stringify(r)}`);
+      ok(r.narrow===0,`${name}: pages laid out while the page grew into the large text keep full-width lines (a page fitted while scaled up once came back a quarter wide) ${JSON.stringify(r)}`);
       await p.evaluate(()=>localStorage.setItem("mushaf.rcBig","0"));await p.keyboard.press("Escape");await p.waitForTimeout(400)}
     /* the app's own Quran recogniser: bare Uthmani letters, a lit word from the partial, whole words in each final */
     {await p.evaluate(()=>{document.getElementById("app").classList.remove("calm");document.getElementById("fPrefs").click()});await p.waitForTimeout(400);
@@ -337,14 +341,14 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(r.hold2&&r.hold2.red&&r.hold2.wait===-2&&r.hold2.on===1&&r.hold2.cleared&&r.hold2.fx,`${name}: following along, a word said wrong waits in red until it is said right ${JSON.stringify(r.hold2)}`);
       ok(r.back===5&&r.gap===18,`${name}: following along, a repeated stretch moves nothing and a lost stretch is caught up ${JSON.stringify(r)}`);
       /* the recogniser lines the page's words up itself ("=" finals): the page's words as they are move the follow-along;
-         "?word" shows it with an orange line (not heard clearly); "!heard", a word of the Quran unlike the one due, turns
+         "?word" shows it with no mark (not heard clearly, no mistake); "!heard", a word of the Quran unlike the one due, turns
          it red two words back, and read again right it goes on; a scrap in its place is no slip; the whole phrase at a
          pause ("#") catches a slip that lined up letter by letter (المفسدين for المفسدون) */
       {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),nx=()=>{const l=+localStorage.getItem("mushaf.last");return document.querySelector(`#book .pg[data-p="${l}"] .nx,#book .pg[data-p="${l+1}"] .nx`)};
         const H=(t,f=true)=>window.__L.Speechheard({text:t,final:f,engine:"q"}),M=el=>__smk.mk(el.textContent);
         const a=nx();if(!a)return {err:"no cursor"};const ws=[...a.closest(".pg").querySelectorAll(".lb [data-a][data-w]")],i0=ws.indexOf(a),at=()=>ws.indexOf(nx())-i0;
         H("="+ws.slice(i0,i0+3).map(M).join(" "));await W(150);const m3=at();
-        const long=M(ws[i0+3]).length>3;H("=?"+M(ws[i0+3])+" "+M(ws[i0+4]));await W(150);const m5=at(),uns=ws[i0+3].classList.contains("uns")===long;
+        const long=M(ws[i0+3]).length>3;H("=?"+M(ws[i0+3])+" "+M(ws[i0+4]));await W(150);const m5=at(),uns=ws[i0+3].classList.contains("uns")===long&&getComputedStyle(ws[i0+3]).backgroundImage==="none"&&getComputedStyle(ws[i0+3]).backgroundColor.replace(/\s/g,"").match(/rgba\(\d+,\d+,\d+,0\)|transparent/)!=null;
         H("=!زززز");await W(150);const scrap=at(),scrapRed=ws[i0+5].classList.contains("err");
         const i1=ws.indexOf(nx()),swap=M(ws[i1])==="السماء"?"الارض":"السماء";H("=!"+swap);await W(150);
         const red=ws[i1].classList.contains("err"),back=ws.indexOf(nx())-i1;
@@ -363,7 +367,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         const log=Object.keys(JSON.parse(localStorage.getItem("mushaf.errLog")||"{}")).length;
         __smk.LS().al=false;
         return {m3,m5,uns,scrap,scrapRed,red,back,on,fixed,ph,no,go,log}});
-      ok(r.m3===3&&r.m5===5&&r.uns,`${name}: following along, the words the recogniser lined up move the follow-along, one not heard clearly gets an orange line ${JSON.stringify(r)}`);
+      ok(r.m3===3&&r.m5===5&&r.uns,`${name}: following along, the words the recogniser lined up move the follow-along, one not heard clearly carries no mark (no orange line: it is not a mistake) ${JSON.stringify(r)}`);
       ok(r.scrap===6&&!r.scrapRed&&r.red&&r.back===-2&&r.on===1&&r.fixed,`${name}: following along, a word of the Quran heard in the place of the one due turns it red two words back, a scrap does not ${JSON.stringify(r)}`);
       ok(r.no&&r.no.red2&&r.no.shown&&r.no.gone&&r.no.on===1&&r.no.kept,`${name}: following along, «مو خطأ» takes the red away and goes on from the word ${JSON.stringify(r.no)}`);
       ok(r.go&&r.go.red&&r.go.on===1&&!r.go.hold,`${name}: following along, with stopping on mistakes off a wrong word turns red and the follow-along goes on ${JSON.stringify(r.go)}`);
