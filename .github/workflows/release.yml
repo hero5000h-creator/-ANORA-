@@ -149,7 +149,7 @@ jobs:
           V: ${{ inputs.version }}
         run: |
           cat > notes.md <<NOTES
-          ## مشكاة ${V} · Mishkat ${V}
+          ## أنورا ${V} · ANORA ${V}
           القرآن الكريم • التلاوة • التفسير. مصحف المدينة، بلا إعلانات ولا حساب.
 
           **التحميل:**
@@ -159,5 +159,5 @@ jobs:
           سياسة الخصوصية: [PRIVACY.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/PRIVACY.md)
           NOTES
           sed -i 's/^          //' notes.md
-          gh release create "v${V}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "مشكاة ${V}" --notes-file notes.md --latest \
+          gh release create "v${V}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "أنورا ${V}" --notes-file notes.md --latest \
             "dl/anora-${V}.apk" dl/anora-windows-setup.exe dl/anora-windows-portable.exe

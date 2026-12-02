@@ -1,15 +1,15 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">مشكاة</string>
-    <string name="title_activity_main">مشكاة</string>
+    <string name="app_name">أنورا</string>
+    <string name="title_activity_main">أنورا</string>
     <string name="package_name">app.anora.quran</string>
     <string name="custom_url_scheme">app.anora.quran</string>
-    <string name="wg_adhkar">أذكار مشكاة</string>
+    <string name="wg_adhkar">أذكار أنورا</string>
     <string name="wg_adhkar_desc">ذكر الوقت ومواقيت الصلاة ومتابعة القراءة</string>
-    <string name="wg_prayer">مواقيت الصلاة · مشكاة</string>
+    <string name="wg_prayer">مواقيت الصلاة · أنورا</string>
     <string name="wg_prayer_desc">الصلاة القادمة والوقت الباقي وأوقات اليوم</string>
-    <string name="wg_ayah">آية اليوم · مشكاة</string>
+    <string name="wg_ayah">آية اليوم · أنورا</string>
     <string name="wg_ayah_desc">آية قصيرة كل يوم، تفتحها بلمسة</string>
-    <string name="wg_tasbih">مسبحة مشكاة</string>
+    <string name="wg_tasbih">مسبحة أنورا</string>
     <string name="wg_tasbih_desc">سبّح من الشاشة الرئيسية بلمسة</string>
 </resources>

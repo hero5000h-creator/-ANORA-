@@ -31,7 +31,7 @@ public class PlaybackService extends Service {
 
     static PlaybackService inst;
     static final String TOGGLE = "app.anora.quran.TOGGLE", STOP = "app.anora.quran.STOP", NEXT = "app.anora.quran.NEXT", PREV = "app.anora.quran.PREV", CH = "recitation";
-    private String title = "مشكاة", text = "";
+    private String title = "أنورا", text = "";
     private boolean playing = true, noisyOn = false;
     private PowerManager.WakeLock wl;
     private MediaSessionCompat session;
@@ -190,7 +190,7 @@ public class PlaybackService extends Service {
         session.setMetadata(new MediaMetadataCompat.Builder()
             .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
             .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, text)
-            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "مشكاة")
+            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "أنورا")
             .build());
         session.setPlaybackState(new PlaybackStateCompat.Builder()
             .setActions(PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_PLAY_PAUSE

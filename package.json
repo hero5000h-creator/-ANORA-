@@ -2,7 +2,7 @@
   "name": "anora",
   "version": "0.1.0",
   "private": true,
-  "description": "مشكاة · Mishkat — The Holy Quran. Madinah 1405H mushaf for Android, Galaxy Fold first.",
+  "description": "أنورا · ANORA — The Holy Quran Experience. Madinah 1405H mushaf for Android, Galaxy Fold first.",
   "license": "GPL-3.0-or-later",
   "scripts": {
     "build": "python3 tools/build.py",

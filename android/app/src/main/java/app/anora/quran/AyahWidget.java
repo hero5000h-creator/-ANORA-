@@ -51,7 +51,7 @@ public class AyahWidget extends AppWidgetProvider {
         if (pick == null) {
             // not sent yet, or the app has not been opened for two weeks
             v.setTextViewText(R.id.ayTitle, "آية اليوم");
-            v.setTextViewText(R.id.aySub, a == null ? "افتح مشكاة مرة لتظهر الآية" : "افتح مشكاة لتتحدّث الآية");
+            v.setTextViewText(R.id.aySub, a == null ? "افتح أنورا مرة لتظهر الآية" : "افتح أنورا لتتحدّث الآية");
             v.setTextViewText(R.id.ayText, "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ");
             v.setOnClickPendingIntent(R.id.ayBody, AnoraWidget.open(c, ""));
             return v;
