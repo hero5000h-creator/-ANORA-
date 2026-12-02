@@ -924,10 +924,10 @@ html.lite #rcTx .w.nx{transform:none}
 
 /* khatma planner card (top of the index) and today's wird in the footer */
 .kh-mean{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center}.kh-mean small{flex-basis:100%;padding-inline-start:24px;font-size:11.5px;color:var(--muted)}
-.kh-stop{margin-top:2px}
+.kh-stop{margin:2px 0 8px;line-height:1.8}
 .kh-rem{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.kh-rem .kh-row{font-size:13px;font-weight:600}
 .kh-rt{display:flex;align-items:center;gap:10px}.kh-rt .tg::before{content:none}.kh-rt input{direction:ltr;min-width:96px}.kh-rt input{font:inherit;font-size:13px;background:var(--sel);color:var(--ink);border:0;border-radius:8px;padding:4px 6px}
-.kh-wd{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.kh-wd .chip{min-width:34px;justify-content:center}.kh-wd .chip:disabled{opacity:.45}
+.kh-wd{display:flex;gap:6px;margin-top:8px;justify-content:space-between}.kh-wd .chip{flex:1 1 0;min-width:0;max-width:44px;padding-inline:0;justify-content:center}.kh-wd .chip:disabled{opacity:.45}
 #recent{margin:0 0 10px;padding:0 16px}
 #recent h3{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
 .rcl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -5465,11 +5465,14 @@ function sFix(w){const k=mKey(w);LS.se.delete(k);LS.fx.add(k);w.classList.remove
 function sErr(w){const k=mKey(w),fresh=!LS.se.has(k);LS.se.add(k);w.classList.add("err");
   if(memo.follow){LS.lastErr=w;if(fresh){errLogAdd(w);errCue()}flHearShow(+w.dataset.a)}}
 const mKey=w=>w.dataset.a+":"+(w.dataset.w||"");
-const mErrs=()=>{try{return new Set(JSON.parse(store.get("mushaf.memoErr")||"[]"))}catch(e){return new Set()}};
+/* parsed once per stored value: a page repaint while following asked for these for every word (the mistake log
+   is up to 800 entries, parsed again for each shaded word). Callers that change one save it right away. */
+const jMemo=(key,mk,def)=>{let raw=null,v=null;return()=>{const r=store.get(key)||"";if(v&&r===raw)return v;raw=r;try{v=mk(JSON.parse(r||def))}catch(e){v=mk(JSON.parse(def))}return v}};
+const mErrs=jMemo("mushaf.memoErr",a=>new Set(Array.isArray(a)?a:[]),"[]");
 function applyMemo(p){
   if(memo.range)cache.get(p).querySelectorAll(".lb [data-a].hid").forEach(w=>{const a=+w.dataset.a;if(a<memo.range.from||a>memo.range.to)w.classList.remove("hid","nx")});
   const ws=pageWords(p),n=memo.rev.get(p)||0;
-  const E=mErrs();ws.forEach((w,i)=>{w.classList.toggle("hid",i>=n);w.classList.toggle("nx",i===n);w.classList.toggle("serr",E.has(mKey(w)));{const n=E.has(mKey(w))?errN(mKey(w)):0;w.classList.toggle("s2",n===2);w.classList.toggle("s3",n>=3)}w.classList.toggle("err",LS.se.has(mKey(w)));w.classList.toggle("fx",LS.fx.has(mKey(w)));w.classList.toggle("uns",LS.un.has(mKey(w)));if(i===n-1)memo.last=w;if(memo.hint&&!w.dataset.f){const m=w.textContent.match(/^(?:\u0671[\u064B-\u065F\u0670\u06D6-\u06ED]*(?:\u0644[\u064B-\u065F\u0670\u06D6-\u06ED]*)?)?[\u0621-\u064A\u0671-\u06D3][\u064B-\u065F\u0670\u06D6-\u06ED]*/);if(m){let f=m[0];if(/\u0621[^\u0621-\u064A]*$/.test(f)){const r=w.textContent.slice(f.length).match(/^[\u0627\u0670][\u064B-\u065F\u0670\u06D6-\u06ED]*/);if(r)f+=r[0]}w.dataset.f=f}}});
+  const E=mErrs(),EL=E.size?errLog():{};ws.forEach((w,i)=>{w.classList.toggle("hid",i>=n);w.classList.toggle("nx",i===n);w.classList.toggle("serr",E.has(mKey(w)));{const r=E.has(mKey(w))&&EL[mKey(w)],n=r?r.n:0;w.classList.toggle("s2",n===2);w.classList.toggle("s3",n>=3)}w.classList.toggle("err",LS.se.has(mKey(w)));w.classList.toggle("fx",LS.fx.has(mKey(w)));w.classList.toggle("uns",LS.un.has(mKey(w)));if(i===n-1)memo.last=w;if(memo.hint&&!w.dataset.f){const m=w.textContent.match(/^(?:\u0671[\u064B-\u065F\u0670\u06D6-\u06ED]*(?:\u0644[\u064B-\u065F\u0670\u06D6-\u06ED]*)?)?[\u0621-\u064A\u0671-\u06D3][\u064B-\u065F\u0670\u06D6-\u06ED]*/);if(m){let f=m[0];if(/\u0621[^\u0621-\u064A]*$/.test(f)){const r=w.textContent.slice(f.length).match(/^[\u0627\u0670][\u064B-\u065F\u0670\u06D6-\u06ED]*/);if(r)f+=r[0]}w.dataset.f=f}}});
   /* spaces follow the word after them */
   cache.get(p).querySelectorAll(".lb .sp").forEach(sp=>{const nxt=sp.nextElementSibling;sp.classList.toggle("hid",!!nxt&&nxt.classList.contains("hid"))});
   return Math.max(0,ws.length-n);
@@ -5972,7 +5975,7 @@ let errAC=null;function errCue(){if(!errBuzz())return;try{navigator.vibrate&&nav
 /* ---------- mistake history: every word that turned red while following, how often, and when last. It also joins
    the words marked to revise (memoErr: shaded in review), its page comes back for review tomorrow, and a word said
    wrong again and again is shaded stronger (s2: twice, s3: three times or more) */
-const errLog=()=>{try{return JSON.parse(store.get("mushaf.errLog")||"{}")}catch(e){return {}}};
+const errLog=jMemo("mushaf.errLog",o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{},"{}");
 /* how strong each memorised page is: 3 strong, 2 fair, 1 weak, 0 not reviewed yet. From its review step, an overdue
    review, and the words that turned red on it while following in the last month */
 const STR_N=["لم تُراجع","ضعيفة","متوسطة","قوية"];
@@ -5985,7 +5988,6 @@ function errLogAdd(w){const k=mKey(w),L=errLog(),r=L[k]||{n:0,a:+w.dataset.a};r.
 /* a red the reader says was no mistake: taken out of the history and of the words to revise */
 function mistakeUndo(w){const k=mKey(w),L=errLog();if(L[k]){if(--L[k].n<=0)delete L[k];store.set("mushaf.errLog",JSON.stringify(L))}
   if(!L[k]){const E=mErrs();if(E.delete(k))store.set("mushaf.memoErr",JSON.stringify([...E]))}}
-const errN=k=>{const r=errLog()[k];return r?r.n:0};
 /* "not a mistake": the reader knows they said it right. The red goes, the page goes on from the word, and the
    recogniser is not believed again on this word (kept per word place) */
 const notErr=new Set((()=>{try{return JSON.parse(store.get("mushaf.notErr")||"[]")}catch(e){return []}})());
@@ -6072,19 +6074,21 @@ function khToday(k){
   if(!k.mark||k.mark.d!==t)k.mark={d:t,at:k.prog};          // where today began
   const end=k.start+k.days-1,daysLeft=Math.max(1,end-t+1),left=NP-k.mark.at;
   let quota=Math.max(1,Math.ceil(left/daysLeft)),stop=0;
-  /* «على المعنى»: the wird ends where a quarter of a hizb begins (the page it begins on), the nearest one to the
-     even share, so a day's reading closes on a complete passage instead of the middle of a story */
-  if(k.mean&&k.mark.at+quota<NP){const want=k.mark.at+quota;let best=0,bd=1e9;
-    for(const id of QTR){const pg=pOf(id);if(pg<=k.mark.at)continue;const dd=Math.abs(pg-want);if(dd<bd){bd=dd;best=id}if(pg>want+quota)break}
-    if(best){quota=Math.max(1,pOf(best)-k.mark.at);stop=best}}
+  /* «على المعنى»: the wird ends on the page before a quarter of a hizb that opens at the top of a page, the nearest
+     one to the even share, so a day's reading closes on a complete passage. Only those quarters: the wird is kept in
+     whole pages, and stopping where a quarter begins in the middle of a page left the rest of that page unread
+     (tomorrow starts on the next page). None close enough (short daily shares): the even share stays. */
+  if(k.mean&&k.mark.at+quota<NP){const want=k.mark.at+quota,win=Math.max(2,Math.round(quota*.4));let best=0,bd=1e9;
+    for(const id of QTR){const pg=pOf(id);if(pg<=k.mark.at+1||pStart(pg)!==id)continue;const dd=Math.abs(pg-1-want);if(dd<=win&&dd<bd){bd=dd;best=id}if(pg>want+win+1)break}
+    if(best){quota=pOf(best)-1-k.mark.at;stop=best}}
   return {t,daysLeft,quota,stop,done:Math.min(quota,k.prog-k.mark.at),from:k.mark.at+1,to:Math.min(NP,k.mark.at+quota),over:t>end,day:Math.min(k.days,t-k.start+1)};
 }
 function khTrack(){
   const k=kh.get(),w=$("wird");if(!k){w.hidden=true;return}
-  const last=mode==="spread"?Math.min(cur+1,NP):cur, before=khToday(k);
+  const last=mode==="spread"?Math.min(cur+1,NP):cur, before=khToday(k),p0=k.prog;
   if(last>k.prog&&last<=k.prog+(mode==="spread"?2:1))k.prog=last;      // reading forward, not a jump from the index
   const d=khToday(k);kh.save(k);
-  if(k.prog>=NP){w.hidden=false;w.className="ok";w.textContent="أتممت الختمة";if(before.done<before.quota&&k.prog>=NP)toast("بارك الله لك، أتممت الختمة");return}
+  if(k.prog>=NP){w.hidden=false;w.className="ok";w.textContent="أتممت الختمة";if(before.done<before.quota&&k.prog>=NP)toast("بارك الله لك، أتممت الختمة");if(p0<NP)khRemApply();return}   /* done: no more wird reminders */
   w.hidden=false;w.className=d.done>=d.quota?"ok":"";
   w.textContent=d.done>=d.quota?"أتممت ورد اليوم":`ورد اليوم ${ar(d.done)}/${ar(d.quota)}`;
   if(before.done<before.quota&&d.done>=d.quota)toast("أتممت ورد اليوم، تقبّل الله");
@@ -6132,7 +6136,7 @@ function khCard0(){
   if(k.prog>=NP){c.innerHTML=`<div class="kh-t"><b>أتممت الختمة</b><small>في ${ar(Math.min(d.day,k.days))} ${plural(d.day,"يوم","أيام","يوماً")}</small></div><div class="kh-p">بارك الله لك فيما قرأت.</div><div class="kh-row"><button class="kh-go" id="khNew">ختمة جديدة</button></div>`;return}
   const pct=Math.round(100*d.done/d.quota),all=Math.round(100*k.prog/NP);
   c.innerHTML=`<div class="kh-t"><b>${d.done>=d.quota?"أتممت ورد اليوم":"ورد اليوم"}</b><small>${d.over?"انتهت المدة · نكمل بهدوء":`اليوم ${ar(d.day)} من ${ar(k.days)}`}</small></div>
-    <div class="kh-w">${d.done>=d.quota?`غداً من صفحة ${ar(Math.min(NP,k.prog+1))}`:`من صفحة ${ar(Math.max(d.from,k.prog+1))} إلى ${ar(d.to)}`}</div>${d.stop&&d.done<d.quota?`<div class="kh-p kh-stop">تقف عند ${QLAB[qOf(d.stop)%4]||"الحزب "+ar((qOf(d.stop)>>2)+1)}: «${escH(words(d.stop,4))}»</div>`:""}
+    <div class="kh-w">${d.done>=d.quota?`غداً من صفحة ${ar(Math.min(NP,k.prog+1))}`:`من صفحة ${ar(Math.max(d.from,k.prog+1))} إلى ${ar(d.to)}`}</div>${d.stop&&d.done<d.quota?`<div class="kh-p kh-stop">ينتهي المعنى قبل ${QLAB[qOf(d.stop)%4]||"الحزب "+ar((qOf(d.stop)>>2)+1)}: «${escH(words(d.stop,4))}»</div>`:""}
     <div class="kh-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="تقدم ورد اليوم"><i style="transform:scaleX(${pct/100})"></i></div>
     <div class="kh-p">قرأت ${ar(k.prog)} من ${ar(NP)} صفحة (${ar(all)}٪) · باقي ${ar(d.daysLeft)} ${plural(d.daysLeft,"يوم","أيام","يوماً")}</div>
     <div class="kh-row"><button class="kh-go" id="khGo">${d.done>=d.quota?"أكمل القراءة":"اقرأ الورد"}</button><button class="kh-x${khSure?" sure":""}" id="khStop">${khSure?"اضغط مرة أخرى لإلغاء الختمة":"إلغاء الختمة"}</button></div>${khRemHTML()}`;
@@ -6145,7 +6149,7 @@ $("kh").addEventListener("click",e=>{
   if(b.id==="khMean"){khMean=b.checked;store.set("mushaf.khMean",khMean?"1":"0");return}
   if(b.id==="khRemS"){khRemToggle();return}
   if(b.dataset.wd){const r=khRemGet(),d=+b.dataset.wd,i=r.d.indexOf(d);if(i>=0){if(r.d.length>1)r.d.splice(i,1);else{toast("اختر يوماً واحداً على الأقل");return}}else r.d.push(d);r.d.sort();store.set("mushaf.khRem",JSON.stringify(r));khCard();khRemApply();return}
-  if(b.id==="khStart"){const t=today(),st=khHere?cur-1:0;kh.save({start:t,days:khDays,prog:st,from:st,mark:{d:t,at:st},mean:khMean});khSure=false;khCard();khTrack();toast(`بدأت ختمتك · ${ar(Math.ceil((NP-st)/khDays))} صفحة يومياً`);return}
+  if(b.id==="khStart"){const t=today(),st=khHere?cur-1:0;kh.save({start:t,days:khDays,prog:st,from:st,mark:{d:t,at:st},mean:khMean});khSure=false;khCard();khTrack();khRemApply();toast(`بدأت ختمتك · ${ar(Math.ceil((NP-st)/khDays))} صفحة يومياً`);return}
   if(b.id==="khGo"){const k=kh.get();closeIndex();setTimeout(()=>goTo(Math.min(NP,k.prog+1)),reduce?0:260);return}
   if(b.id==="khStop"){if(!khSure){khSure=true;khCard();setTimeout(()=>{if(khSure){khSure=false;indexOpen&&khCard()}},4000);return}khSure=false;kh.save(null);khTrack();khCard();khRemApply();toast("أُلغيت الختمة");return}
   if(b.id==="khNew"){kh.save(null);khTrack();khCard()}
