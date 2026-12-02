@@ -40,6 +40,19 @@ app = (app.replace('<script>/*ADHAN*/</script>', '<script src="adhan.js"></scrip
           .replace('<script>\n/*DATA*/\n/*K*/\n</script>', '<script src="data.js"></script>\n<script src="k.js"></script>'))
 # ---- Quran text lock: the mushaf text and the page words must match the reviewed release ----
 import hashlib, json, re, sys
+# ---- release builds: the version typed in the release button is the one the app shows (srcBox, error report) ----
+ver = os.environ.get('ANORA_VERSION_NAME', '').strip()
+if ver:
+    if not re.fullmatch(r'\d+(\.\d+){1,3}', ver):
+        sys.exit(f'ANORA_VERSION_NAME must look like 1.0.3, got {ver!r}')
+    app, n = re.subn(r'const APP_VER="[^"]*";', f'const APP_VER="{ver}";', app)
+    assert n == 1, 'APP_VER not found in src/app.html'
+# ---- the Google Play build: no developer account number to send money to (Play payments policy: money to the
+#      developer inside a Play app must go through Play billing). GitHub and Windows downloads keep the card ----
+if os.environ.get('ANORA_STORE') == 'play':
+    app, n = re.subn(r'const DONATE=\{number:"[^"]*"', 'const DONATE={number:""', app)
+    assert n == 1, 'DONATE not found in src/app.html'
+    print('play build: donate card off')
 def jsval(path, name):
     src = open(S(path), encoding='utf-8').read()
     m = re.search(r'const ' + name + r'=(.*?);?\s*(?:\nconst |$)', src, re.S)

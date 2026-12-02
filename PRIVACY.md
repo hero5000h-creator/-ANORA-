@@ -1,6 +1,6 @@
 # سياسة الخصوصية — أنورا (ANORA)
 
-آخر تحديث: ١٨ نوفمبر ٢٠٢٦
+آخر تحديث: ٢ ديسمبر ٢٠٢٦
 
 أنورا مصحف مجاني، بلا إعلانات، وبلا حساب ولا تسجيل دخول.
 
@@ -19,10 +19,13 @@
 يُستعمل الميكروفون فقط عندما تضغط بنفسك زر التسميع في «وضع الحفظ» أو زر «تتبّع التلاوة»، ليتعرّف على ما تقرؤه ويكشف الكلمات وينبّهك على الخطأ. يتم التعرّف بمحرّك أنورا الخاص داخل هاتفك، بلا إنترنت. وإذا لم يعمل هذا المحرّك على جهازك، قد تُستعمل خدمة التعرّف على الكلام في هاتفك (مثل خدمة Google)، وفق سياسة تلك الخدمة. لا يسجّل أنورا صوتك ولا يحفظه ولا يرسله إلينا.
 
 ## الموقع
-يُستعمل الموقع التقريبي فقط إذا ضغطت «استعمل موقعي الحالي» في مواقيت الصلاة، لحساب المواقيت على جهازك. يُحفظ على هاتفك ولا يُرسل إلى أي جهة. ويمكنك بدلاً منه أن تختار مدينتك من القائمة دون أي إذن.
+يُستعمل الموقع التقريبي فقط إذا ضغطت «استعمل موقعي الحالي» في مواقيت الصلاة، لحساب المواقيت على جهازك. يُحفظ على هاتفك ولا يُرسل إلى أي جهة. ويمكنك بدلاً منه أن تختار مدينتك من القائمة دون أي إذن. وتستعمل «القبلة» بوصلة هاتفك وهذا الموقع نفسه، على الجهاز فقط.
 
 ## الإشعارات
-يُظهر التطبيق إشعاراً أثناء التلاوة لتتحكم بها من شاشة القفل. وإذا شغّلتها بنفسك: تذكير يومي بأذكار الصباح والمساء، وتنبيه عند دخول وقت كل صلاة. تُضبط كلها على جهازك.
+يُظهر التطبيق إشعاراً أثناء التلاوة لتتحكم بها من شاشة القفل. وإذا شغّلتها بنفسك: تذكير يومي بأذكار الصباح والمساء، وتذكير بورد الختمة في الأيام التي تختارها، وتنبيه عند دخول وقت كل صلاة. تُضبط كلها على جهازك.
+
+## الإبلاغ عن خطأ
+زر «الإبلاغ عن خطأ» في الآية يفتح صفحة GitHub في متصفحك بنص جاهز تراه قبل الإرسال؛ لا يُرسل شيء إلا إذا أرسلته أنت بنفسك.
 
 ## الأطفال
 لا يجمع التطبيق بيانات من أحد، صغيراً كان أو كبيراً.
@@ -34,7 +37,7 @@
 
 # Privacy Policy — ANORA
 
-Last updated: 18 November 2026
+Last updated: 2 December 2026
 
 ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
@@ -46,8 +49,10 @@ ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
 **Microphone:** used only when you tap the recite button in memorisation mode or «follow my recitation», so the app can recognise what you recite, reveal the words and flag a slip. Recognition runs on your phone with ANORA's own offline recogniser. If that recogniser cannot run on your device, your phone's speech recognition service (for example Google's) may be used instead, under that service's policy. ANORA does not record, store or send your voice.
 
-**Location:** approximate location is used only if you tap «use my location» in prayer times, to compute them on the phone. It is kept on the phone and sent nowhere. You can pick your city from the list instead, with no permission.
+**Location:** approximate location is used only if you tap «use my location» in prayer times, to compute them on the phone. It is kept on the phone and sent nowhere. You can pick your city from the list instead, with no permission. The qibla compass uses your phone's compass and the same location, on the phone only.
 
-**Notifications:** shown while a recitation plays, for lock-screen controls; and, only if you turn them on, a daily morning/evening adhkar reminder and a notice at each prayer time. All are set on your device.
+**Notifications:** shown while a recitation plays, for lock-screen controls; and, only if you turn them on, a daily morning/evening adhkar reminder, a khatma wird reminder on the days you pick, and a notice at each prayer time. All are set on your device.
+
+**Error reports:** the «report a mistake» button opens a GitHub page in your browser with a ready text you see first; nothing is sent unless you send it yourself.
 
 **Contact:** https://github.com/hero5000h-creator/-ANORA-/issues

@@ -4,7 +4,7 @@ const {chromium}=require("playwright");const fs=require("fs"),path=require("path
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
 const src=fs.readFileSync(path.join(WWW,"index.html"),"utf8"),hook='recUI();audData(reciter).then(d=>{if(!aud)aud=d});';
 if(!src.includes(hook))throw new Error("test hook point not found in www/index.html");
-fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,setFollow:o=>setFollow(o),khRemGet:()=>khRemGet()};"));
+fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet()};"));
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -413,7 +413,8 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         localStorage.setItem("mushaf.memo",JSON.stringify({"10":{n:5,lv:5,due:t+10},"11":{n:1,lv:0,due:t-3},"12":{n:0,lv:-1,due:t}}));const SM=__smk.pStrMap();
         if(m0==null)localStorage.removeItem("mushaf.memo");else localStorage.setItem("mushaf.memo",m0);
         const k=__smk.khToday({start:t,days:30,prog:0,mark:{d:t,at:0},mean:true}),k0=__smk.khToday({start:t,days:30,prog:0,mark:{d:t,at:0}});
-        const meanOk=__smk.QTR.includes(k.stop)&&k.to===__smk.pOf(k.stop)&&Math.abs(k.to-k0.to)<=6&&!k0.stop;
+        /* the wird ends on a whole page: the quarter it stops before opens that next page, so nothing is left unread */
+        const meanOk=__smk.QTR.includes(k.stop)&&k.to===__smk.pOf(k.stop)-1&&__smk.pStart(__smk.pOf(k.stop))===k.stop&&Math.abs(k.to-k0.to)<=8&&!k0.stop;
         const L0=Object.keys(JSON.parse(localStorage.getItem("mushaf.errLog")||"{}")).length;
         __smk.setFollow(true);await W(400);localStorage.setItem("mushaf.flHide","0");document.getElementById("mHide").click();await W(100);
         const hideBtn=getComputedStyle(document.getElementById("mHide")).display!=="none",peekBtn=getComputedStyle(document.getElementById("mPeek")).display!=="none",cls=document.getElementById("app").classList.contains("flhide");
@@ -422,7 +423,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         document.getElementById("mHide").click();__smk.setFollow(false);await W(200);const peekGone=getComputedStyle(document.getElementById("mPeek")).display==="none";
         return {sm:[SM[10],SM[11],SM[12]].join(""),meanOk,k:[k0.to,k.to,k.stop],hideBtn,peekBtn,cls,col,pk,log:L1-L0,peekGone,rem:__smk.khRemGet().d.length}});
       ok(r.sm==="310",`${name}: memorised pages coloured by strength (strong, weak, not reviewed) ${JSON.stringify(r)}`);
-      ok(r.meanOk,`${name}: a khatma «على المعنى» ends the wird where a quarter of a hizb begins ${JSON.stringify(r.k)}`);
+      ok(r.meanOk,`${name}: a khatma «على المعنى» ends the wird on the page before a quarter of a hizb that opens a page ${JSON.stringify(r.k)}`);
       ok(r.hideBtn&&r.peekBtn&&r.cls&&/rgba\(.*, 0\)|transparent/.test(r.col)&&r.pk&&r.log===1,`${name}: following along with the words hidden, «لمحة» shows the word and counts it as a mistake ${JSON.stringify(r)}`);
       ok(r.rem===7,`${name}: the wird reminder starts on every day of the week ${JSON.stringify(r)}`);}
       await p.keyboard.press("Escape");await p.waitForTimeout(400)}
