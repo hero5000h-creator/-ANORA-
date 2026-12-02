@@ -2,7 +2,7 @@
   "name": "anora-desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "مرام · Maram — The Holy Quran, for Windows and Linux",
+  "description": "أنورا · ANORA — The Holy Quran Experience, for Windows and Linux",
   "license": "GPL-3.0-or-later",
   "author": {
     "name": "ANORA",
@@ -73,8 +73,8 @@
       "runAfterFinish": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "مرام",
-      "uninstallDisplayName": "مرام · Maram",
+      "shortcutName": "أنورا",
+      "uninstallDisplayName": "أنورا · ANORA",
       "deleteAppDataOnUninstall": false,
       "artifactName": "anora-windows-setup.${ext}"
     },
@@ -86,13 +86,13 @@
       "executableName": "anora",
       "category": "Education",
       "synopsis": "The Holy Quran Experience",
-      "description": "مرام · القرآن الكريم • التلاوة • التفسير",
+      "description": "أنورا · القرآن الكريم • التلاوة • التفسير",
       "maintainer": "ANORA",
       "vendor": "ANORA",
       "desktop": {
         "entry": {
-          "Name": "Maram",
-          "Name[ar]": "مرام",
+          "Name": "ANORA",
+          "Name[ar]": "أنورا",
           "GenericName": "Quran",
           "GenericName[ar]": "القرآن الكريم",
           "Comment": "The Holy Quran Experience",

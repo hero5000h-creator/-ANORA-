@@ -1,6 +1,4 @@
-# مرام · Maram
-
-_(formerly أنورا · ANORA, then مشكاة)_
+# أنورا · ANORA
 
 **The Holy Quran Experience** · القرآن الكريم • التلاوة • التفسير
 

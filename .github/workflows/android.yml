@@ -81,5 +81,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk anora.apk
-          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "مرام - نسخة تجريبية" --notes "نسخة تجريبية تتحدث مع كل تعديل."
+          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "أنورا - نسخة تجريبية" --notes "نسخة تجريبية تتحدث مع كل تعديل."
           gh release upload test anora.apk --clobber
