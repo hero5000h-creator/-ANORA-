@@ -853,11 +853,11 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #flPill{position:absolute;left:0;top:0;border-radius:999px;background:var(--flp);pointer-events:none;z-index:2;transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease}
 #flPill.jump{transition:none}
 /* the word being recited: a soft bubble that glides from word to word with the reciter */
-#wlB{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;z-index:2;background:color-mix(in srgb,var(--gold) 24%,transparent);
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent),0 2px 10px -4px color-mix(in srgb,var(--gold) 70%,transparent);
-  transition:transform .3s cubic-bezier(.25,.8,.25,1),width .3s cubic-bezier(.25,.8,.25,1),height .2s ease,opacity .25s ease}
+/* the same pill as follow-along (#flPill), and the ayah's band is not drawn while it shows */
+#wlB{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;z-index:2;background:color-mix(in srgb,#2f63d8 15%,transparent);
+  transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease,opacity .25s ease}
 #wlB.jump{transition:opacity .25s ease}#wlB.off{opacity:0}
-:root:is([data-paper="night"],[data-paper="black"]) #wlB,[data-theme="dark"] #wlB{background:color-mix(in srgb,var(--gold) 30%,transparent)}
+:root:is([data-paper="night"],[data-paper="black"]) #wlB,[data-theme="dark"] #wlB{background:color-mix(in srgb,#5b8cff 30%,transparent)}
 #flPill[hidden],#app:not(.follow) #flPill{display:none}
 #flHear{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:2px;padding:4px;border-radius:24px;background:var(--bar);color:var(--ink);border:1px solid color-mix(in srgb,#c0392b 40%,transparent);box-shadow:0 8px 22px var(--shadow);max-width:calc(100vw - 32px)}
 #flHear[hidden],#app:not(.follow) #flHear{display:none}
@@ -4191,7 +4191,7 @@ function paintHL(){
   if(flip){cache.forEach(pg=>pg.querySelectorAll(".hlb.m,.hlb.p,.hlb.press").forEach(b=>b.remove()));return}
   cache.forEach(pg=>pg.querySelectorAll(".hlb").forEach(b=>b.remove()));
   try{if(rep.from&&rep.to>=rep.from&&rep.to-rep.from<300&&(rep.on&&!$("player").hidden||!$("repBox").hidden)){for(let a=rep.from;a<=rep.to;a++){const bs=hlBands(a,"rg");if(bs.length){if(a===rep.from)bs[0].classList.add("rs");if(a===rep.to)bs[bs.length-1].classList.add("re")}}}}catch(e){}
-  [[selA,"m"],[playA,"p"]].forEach(([id,cl])=>{if(id)hlBands(id,cl)});
+  [[selA,"m"],[wlOn?0:playA,"p"]].forEach(([id,cl])=>{if(id)hlBands(id,cl)});
   hlBandsAll();
   if(markShow)markBands();
 }
@@ -5299,7 +5299,7 @@ function startAyah(resume,flow){
    ayah's letters through the app's own recogniser, tools/wtime); an ayah without them shares its time between
    its words by how long each sounds (wbTimes). It runs on a timer to the next word's start, never every frame,
    and checks the player again at least once a second. */
-let wlOn=store.get("mushaf.wl")!=="0";const WTP={},WTD={};
+var wlOn=store.get("mushaf.wl")!=="0";const WTP={},WTD={};
 const wtLoad=r=>WTP[r]||(WTP[r]=fetch(`audio/w/${r}.json`).then(x=>{if(!x.ok)throw 0;return x.json()}).then(d=>{WTD[r]=d&&d.s?d:null;return WTD[r]}).catch(()=>{WTD[r]=null;return null}));
 /* the start of each word of the ayah, in ms after the ayah's own start; null when this reciter has none for it */
 function wtReal(id){const d=WTD[reciter];if(!d)return null;const s=sOf(id)+1,v=d.s[s]&&d.s[s][aOf(id)-1];if(!v)return null;
@@ -5319,14 +5319,15 @@ function wlShow(id,i){const el=wlEl();let w=null;
   el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.width=wd.toFixed(1)+"px";el.style.height=h.toFixed(1)+"px";el.classList.remove("off");
   if(jump){void el.offsetWidth;el.classList.remove("jump")}}
 function wlTick(){clearTimeout(wlTick.t);const g=player.seg,id=player.id;
-  if(!wlOn||!player.on||!g||$("player").hidden||memo.on){wlHide();return}
+  /* paused, the bubble stays on the word where the reciter stopped (the ayah band is not drawn any more) */
+  if(!wlOn||!g||$("player").hidden||memo.on){wlHide();return}
   if(!(reciter in WTD)){wtLoad(reciter).then(()=>wlKick());return}
   const T=wlTimes(id);if(!T||!T.length){if(!HPH)hphGet().then(()=>wlKick());wlHide();return}
   const t=AU.currentTime*1000;let i=0;while(i+1<T.length&&t>=T[i+1])i++;
-  wlShow(id,i);
+  wlShow(id,i);if(!player.on)return;
   const nx=i+1<T.length?T[i+1]:(g.end||t+1000);wlTick.t=setTimeout(wlTick,Math.min(1000,Math.max(40,(nx-t)/(AU.playbackRate||1))))}
 function wlKick(){clearTimeout(wlTick.t);wlTick.t=setTimeout(wlTick,80)}
-function wlSet(on){wlOn=on;store.set("mushaf.wl",on?"1":"0");$("bWl").setAttribute("aria-checked",String(on));if(on)wlKick();else wlHide();toast(on?"الكلمة تنوّر مع القارئ":"إضاءة الكلمة مطفأة")}
+function wlSet(on){wlOn=on;store.set("mushaf.wl",on?"1":"0");paintHL();$("bWl").setAttribute("aria-checked",String(on));if(on)wlKick();else wlHide();toast(on?"الكلمة تنوّر مع القارئ":"إضاءة الكلمة مطفأة")}
 $("bWl").setAttribute("aria-checked",String(wlOn));$("bWl").onclick=e=>{e.stopPropagation();wlSet(!wlOn)};
 addEventListener("resize",()=>{if(player.on)setTimeout(wlKick,150)});
 /* tafsir while listening: the chosen tafsir (the Muyassar by default) of the ayah being recited follows the player */
