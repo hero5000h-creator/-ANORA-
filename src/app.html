@@ -5069,7 +5069,8 @@ $("easyY").onclick=()=>{store.set("mushaf.uz","1.3");uzSet("1.3");if(!simpleOn)$
   /* the Quran too: large-print reading */
   setTimeout(()=>{if(!flowOn)$("bFlow").click()},120)};
 $("easyN").onclick=()=>{easyClose();toast("يمكنك تكبير الكتابة من الإعدادات ← المظهر")};
-setTimeout(easyAsk,1600);
+/* no first-run question any more (2026-12-03): answering «نعم» switched on the simple mode, which hid word-by-word,
+   adhkar and other tools from people who did not know it. Bigger text and the simple mode stay in the settings. */
 /* the bars change height with text size, simple mode, the player and the memo bar; keep the layout in step */
 if(window.ResizeObserver){let rq=0;const bb=document.querySelector("#app>.bar")||document.querySelector(".bar"),ff=document.querySelector("#app>.foot")||document.querySelector(".foot");
   const ro=new ResizeObserver(()=>{const bh=bb.offsetHeight+"px",fh=ff.offsetHeight+"px",cs=getComputedStyle(root);
