@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 env:
-  RUN: '47101020018'
+  RUN: '47101020018' # all 41 reciters
 
 permissions:
   contents: write
