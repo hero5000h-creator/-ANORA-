@@ -498,6 +498,26 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     const r=await p.evaluate(()=>({lines:document.querySelectorAll("#book .pg .lb").length,x:window.__x||0}));
     ok(r.lines>0&&!errs.length,`bad saved data: the page still opens (${r.lines} lines) ${errs.join(" | ")}`);ok(!r.x,"bad saved data: a colour name with markup stays text");
     await ctx.close()}
+  /* pen writing: each of the four pens leaves ink that shows on the page's paper (the arch's paper once hid every
+     stroke) and lies under the words; the highlighter has its own layer and does not count as writing a word */
+  {const ctx=await b.newContext({viewport:{width:884,height:1104},hasTouch:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.addInitScript(()=>{const S=(k,v)=>localStorage.setItem(k,v);S("mushaf.last","1");S("mushaf.hintN","9");S("mushaf.easyQ","1");S("mushaf.inkTip","1");S("mushaf.pen","1")});
+    await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000);
+    await p.evaluate(()=>document.getElementById("bInk").click());await p.waitForTimeout(600);
+    const cdp=await ctx.newCDPSession(p),pen=(type,x,y)=>cdp.send("Input.dispatchMouseEvent",{type,x,y,button:"left",buttons:type==="mouseReleased"?0:1,clickCount:1,pointerType:"pen",force:.6});
+    const box=await p.evaluate(()=>{const el=[...document.querySelectorAll("#book>.pg:not(.pk):not(.blank)")].find(e=>{const r=e.getBoundingClientRect();return r.width>50&&r.left>=-1&&r.right<=innerWidth+1&&e.querySelector(".lb [data-w]")}),r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,p:+el.dataset.p}});
+    const out={};
+    for(const [i,br] of ["pen","fp","cal","hl"].entries()){
+      await p.evaluate(br=>document.querySelector(`#inkBr [data-ibr="${br}"]`).click(),br);
+      const y=box.y+box.h*(.3+i*.12),x0=box.x+box.w*.85;await pen("mousePressed",x0,y);for(let k=1;k<=30;k++)await pen("mouseMoved",x0-box.w*.7*k/30,y+Math.sin(k/4)*12);await pen("mouseReleased",x0-box.w*.7,y);await p.waitForTimeout(150);
+      out[br]=await p.evaluate(([pg,br])=>{const el=document.querySelector(`#book>.pg[data-p="${pg}"]`),c=el.querySelector(br==="hl"?".inkh":".inkc");if(!c)return "none";
+        const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let k=3;k<d.length;k+=4)if(d[k])n++;
+        const inBox=!!c.closest(".box"),r=c.getBoundingClientRect(),q=el.getBoundingClientRect();return {n,inBox,fits:Math.abs(r.left-q.left)<2&&Math.abs(r.width-q.width)<2&&Math.abs(r.top-q.top)<2}},[box.p,br]);
+      if(br!=="hl")await p.evaluate(()=>document.getElementById("inkUndo").click())}
+    const words=await p.evaluate(()=>document.querySelectorAll("#book .inkd").length);
+    const ok1=["pen","fp","cal","hl"].every(k=>out[k]&&out[k].n>200&&out[k].inBox&&out[k].fits);
+    ok(ok1&&!errs.length,`pen writing: four pens draw visible ink over the page paper, under the words (${JSON.stringify({out,words,errs})})`);
+    await ctx.close()}
   /* page look on launch: gold ayah numbers must not stop a big-text reader getting the medium stroke */
   {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();
     await p.addInitScript(()=>{const S=(k,v)=>localStorage.setItem(k,v);S("mushaf.last","2");S("mushaf.hintN","9");S("mushaf.easyQ","1");S("mushaf.uz","1.3");S("mushaf.an","1")});

@@ -2000,7 +2000,12 @@ html.phoneM:not([data-frame="1"]) .pg.gL,html.phoneM:not([data-frame="1"]) .pg.g
 /* writing with a pen: faint words over ruled lines, each written word back in full ink */
 /* the ink lies on the paper UNDER the words (between the paper and the text block), so a coloured stroke never covers
    the letters: each written word comes back in full ink on top of what the pen drew */
-.inkc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.8}
+/* the ink lies inside the page's frame box, on top of its paper (the arch is the box's own background, and it hid
+   every stroke when the ink lay under the whole frame) but under the words, so the letters always stay readable */
+.inkc,.inkh{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:.8}
+#app.ink .pg .box{isolation:isolate}
+/* the highlighter has a layer of its own, drawn solid and shown see-through: crossing a stroke over itself does not darken it */
+.inkh{opacity:.36}[data-theme="dark"] .inkh{opacity:.3}
 #app.ink .pg .frame{z-index:2}
 #app.ink .pg:not(.pk) .ln:not(.sh){background:linear-gradient(to top,color-mix(in srgb,var(--ink) 16%,transparent) 1px,transparent 1px)}
 #app.ink .pg .inkw{transition:opacity .45s ease-out}
@@ -2024,14 +2029,16 @@ html.phoneM:not([data-frame="1"]) .pg.gL,html.phoneM:not([data-frame="1"]) .pg.g
 .ik[aria-pressed="true"]{background:color-mix(in srgb,var(--gold) 26%,transparent)}
 .ik i{display:block;width:var(--d,14px);height:var(--d,14px);border-radius:50%;background:currentColor}
 .ik.ic i{--d:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bar-ink) 25%,transparent)}
-[data-icol="ink"] i{background:var(--ink)}[data-icol="red"] i{background:#d64545}[data-icol="gold"] i{background:#c79b3b}[data-icol="blue"] i{background:#3d7be0}[data-icol="green"] i{background:#3e9b5f}
+[data-icol="ink"] i{background:var(--ink)}#inkBar.hl [data-icol="ink"] i{background:#f2cf3c}[data-icol="red"] i{background:#d64545}[data-icol="gold"] i{background:#c79b3b}[data-icol="blue"] i{background:#3d7be0}[data-icol="green"] i{background:#3e9b5f}
 .ik.ic[aria-pressed="true"]{background:none}.ik.ic[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--bar-ink)}
 #inkTxt[data-m="hide"] svg{opacity:.45}#inkTxt[data-m="show"] svg circle{fill:currentColor}
 #inkProg{flex:none;font-size:12.5px;color:var(--muted);padding-inline:8px 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 html.uzL #inkBar{zoom:var(--uz,1)}
 /* a zoomed bar measures 100vw in its own zoomed pixels: divide, or with big text it ran off both sides of the screen */
 html.uzL #inkBar{max-width:calc((100vw - 16px) / var(--uz,1))}
-@media (max-width:560px){#inkProg,#inkRedo{display:none}#inkSz [data-isz]:not(.cur){display:none}.ik{width:31px;height:31px;margin-block:3px}.ik.ic i{--d:15px}.ik svg{width:19px;height:19px}#inkBar{padding:3px 5px;gap:1px}.ikG{gap:1px;padding-inline-start:2px;margin-inline-start:1px}}
+@media (max-width:560px){#inkProg,#inkRedo{display:none}#inkSz [data-isz]:not(.cur),#inkBr [data-ibr]:not(.cur){display:none}.ik{width:31px;height:31px;margin-block:3px}.ik.ic i{--d:15px}.ik svg{width:19px;height:19px}#inkBar{padding:3px 5px;gap:1px}.ikG{gap:1px;padding-inline-start:2px;margin-inline-start:1px}}
+/* with four pens and five sizes the bar would wrap on a Fold or tablet: below 1000px show only the size in use (a tap steps to the next) */
+@media (max-width:1000px){#inkSz [data-isz]:not(.cur){display:none}}
 @media (prefers-reduced-motion:reduce){#inkBar,#inkBar.out,#app.ink .pg .inkw.inkd,#app.ink .pg.inkDone .lines{animation:none!important}}
 /* a bar leaving the footer sinks away (a copy, footOut); the footer's own row rises back in under it */
 .foot>.fOut{position:absolute;margin:0;z-index:2;animation:footOut .16s cubic-bezier(.5,0,.75,.4) forwards!important;pointer-events:none}
@@ -2148,6 +2155,8 @@ html.thumb #srcBox.on .si.src{transform:none;transition:transform .34s cubic-bez
 @media (max-width:560px){.ik{width:40px;height:40px;margin-block:0}.ik svg{width:21px;height:21px}
   #inkBar{max-width:calc(100vw - 16px);justify-content:center;align-content:center}#inkBar>*{margin-inline:0}
   html.uzL #inkBar{max-width:calc((100vw - 16px) / var(--uz,1))}}
+/* with the pen-type button a 360px phone needs tighter group gaps to keep the bar at two rows */
+@media (max-width:400px){#inkBar{gap:0;padding-inline:4px}.ikG{gap:0;padding-inline-start:1px;margin-inline-start:0}}
 /* the "sky" paper swatch picked up the .sk layout class and stood taller than the others */
 .sw i.sk{display:grid;padding:0;gap:0;width:34px;height:24px}
 #prefs .seg.c5 .sw i.sk{width:30px}
@@ -2473,7 +2482,7 @@ html.lite .wbw.on q{text-shadow:none}
   </header>
   <div id="inkBar" role="toolbar" aria-label="أدوات الكتابة بالقلم" hidden>
     <button class="ik" id="inkX" aria-label="إنهاء الكتابة بالقلم"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="ikG" id="inkSz" role="group" aria-label="سُمك القلم"><button class="ik" data-isz="1" aria-label="قلم رفيع"><i style="--d:5px"></i></button><button class="ik" data-isz="2" aria-label="قلم متوسط"><i style="--d:8px"></i></button><button class="ik" data-isz="3" aria-label="قلم عريض"><i style="--d:12px"></i></button></div>
+    <div class="ikG" id="inkBr" role="group" aria-label="نوع القلم"><button class="ik" data-ibr="pen" aria-label="قلم عادي"><svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.1-4.1L15.3 5.7a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8.6 18.4z"/><path d="M13.8 7.2l3 3"/></svg></button><button class="ik" data-ibr="fp" aria-label="قلم حبر"><svg viewBox="0 0 24 24"><path d="M12 3.5c2.9 2.6 4.8 5.6 4.8 8.6L12 20.5l-4.8-8.4c0-3 1.9-6 4.8-8.6z"/><path d="M12 13.2v7.3"/><circle cx="12" cy="11.6" r="1.4"/></svg></button><button class="ik" data-ibr="cal" aria-label="قلم خط عربي"><svg viewBox="0 0 24 24"><path d="M6.6 20.2L17.6 3.8l2.4 1.6L9.3 21.4z"/><path d="M3.5 20.5h6.2"/></svg></button><button class="ik" data-ibr="hl" aria-label="قلم تظليل"><svg viewBox="0 0 24 24"><path d="M9.2 13.8l7.6-7.6 3 3-7.6 7.6z"/><path d="M9.2 13.8l-1.6 4.4h4.4l.2-1.4"/><path d="M3.5 21h9" stroke-width="3" opacity=".45"/></svg></button></div><div class="ikG" id="inkSz" role="group" aria-label="سُمك القلم"><button class="ik" data-isz="1" aria-label="أرفع قلم"><i style="--d:4px"></i></button><button class="ik" data-isz="2" aria-label="قلم رفيع"><i style="--d:6px"></i></button><button class="ik" data-isz="3" aria-label="قلم متوسط"><i style="--d:8px"></i></button><button class="ik" data-isz="4" aria-label="قلم عريض"><i style="--d:11px"></i></button><button class="ik" data-isz="5" aria-label="أعرض قلم"><i style="--d:14px"></i></button></div>
     <div class="ikG" id="inkCol" role="group" aria-label="لون الحبر"><button class="ik ic" data-icol="ink" aria-label="لون الحبر"><i></i></button><button class="ik ic" data-icol="red" aria-label="أحمر"><i></i></button><button class="ik ic" data-icol="gold" aria-label="ذهبي"><i></i></button><button class="ik ic" data-icol="blue" aria-label="أزرق"><i></i></button><button class="ik ic" data-icol="green" aria-label="أخضر"><i></i></button></div>
     <div class="ikG"><button class="ik" id="inkEr" aria-pressed="false" aria-label="ممحاة"><svg viewBox="0 0 24 24"><path d="M8.5 19.5h11M4.6 14.9l8.8-8.8a2 2 0 0 1 2.8 0l2.7 2.7a2 2 0 0 1 0 2.8l-7.7 7.9H9.1z"/><path d="M9.3 10.2l5.5 5.5"/></svg></button>
     <button class="ik" id="inkUndo" aria-label="تراجع"><svg viewBox="0 0 24 24"><path d="M9 7H15a5 5 0 0 1 0 10H8"/><path d="M12 4L9 7l3 3"/></svg></button>
@@ -7147,10 +7156,22 @@ document.addEventListener("keydown",e=>{if(!$("guide").hidden&&e.key==="Escape")
    resting on the screen while the pen is down is ignored. Strokes are kept per page (IndexedDB), in page units,
    so they fit any screen size and turn with the page */
 var inkOn=false;
-const INK={tool:"pen",sz:Math.min(3,Math.max(1,+store.get("mushaf.inkSz")||2)),col:store.get("mushaf.inkCol")||"ink",txt:["faint","hide","show"].includes(store.get("mushaf.inkTxt"))?store.get("mushaf.inkTxt"):"faint",
+/* sizes went from three to five: the old thin/middle/wide land on 1/3/5 */
+const INK_BRS=["pen","fp","cal","hl"];
+const INK={tool:"pen",br:INK_BRS.includes(store.get("mushaf.inkBr"))?store.get("mushaf.inkBr"):"pen",
+  sz:Math.min(5,Math.max(1,+store.get("mushaf.inkSz5")||[3,1,3,5][+store.get("mushaf.inkSz")||0]||3)),col:store.get("mushaf.inkCol")||"ink",txt:["faint","hide","show"].includes(store.get("mushaf.inkTxt"))?store.get("mushaf.inkTxt"):"faint",
   pages:new Map(),undo:[],redo:[],cur:null,done:new Set()};
 const INK_COL={red:"#d64545",gold:"#c79b3b",blue:"#3d7be0",green:"#3e9b5f"};
-const INK_W=[0,1.5,2.5,4];
+/* four pens, five sizes each (widths in page px of a 400 px wide page):
+   pen  قلم عادي: a round tip, wider as it is pressed
+   fp   قلم حبر: wider with pressure, thinner when drawn fast, eases in at the start of a stroke like wet ink
+   cal  قلم خط عربي: a flat cut nib held at a fixed angle, so each stroke is thick or thin by its direction
+   hl   قلم تظليل: wide and see-through, on a layer of its own under the text; it does not count as writing a word
+   Strokes saved before the pens came have no b and keep their old widths (INK_W0). */
+const INK_W0=[0,1.5,2.5,4];
+const INK_WB={pen:[0,1,1.6,2.5,3.5,5],fp:[0,1.1,1.8,2.7,3.8,5.2],cal:[0,2.4,3.4,4.6,6.2,8.4],hl:[0,7,10,13,17,22]};
+const INK_HL="#f2cf3c",INK_NIB=-70*Math.PI/180;
+const inkBase=(st,w)=>(st.b?(INK_WB[st.b]||INK_WB.pen)[st.z||3]:INK_W0[st.z||2]||2.5)*w/400;
 const inkDB=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open("anora-ink",1);r.onupgradeneeded=()=>r.result.createObjectStore("pages");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   return {get:p=>open().then(db=>new Promise(res=>{try{const q=db.transaction("pages").objectStore("pages").get(p);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})).catch(()=>null),
     all:()=>open().then(db=>new Promise(res=>{const out={};try{const q=db.transaction("pages").objectStore("pages").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return res(out);out[c.key]=c.value;c.continue()};q.onerror=()=>res(out)}catch(e){res(out)}})).catch(()=>({})),
@@ -7159,28 +7180,44 @@ function inkData(p){if(INK.pages.has(p))return Promise.resolve(INK.pages.get(p))
   return inkDB.get(p).then(v=>{if(INK.pages.has(p))return INK.pages.get(p);const d={s:Array.isArray(v&&v.s)?v.s:[],w:Array.isArray(v&&v.w)?v.w:[]};d.ws=new Set(d.w);INK.pages.set(p,d);return d})}
 function inkSave(p){const d=INK.pages.get(p);if(!d)return;d.w=[...d.ws];clearTimeout(inkSave["t"+p]);inkSave["t"+p]=setTimeout(()=>inkDB.put(p,{s:d.s,w:d.w}),400)}
 const inkInk=()=>getComputedStyle(root).getPropertyValue("--ink").trim()||"#222";
-function inkColor(c){return INK_COL[c]||inkInk()}
-function inkCv(el){let c=el.querySelector(":scope>.inkc");if(!c){c=document.createElement("canvas");c.className="inkc";c.setAttribute("aria-hidden","true");el.appendChild(c)}
+function inkColor(c,b){return INK_COL[c]||(b==="hl"?INK_HL:inkInk())}
+function inkCv(el,hl){const k=hl?"inkh":"inkc",bx=el.querySelector(".frame .box")||el;let c=bx.querySelector(":scope>."+k);if(!c){c=document.createElement("canvas");c.className=k;c.setAttribute("aria-hidden","true");hl?bx.insertBefore(c,bx.firstChild):bx.appendChild(c)}
+  /* the canvas still covers the whole page: place it back over the page from inside the box (layout pixels, so a
+     zoomed or turning page does not move it) */
+  if(bx!==el){let ox=bx.clientLeft,oy=bx.clientTop;for(let n=bx;n&&n!==el;n=n.offsetParent){ox+=n.offsetLeft;oy+=n.offsetTop}
+    const cs=c.style,L=-ox+"px",T=-oy+"px",Wd=el.clientWidth+"px",Ht=el.clientHeight+"px";if(cs.left!==L||cs.top!==T||cs.width!==Wd||cs.height!==Ht){cs.inset="auto";cs.left=L;cs.top=T;cs.width=Wd;cs.height=Ht}}
   const dpr=Math.min(2,devicePixelRatio||1),w=Math.round(W*dpr),h=Math.round(H*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return c}
 /* one stroke: each piece runs between the midpoints of its samples (a smooth curve through the pen's path), and is
-   as wide as the pen was pressed there */
-function inkSeg(x,P,i,w,h,base){const n=P.length/3;
-  const X=k=>P[k*3]*w,Y=k=>P[k*3+1]*h,mx=(a,b)=>(X(a)+X(b))/2,my=(a,b)=>(Y(a)+Y(b))/2;
-  const a=i===1?[X(0),Y(0)]:[mx(i-2,i-1),my(i-2,i-1)],b=i===n-1?[X(i),Y(i)]:[mx(i-1,i),my(i-1,i)];
-  x.lineWidth=base*(.35+.9*Math.min(1,P[(i-1)*3+2]));x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(X(i-1),Y(i-1),b[0],b[1]);x.stroke()}
-function inkDraw(x,st,w,h){const P=st.pts,n=P.length/3;if(!n)return;const base=INK_W[st.z||2]*W/400*(w/W);
-  x.strokeStyle=x.fillStyle=inkColor(st.c);x.lineCap=x.lineJoin="round";
-  if(n===1){x.beginPath();x.arc(P[0]*w,P[1]*h,base*(.35+.9*Math.min(1,P[2]))/2,0,7);x.fill();return}
-  for(let i=1;i<n;i++)inkSeg(x,P,i,w,h,base)}
+   as wide as the pen makes it there. The same piece is drawn live and when the page is painted again, so a stroke
+   looks the same after the page turns away and back */
+function inkSeg(x,P,i,w,h,base,b){const n=P.length/3;
+  const X=k=>P[k*3]*w,Y=k=>P[k*3+1]*h,mx=(a,c)=>(X(a)+X(c))/2,my=(a,c)=>(Y(a)+Y(c))/2;
+  const a=i===1?[X(0),Y(0)]:[mx(i-2,i-1),my(i-2,i-1)],e=i===n-1?[X(i),Y(i)]:[mx(i-1,i),my(i-1,i)],pr=Math.min(1,P[(i-1)*3+2]);
+  if(b==="cal"){/* the flat nib swept along the piece: fill the band between its two corners */
+    const L=base*(.7+.5*pr)/2,nx=Math.cos(INK_NIB)*L,ny=Math.sin(INK_NIB)*L,cx=X(i-1),cy=Y(i-1);
+    x.beginPath();x.moveTo(a[0]+nx,a[1]+ny);x.quadraticCurveTo(cx+nx,cy+ny,e[0]+nx,e[1]+ny);x.lineTo(e[0]-nx,e[1]-ny);x.quadraticCurveTo(cx-nx,cy-ny,a[0]-nx,a[1]-ny);x.closePath();x.fill();
+    x.lineWidth=Math.max(.6,base*.08);x.stroke();return}
+  let lw;
+  if(b==="hl")lw=base;
+  else if(b==="fp"){const d=Math.hypot(X(i)-X(i-1),Y(i)-Y(i-1))*400/w;lw=base*(.22+1.08*pr)*Math.max(.5,1-d/36)*(i<5?.45+.11*i:1)}
+  else lw=base*(.35+.9*pr);
+  x.lineWidth=lw;x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(X(i-1),Y(i-1),e[0],e[1]);x.stroke()}
+function inkPrep(x,st){x.strokeStyle=x.fillStyle=inkColor(st.c,st.b);x.lineCap=x.lineJoin="round"}
+function inkDraw(x,st,w,h){const P=st.pts,n=P.length/3;if(!n)return;const base=inkBase(st,w);inkPrep(x,st);
+  if(n===1){const r=st.b==="hl"?base:st.b==="cal"?base*.5:base*(.35+.9*Math.min(1,P[2]));x.beginPath();x.arc(P[0]*w,P[1]*h,r/2,0,7);x.fill();return}
+  for(let i=1;i<n;i++)inkSeg(x,P,i,w,h,base,st.b)}
 function inkWords(el){return el.querySelectorAll(".lb [data-w]")}
 function inkPaintPage(p,el){el=el||cache.get(p);if(!el||el.classList.contains("blank"))return;
-  inkData(p).then(d=>{if(!inkOn||cache.get(p)!==el)return;const c=inkCv(el),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);d.s.forEach(st=>inkDraw(x,st,c.width,c.height));
+  inkData(p).then(d=>{if(!inkOn||cache.get(p)!==el)return;const c=inkCv(el),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+    const hs=d.s.filter(st=>st.b==="hl"),hc=(hs.length||el.querySelector(".inkh"))?inkCv(el,1):null,hx=hc&&hc.getContext("2d");hx&&hx.clearRect(0,0,hc.width,hc.height);
+    d.s.forEach(st=>st.b==="hl"?inkDraw(hx,st,hc.width,hc.height):inkDraw(x,st,c.width,c.height));
     inkWords(el).forEach(w=>{w.classList.add("inkw");w.classList.toggle("inkd",d.ws.has(mKey(w)))});if(deckPages().includes(p))inkProg()})}
 function inkPaint(){cache.forEach((el,p)=>{if(p>=1&&p<=NP&&Math.abs(p-cur)<=3)inkPaintPage(p,el)})}
 function inkProg(){let t=0,n=0;deckPages().forEach(p=>{const el=cache.get(p),d=INK.pages.get(p);if(!el||!d)return;const ws=inkWords(el);t+=ws.length;ws.forEach(w=>{if(d.ws.has(mKey(w)))n++})});
   $("inkProg").textContent=t?`${ar(n)} من ${ar(t)} كلمة`:"";
   const k=deckPages().join();if(t&&n>=t&&!INK.done.has(k)){INK.done.add(k);toast(mode==="spread"?"أتممت كتابة الصفحتين، بارك الله فيك":"أتممت كتابة الصفحة، بارك الله فيك");deckPages().forEach(p=>{const el=cache.get(p);el&&el.classList.remove("inkDone");el&&void el.offsetWidth;el&&el.classList.add("inkDone")})}}
-function inkBarUI(){document.querySelectorAll("#inkSz [data-isz]").forEach(b=>{b.setAttribute("aria-pressed",String(+b.dataset.isz===INK.sz&&INK.tool==="pen"));b.classList.toggle("cur",+b.dataset.isz===INK.sz)});
+function inkBarUI(){document.querySelectorAll("#inkBr [data-ibr]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.ibr===INK.br&&INK.tool==="pen"));b.classList.toggle("cur",b.dataset.ibr===INK.br)});$("inkBar").classList.toggle("hl",INK.br==="hl");
+  document.querySelectorAll("#inkSz [data-isz]").forEach(b=>{b.setAttribute("aria-pressed",String(+b.dataset.isz===INK.sz&&INK.tool==="pen"));b.classList.toggle("cur",+b.dataset.isz===INK.sz)});
   document.querySelectorAll("#inkCol [data-icol]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.icol===INK.col&&INK.tool==="pen")));
   $("inkEr").setAttribute("aria-pressed",String(INK.tool==="er"));$("inkUndo").disabled=!INK.undo.length;$("inkRedo").disabled=!INK.redo.length;
   $("inkTxt").setAttribute("aria-label",INK.txt==="faint"?"النص خفيف: اضغط لإخفائه":INK.txt==="hide"?"النص مخفي: اضغط لإظهاره":"النص ظاهر: اضغط ليصير خفيفاً");$("inkTxt").dataset.m=INK.txt;
@@ -7192,7 +7229,7 @@ function setInk(on){if(on===inkOn)return;
   if(on){b.classList.remove("out");b.hidden=false;a.classList.add("ink");setCalm(true);inkPaint();if(!store.get("mushaf.inkTip")){store.set("mushaf.inkTip","1");setTimeout(()=>toast("اكتب بالقلم فوق الكلمات، وتظهر كل كلمة تكتبها · الإصبع يقلّب الصفحة"),500)}}
   else{a.classList.remove("ink","ikF","ikH");INK.cur=null;
     if(reduce)b.hidden=true;else{b.classList.add("out");setTimeout(()=>{if(!inkOn){b.hidden=true;b.classList.remove("out")}},200)}
-    book.querySelectorAll(".inkc").forEach(c=>c.remove());book.querySelectorAll(".inkw").forEach(w=>w.classList.remove("inkw","inkd"))}
+    book.querySelectorAll(".inkc,.inkh").forEach(c=>c.remove());book.querySelectorAll(".inkw").forEach(w=>w.classList.remove("inkw","inkd"))}
 }
 function inkPageAt(x,y){return [...book.querySelectorAll(":scope>.pg:not(.pk):not(.blank)")].find(el=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})}
 const inkPen=e=>e.pointerType==="pen"||(INK.mouse&&e.pointerType==="mouse");
@@ -7206,9 +7243,9 @@ function inkMove(c,e){const r=c.r,u=(e.clientX-r.left)/r.width,v=(e.clientY-r.to
   const P=c.s.pts,pr=e.pressure>0&&e.pointerType==="pen"?e.pressure:.5;
   if(P.length){const du=(u-P[P.length-3])*r.width,dv=(v-P[P.length-2])*r.height;if(du*du+dv*dv<1.2)return}
   P.push(+u.toFixed(4),+v.toFixed(4),+pr.toFixed(2));
-  const n=P.length/3,cv=c.cv,x=cv.getContext("2d");x.strokeStyle=x.fillStyle=inkColor(c.s.c);x.lineCap=x.lineJoin="round";
-  if(n>1)inkSeg(x,P,n-1,cv.width,cv.height,INK_W[c.s.z]*W/400*(cv.width/W));
-  inkLight(c,e.clientX,e.clientY)}
+  const n=P.length/3,cv=c.cv,x=cv.getContext("2d");inkPrep(x,c.s);
+  if(n>1)inkSeg(x,P,n-1,cv.width,cv.height,inkBase(c.s,cv.width),c.s.b);
+  if(c.s.b!=="hl")inkLight(c,e.clientX,e.clientY)}
 stage.addEventListener("pointerdown",e=>{
   if(!inkOn)return;
   /* the palm resting on the glass while the pen writes */
@@ -7218,7 +7255,7 @@ stage.addEventListener("pointerdown",e=>{
   const el=inkPageAt(e.clientX,e.clientY);if(!el)return;const p=+el.dataset.p,d=INK.pages.get(p);
   if(!d){inkData(p);return}
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
-  INK.cur={p,el,d,id:e.pointerId,r:el.getBoundingClientRect(),cv:inkCv(el),er:INK.tool==="er"||e.button===5||(e.buttons&32)>0,s:{c:INK.col,z:INK.sz,pts:[]}};
+  INK.cur={p,el,d,id:e.pointerId,r:el.getBoundingClientRect(),cv:inkCv(el,INK.br==="hl"),er:INK.tool==="er"||e.button===5||(e.buttons&32)>0,s:{c:INK.col,z:INK.sz,b:INK.br,pts:[]}};
   hzPing();inkMove(INK.cur,e)},true);
 stage.addEventListener("pointermove",e=>{const c=INK.cur;if(!c){if(inkOn&&inkPen(e))e.stopImmediatePropagation();return}
   if(e.pointerId!==c.id){if(e.pointerType==="touch")e.stopImmediatePropagation();return}
@@ -7240,7 +7277,11 @@ $("inkX").onclick=()=>setInk(false);
 $("inkEr").onclick=()=>{INK.tool=INK.tool==="er"?"pen":"er";inkBarUI()};
 $("inkSz").onclick=e=>{const b=e.target.closest("[data-isz]");if(!b)return;
   /* narrow screens show one size button: tapping the pen in use steps to the next size */
-  const one=getComputedStyle($("inkSz").querySelector("[data-isz]:not(.cur)")||b).display==="none";INK.sz=one&&INK.tool==="pen"?INK.sz%3+1:+b.dataset.isz;INK.tool="pen";store.set("mushaf.inkSz",String(INK.sz));inkBarUI()};
+  const one=getComputedStyle($("inkSz").querySelector("[data-isz]:not(.cur)")||b).display==="none";INK.sz=one&&INK.tool==="pen"?INK.sz%5+1:+b.dataset.isz;INK.tool="pen";store.set("mushaf.inkSz5",String(INK.sz));inkBarUI()};
+$("inkBr").onclick=e=>{const b=e.target.closest("[data-ibr]");if(!b)return;
+  const one=getComputedStyle($("inkBr").querySelector("[data-ibr]:not(.cur)")||b).display==="none";
+  INK.br=one&&INK.tool==="pen"?INK_BRS[(INK_BRS.indexOf(INK.br)+1)%INK_BRS.length]:b.dataset.ibr;INK.tool="pen";store.set("mushaf.inkBr",INK.br);inkBarUI();
+  if(one)toast(b.parentNode.querySelector(`[data-ibr="${INK.br}"]`).getAttribute("aria-label"))};
 $("inkCol").onclick=e=>{const b=e.target.closest("[data-icol]");if(!b)return;INK.col=b.dataset.icol;INK.tool="pen";store.set("mushaf.inkCol",INK.col);inkBarUI()};
 $("inkTxt").onclick=()=>{INK.txt=INK.txt==="faint"?"hide":INK.txt==="hide"?"show":"faint";store.set("mushaf.inkTxt",INK.txt);inkBarUI();toast(INK.txt==="faint"?"النص خفيف تحت قلمك":INK.txt==="hide"?"النص مخفي: اكتب من حفظك":"النص ظاهر كاملاً")};
 $("inkClr").onclick=()=>{const ps=deckPages().filter(p=>{const d=INK.pages.get(p);return d&&(d.s.length||d.ws.size)});if(!ps.length){toast("لا كتابة على هذه الصفحة");return}
