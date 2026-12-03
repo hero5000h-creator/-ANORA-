@@ -498,6 +498,19 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     const r=await p.evaluate(()=>({lines:document.querySelectorAll("#book .pg .lb").length,x:window.__x||0}));
     ok(r.lines>0&&!errs.length,`bad saved data: the page still opens (${r.lines} lines) ${errs.join(" | ")}`);ok(!r.x,"bad saved data: a colour name with markup stays text");
     await ctx.close()}
+  /* the word being recited: the bubble sits on a word of the ayah playing, and moves on to later words */
+  {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.route(/\.mp3(\?|$)/,r=>r.fulfill({status:200,headers:{"content-type":"audio/mpeg"},body:fs.readFileSync(path.join(__dirname,"tone.mp3"))}));
+    await p.route(/audio\/husary\.json/,r=>r.fulfill({contentType:"application/json",body:JSON.stringify({reader:"t",folder:"https://cdn.test/",surahs:{"1":[[1,0,1600],[2,1600,3600],[3,3600,5000],[4,5000,6400],[5,6400,8400],[6,8400,9800],[7,9800,13000]]}})}));
+    await p.addInitScript(()=>{const S=(k,v)=>localStorage.setItem(k,v);S("mushaf.last","1");S("mushaf.hintN","9");S("mushaf.easyQ","1");S("mushaf.reciter","husary");S("mushaf.playLast","1")});
+    await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(2500);
+    await p.evaluate(()=>document.getElementById("fListen").click());
+    const at=()=>p.evaluate(()=>{const el=document.getElementById("wlB");if(!el||el.classList.contains("off"))return null;const r=el.getBoundingClientRect();
+      const w=[...document.querySelectorAll("#book .pg:not(.pk) [data-a][data-w]")].find(x=>{const q=x.getBoundingClientRect();return q.width&&Math.abs((q.left+q.right)/2-(r.left+r.right)/2)<q.width/2+3&&Math.abs((q.top+q.bottom)/2-(r.top+r.bottom)/2)<q.height});
+      return w?{a:+w.dataset.a,w:+w.dataset.w}:{a:0,w:-1}});
+    await p.waitForTimeout(700);const one=await at();await p.waitForTimeout(1500);const two=await at();
+    ok(one&&two&&one.a>=1&&two.a>=1&&(two.a>one.a||two.w>one.w)&&!errs.length,`listening: the word bubble sits on the word recited and moves on (${JSON.stringify({one,two,errs})})`);
+    await ctx.close()}
   /* pen writing: each of the four pens leaves ink that shows on the page's paper (the arch's paper once hid every
      stroke) and lies under the words; the highlighter has its own layer and does not count as writing a word */
   {const ctx=await b.newContext({viewport:{width:884,height:1104},hasTouch:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
