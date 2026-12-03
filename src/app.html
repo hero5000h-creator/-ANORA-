@@ -752,6 +752,16 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #app.tajweed .tj-gh{color:var(--tj-gh)}
 #app.tajweed .tj-qa{color:var(--tj-qa)}
 #app.tajweed .tj-s{color:var(--tj-s)}
+#tjTip{position:fixed;z-index:60;padding:10px 14px;border-radius:16px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);box-shadow:0 12px 30px -12px var(--shadow);
+  font:14px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;box-sizing:border-box;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .2s ease,transform .24s var(--ease);pointer-events:none}
+#tjTip.on{opacity:1;transform:none}#tjTip[hidden]{display:none}
+#tjTip p{margin:0;padding-inline-start:12px;border-inline-start:3px solid var(--c)}#tjTip p+p{margin-top:8px}
+#tjTip b{display:block;color:var(--c);font-size:15px}
+.tjx{margin:2px 0 6px}.tjx summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--gold);list-style:none}.tjx summary::-webkit-details-marker{display:none}
+.tjx dl{margin:4px 0 0;display:grid;gap:12px}.tjx dt{font-weight:700;color:var(--c);margin-bottom:2px}.tjx dd{margin:0 0 6px;font-size:13.5px;line-height:1.65;color:var(--muted)}.tjx dd b{color:var(--ink)}
+.tjx dd q{quotes:none;display:block;font-family:"Scheherazade New",serif;font-size:20px;line-height:1.5;color:var(--c)}
+.tjx .tg2{padding-inline-start:10px;border-inline-start:3px solid var(--c)}
+@media (prefers-reduced-motion:reduce){#tjTip{transition:none}}
 /* المتشابهات: a hafiz's coloured pen. The similar phrase takes the pen's ink; the word where the wording parts carries dots under it */
 #app.mut:not(.memo) #book .lb [data-a]:is(.ms,.md),#flBody :is(.ms,.md),#shText :is(.ms,.md){color:var(--mc)}
 #app.mut:not(.memo) #book .lb [data-a]:is(.ms,.md) .tj{color:inherit}
@@ -842,6 +852,12 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #app.memo.follow #book .lb [data-a].fx:not(.err){background:linear-gradient(color-mix(in srgb,var(--tj-md) 70%,transparent),color-mix(in srgb,var(--tj-md) 70%,transparent)) left 82%/100% 1.5px no-repeat}
 #flPill{position:absolute;left:0;top:0;border-radius:999px;background:var(--flp);pointer-events:none;z-index:2;transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease}
 #flPill.jump{transition:none}
+/* the word being recited: a soft bubble that glides from word to word with the reciter */
+/* the same pill as follow-along (#flPill), and the ayah's band is not drawn while it shows */
+#wlB{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;z-index:2;background:color-mix(in srgb,#2f63d8 15%,transparent);
+  transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease,opacity .25s ease}
+#wlB.jump{transition:opacity .25s ease}#wlB.off{opacity:0}
+:root:is([data-paper="night"],[data-paper="black"]) #wlB,[data-theme="dark"] #wlB{background:color-mix(in srgb,#5b8cff 30%,transparent)}
 #flPill[hidden],#app:not(.follow) #flPill{display:none}
 #flHear{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:2px;padding:4px;border-radius:24px;background:var(--bar);color:var(--ink);border:1px solid color-mix(in srgb,#c0392b 40%,transparent);box-shadow:0 8px 22px var(--shadow);max-width:calc(100vw - 32px)}
 #flHear[hidden],#app:not(.follow) #flHear{display:none}
@@ -854,7 +870,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #flHear.on{border-color:color-mix(in srgb,var(--orn) 55%,transparent)}#flHear.on .fh-go svg{color:var(--orn)}
 /* the ayah being heard shows on the page, its hidden words too, on the recitation colour */
 #app.memo.follow #book .lb [data-a].hear{transition:color .25s,opacity .25s;color:var(--ink)!important;opacity:1!important;-webkit-text-fill-color:currentColor}
-@media (prefers-reduced-motion:reduce){#flPill{transition:none}}
+@media (prefers-reduced-motion:reduce){#flPill,#wlB{transition:none}}
 #app.memo.follow #book .lb [data-a].hid.nx *{color:var(--ink)}
 :root:is([data-paper="night"],[data-paper="black"]) #app.memo.follow{--flp:color-mix(in srgb,#5b8cff 30%,transparent)}
 #app.follow #memo .mb.step:not(#mReset),#app.follow #memo .rate{display:none}
@@ -2439,6 +2455,8 @@ html.lite .wbw.on q{text-shadow:none}
       <div class="posture" id="volRow" hidden><span>أزرار الصوت تقلّب الصفحة<small>زر خفض الصوت للصفحة التالية، والرفع للسابقة. أثناء التلاوة يعودان للتحكم بالصوت</small></span><button class="tg" id="bVol" role="switch" aria-checked="false" aria-label="أزرار الصوت تقلّب الصفحة"></button></div>
       <div class="posture"><span>ألوان التجويد<small>المد والغنة والإخفاء والقلقلة</small></span><button class="tg" id="bTaj" role="switch" aria-checked="false" aria-label="ألوان التجويد"></button></div>
       <div class="tjk" id="tjKey" hidden><span style="--c:var(--tj-md)">مد لازم وواجب وجائز</span><span style="--c:var(--tj-gh)">غنة وإخفاء وإقلاب وإدغام بغنة</span><span style="--c:var(--tj-qa)">قلقلة</span><span style="--c:var(--tj-s)">ما لا يُلفظ</span></div>
+      <details class="tjx" id="tjX" hidden><summary>شرح الأحكام: المس أي كلمة ملوّنة بالمصحف حتى يطلع حكمها</summary><dl id="tjXl"></dl></details>
+      <div class="posture"><span>إضاءة الكلمة مع التلاوة<small>فقاعة ناعمة تمشي مع القارئ على الكلمة اللي يقرأها</small></span><button class="tg" id="bWl" role="switch" aria-checked="true" aria-label="إضاءة الكلمة مع التلاوة"></button></div>
       <div class="posture"><span>المتشابهات الملوّنة<small>تلوين العبارات التي تتكرر بلفظ قريب في موضع آخر، عوناً على ضبط الحفظ</small></span><button class="tg" id="bMut" role="switch" aria-checked="false" aria-label="المتشابهات الملوّنة"></button></div>
       <div class="posture" id="vwRow" hidden><span>تنبيه الحركات بالمتابعة<small>إذا قرأت فتحة أو ضمّة أو كسرة بغير مكانها تصير الكلمة حمراء بعد الوقفة</small></span><button class="tg" id="bVw" role="switch" aria-checked="true" aria-label="تنبيه الحركات بالمتابعة"></button></div>
       <div class="posture" id="esRow" hidden><span>لا تكمل حتى أصحح الخطأ<small>الكلمة الحمراء توقف المتابعة وترجع كلمتين لحد ما تقراها صح. إذا تطفّيه تبقى حمراء والمتابعة تكمل</small></span><button class="tg" id="bEs" role="switch" aria-checked="true" aria-label="لا تكمل حتى أصحح الخطأ"></button></div>
@@ -2859,23 +2877,64 @@ function tajPage(el){
     const atEnd=endW.has(W_[g.w])&&(!n0(i)||n0(i).w!==g.w);
     const n=atEnd?null:next(i),nb=n?n.b:"";
     /* stopping on a qalqala letter: the bigger echo */
-    if(lastG.has(i)&&"قطبجد".includes(g.b)){g.c="qa";return}
-    if(/ٓ/.test(g.m)){g.c="md";return}
-    if(/۟/.test(g.m)){g.c="s";return}
-    if((g.b==="ن"||g.b==="م")&&/ّ/.test(g.m)){g.c="gh";return}
-    if("قطبجد".includes(g.b)&&/ْ/.test(g.m)){g.c="qa";return}
-    if(/[ۭۢ]/.test(g.m)){if(!atEnd)g.c="gh";return}
+    /* g.r names the rule, for the line that explains it when the word is touched (TJ_RULES) */
+    if(lastG.has(i)&&"قطبجد".includes(g.b)){g.c="qa";g.r="qk";return}
+    if(/ٓ/.test(g.m)){g.c="md";
+      /* the kind of madd from what follows: a hamza in the same word, a hamza opening the next word, or a sukun/shadda */
+      /* a hamza may be written as its own letter or as a mark over its seat (ٔ ٕ); «يٰٓأيها» and «هٰٓأنتم» are one word
+         in the print but read as two (munfasil); the opening letters (الٓمٓ) have no vowels and are lazim */
+      const W0=W_[g.w].textContent,muq=!/[َُِْ]/.test(W0.replace(/[ًٌٍ]/g,"")),hz=n&&(/^[ءأإؤئ]/.test(n.b)||/[ٕٔ]/.test(n.m));
+      const two=n&&n.w===g.w&&/^[يه]َ?ٰ/.test(W0);
+      g.r=muq?"ml":hz?(n.w===g.w&&!two?"mw":"mj"):n&&(/[ّْ]/.test(n.m)||n.w===g.w&&!vowel(n))?"ml":"md";return}
+    if(/۟/.test(g.m)){g.c="s";g.r="sz";return}
+    if((g.b==="ن"||g.b==="م")&&/ّ/.test(g.m)){g.c="gh";g.r="gs";return}
+    if("قطبجد".includes(g.b)&&/ْ/.test(g.m)){g.c="qa";g.r="qs";return}
+    if(/[ۭۢ]/.test(g.m)){if(!atEnd){g.c="gh";g.r="iq"}return}
     if((g.b==="ن"&&!vowel(g))||openTan(g)){if(!nb)return;
-      if("تثجدذزسشصضطظفقكبينمو".includes(nb))g.c="gh";else if("لر".includes(nb))g.c="s";return}
-    if(g.b==="م"&&!vowel(g)&&nb&&(nb==="ب"||nb==="م")){g.c="gh";return}
-    if(g.b==="ٱ"&&i>0&&!startW.has(W_[g.w])){g.c="s";return}
+      if(nb==="ب"){g.c="gh";g.r="iq"}else if("ينمو".includes(nb)){g.c="gh";g.r="ig"}else if("تثجدذزسشصضطظفقك".includes(nb)){g.c="gh";g.r="ik"}else if("لر".includes(nb)){g.c="s";g.r="in"}return}
+    if(g.b==="م"&&!vowel(g)&&nb&&(nb==="ب"||nb==="م")){g.c="gh";g.r=nb==="ب"?"ms":"mm";return}
+    if(g.b==="ٱ"&&i>0&&!startW.has(W_[g.w])){g.c="s";g.r="hw";return}
     /* the lam of the article before a sun letter is silent */
-    if(g.b==="ل"&&!g.m&&i>0&&(G[i-1].b==="ٱ"||G[i-1].b==="ا")&&G[i-1].w===g.w&&n&&/ّ/.test(n.m)){g.c="s";return}
+    if(g.b==="ل"&&!g.m&&i>0&&(G[i-1].b==="ٱ"||G[i-1].b==="ا")&&G[i-1].w===g.w&&n&&/ّ/.test(n.m)){g.c="s";g.r="ls";return}
   });
   W_.forEach((w,wi)=>{const gs=G.filter(g=>g.w===wi);if(!gs.some(g=>g.c))return;
-    let h="",run="",rc=null;const flush=()=>{if(run)h+=rc?`<i class="tj tj-${rc}">${run}</i>`:run;run=""};
-    gs.forEach(g=>{if(g.c!==rc){flush();rc=g.c}run+=g.b+g.m});flush();w.innerHTML=h});
+    let h="",run="",rc=null,rr="";const flush=()=>{if(run)h+=rc?`<i class="tj tj-${rc}"${rr?` data-r="${rr}"`:""}>${run}</i>`:run;run=""};
+    gs.forEach(g=>{if(g.c!==rc||(g.r||"")!==rr){flush();rc=g.c;rr=g.r||""}run+=g.b+g.m});flush();w.innerHTML=h});
 }
+/* what each colour means, in one line (riwayat Hafs, the Shatibiyya way; the madd lengths as taught in
+   تحفة الأطفال and الجزرية). Touching a coloured word shows its rules; «شرح الأحكام» in the settings lists them all. */
+const TJ_RULES={
+  ml:["md","مدّ لازم","حرف مدّ بعده سكون أو شدّة: يُمدّ ستّ حركات","ٱلضَّآلِّينَ"],
+  mw:["md","مدّ واجب متّصل","حرف مدّ بعده همزة في الكلمة نفسها: يُمدّ أربع أو خمس حركات","جَآءَ"],
+  mj:["md","مدّ جائز منفصل","حرف مدّ آخر الكلمة والهمزة أول الكلمة التي بعدها: يُمدّ أربع أو خمس حركات","بِمَآ أُنزِلَ"],
+  md:["md","مدّ","علامة المدّ فوق الحرف: يُمدّ أكثر من حركتين","ءَآمَنُوا۟"],
+  gs:["gh","غنّة","نون أو ميم مشدّدة: تُنطق بغنّة مقدار حركتين","إِنَّ"],
+  ik:["gh","إخفاء","نون ساكنة أو تنوين قبل أحد حروف الإخفاء الخمسة عشر: تُخفى مع غنّة","مِن قَبْلِ"],
+  ig:["gh","إدغام بغنّة","نون ساكنة أو تنوين قبل (ي ن م و): تُدغم فيما بعدها مع غنّة","مَن يَقُولُ"],
+  iq:["gh","إقلاب","نون ساكنة أو تنوين قبل الباء: تُقلب ميماً مخفاة مع غنّة","مِنۢ بَعْدِ"],
+  ms:["gh","إخفاء شفوي","ميم ساكنة قبل الباء: تُخفى مع غنّة","تَرْمِيهِم بِحِجَارَةٍ"],
+  mm:["gh","إدغام شفوي","ميم ساكنة قبل ميم: تُدغم فيها مع غنّة","لَهُم مَّا"],
+  qs:["qa","قلقلة","حرف من (قطب جد) ساكن: يُنطق بنبرة خفيفة","يَجْعَلُونَ"],
+  qk:["qa","قلقلة عند الوقف","حرف من (قطب جد) يُوقف عليه آخر الآية: النبرة أوضح","أَحَدٌ"],
+  in:["s","إدغام بلا غنّة","نون ساكنة أو تنوين قبل اللام أو الراء: تُدغم فيهما فلا تُنطق النون","مِن رَّبِّهِمْ"],
+  ls:["s","لام شمسية","لام «ال» قبل حرف مشدّد: تُكتب ولا تُنطق","ٱلشَّمْسِ"],
+  hw:["s","همزة وصل","تُنطق في ابتداء الكلام وتسقط في وسطه","وَٱهْدِنَا"],
+  sz:["s","حرف لا يُنطق","عليه دائرة صغيرة: يُكتب ولا يُقرأ","أُو۟لَٰٓئِكَ"]};
+function tjTipAt(x,y){if(!tajOn)return false;const t=document.elementFromPoint(x,y);if(!t||!t.closest)return false;
+  const w=t.closest(".lb > span:not(.sp)");if(!w||!book.contains(w))return false;
+  const one=t.closest("i.tj[data-r]"),ks=one?[one.dataset.r]:[...new Set([...w.querySelectorAll("i.tj[data-r]")].map(i=>i.dataset.r))];
+  if(!ks.length)return false;tjTip(w,ks.slice(0,2));return true}
+function tjTip(w,ks){let el=$("tjTip");if(!el){el=document.createElement("div");el.id="tjTip";el.setAttribute("role","status");document.body.appendChild(el);
+    addEventListener("pointerdown",e=>{if(!el.hidden&&!el.contains(e.target))tjTipHide()},true)}
+  el.innerHTML=ks.map(k=>{const r=TJ_RULES[k];return r?`<p style="--c:var(--tj-${r[0]})"><b>${r[1]}</b>${r[2]}</p>`:""}).join("");
+  el.hidden=false;el.classList.remove("on");const q=w.getBoundingClientRect(),bw=Math.min(innerWidth-24,340);el.style.width=bw+"px";
+  const h=el.offsetHeight,up=q.top-h-12>60;el.style.left=Math.max(12,Math.min(innerWidth-bw-12,(q.left+q.right)/2-bw/2))+"px";el.style.top=(up?q.top-h-10:q.bottom+10)+"px";
+  void el.offsetWidth;el.classList.add("on");clearTimeout(tjTip.t);tjTip.t=setTimeout(tjTipHide,5000)}
+function tjTipHide(){const el=$("tjTip");if(!el||el.hidden)return;el.classList.remove("on");clearTimeout(tjTip.t);setTimeout(()=>{if(!el.classList.contains("on"))el.hidden=true},reduce?0:200)}
+/* the full list, under the colours key in the settings */
+function tjList(){const grp={md:"الأحمر: المدود",gh:"الأخضر: الغنّة وأحكام النون والميم",qa:"الأزرق: القلقلة",s:"الرمادي: ما يُكتب ولا يُنطق"};
+  return Object.keys(grp).map(c=>`<div class="tg2" style="--c:var(--tj-${c})"><dt>${grp[c]}</dt>`+Object.values(TJ_RULES).filter(r=>r[0]===c).map(r=>`<dd><b>${r[1]}</b>: ${r[2]}<q>${r[3]}</q></dd>`).join("")+`</div>`).join("")}
+$("tjXl").innerHTML=tjList();
 /* ayahs whose first token is the hizb sign ۞ (it takes word index 0) */
 const HZW=new Set();
 function buildPage(p){
@@ -3421,6 +3480,7 @@ function release(e){
     if(x>=0&&x<=(mode==="spread"?2*W:W)&&d.y>=0&&d.y<=H){ // a tap never turns the page
       if(memo.on){if(memo.follow){followFrom(e.clientX,e.clientY);return}revealNext(mode==="spread"?memoAct():cur);return}
       {const sh=$("sheet");if(inStudy||(!sh.hidden&&sh.classList.contains("dock"))){const a=ayahAt(e.clientX,e.clientY);if(a){openAyah(a);return}}}
+      if(tjTipAt(e.clientX,e.clientY))return;
       if($("app").classList.contains("imm"))toggleFull();else setCalm(!$("app").classList.contains("calm"))}
     return;
   }
@@ -4131,7 +4191,7 @@ function paintHL(){
   if(flip){cache.forEach(pg=>pg.querySelectorAll(".hlb.m,.hlb.p,.hlb.press").forEach(b=>b.remove()));return}
   cache.forEach(pg=>pg.querySelectorAll(".hlb").forEach(b=>b.remove()));
   try{if(rep.from&&rep.to>=rep.from&&rep.to-rep.from<300&&(rep.on&&!$("player").hidden||!$("repBox").hidden)){for(let a=rep.from;a<=rep.to;a++){const bs=hlBands(a,"rg");if(bs.length){if(a===rep.from)bs[0].classList.add("rs");if(a===rep.to)bs[bs.length-1].classList.add("re")}}}}catch(e){}
-  [[selA,"m"],[playA,"p"]].forEach(([id,cl])=>{if(id)hlBands(id,cl)});
+  [[selA,"m"],[wlOn?0:playA,"p"]].forEach(([id,cl])=>{if(id)hlBands(id,cl)});
   hlBandsAll();
   if(markShow)markBands();
 }
@@ -5216,7 +5276,7 @@ function startAyah(resume,flow){
     if(auSrc!==g.src){auSrc=g.src;AU.src=g.src;auSeek(g.start)}
     else{const t=AU.currentTime*1000;if(!((resume||flow)&&t>=g.start-400&&t<g.end))auSeek(g.start)}
     if(player.on)AU.play().catch(e=>{if(e&&e.name!=="AbortError")AU.onerror()});
-    auQueue(id,g);
+    auQueue(id,g);wlKick();
     const tick=()=>{if(!player.on||player.seg!==g)return;const t=AU.currentTime*1000;
       pBarTo((t-g.start)/(g.end-g.start));
       /* the page fell behind the player (it slept in the background): catch up instead of jumping back */
@@ -5233,6 +5293,43 @@ function startAyah(resume,flow){
     pNext(tick,left)};
   player.tick=null;if(player.on)pNext(tick,0);
 }
+/* ---- the word being recited ----
+   A soft bubble sits on the word the reciter is reading and glides on to the next one with him. When each word
+   starts comes from the reciter's word timings (audio/w/<reciter>.json, made by lining his recording up with the
+   ayah's letters through the app's own recogniser, tools/wtime); an ayah without them shares its time between
+   its words by how long each sounds (wbTimes). It runs on a timer to the next word's start, never every frame,
+   and checks the player again at least once a second. */
+var wlOn=store.get("mushaf.wl")!=="0";const WTP={},WTD={};
+const wtLoad=r=>WTP[r]||(WTP[r]=fetch(`audio/w/${r}.json`).then(x=>{if(!x.ok)throw 0;return x.json()}).then(d=>{WTD[r]=d&&d.s?d:null;return WTD[r]}).catch(()=>{WTD[r]=null;return null}));
+/* the start of each word of the ayah, in ms after the ayah's own start; null when this reciter has none for it */
+function wtReal(id){const d=WTD[reciter];if(!d)return null;const s=sOf(id)+1,v=d.s[s]&&d.s[s][aOf(id)-1];if(!v)return null;
+  const p=v.split(".").map(x=>parseInt(x,36));if(p.length!==AW[id].length||p.some(x=>!(x>=0)))return null;let t=0;return p.map(x=>(t+=x)*10)}
+function wlTimes(id){if(!aud)return null;const rows=aud.surahs[sOf(id)+1],r=rows&&rows.find(x=>x[0]===aOf(id));if(!r)return null;
+  const real=wtReal(id);if(real)return real.map(x=>r[1]+x);
+  const t=wbTimes(id);return t?t.cum.slice(0,-1).map(c=>t.s+c*(t.e-t.s)):null}
+function wlEl(){let el=$("wlB");if(!el){el=document.createElement("i");el.id="wlB";el.setAttribute("aria-hidden","true");el.className="off jump"}return el}
+function wlHide(){clearTimeout(wlTick.t);const el=$("wlB");if(el)el.classList.add("off")}
+function wlShow(id,i){const el=wlEl();let w=null;
+  for(const x of book.querySelectorAll(`:scope>.pg:not(.pk) [data-a="${id}"][data-w="${i}"]`)){const q=x.getBoundingClientRect();if(q.width&&q.right>0&&q.left<innerWidth){w=x;break}}
+  if(!w||flip||busy){el.classList.add("off");return}
+  const pg=w.closest(".pg"),jump=el.parentNode!==pg||el.classList.contains("off");if(el.parentNode!==pg)pg.appendChild(el);
+  const pr=pg.getBoundingClientRect(),r=w.getBoundingClientRect(),k=pr.width/(pg.offsetWidth||pr.width)||1,ln=w.closest(".ln"),lr=ln?ln.getBoundingClientRect():r;
+  const h=Math.min(r.height,lr.height)*.8/k,x=(r.left-pr.left)/k-4,y=(lr.top+lr.height/2-pr.top)/k-h/2,wd=r.width/k+8;
+  if(jump){el.classList.add("jump");void el.offsetWidth}
+  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.width=wd.toFixed(1)+"px";el.style.height=h.toFixed(1)+"px";el.classList.remove("off");
+  if(jump){void el.offsetWidth;el.classList.remove("jump")}}
+function wlTick(){clearTimeout(wlTick.t);const g=player.seg,id=player.id;
+  /* paused, the bubble stays on the word where the reciter stopped (the ayah band is not drawn any more) */
+  if(!wlOn||!g||$("player").hidden||memo.on){wlHide();return}
+  if(!(reciter in WTD)){wtLoad(reciter).then(()=>wlKick());return}
+  const T=wlTimes(id);if(!T||!T.length){if(!HPH)hphGet().then(()=>wlKick());wlHide();return}
+  const t=AU.currentTime*1000;let i=0;while(i+1<T.length&&t>=T[i+1])i++;
+  wlShow(id,i);if(!player.on)return;
+  const nx=i+1<T.length?T[i+1]:(g.end||t+1000);wlTick.t=setTimeout(wlTick,Math.min(1000,Math.max(40,(nx-t)/(AU.playbackRate||1))))}
+function wlKick(){clearTimeout(wlTick.t);wlTick.t=setTimeout(wlTick,80)}
+function wlSet(on){wlOn=on;store.set("mushaf.wl",on?"1":"0");paintHL();$("bWl").setAttribute("aria-checked",String(on));if(on)wlKick();else wlHide();toast(on?"الكلمة تنوّر مع القارئ":"إضاءة الكلمة مطفأة")}
+$("bWl").setAttribute("aria-checked",String(wlOn));$("bWl").onclick=e=>{e.stopPropagation();wlSet(!wlOn)};
+addEventListener("resize",()=>{if(player.on)setTimeout(wlKick,150)});
 /* tafsir while listening: the chosen tafsir (the Muyassar by default) of the ayah being recited follows the player */
 let ltfOn=store.get("mushaf.ltf")==="1",ltfId=0;
 function ltfPlace(){const b=$("ltf");if(b.hidden)return;const f=document.querySelector(".foot");
@@ -5275,7 +5372,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&player.on
 AU.addEventListener("timeupdate",()=>{if(player.on&&player.tick&&document.hidden)player.tick()});
 AU.addEventListener("ended",()=>{if(player.on&&player.tick)player.tick()});
 function setPlaying(on){
-  if(!on&&player.on&&!player.seg)player.left-=performance.now()-player.t0;
+  if(!on&&player.on&&!player.seg)player.left-=performance.now()-player.t0;setTimeout(wlKick,0);
   player.on=on;try{volSync()}catch(e){}if(!on)clearTimeout(player.gapT);
   $("pIco").innerHTML=on?'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>':'<path d="M8 5.5v13l10.5-6.5z"/>';
   $("pPlay").setAttribute("aria-label",on?"إيقاف مؤقت":"متابعة التلاوة");
@@ -5288,7 +5385,7 @@ function footOut(el){if(reduce||el.hidden||!el.offsetWidth||!started)return;cons
   Object.assign(g.style,{left:(r.left-fr.left)+"px",width:r.width+"px",bottom:(fr.bottom-r.bottom)+"px",height:r.height+"px"});el.after(g);
   const rm=()=>g.remove();g.addEventListener("animationend",rm);setTimeout(rm,400);
   f.classList.add("back");clearTimeout(footOut.t);footOut.t=setTimeout(()=>f.classList.remove("back"),450)}
-function stopPlay(){ltfHide();{const b=$("repBox");if(!b.hidden)softHide(b)}rep.on=false;repUI();player.on=false;pStop();AU.pause();if(PLAT==="android")nat("Playback","stop").catch(()=>{});mediaSync();playA=0;footOut($("player"));$("player").hidden=true;document.querySelector(".foot").classList.remove("playing");resize();paintHL()}
+function stopPlay(){ltfHide();wlHide();{const b=$("repBox");if(!b.hidden)softHide(b)}rep.on=false;repUI();player.on=false;pStop();AU.pause();if(PLAT==="android")nat("Playback","stop").catch(()=>{});mediaSync();playA=0;footOut($("player"));$("player").hidden=true;document.querySelector(".foot").classList.remove("playing");resize();paintHL()}
 function setReciter(r){if(!RECS[r]||r===reciter)return;const was=player.on;
   reciter=r;store.set("mushaf.reciter",reciter);recUI();AU.pause();auSrc="";
   audData(reciter).then(d=>{aud=d;if(!d){toast("تعذّر تحميل توقيت هذا القارئ. تحقق من الاتصال");return}if(was&&player.on)startAyah(false)});toast(`القارئ: ${RECS[reciter]}`)}
@@ -5418,7 +5515,7 @@ function posture(){
   }
   if(on){app.style.setProperty("--top",top+"px");app.style.setProperty("--gap",gap+"px")}
   $("bTable").setAttribute("aria-checked",String(tableSim));
-  $("bTaj").setAttribute("aria-checked",String(tajOn));$("tjKey").hidden=!tajOn;
+  $("bTaj").setAttribute("aria-checked",String(tajOn));$("tjKey").hidden=!tajOn;$("tjX").hidden=!tajOn;
   $("bMut").setAttribute("aria-checked",String(mutOn));$("msKey").hidden=!mutOn;
 }
 let deckPage=0;
@@ -5453,7 +5550,7 @@ $("deckList").addEventListener("click",e=>{
 });
 $("deckList").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("dk")){e.preventDefault();e.target.click()}});
 $("bTaj").onclick=e=>{e.stopPropagation();tajOn=!tajOn;store.set("mushaf.tajweed",tajOn?"1":"");$("app").classList.toggle("tajweed",tajOn);
-  $("bTaj").setAttribute("aria-checked",String(tajOn));$("tjKey").hidden=!tajOn;rebuild();rasterDirtyLazy()};
+  $("bTaj").setAttribute("aria-checked",String(tajOn));$("tjKey").hidden=!tajOn;$("tjX").hidden=!tajOn;rebuild();rasterDirtyLazy()};
 $("bMut").onclick=e=>{e.stopPropagation();setMut(!mutOn)};
 $("bColEd").onclick=e=>{e.stopPropagation();ceOpen("hl")};
 $("bTable").onclick=e=>{e.stopPropagation();tableSim=!tableSim;store.set("mushaf.table",tableSim?"1":"");showPrefs(false);resize()};
@@ -7562,6 +7659,7 @@ $("wbNext").onclick=()=>wbGo(wbI+1);$("wbPrev").onclick=()=>wbGo(wbI-1);
    plays it (the notification and lock-screen controls work as always) and reads on from ayah to ayah, the screen
    following; «تكرار الآية» repeats the one ayah instead, «أبطأ» reads at 0.75. */
 function wbTimes(id){if(!aud)return null;const s=sOf(id)+1,a=aOf(id),rows=aud.surahs[s];if(!rows)return null;const r=rows.find(x=>x[0]===a);if(!r||!(r[2]>r[1]))return null;
+  {const real=typeof wtReal==="function"&&wtReal(id);if(real){const d=r[2]-r[1],cum=real.map((x,i)=>i?Math.min(1,x/d):0);cum.push(1);for(let i=1;i<cum.length;i++)cum[i]=Math.max(cum[i],cum[i-1]);return {s:r[1],e:r[2],cum}}}
   const n=AW[id].length,e=HPH&&HPH[s+":"+a];let L=null;if(e){const l=String(e).split("|")[1];const v=l?l.split(",").map(Number):[];if(v.length===n&&v.every(x=>x>0))L=v}
   if(!L)L=AW[id].map(w=>bareA(w).length||1);
   const wt=L.map(x=>x+2),tot=wt.reduce((p,q)=>p+q,0),cum=[0];wt.forEach((w,i)=>cum.push(cum[i]+w/tot));return {s:r[1],e:r[2],cum}}

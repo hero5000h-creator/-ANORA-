@@ -1,0 +1,55 @@
+name: Word timings
+
+# Builds data/audio/w/<reciter>.json (when each word of each ayah starts in the MP3Quran recitation) by
+# forcing the app's own recogniser through the ayah's letters. Each reciter is its own job and leaves its file
+# as an artifact (word-times-<reciter>); they are then committed with the app. Runs when the tool changes,
+# or by hand for chosen reciters.
+on:
+  push:
+    paths:
+      - 'tools/wtime/**'
+      - '.github/workflows/word-times.yml'
+  workflow_dispatch:
+    inputs:
+      reciters:
+        description: 'reciter keys, space separated (empty: all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      keys: ${{ steps.k.outputs.keys }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: k
+        run: |
+          if [ -n "${{ github.event.inputs.reciters }}" ]; then K="${{ github.event.inputs.reciters }}"; else K=$(ls data/audio/*.json | xargs -n1 basename | sed 's/\.json$//'); fi
+          echo "keys=$(printf '%s\n' $K | python3 -c 'import sys,json;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')" >> "$GITHUB_OUTPUT"
+
+  align:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        reciter: ${{ fromJson(needs.list.outputs.keys) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -q numpy==2.2.6 onnxruntime==1.22.0
+      - run: python3 tools/wtime/run.py ${{ matrix.reciter }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: word-times-${{ matrix.reciter }}
+          path: data/audio/w/${{ matrix.reciter }}.json
+          retention-days: 14

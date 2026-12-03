@@ -14,7 +14,12 @@ adb shell am start -W -n "$PKG/.MainActivity"; sleep 15
 adb logcat -d > r8-logcat-all.txt
 ok=1
 PID=$(adb shell pidof "$PKG" | tr -d '\r')
-if [ -z "$PID" ]; then echo "::error::the app is not running"; ok=0; fi
+if [ -z "$PID" ]; then
+  echo "::error::the app is not running"; ok=0
+  # say why it went: a native crash, the low-memory killer or a WebView renderer kill leave no Java trace
+  echo "---- how the app went away ----"
+  grep -E "Fatal signal|tombstone|lowmemorykiller|lmkd|ActivityManager: (Process|Killing) .*$PKG|$PKG.* died|Render process|renderer.*(crash|gone|kill)" r8-logcat-all.txt | tail -n 40
+fi
 # only the app's own lines (the emulator's system apps log missing classes of their own) plus crash reports
 { [ -n "$PID" ] && adb logcat -d --pid="$PID"; grep -A30 "FATAL EXCEPTION" r8-logcat-all.txt | grep -B2 -A30 "$PKG"; } > r8-logcat.txt
 if grep -E "FATAL EXCEPTION|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|NoClassDefFoundError|not implemented on android|Unable to load plugin" r8-logcat.txt; then
