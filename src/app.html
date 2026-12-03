@@ -752,6 +752,16 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #app.tajweed .tj-gh{color:var(--tj-gh)}
 #app.tajweed .tj-qa{color:var(--tj-qa)}
 #app.tajweed .tj-s{color:var(--tj-s)}
+#tjTip{position:fixed;z-index:60;padding:10px 14px;border-radius:16px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);box-shadow:0 12px 30px -12px var(--shadow);
+  font:14px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;box-sizing:border-box;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .2s ease,transform .24s var(--ease);pointer-events:none}
+#tjTip.on{opacity:1;transform:none}#tjTip[hidden]{display:none}
+#tjTip p{margin:0;padding-inline-start:12px;border-inline-start:3px solid var(--c)}#tjTip p+p{margin-top:8px}
+#tjTip b{display:block;color:var(--c);font-size:15px}
+.tjx{margin:2px 0 6px}.tjx summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--gold);list-style:none}.tjx summary::-webkit-details-marker{display:none}
+.tjx dl{margin:4px 0 0;display:grid;gap:12px}.tjx dt{font-weight:700;color:var(--c);margin-bottom:2px}.tjx dd{margin:0 0 6px;font-size:13.5px;line-height:1.65;color:var(--muted)}.tjx dd b{color:var(--ink)}
+.tjx dd q{quotes:none;display:block;font-family:"Scheherazade New",serif;font-size:20px;line-height:1.5;color:var(--c)}
+.tjx .tg2{padding-inline-start:10px;border-inline-start:3px solid var(--c)}
+@media (prefers-reduced-motion:reduce){#tjTip{transition:none}}
 /* المتشابهات: a hafiz's coloured pen. The similar phrase takes the pen's ink; the word where the wording parts carries dots under it */
 #app.mut:not(.memo) #book .lb [data-a]:is(.ms,.md),#flBody :is(.ms,.md),#shText :is(.ms,.md){color:var(--mc)}
 #app.mut:not(.memo) #book .lb [data-a]:is(.ms,.md) .tj{color:inherit}
@@ -2445,6 +2455,7 @@ html.lite .wbw.on q{text-shadow:none}
       <div class="posture" id="volRow" hidden><span>أزرار الصوت تقلّب الصفحة<small>زر خفض الصوت للصفحة التالية، والرفع للسابقة. أثناء التلاوة يعودان للتحكم بالصوت</small></span><button class="tg" id="bVol" role="switch" aria-checked="false" aria-label="أزرار الصوت تقلّب الصفحة"></button></div>
       <div class="posture"><span>ألوان التجويد<small>المد والغنة والإخفاء والقلقلة</small></span><button class="tg" id="bTaj" role="switch" aria-checked="false" aria-label="ألوان التجويد"></button></div>
       <div class="tjk" id="tjKey" hidden><span style="--c:var(--tj-md)">مد لازم وواجب وجائز</span><span style="--c:var(--tj-gh)">غنة وإخفاء وإقلاب وإدغام بغنة</span><span style="--c:var(--tj-qa)">قلقلة</span><span style="--c:var(--tj-s)">ما لا يُلفظ</span></div>
+      <details class="tjx" id="tjX" hidden><summary>شرح الأحكام: المس أي كلمة ملوّنة بالمصحف حتى يطلع حكمها</summary><dl id="tjXl"></dl></details>
       <div class="posture"><span>إضاءة الكلمة مع التلاوة<small>فقاعة ناعمة تمشي مع القارئ على الكلمة اللي يقرأها</small></span><button class="tg" id="bWl" role="switch" aria-checked="true" aria-label="إضاءة الكلمة مع التلاوة"></button></div>
       <div class="posture"><span>المتشابهات الملوّنة<small>تلوين العبارات التي تتكرر بلفظ قريب في موضع آخر، عوناً على ضبط الحفظ</small></span><button class="tg" id="bMut" role="switch" aria-checked="false" aria-label="المتشابهات الملوّنة"></button></div>
       <div class="posture" id="vwRow" hidden><span>تنبيه الحركات بالمتابعة<small>إذا قرأت فتحة أو ضمّة أو كسرة بغير مكانها تصير الكلمة حمراء بعد الوقفة</small></span><button class="tg" id="bVw" role="switch" aria-checked="true" aria-label="تنبيه الحركات بالمتابعة"></button></div>
@@ -2866,23 +2877,64 @@ function tajPage(el){
     const atEnd=endW.has(W_[g.w])&&(!n0(i)||n0(i).w!==g.w);
     const n=atEnd?null:next(i),nb=n?n.b:"";
     /* stopping on a qalqala letter: the bigger echo */
-    if(lastG.has(i)&&"قطبجد".includes(g.b)){g.c="qa";return}
-    if(/ٓ/.test(g.m)){g.c="md";return}
-    if(/۟/.test(g.m)){g.c="s";return}
-    if((g.b==="ن"||g.b==="م")&&/ّ/.test(g.m)){g.c="gh";return}
-    if("قطبجد".includes(g.b)&&/ْ/.test(g.m)){g.c="qa";return}
-    if(/[ۭۢ]/.test(g.m)){if(!atEnd)g.c="gh";return}
+    /* g.r names the rule, for the line that explains it when the word is touched (TJ_RULES) */
+    if(lastG.has(i)&&"قطبجد".includes(g.b)){g.c="qa";g.r="qk";return}
+    if(/ٓ/.test(g.m)){g.c="md";
+      /* the kind of madd from what follows: a hamza in the same word, a hamza opening the next word, or a sukun/shadda */
+      /* a hamza may be written as its own letter or as a mark over its seat (ٔ ٕ); «يٰٓأيها» and «هٰٓأنتم» are one word
+         in the print but read as two (munfasil); the opening letters (الٓمٓ) have no vowels and are lazim */
+      const W0=W_[g.w].textContent,muq=!/[َُِْ]/.test(W0.replace(/[ًٌٍ]/g,"")),hz=n&&(/^[ءأإؤئ]/.test(n.b)||/[ٕٔ]/.test(n.m));
+      const two=n&&n.w===g.w&&/^[يه]َ?ٰ/.test(W0);
+      g.r=muq?"ml":hz?(n.w===g.w&&!two?"mw":"mj"):n&&(/[ّْ]/.test(n.m)||n.w===g.w&&!vowel(n))?"ml":"md";return}
+    if(/۟/.test(g.m)){g.c="s";g.r="sz";return}
+    if((g.b==="ن"||g.b==="م")&&/ّ/.test(g.m)){g.c="gh";g.r="gs";return}
+    if("قطبجد".includes(g.b)&&/ْ/.test(g.m)){g.c="qa";g.r="qs";return}
+    if(/[ۭۢ]/.test(g.m)){if(!atEnd){g.c="gh";g.r="iq"}return}
     if((g.b==="ن"&&!vowel(g))||openTan(g)){if(!nb)return;
-      if("تثجدذزسشصضطظفقكبينمو".includes(nb))g.c="gh";else if("لر".includes(nb))g.c="s";return}
-    if(g.b==="م"&&!vowel(g)&&nb&&(nb==="ب"||nb==="م")){g.c="gh";return}
-    if(g.b==="ٱ"&&i>0&&!startW.has(W_[g.w])){g.c="s";return}
+      if(nb==="ب"){g.c="gh";g.r="iq"}else if("ينمو".includes(nb)){g.c="gh";g.r="ig"}else if("تثجدذزسشصضطظفقك".includes(nb)){g.c="gh";g.r="ik"}else if("لر".includes(nb)){g.c="s";g.r="in"}return}
+    if(g.b==="م"&&!vowel(g)&&nb&&(nb==="ب"||nb==="م")){g.c="gh";g.r=nb==="ب"?"ms":"mm";return}
+    if(g.b==="ٱ"&&i>0&&!startW.has(W_[g.w])){g.c="s";g.r="hw";return}
     /* the lam of the article before a sun letter is silent */
-    if(g.b==="ل"&&!g.m&&i>0&&(G[i-1].b==="ٱ"||G[i-1].b==="ا")&&G[i-1].w===g.w&&n&&/ّ/.test(n.m)){g.c="s";return}
+    if(g.b==="ل"&&!g.m&&i>0&&(G[i-1].b==="ٱ"||G[i-1].b==="ا")&&G[i-1].w===g.w&&n&&/ّ/.test(n.m)){g.c="s";g.r="ls";return}
   });
   W_.forEach((w,wi)=>{const gs=G.filter(g=>g.w===wi);if(!gs.some(g=>g.c))return;
-    let h="",run="",rc=null;const flush=()=>{if(run)h+=rc?`<i class="tj tj-${rc}">${run}</i>`:run;run=""};
-    gs.forEach(g=>{if(g.c!==rc){flush();rc=g.c}run+=g.b+g.m});flush();w.innerHTML=h});
+    let h="",run="",rc=null,rr="";const flush=()=>{if(run)h+=rc?`<i class="tj tj-${rc}"${rr?` data-r="${rr}"`:""}>${run}</i>`:run;run=""};
+    gs.forEach(g=>{if(g.c!==rc||(g.r||"")!==rr){flush();rc=g.c;rr=g.r||""}run+=g.b+g.m});flush();w.innerHTML=h});
 }
+/* what each colour means, in one line (riwayat Hafs, the Shatibiyya way; the madd lengths as taught in
+   تحفة الأطفال and الجزرية). Touching a coloured word shows its rules; «شرح الأحكام» in the settings lists them all. */
+const TJ_RULES={
+  ml:["md","مدّ لازم","حرف مدّ بعده سكون أو شدّة: يُمدّ ستّ حركات","ٱلضَّآلِّينَ"],
+  mw:["md","مدّ واجب متّصل","حرف مدّ بعده همزة في الكلمة نفسها: يُمدّ أربع أو خمس حركات","جَآءَ"],
+  mj:["md","مدّ جائز منفصل","حرف مدّ آخر الكلمة والهمزة أول الكلمة التي بعدها: يُمدّ أربع أو خمس حركات","بِمَآ أُنزِلَ"],
+  md:["md","مدّ","علامة المدّ فوق الحرف: يُمدّ أكثر من حركتين","ءَآمَنُوا۟"],
+  gs:["gh","غنّة","نون أو ميم مشدّدة: تُنطق بغنّة مقدار حركتين","إِنَّ"],
+  ik:["gh","إخفاء","نون ساكنة أو تنوين قبل أحد حروف الإخفاء الخمسة عشر: تُخفى مع غنّة","مِن قَبْلِ"],
+  ig:["gh","إدغام بغنّة","نون ساكنة أو تنوين قبل (ي ن م و): تُدغم فيما بعدها مع غنّة","مَن يَقُولُ"],
+  iq:["gh","إقلاب","نون ساكنة أو تنوين قبل الباء: تُقلب ميماً مخفاة مع غنّة","مِنۢ بَعْدِ"],
+  ms:["gh","إخفاء شفوي","ميم ساكنة قبل الباء: تُخفى مع غنّة","تَرْمِيهِم بِحِجَارَةٍ"],
+  mm:["gh","إدغام شفوي","ميم ساكنة قبل ميم: تُدغم فيها مع غنّة","لَهُم مَّا"],
+  qs:["qa","قلقلة","حرف من (قطب جد) ساكن: يُنطق بنبرة خفيفة","يَجْعَلُونَ"],
+  qk:["qa","قلقلة عند الوقف","حرف من (قطب جد) يُوقف عليه آخر الآية: النبرة أوضح","أَحَدٌ"],
+  in:["s","إدغام بلا غنّة","نون ساكنة أو تنوين قبل اللام أو الراء: تُدغم فيهما فلا تُنطق النون","مِن رَّبِّهِمْ"],
+  ls:["s","لام شمسية","لام «ال» قبل حرف مشدّد: تُكتب ولا تُنطق","ٱلشَّمْسِ"],
+  hw:["s","همزة وصل","تُنطق في ابتداء الكلام وتسقط في وسطه","وَٱهْدِنَا"],
+  sz:["s","حرف لا يُنطق","عليه دائرة صغيرة: يُكتب ولا يُقرأ","أُو۟لَٰٓئِكَ"]};
+function tjTipAt(x,y){if(!tajOn)return false;const t=document.elementFromPoint(x,y);if(!t||!t.closest)return false;
+  const w=t.closest(".lb > span:not(.sp)");if(!w||!book.contains(w))return false;
+  const one=t.closest("i.tj[data-r]"),ks=one?[one.dataset.r]:[...new Set([...w.querySelectorAll("i.tj[data-r]")].map(i=>i.dataset.r))];
+  if(!ks.length)return false;tjTip(w,ks.slice(0,2));return true}
+function tjTip(w,ks){let el=$("tjTip");if(!el){el=document.createElement("div");el.id="tjTip";el.setAttribute("role","status");document.body.appendChild(el);
+    addEventListener("pointerdown",e=>{if(!el.hidden&&!el.contains(e.target))tjTipHide()},true)}
+  el.innerHTML=ks.map(k=>{const r=TJ_RULES[k];return r?`<p style="--c:var(--tj-${r[0]})"><b>${r[1]}</b>${r[2]}</p>`:""}).join("");
+  el.hidden=false;el.classList.remove("on");const q=w.getBoundingClientRect(),bw=Math.min(innerWidth-24,340);el.style.width=bw+"px";
+  const h=el.offsetHeight,up=q.top-h-12>60;el.style.left=Math.max(12,Math.min(innerWidth-bw-12,(q.left+q.right)/2-bw/2))+"px";el.style.top=(up?q.top-h-10:q.bottom+10)+"px";
+  void el.offsetWidth;el.classList.add("on");clearTimeout(tjTip.t);tjTip.t=setTimeout(tjTipHide,5000)}
+function tjTipHide(){const el=$("tjTip");if(!el||el.hidden)return;el.classList.remove("on");clearTimeout(tjTip.t);setTimeout(()=>{if(!el.classList.contains("on"))el.hidden=true},reduce?0:200)}
+/* the full list, under the colours key in the settings */
+function tjList(){const grp={md:"الأحمر: المدود",gh:"الأخضر: الغنّة وأحكام النون والميم",qa:"الأزرق: القلقلة",s:"الرمادي: ما يُكتب ولا يُنطق"};
+  return Object.keys(grp).map(c=>`<div class="tg2" style="--c:var(--tj-${c})"><dt>${grp[c]}</dt>`+Object.values(TJ_RULES).filter(r=>r[0]===c).map(r=>`<dd><b>${r[1]}</b>: ${r[2]}<q>${r[3]}</q></dd>`).join("")+`</div>`).join("")}
+$("tjXl").innerHTML=tjList();
 /* ayahs whose first token is the hizb sign ۞ (it takes word index 0) */
 const HZW=new Set();
 function buildPage(p){
@@ -3428,6 +3480,7 @@ function release(e){
     if(x>=0&&x<=(mode==="spread"?2*W:W)&&d.y>=0&&d.y<=H){ // a tap never turns the page
       if(memo.on){if(memo.follow){followFrom(e.clientX,e.clientY);return}revealNext(mode==="spread"?memoAct():cur);return}
       {const sh=$("sheet");if(inStudy||(!sh.hidden&&sh.classList.contains("dock"))){const a=ayahAt(e.clientX,e.clientY);if(a){openAyah(a);return}}}
+      if(tjTipAt(e.clientX,e.clientY))return;
       if($("app").classList.contains("imm"))toggleFull();else setCalm(!$("app").classList.contains("calm"))}
     return;
   }
@@ -5461,7 +5514,7 @@ function posture(){
   }
   if(on){app.style.setProperty("--top",top+"px");app.style.setProperty("--gap",gap+"px")}
   $("bTable").setAttribute("aria-checked",String(tableSim));
-  $("bTaj").setAttribute("aria-checked",String(tajOn));$("tjKey").hidden=!tajOn;
+  $("bTaj").setAttribute("aria-checked",String(tajOn));$("tjKey").hidden=!tajOn;$("tjX").hidden=!tajOn;
   $("bMut").setAttribute("aria-checked",String(mutOn));$("msKey").hidden=!mutOn;
 }
 let deckPage=0;
@@ -5496,7 +5549,7 @@ $("deckList").addEventListener("click",e=>{
 });
 $("deckList").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("dk")){e.preventDefault();e.target.click()}});
 $("bTaj").onclick=e=>{e.stopPropagation();tajOn=!tajOn;store.set("mushaf.tajweed",tajOn?"1":"");$("app").classList.toggle("tajweed",tajOn);
-  $("bTaj").setAttribute("aria-checked",String(tajOn));$("tjKey").hidden=!tajOn;rebuild();rasterDirtyLazy()};
+  $("bTaj").setAttribute("aria-checked",String(tajOn));$("tjKey").hidden=!tajOn;$("tjX").hidden=!tajOn;rebuild();rasterDirtyLazy()};
 $("bMut").onclick=e=>{e.stopPropagation();setMut(!mutOn)};
 $("bColEd").onclick=e=>{e.stopPropagation();ceOpen("hl")};
 $("bTable").onclick=e=>{e.stopPropagation();tableSim=!tableSim;store.set("mushaf.table",tableSim?"1":"");showPrefs(false);resize()};

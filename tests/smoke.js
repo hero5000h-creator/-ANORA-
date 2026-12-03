@@ -498,6 +498,15 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     const r=await p.evaluate(()=>({lines:document.querySelectorAll("#book .pg .lb").length,x:window.__x||0}));
     ok(r.lines>0&&!errs.length,`bad saved data: the page still opens (${r.lines} lines) ${errs.join(" | ")}`);ok(!r.x,"bad saved data: a colour name with markup stays text");
     await ctx.close()}
+  /* tajweed: each coloured letter names its rule, and touching the word shows the rule in one line */
+  {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.addInitScript(()=>{const S=(k,v)=>localStorage.setItem(k,v);S("mushaf.last","2");S("mushaf.hintN","9");S("mushaf.easyQ","1");S("mushaf.tajweed","1")});
+    await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(2500);
+    const r=await p.evaluate(()=>{const c={};document.querySelectorAll("#book i.tj").forEach(i=>{const k=i.dataset.r||"none";c[k]=(c[k]||0)+1});
+      const i=[...document.querySelectorAll('#book .pg:not(.pk) i.tj[data-r="ml"]')].find(x=>{const q=x.getBoundingClientRect();return q.width&&q.left>0&&q.right<innerWidth});const q=i&&i.getBoundingClientRect();return {c,pt:q?[q.left+q.width/2,q.top+q.height/2]:null}});
+    let tip=null;if(r.pt){await p.touchscreen.tap(r.pt[0],r.pt[1]);await p.waitForTimeout(500);tip=await p.evaluate(()=>{const t=document.getElementById("tjTip");return t&&!t.hidden?t.textContent:null})}
+    ok(!r.c.none&&r.c.mw>0&&r.c.mj>0&&r.c.ik>0&&tip&&/مدّ لازم/.test(tip)&&!errs.length,`tajweed: every colour names its rule and a touch explains it (${JSON.stringify({c:r.c,tip,errs})})`);
+    await ctx.close()}
   /* the word being recited: the bubble sits on a word of the ayah playing, and moves on to later words */
   {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
     await p.route(/\.mp3(\?|$)/,r=>r.fulfill({status:200,headers:{"content-type":"audio/mpeg"},body:fs.readFileSync(path.join(__dirname,"tone.mp3"))}));
