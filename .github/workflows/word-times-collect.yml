@@ -1,0 +1,47 @@
+name: Word timings (collect)
+
+# Takes the word-times-<reciter> files a "Word timings" run left as artifacts and commits them to the
+# branch this runs on, as data/audio/w/<reciter>.json. The run to collect is named in RUN below; changing
+# it (or this file) starts the collection.
+on:
+  push:
+    paths:
+      - '.github/workflows/word-times-collect.yml'
+  workflow_dispatch:
+
+env:
+  RUN: '47101020018'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+          pattern: word-times-*
+          merge-multiple: true
+          path: data/audio/w
+      - name: Check and commit
+        run: |
+          ls -la data/audio/w
+          python3 - <<'PY'
+          import json, glob, os
+          for f in sorted(glob.glob('data/audio/w/*.json')):
+              d = json.load(open(f)); n = sum(1 for s in d['s'].values() for a in s if a); t = sum(len(s) for s in d['s'].values())
+              k = os.path.basename(f)[:-5]
+              assert os.path.exists('data/audio/%s.json' % k), k
+              print(k, n, 'of', t)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/audio/w
+          git diff --cached --quiet && { echo nothing new; exit 0; }
+          git commit -m "Word timings for $(ls data/audio/w | wc -l) reciters (run ${RUN})"
+          git push origin HEAD:${{ github.ref_name }}
