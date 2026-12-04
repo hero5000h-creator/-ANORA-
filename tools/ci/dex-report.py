@@ -32,7 +32,7 @@ with zipfile.ZipFile(apk) as z, tempfile.TemporaryDirectory() as tmp:
             continue
         dex_bytes += info.file_size
         path = z.extract(info, tmp)
-        out = subprocess.run([dexdump, path], capture_output=True, text=True, check=True).stdout
+        out = subprocess.run([dexdump, path], capture_output=True, check=True).stdout.decode('utf-8', 'replace')
         for d in re.findall(r"Class descriptor\s*:\s*'L([^;]+);'", out):
             names.append(d.replace('/', '.'))
 

@@ -116,8 +116,7 @@ jobs:
             "-Dcom.android.tools.r8.dumpkeepradiushtmltodirectory=$OUT" \
             "-Dorg.gradle.jvmargs=-Xmx3g -Dcom.android.tools.r8.dumpkeepradiushtmltodirectory=$OUT"
           ls -la "$OUT"
-          # the headline scores, as far as they read as plain text
-          find "$OUT" -name '*.html' -exec sh -c 'sed -e "s/<[^>]*>/ /g" "$1" | tr -s " " | grep -iE "(shrink|optimi|obfusc)[a-z]*[^%]{0,40}[0-9.]+ ?%" | head -20' _ {} \; | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/ci/r8-scores.py "$OUT"/*.html | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -166,7 +165,8 @@ jobs:
       - name: DEX code report
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          python3 tools/ci/dex-report.py r8.apk android/app/build/outputs/mapping/release/mapping.txt "$BT/dexdump" | tee r8-dex-report.txt
+          python3 tools/ci/dex-report.py r8.apk android/app/build/outputs/mapping/release/mapping.txt "$BT/dexdump" > r8-dex-report.txt
+          cat r8-dex-report.txt
           { echo '```'; cat r8-dex-report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Enable KVM
         run: |
