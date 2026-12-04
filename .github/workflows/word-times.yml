@@ -6,9 +6,9 @@ name: Word timings
 # or by hand for chosen reciters.
 on:
   push:
+    branches-ignore: [main]  # a merge must not re-run the alignment or let the bot push to main
     paths:
       - 'tools/wtime/**'
-      - '.github/workflows/word-times.yml'
   workflow_dispatch:
     inputs:
       reciters:

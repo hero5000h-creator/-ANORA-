@@ -5,12 +5,13 @@ name: Word timings (collect)
 # it (or this file) starts the collection.
 on:
   push:
+    branches-ignore: [main]  # a merge must not re-run the alignment or let the bot push to main
     paths:
       - '.github/workflows/word-times-collect.yml'
   workflow_dispatch:
 
 env:
-  RUN: '47101020018'
+  RUN: '47101020018' # all 41 reciters
 
 permissions:
   contents: write
