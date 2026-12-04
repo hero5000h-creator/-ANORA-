@@ -3694,6 +3694,9 @@ function renderFlow(){
 /* light mode for slower phones (a Note 20 and its age): the screen held at 60 Hz, no paper grain, no glass blur,
    no full-screen cross-fades and a leaner page turn. "auto" watches the page turns: when more of their
    frames come late (over 15%), the phone is too slow for the full motion and light mode turns itself on, once, with a word */
+/* once: the light setting may have switched itself on where the screen, not the phone, slowed the turns (an
+   adaptive screen dropping to about 40 Hz after the finger lifts). The screen now holds its rate, so measure again */
+if(!store.get("mushaf.lite2")){store.set("mushaf.liteAuto","0");store.set("mushaf.lite2","1")}
 const LITE={mode:["auto","1","0"].includes(store.get("mushaf.lite"))?store.get("mushaf.lite"):"auto",on:false,F:[],turns:0,
   frame(d){if(d>0&&d<400)this.F.push(d)},
   turnEnd(){if(this.mode!=="auto"||this.on||reduce)return;this.turns++;if(this.turns<3||this.F.length<40)return;

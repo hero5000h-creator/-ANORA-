@@ -203,6 +203,7 @@ public class MainActivity extends BridgeActivity {
     void setFast(boolean on) {
         fastWanted = on;
         runOnUiThread(() -> {
+            frameRateVote();
             if (cap60) { pinRefresh(60f); return; }
             if (fastWanted) { fastestRefresh(); return; }
             try {
@@ -214,6 +215,23 @@ public class MainActivity extends BridgeActivity {
                 }
             } catch (Exception ignored) { }
         });
+    }
+
+    /**
+     * Adaptive (LTPO) screens such as the Honor Magic 5 Pro hold 120 Hz only while a finger is down: once it lifts,
+     * the system's power saving drops the rate (about 40 fps was filmed) for the rest of the page turn, though the
+     * window asked for the top mode. From Android 15 the window can opt out of that while the page moves, and the
+     * web view votes for a high rate each frame it draws. At rest both go back to the system's choice.
+     */
+    private void frameRateVote() {
+        if (Build.VERSION.SDK_INT < 35) return;
+        boolean hi = fastWanted && !cap60;
+        try { getWindow().setFrameRatePowerSavingsBalanced(!hi); } catch (Throwable ignored) { }
+        try {
+            WebView wv = getBridge() == null ? null : getBridge().getWebView();
+            if (wv != null) wv.setRequestedFrameRate(hi ? View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
+                    : cap60 ? View.REQUESTED_FRAME_RATE_CATEGORY_NORMAL : View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT);
+        } catch (Throwable ignored) { }
     }
 
     @Override
