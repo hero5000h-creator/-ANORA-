@@ -116,7 +116,7 @@ jobs:
             "-Dcom.android.tools.r8.dumpkeepradiushtmltodirectory=$OUT" \
             "-Dorg.gradle.jvmargs=-Xmx3g -Dcom.android.tools.r8.dumpkeepradiushtmltodirectory=$OUT"
           ls -la "$OUT"
-          python3 tools/ci/r8-scores.py "$OUT"/*.html | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 "$GITHUB_WORKSPACE/tools/ci/r8-scores.py" "$OUT"/*.html | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

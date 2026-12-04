@@ -39,7 +39,7 @@ with zipfile.ZipFile(apk) as z, tempfile.TemporaryDirectory() as tmp:
 total = len(names)
 kept = [n for n in names if n not in renamed]
 pct = 100.0 * (total - len(kept)) / total if total else 0.0
-by_pkg = collections.Counter('.'.join(n.split('.')[:3]) for n in kept if '.' in n)
+by_pkg = collections.Counter('.'.join(n.split('.')[:-1][:3]) for n in kept if '.' in n)
 
 print(f'DEX code (uncompressed): {dex_bytes / 1e6:.2f} MB in {total} classes')
 print(f'classes renamed by R8 (obfuscation): {total - len(kept)} of {total} = {pct:.1f}%')
