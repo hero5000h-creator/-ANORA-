@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the R8-shrunk APK on the running emulator, opens the app, lets the page call its native
-# plugins for a while, then fails if the app died, its own log shows code that R8 removed or renamed,
-# or the page never drew (an empty WebView).
+# plugins for a while, calls each plugin method the page uses (r8-probe.mjs), then fails if the app died,
+# a plugin call did not answer, its own log shows code that R8 removed or renamed, or the page never drew.
 set -u
 APK="$1"; PKG=app.anora.quran
 adb install -r "$APK" || exit 1
@@ -11,8 +11,17 @@ sleep 45
 # a background/foreground round trip exercises the resume path too
 adb shell input keyevent KEYCODE_HOME; sleep 3
 adb shell am start -W -n "$PKG/.MainActivity"; sleep 15
-adb logcat -d > r8-logcat-all.txt
 ok=1
+# call every native plugin the page uses through the web view's devtools (the check build turns them on)
+SOCK=$(adb shell cat /proc/net/unix | tr -d '\r' | grep -o 'webview_devtools_remote_[0-9]*' | head -1)
+if [ -n "$SOCK" ] && adb forward tcp:9222 "localabstract:$SOCK"; then
+  node "$(dirname "$0")/r8-probe.mjs" 9222 > r8-probe.txt 2>&1; rc=$?
+  cat r8-probe.txt; [ $rc = 0 ] || ok=0
+else
+  echo "::error::the web view's devtools socket is not there, so the plugins could not be probed"; ok=0
+fi
+sleep 3
+adb logcat -d > r8-logcat-all.txt
 PID=$(adb shell pidof "$PKG" | tr -d '\r')
 if [ -z "$PID" ]; then
   echo "::error::the app is not running"; ok=0
@@ -22,7 +31,7 @@ if [ -z "$PID" ]; then
 fi
 # only the app's own lines (the emulator's system apps log missing classes of their own) plus crash reports
 { [ -n "$PID" ] && adb logcat -d --pid="$PID"; grep -A30 "FATAL EXCEPTION" r8-logcat-all.txt | grep -B2 -A30 "$PKG"; } > r8-logcat.txt
-if grep -E "FATAL EXCEPTION|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|NoClassDefFoundError|not implemented on android|Unable to load plugin" r8-logcat.txt; then
+if grep -E "FATAL EXCEPTION|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|NoClassDefFoundError|not implemented on android|Unable to load plugin|Unable to execute plugin method|Serious error executing plugin" r8-logcat.txt; then
   echo "::error::the shrunk app logged a missing class, method or plugin (see r8-logcat.txt)"; ok=0
 fi
 # the page must have drawn: a blank WebView is one flat colour, a drawn mushaf page has many
