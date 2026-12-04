@@ -1752,7 +1752,9 @@ html[data-paper="sky"] .spl svg{color:var(--gold);filter:drop-shadow(0 0 14px rg
 .qb-deg{font-family:var(--f-display);font-size:22px;color:#f3e3bf}
 .qb-msg{margin:0;font-size:15px;color:rgba(234,230,220,.9);min-height:1.6em}
 .qb-note{margin:6px 0 0;font-size:12.5px;line-height:1.8;color:rgba(234,230,220,.6);max-width:42ch}
-.az-pt .qb{width:44px;height:44px}
+.az-pt .qb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin-top:10px;border-radius:23px;background:rgba(217,180,108,.14);border:1px solid rgba(217,180,108,.55);color:#f3e3bf;font-size:15px;font-weight:700;transition:transform .16s var(--ease),background-color .2s}
+.az-pt .qb:active{transform:scale(.97);background:rgba(217,180,108,.24)}
+.az-pt .qb svg{width:21px;height:21px;fill:none;stroke:#f0c98a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.qb-dial svg{transition:none}}
 .az-ps h4{margin:16px 2px 8px;font-family:var(--f-display);font-size:16.5px;color:#f3e3bf}
 .az-ps .opt{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:inherit;text-align:start;font-size:14.5px;margin-bottom:6px}
@@ -1761,7 +1763,27 @@ html[data-paper="sky"] .spl svg{color:var(--gold);filter:drop-shadow(0 0 14px rg
 .az-ps .opt[aria-checked="true"]{border-color:#d9b46c;background:rgba(217,180,108,.14)}
 .az-ps .opt[aria-checked="true"]::after{content:"✓";color:#f0c98a;font-weight:700}
 .az-ps .opt em{font-style:normal;font-size:11.5px;padding:1px 8px;border-radius:999px;background:rgba(127,224,192,.18);color:#9fead0;margin-inline-start:6px}
-.az-ps select{width:100%;height:48px;border-radius:14px;padding:0 12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:inherit;font:inherit;font-size:15px;color-scheme:dark}
+/* the city: a row that opens the app's own city list (the system drop-down did not match the app) */
+.az-ps .opt.city{min-height:56px}
+.az-ps .opt.city>i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(217,180,108,.16);color:#f0c98a;flex:none}
+.az-ps .opt.city>i svg,.az-ps .opt.city>b svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.az-ps .opt.city>b{display:inline-flex;align-items:center;gap:2px;font-size:13.5px;font-weight:600;color:#f0c98a}
+.az-ps .opt.city .cn{font-weight:700;font-size:15.5px}
+.az-list.az-ps{background:#06080d}
+.az-city{z-index:4}
+.az-city .cq{position:relative;margin:2px 0 10px}
+.az-city .cq input{box-sizing:border-box;width:100%;min-width:0;height:48px;border-radius:24px;padding:0 44px 0 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:inherit;font:inherit;font-size:15px;outline:none}
+.az-city .cq input:focus{border-color:#d9b46c}
+.az-city .cq input::placeholder{color:rgba(234,230,220,.55)}
+.az-city .cq svg{position:absolute;inset-inline-start:15px;top:50%;width:19px;height:19px;transform:translateY(-50%);fill:none;stroke:rgba(234,230,220,.6);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.az-city #ptCityL{display:block}
+.az-city #ptCityL h4{margin:14px 2px 8px}
+.az-city #ptCityL h4:first-child{margin-top:4px}
+.az-city .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.az-city .grid .opt{margin:0;min-height:48px}
+.az-city .opt.geo{border-color:rgba(217,180,108,.5);color:#f3e3bf;font-weight:600;margin-bottom:0}
+.az-city .opt.geo svg{width:19px;height:19px;fill:none;stroke:#f0c98a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.az-city .none{margin:24px 4px;text-align:center;font-size:14.5px;color:rgba(234,230,220,.7)}
 .az-ps .loc{width:100%;height:48px;border-radius:24px;border:1px solid #d9b46c;color:#f3e3bf;font-size:15px;font-weight:600;margin-bottom:8px}
 .az-ps .adj{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 6px;font-size:14.5px}
 .az-ps .adj+.adj{border-top:1px solid rgba(255,255,255,.07)}
@@ -2752,6 +2774,7 @@ html.lite .wbw.on q{text-shadow:none}
       <div class="qb-in"><div class="qb-dial" id="qbDial" aria-hidden="true"><svg viewBox="-110 -110 220 220" id="qbRose"><circle r="104" class="r0"/><circle r="86" class="r1"/><g id="qbTicks"></g><text y="-70" class="n">ش</text><text x="72" y="6" class="c">ق</text><text y="80" class="c">ج</text><text x="-72" y="6" class="c">غ</text><g id="qbK"><path d="M0-100V-62" class="kl"/><g transform="translate(0,-50)"><rect x="-11" y="-11" width="22" height="22" rx="2" class="kb"/><path d="M-11-4H11" class="kg"/></g></g></svg><i class="qb-needle"></i></div>
       <div class="qb-deg" id="qbDeg"></div><p class="qb-msg" id="qbMsg"></p><p class="qb-note">الاتجاه محسوب من موقعك المحفوظ لمواقيت الصلاة. البوصلة تتأثر بالمعادن والمغناطيس، فأمسك الهاتف مستوياً بعيداً عنها، وحرّكه على شكل ٨ إذا بدا الاتجاه غير ثابت.</p></div></div>
     <div class="az-list az-ps" id="azPS" hidden><div class="lh"><b>إعدادات مواقيت الصلاة</b><button class="az-ib" id="azPSX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol id="azPSO"></ol></div>
+    <div class="az-list az-ps az-city" id="azCity" hidden role="dialog" aria-label="اختر مدينتك"><div class="lh"><b>اختر مدينتك</b><button class="az-ib" id="azCityX" aria-label="رجوع إلى الإعدادات"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cq"><input id="ptCityQ" type="text" placeholder="ابحث عن مدينة" aria-label="ابحث عن مدينة" autocomplete="off" enterkeyhint="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></div><ol id="ptCityL"></ol></div>
     <div class="az-done" id="azDone" hidden><div class="az-dc"><svg viewBox="0 0 80 80" aria-hidden="true"><path class="st" d="M40 6l7 20 21-1-17 13 7 20-18-12-18 12 7-20L12 25l21 1z"/></svg><h3 id="azDoneT">تقبّل الله منك</h3><p id="azDoneS"></p><div class="az-db"><button class="az-btn solid" id="azDHome">أذكار أخرى</button><button class="az-btn" id="azDBook">إلى المصحف</button></div></div></div>
   </div>
 </section>
@@ -6969,8 +6992,8 @@ function ptLeft(ms){const m=Math.max(0,Math.round((ms-Date.now())/60000));if(m<1
 function ptCard(){const box=$("azPt");if(!box)return;const p=ptGet();
   if(!ptReady(p)){box.innerHTML=`<div class="top"><div><div class="nx">مواقيت الصلاة</div><p>اختر مدينتك وطريقة الحساب التي يتّبعها مسجدك. يُحسب كل شيء على هاتفك بلا إنترنت.</p></div></div><button class="set" data-pt="set">حدّد المدينة والطريقة</button>`;return}
   const nx=ptNext(),t=nx.t,now=Date.now();
-  box.innerHTML=`<div class="top"><div><div class="nx">${nx.tomorrow?"فجر الغد":"صلاة "+PT_NAMES[nx.k]} · ${ptFmt(nx.at)}</div><div class="cd">${ptLeft(nx.at)}</div><div class="cty">${escH(p.city||"موقعي")} · ${escH((PT_M.find(x=>x.k===p.m)||{}).n||"")}</div></div><button class="az-ib qb" data-qb="1" aria-label="اتجاه القبلة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5.5l2.2 6.5L12 18.5 9.8 12z"/></svg></button><button class="az-ib gear" data-pt="set" aria-label="إعدادات مواقيت الصلاة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-   <div class="tm">${PT_KEYS.map(k=>`<div class="${!nx.tomorrow&&k===nx.k?"on":t[k]<now?"past":""}">${PT_NAMES[k]}<b>${ptFmt(t[k])}</b></div>`).join("")}</div>`}
+  box.innerHTML=`<div class="top"><div><div class="nx">${nx.tomorrow?"فجر الغد":"صلاة "+PT_NAMES[nx.k]} · ${ptFmt(nx.at)}</div><div class="cd">${ptLeft(nx.at)}</div><div class="cty">${escH(p.city||"موقعي")} · ${escH((PT_M.find(x=>x.k===p.m)||{}).n||"")}</div></div><button class="az-ib gear" data-pt="set" aria-label="إعدادات مواقيت الصلاة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+   <div class="tm">${PT_KEYS.map(k=>`<div class="${!nx.tomorrow&&k===nx.k?"on":t[k]<now?"past":""}">${PT_NAMES[k]}<b>${ptFmt(t[k])}</b></div>`).join("")}</div><button class="qb" data-qb="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5.5l2.2 6.5L12 18.5 9.8 12z"/></svg><span>اتجاه القبلة</span></button>`}
 $("azPt").addEventListener("click",e=>{if(e.target.closest("[data-qb]")){qbOpen();return}if(e.target.closest("[data-pt]"))ptPanel()});
 /* ---------- qibla: the great-circle bearing to the Kaaba from the saved prayer-times place, and the phone's compass ---------- */
 const QB_K=[21.4225,39.8262];
@@ -7009,8 +7032,8 @@ setInterval(()=>{if(azOpen&&!azCat)ptCard()},30000);
 /* the settings: place, method, Asr, minute corrections, notifications */
 function ptPanel(){const p=ptGet(),sug=PT_SUGG[p.cc]||[];
   const ms=[...PT_M].sort((a,b)=>(sug.includes(b.k)?1:0)-(sug.includes(a.k)?1:0)||0);
-  $("azPSO").innerHTML=`<h4>المدينة</h4><button class="loc" data-ps="geo">استعمل موقعي الحالي</button>
-   <select id="ptCity" aria-label="المدينة"><option value="">${p.lat!=null?escH(p.city||"موقعي")+" · غيّر المدينة":"اختر مدينتك…"}</option>${PT_CITIES.map(([g,L])=>`<optgroup label="${g}">${L.map(([n,a,b])=>`<option value="${g}|${n}|${a}|${b}">${n}</option>`).join("")}</optgroup>`).join("")}</select>
+  $("azPSO").innerHTML=`<h4>المدينة</h4>
+   <button class="opt city" id="ptCityB" aria-haspopup="dialog"><i><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></i><span><span class="cn">${p.lat!=null?escH(p.city||"موقعي"):"لم تُحدَّد بعد"}</span><small>${p.lat!=null?escH(p.cc||"حسب موقعك"):"اختر مدينتك لتظهر المواقيت"}</small></span><b>${p.lat!=null?"تغيير":"اختيار"}<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></b></button>
    <h4>طريقة الحساب</h4>${ms.map(m=>`<button class="opt" role="radio" aria-checked="${p.m===m.k}" data-m="${m.k}"><span>${m.n}${sug.includes(m.k)?"<em>شائعة في بلدك</em>":""}<small>${m.d}</small></span></button>`).join("")}
    <h4>صلاة العصر</h4><button class="opt" role="radio" aria-checked="${!p.hz}" data-hz="0"><span>الجمهور<small>حين يصير ظل الشيء مثله</small></span></button><button class="opt" role="radio" aria-checked="${!!p.hz}" data-hz="1"><span>الحنفي<small>حين يصير ظل الشيء مثليه</small></span></button>
    <h4>تعديل الدقائق</h4><div class="az-set">${PT_KEYS.map(k=>{const v=(p.adj||{})[k]||0;return `<div class="adj"><span>${PT_NAMES[k]}</span><button data-adj="${k}" data-d="-1" aria-label="${PT_NAMES[k]} دقيقة أقل">−</button><b>${v?(v>0?"+":"−")+ar(Math.abs(v)):"٠"} د</b><button data-adj="${k}" data-d="1" aria-label="${PT_NAMES[k]} دقيقة أكثر">+</button></div>`}).join("")}</div>
@@ -7022,9 +7045,29 @@ function ptPanel(){const p=ptGet(),sug=PT_SUGG[p.cc]||[];
 function ptChanged(p){ptSave(p);ptCache.d="";ptCard();try{azMarkDue()}catch(e){}ptPanel();ptNotify()}
 $("azPSX").onclick=()=>{softHide($("azPS"));ptCard()};
 $("azPS").addEventListener("pointerdown",e=>e.stopPropagation());
-$("azPSO").addEventListener("change",e=>{if(e.target.id!=="ptCity"||!e.target.value)return;const [g,n,a,b]=e.target.value.split("|"),p=ptGet();
-  Object.assign(p,{lat:+a,lng:+b,city:n,cc:g});if(!p.m&&(PT_SUGG[g]||[]).length===1)p.m=PT_SUGG[g][0];ptChanged(p);if(!p.m)toast("اختر طريقة الحساب التي يتّبعها مسجدك")});
+/* the city list: the app's own sheet with a search box, grouped by region; the current city is ticked */
+const ptNorm=t=>String(t).replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
+function ptCityList(){const p=ptGet(),q=ptNorm($("ptCityQ").value);let any=false;
+  const pin='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>';
+  const html=PT_CITIES.map(([g,L])=>{const M=L.filter(([n])=>!q||ptNorm(n).includes(q)||ptNorm(g).includes(q));if(!M.length)return "";any=true;
+    return `<h4>${g}</h4><div class="grid">${M.map(([n,a,b])=>`<button class="opt" role="radio" aria-checked="${p.city===n&&p.cc===g}" data-c="${g}|${n}|${a}|${b}"><span>${n}</span></button>`).join("")}</div>`}).join("");
+  $("ptCityL").innerHTML=(q?"":`<button class="opt geo" data-ps="geo">${pin}<span>استعمل موقعي الحالي</span></button>`)+(any?html:`<p class="none">لا توجد مدينة بهذا الاسم. جرّب «استعمل موقعي الحالي» من أعلى القائمة.</p>`)}
+function ptCityOpen(){$("ptCityQ").value="";ptCityList();const c=$("azCity");c.classList.remove("out");c.hidden=false;$("ptCityL").scrollTop=0;
+  const on=$("ptCityL").querySelector('[aria-checked="true"]');if(on)on.scrollIntoView({block:"center"})}
+function ptCityClose(){softHide($("azCity"))}
+$("azCityX").onclick=ptCityClose;
+$("azCity").addEventListener("pointerdown",e=>e.stopPropagation());
+$("ptCityQ").addEventListener("input",ptCityList);
+$("ptCityQ").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur()}});
+$("ptCityL").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ps==="geo"){ptGeo(b);return}
+  const [g,n,a,c]=b.dataset.c.split("|"),p=ptGet();Object.assign(p,{lat:+a,lng:+c,city:n,cc:g});if(!p.m&&(PT_SUGG[g]||[]).length===1)p.m=PT_SUGG[g][0];
+  ptCityClose();ptChanged(p);if(!p.m)toast("اختر طريقة الحساب التي يتّبعها مسجدك")});
+function ptGeo(b){if(!navigator.geolocation){toast("الموقع غير متاح، اختر مدينتك من القائمة");return}const sp=b.querySelector("span")||b,was=sp.textContent;sp.textContent="أحدّد موقعك…";
+  navigator.geolocation.getCurrentPosition(pos=>{const q=ptGet();q.lat=+pos.coords.latitude.toFixed(4);q.lng=+pos.coords.longitude.toFixed(4);q.city="موقعي الحالي";q.cc=ptNear(q.lat,q.lng);ptCityClose();ptChanged(q);if(!q.m)toast("اختر طريقة الحساب التي يتّبعها مسجدك")},
+    ()=>{sp.textContent=was;toast("تعذّر تحديد الموقع، اختر مدينتك من القائمة")},{enableHighAccuracy:false,timeout:15000,maximumAge:36e5})}
 $("azPSO").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const p=ptGet();
+  if(b.id==="ptCityB"){ptCityOpen();return}
   if(b.dataset.m){p.m=b.dataset.m;ptChanged(p);return}
   if(b.dataset.hz){p.hz=b.dataset.hz==="1";ptChanged(p);return}
   if(b.dataset.adj){const k=b.dataset.adj;p.adj=p.adj||{};p.adj[k]=Math.max(-30,Math.min(30,(p.adj[k]||0)+ +b.dataset.d));ptChanged(p);return}
@@ -7033,9 +7076,7 @@ $("azPSO").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(b.dataset.ps==="n"){if(!p.n){let ok=false;try{let q=await nat("LocalNotifications","checkPermissions");if(q.display!=="granted")q=await nat("LocalNotifications","requestPermissions");ok=q.display==="granted"}catch(x){}
       if(!ok){toast((PLAT==="electron"?"اسمح لأنورا بالإشعارات من إعدادات "+DESK:"اسمح لأنورا بالإشعارات من إعدادات الهاتف")+" حتى يصلك التنبيه");return}}
     p.n=!p.n;ptChanged(p);if(p.n)toast("سيصلك إشعار عند دخول وقت كل صلاة");return}
-  if(b.dataset.ps==="geo"){if(!navigator.geolocation){toast("الموقع غير متاح، اختر مدينتك من القائمة");return}b.textContent="أحدّد موقعك…";
-    navigator.geolocation.getCurrentPosition(pos=>{const q=ptGet();q.lat=+pos.coords.latitude.toFixed(4);q.lng=+pos.coords.longitude.toFixed(4);q.city="موقعي الحالي";q.cc=ptNear(q.lat,q.lng);ptChanged(q);if(!q.m)toast("اختر طريقة الحساب التي يتّبعها مسجدك")},
-      ()=>{b.textContent="استعمل موقعي الحالي";toast("تعذّر تحديد الموقع، اختر مدينتك من القائمة")},{enableHighAccuracy:false,timeout:15000,maximumAge:36e5})}});
+});
 /* the region of the nearest listed city, only to suggest a method */
 function ptNear(a,b){let best=["",1e9];for(const [g,L] of PT_CITIES)for(const [,x,y] of L){const d=(x-a)**2+(y-b)**2;if(d<best[1])best=[g,d]}return best[1]<25?best[0]:""}
 /* notifications: the next twelve days are scheduled at once (iOS keeps at most 64), and again each time the app opens */
@@ -7060,7 +7101,7 @@ function azHome(){
     return `<button class="az-cat${ok?" ok":""}" data-az="${c.k}" style="--glow:${c.glow}55;--glowc:${c.glow}"><i><svg viewBox="0 0 24 24">${c.ic}</svg></i><b>${c.name}</b><small>${sub}</small>${c.k!=="free"?`<span class="pb"><s data-w="${L.length?dn/L.length*100:0}"></s></span>`:""}${c.k===now&&!ok?`<span class="now">الآن</span>`:""}<span class="chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`}).join("");
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll("#azCats .pb s").forEach(s=>s.style.transform=`scaleX(${s.dataset.w/100})`)));
   $("azOcc").innerHTML=AZ_OCC.map(c=>{const L=azItems(c),ok=L.length&&L.every(x=>azDoneN(x,d.p[c.k]));return `<button data-az="${c.k}" class="${ok?"ok":""}">${c.name}<small>${ok?"تمّت اليوم":numW(L.length,"ذكر واحد","ذكران","أذكار","ذكراً")}</small></button>`}).join("");
-  ptCard();$("azPS").hidden=true;qbClose();azSetUI();$("azFs").hidden=true;$("azLs").hidden=true;$("azList").hidden=true;
+  ptCard();$("azPS").hidden=true;$("azCity").hidden=true;qbClose();azSetUI();$("azFs").hidden=true;$("azLs").hidden=true;$("azList").hidden=true;
   $("azStreak").textContent=d.st.n>1?`${ar(d.st.n)} أيام متتالية وأنت تذكر الله`:d.tot?`مجموع تسبيحاتك ${ar(d.tot)}`:"";
 }
 function azStart(k){
@@ -7223,7 +7264,7 @@ $("azFree").addEventListener("click",e=>{const b=e.target.closest(".az-chip");if
   run.addEventListener("pointerup",end);run.addEventListener("pointercancel",end);
 }
 document.addEventListener("keydown",e=>{if(!azOpen)return;e.stopPropagation();
-  if(e.key==="Escape"){if(!$("azQb").hidden){qbClose();return}if(!$("azPS").hidden){softHide($("azPS"));ptCard();return}if(!$("azList").hidden){softHide($("azList"));return}azCat?azHome():azClose();return}
+  if(e.key==="Escape"){if(!$("azQb").hidden){qbClose();return}if(!$("azCity").hidden){ptCityClose();return}if(!$("azPS").hidden){softHide($("azPS"));ptCard();return}if(!$("azList").hidden){softHide($("azList"));return}azCat?azHome():azClose();return}
   if(!azCat)return;if(e.key===" "||e.key==="Enter"){e.preventDefault();azTap()}else if(e.key==="ArrowLeft")azNext(1);else if(e.key==="ArrowRight")azNext(-1)},true);
 addEventListener("resize",()=>{if(!azOpen)return;azSky(true);if(azCat)azBeadsInit()});
 $("bAdhkar").onclick=()=>azOpenUI();
@@ -7745,7 +7786,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wbOpen)wb
 $("aWbw").onclick=()=>{if(selA)wbOpenUI(selA)};
 $("bWbw").onclick=$("bWbH").onclick=$("fWbH").onclick=()=>wbOpenUI(selA||pStart(Math.max(1,Math.min(NP,cur))));
 const backSig=()=>[azOpen,azCat,indexOpen,memo.on,RC.on,inkOn,$("sheet").classList.contains("on"),$("app").classList.contains("imm"),
-  $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","noteBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azQb","azList","repBox","easyBox","quiz","wb"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
+  $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","noteBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azCity","azQb","azList","repBox","easyBox","quiz","wb"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
 /* Android back, one step at a time:
    1 a panel opened from another one (sources or the guide from settings, the quiz or a reflection from the index)
      closes and the one it came from comes back
