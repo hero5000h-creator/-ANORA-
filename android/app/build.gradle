@@ -13,6 +13,8 @@ android {
         /* the store build passes the public version (1.0.0 ...); test builds stay 0.1.<run> */
         versionName(System.getenv("ANORA_VERSION_NAME") ?: ("0.1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")))
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        /* CI's R8 check build (-PciSelfTest) may run the recogniser self-test like a debug build; false everywhere else */
+        buildConfigField "boolean", "CI_SELFTEST", project.hasProperty('ciSelfTest') ? "true" : "false"
         /* ONNX Runtime (the on-device Quran recogniser) ships native code: phones only (ARM), so the APK
            does not carry it four times over */
         ndk {
@@ -26,6 +28,7 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    buildFeatures { buildConfig = true }
     signingConfigs {
         /* one fixed key for the test APK, so each new build installs over the old one.
            It comes from CI secrets (ANORA_TEST_KEYSTORE_B64 / _PASSWORD, see android.yml), never from the repo. */

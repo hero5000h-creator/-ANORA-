@@ -7,6 +7,9 @@ buildscript {
         mavenCentral()
     }
     dependencies {
+        // CI only (android.yml "r8-analyzer"): a newer R8 that writes Google's R8 Configuration Analyzer report;
+        // the real builds keep the R8 that comes with the Android Gradle plugin
+        if (System.getenv("ANORA_R8_ANALYZE") == "1") classpath 'com.android.tools:r8:9.4.14'
         classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.0'
         classpath 'com.google.gms:google-services:4.4.4'
