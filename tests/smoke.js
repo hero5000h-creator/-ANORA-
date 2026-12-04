@@ -90,7 +90,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         document.getElementById("app").classList.remove("calm");document.getElementById("bPrefs").click();await W(400);document.getElementById("bSrc").click();await W(600);
         const f=window.anoraBack();await W(700);const src=!document.getElementById("srcBox").hidden,pr=!document.getElementById("prefs").hidden;window.anoraBack();await W(500);
         return {a,closed,b,pc,c,warn,d,e,f,src,pr}});
-      ok(r.a&&r.closed&&r.b&&r.pc&&r.c===true&&/مرة ثانية/.test(r.warn)&&r.d===false&&r.e===true,`${name}: back closes the index, then settings; on the page it warns once and a second press leaves (${JSON.stringify(r)})`);
+      ok(r.a&&r.closed&&r.b&&r.pc&&r.c===true&&/مرة أخرى/.test(r.warn)&&r.d===false&&r.e===true,`${name}: back closes the index, then settings; on the page it warns once and a second press leaves (${JSON.stringify(r)})`);
       ok(r.f&&!r.src&&r.pr,`${name}: back from the sources returns to settings (${JSON.stringify(r)})`)}
     /* the search button drops a search panel (not the index); a word finds its ayat, and back closes it */
     {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z));document.getElementById("app").classList.remove("calm");const b=document.getElementById("bSrch");(b.offsetParent?b:document.getElementById("fSrch")).click();await W(400);
@@ -369,7 +369,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         return {m3,m5,uns,scrap,scrapRed,red,back,on,fixed,ph,no,go,log}});
       ok(r.m3===3&&r.m5===5&&r.uns,`${name}: following along, the words the recogniser lined up move the follow-along, one not heard clearly carries no mark (no orange line: it is not a mistake) ${JSON.stringify(r)}`);
       ok(r.scrap===6&&!r.scrapRed&&r.red&&r.back===-2&&r.on===1&&r.fixed,`${name}: following along, a word of the Quran heard in the place of the one due turns it red two words back, a scrap does not ${JSON.stringify(r)}`);
-      ok(r.no&&r.no.red2&&r.no.shown&&r.no.gone&&r.no.on===1&&r.no.kept,`${name}: following along, «مو خطأ» takes the red away and goes on from the word ${JSON.stringify(r.no)}`);
+      ok(r.no&&r.no.red2&&r.no.shown&&r.no.gone&&r.no.on===1&&r.no.kept,`${name}: following along, «ليس خطأً» takes the red away and goes on from the word ${JSON.stringify(r.no)}`);
       ok(r.go&&r.go.red&&r.go.on===1&&!r.go.hold,`${name}: following along, with stopping on mistakes off a wrong word turns red and the follow-along goes on ${JSON.stringify(r.go)}`);
       ok(r.log>=2,`${name}: following along, the words that turned red are kept in the mistake history ${JSON.stringify({log:r.log})}`);
       ok(!r.ph||(r.ph.red&&r.ph.back===-2),`${name}: following along, the whole phrase heard at a pause catches a slip that lined up ${JSON.stringify(r.ph)}`);}
