@@ -162,7 +162,8 @@ jobs:
         working-directory: android
         env:
           ANORA_MINIFY: "1"
-        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+        # x86_64 too, so the recogniser (ONNX Runtime) also runs shrunk on the emulator
+        run: chmod +x gradlew && ./gradlew assembleRelease -PqasrX86 -PciSelfTest --no-daemon
       - name: Sign it with a throwaway key
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/r8.jks" -storepass r8check -keypass r8check -alias r8 \
@@ -189,7 +190,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: bash tools/ci/r8-check.sh r8.apk
+          script: bash tools/ci/r8-check.sh r8.apk && bash tests/qasr/emulator.sh r8.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -200,3 +201,4 @@ jobs:
             r8-probe.txt
             r8-screen.png
             r8-dex-report.txt
+            logcat.txt
