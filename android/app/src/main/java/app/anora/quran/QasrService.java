@@ -135,7 +135,7 @@ public class QasrService extends Service {
     /** Debuggable builds only (CI): decode a few seconds of noise and log the result, with no microphone. */
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && intent != null && SELFTEST.equals(intent.getAction())) {
+        if ((BuildConfig.CI_SELFTEST || (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) && intent != null && SELFTEST.equals(intent.getAction())) {
             new Thread(() -> {
                 try {
                     QuranAsr a = model(this);
