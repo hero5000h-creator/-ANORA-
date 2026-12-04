@@ -604,5 +604,21 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
        drawn at its own proportions shrank to the middle and left the walls standing apart */
     if(w===960&&fr==="0")ok(await p.evaluate(()=>/preserveAspectRatio(=|%3D)("|'|%22|%27)none/.test(getComputedStyle(document.documentElement).getPropertyValue("--o-openT"))),"opening pages: the arched caps stretch to the panel's full width");
     await ctx.close()}
+  /* start screen: a reader from before it opens on the mushaf and sees the three choices once; trying a section never
+     changes where the app opens unless the switch was touched; "ask" brings the choices back on the bare page */
+  {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.addInitScript(()=>{localStorage.setItem("mushaf.last","23");localStorage.setItem("mushaf.intro","1");localStorage.setItem("mushaf.hintN","9")});
+    const shown=()=>p.evaluate(()=>!document.getElementById("sx").hidden);
+    await p.goto(`http://localhost:${port}/smoke.html?start`);await p.waitForTimeout(3500);
+    ok(await shown(),"start screen: shown once to a reader from before it");
+    await p.click("#sxAz");await p.waitForTimeout(600);
+    ok(await p.evaluate(()=>!document.getElementById("az").hidden&&localStorage.getItem("mushaf.start")===null),"start screen: «الأذكار» opens the adhkar and keeps the mushaf as the start");
+    await p.keyboard.press("Escape");await p.waitForTimeout(400);
+    await p.goto(`http://localhost:${port}/smoke.html?start`);await p.waitForTimeout(3500);ok(!(await shown()),"start screen: not shown again once seen (start stays on the mushaf)");
+    await p.click("#bPrefs");await p.waitForTimeout(500);await p.click("#bHome");await p.waitForTimeout(500);await p.click("#sxSw");await p.click("#sxWb");await p.waitForTimeout(800);
+    ok(await p.evaluate(()=>!document.getElementById("wb").hidden&&localStorage.getItem("mushaf.start")==="ask"),"start screen: switch off + «كلمة بكلمة» opens it and asks at every launch");
+    await p.keyboard.press("Escape");await p.waitForTimeout(500);
+    ok(await p.evaluate(()=>window.anoraBack()===true&&!document.getElementById("sx").hidden&&window.anoraBack()===false),"start screen: back on the bare page returns to it, and back there leaves");
+    ok(!errs.length,`start screen: no page errors ${errs.join(" | ")}`);await ctx.close()}
   await b.close();srv.close();fs.unlinkSync(path.join(WWW,"smoke.html"));
   if(fails.length){console.log(`\n${fails.length} check(s) failed`);process.exit(1)}console.log("\nall checks passed")})().catch(e=>{console.error(e);srv.close();process.exit(1)});
