@@ -665,8 +665,8 @@ html.simple .bar .tools .tcap{display:block;font-size:11.5px;line-height:1.2;whi
    interface text) outranked the simple-mode tile, so on wider phones its word spilled out of a circle; open, the black
    fill hid the word (the caption kept the bar's ink colour) */
 html.simple:not(.phoneM) .bar .tools #bPrefs{flex-direction:column;display:inline-flex;align-items:center;justify-content:flex-end;gap:1px;width:auto;min-width:42px;height:52px;padding:0 1px 5px}
-html[data-skin="clean"].simple:not(.phoneM) .bar .tools #bPrefs{background:var(--k-sf);border:1px solid var(--k-hair2);border-radius:16px;color:var(--k-ink)}
-html[data-skin="clean"].simple:not(.phoneM) .bar .tools #bPrefs[aria-expanded="true"]{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
+html:root.simple:not(.phoneM) .bar .tools #bPrefs{background:var(--k-sf);border:1px solid var(--k-hair2);border-radius:16px;color:var(--k-ink)}
+html:root.simple:not(.phoneM) .bar .tools #bPrefs[aria-expanded="true"]{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
 html.simple .bar .tools .ib[aria-expanded="true"] .tcap,html.simple .bar .tools .ib[aria-pressed="true"] .tcap,html.simple .bar .tools .ib:active .tcap{color:inherit}
 /* the captions never touch their tile's edge («ليل/نهار» is the widest word) */
 html.simple:not(.phoneM) .bar .tools .ib,html.simple:not(.phoneM) .bar .tools #bPrefs{padding-inline:5px}
@@ -2223,10 +2223,10 @@ html.pOpn #app>.foot.foot.foot{opacity:0;transform:translateY(calc(100% + 6px));
 :root:root #prefs .qa.q4.qn>.qt.qt{min-height:50px}
 /* the close bar fades the rows that scroll under it instead of a hard cut through them */
 #prefsX{box-shadow:0 -18px 16px -6px var(--bar)}
-html[data-skin="clean"] #prefsX{box-shadow:0 -18px 16px -6px var(--k-sf,var(--bar))}
+html:root #prefsX{box-shadow:0 -18px 16px -6px var(--k-sf,var(--bar))}
 /* adhkar due: a small badge in the button's corner, inside the circle, not stuck to its rim */
 .ib.azb.due::after{top:5px;left:auto;right:5px;width:9px;height:9px;background:#e0703a;box-shadow:0 0 0 2px var(--bar)}
-html[data-skin="clean"] .ib.azb.due::after{box-shadow:0 0 0 2px var(--k-sf,var(--bar))}
+html:root .ib.azb.due::after{box-shadow:0 0 0 2px var(--k-sf,var(--bar))}
 /* today card: the date keeps its lines whole; on a narrow card with big text it drops under the greeting instead of squeezing it */
 #cont .ch{flex-wrap:wrap;row-gap:6px}#cont .ch>div{flex:1 1 150px;min-width:0}#cont .ch .cd{white-space:nowrap}
 /* player buttons on phones: the caption gets the button's whole width (its side padding pushed «السابقة» into «التالية») */
@@ -2415,7 +2415,6 @@ html.lite .wbw.on q{text-shadow:none}
       <section class="pgrp" data-pg="look">
       <div><h3>حجم خط الواجهة</h3><div class="seg" id="uzSeg"><button class="sw" data-uz="1">عادي</button><button class="sw" data-uz="1.15" style="font-size:15px">كبير</button><button class="sw" data-uz="1.3" style="font-size:17px">أكبر</button></div></div>
       <div class="posture"><span>الوضع البسيط<small>يُبقي الأساسيات فقط: القراءة والاستماع والعلامة والأذكار</small></span><button class="tg" id="bSimple" role="switch" aria-checked="false" aria-label="الوضع البسيط"></button></div>
-      <div><h3>شكل الواجهة</h3><div class="seg" id="skinSeg"><button class="sw" data-skin="clean">حديث</button><button class="sw" data-skin="classic">كلاسيكي</button></div></div>
       <div><h3>لون الورق</h3><div class="seg c5 c6" id="paperSeg">
         <button class="sw" data-paper="light"><i style="background:#fffcf8;color:#2b2824">بسم</i>فاتح</button>
         <button class="sw" data-paper="sepia"><i style="background:#f3e9d4;color:#3a3026">بسم</i>دافئ</button>
@@ -2820,8 +2819,8 @@ const WG_KEYS=new Set(["mushaf.last","mushaf.az","mushaf.pt","mushaf.azWeak"]);
 const splT=performance.now();
 /* the opening screen already wears the reader's paper colour */
 {let pp=store.get("mushaf.paper");if(pp==="auto"){const n=store.get("mushaf.nightP");pp=matchMedia("(prefers-color-scheme: dark)").matches||sunDown()?(["night","black","sky"].includes(n)?n:"night"):(store.get("mushaf.dayP")==="sepia"?"sepia":"light")}if(["light","sepia","night","black","sky"].includes(pp)){const d=document.documentElement;d.dataset.paper=pp;d.dataset.theme=pp==="night"||pp==="black"||pp==="sky"?"dark":"light"}
-  /* interface look: the clean one (ink, lime, pills) unless the reader kept the classic one */
-  document.documentElement.dataset.skin=store.get("mushaf.skin")==="classic"?"classic":"clean";
+  /* one interface look now (ink, lime, pills): the old classic choice is gone, so its saved setting is dropped */
+  try{localStorage.removeItem("mushaf.skin")}catch(e){}
   const cc=store.get("mushaf.cover");if(["green","navy","maroon","brown","black"].includes(cc))document.documentElement.dataset.cover=cc;
   /* page look: plain page and light letters unless the reader chose the frame or a thicker stroke */
   const fr=store.get("mushaf.frame"),wt=store.get("mushaf.wt");if(fr==="1")document.documentElement.dataset.frame="1";if(wt==="1"||wt==="2")document.documentElement.dataset.wt=wt;
@@ -3808,10 +3807,6 @@ function markLook(){const f=root.dataset.frame||"0",w=root.dataset.wt||"0";docum
   document.querySelectorAll("[data-wt].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.wt===w)));
   const an=root.dataset.an||"0";document.querySelectorAll("[data-an].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.an===an)))}
 markLook();
-/* interface look (data-skin on <html>): only the chrome changes, never the mushaf page; bar heights may change, so re-measure */
-function setSkin(k,save){root.dataset.skin=k==="classic"?"classic":"clean";if(save){store.set("mushaf.skin",root.dataset.skin);dispatchEvent(new Event("resize"))}
-  document.querySelectorAll("[data-skin].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.skin===root.dataset.skin)))}
-setSkin(root.dataset.skin);
 function setCover(c,save){if(c)root.dataset.cover=c;else delete root.dataset.cover;if(save)store.set("mushaf.cover",c);
   document.querySelectorAll("[data-cover].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cover===c)))}
 function markView(){const v=store.get("mushaf.view")||"auto";document.querySelectorAll("[data-view].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));
@@ -4164,7 +4159,6 @@ prefGroup(["look","read","dev"].includes(store.get("mushaf.pgrp"))?store.get("mu
 $("prefs").addEventListener("click",e=>{e.stopPropagation();const t=e.target.closest(".ptabs button");if(t){prefGroup(t.dataset.pg,true);return}const b=e.target.closest(".sw");if(!b)return;
   if(b.dataset.paper){vt(()=>setPaper(b.dataset.paper,true));if(b.dataset.paper==="auto")toast("نهاري بالنهار، وليلي من المغرب إلى الفجر")}
   if(b.dataset.cover)vt(()=>setCover(b.dataset.cover,true));
-  if(b.dataset.skin){vt(()=>setSkin(b.dataset.skin,true));toast(b.dataset.skin==="classic"?"الواجهة الكلاسيكية":"الواجهة الحديثة")}
   if(b.dataset.frm){setLook("frame",b.dataset.frm,true);toast(b.dataset.frm==="1"?"الصفحة بإطار مزخرف":"صفحة بسيطة بلا إطار")}
   if(b.dataset.wt){setLook("wt",b.dataset.wt,true)}
   if(b.dataset.an){setLook("an",b.dataset.an,true);toast(b.dataset.an==="1"?"أرقام الآيات مذهّبة":"أرقام الآيات بدائرة")}

@@ -4,227 +4,227 @@
    because every rule here sets tokens on chrome containers only, never on :root or #book.
    No new animation, no :has(), nothing per frame: colours, radii, borders and static shadows only. */
 
-html[data-skin="clean"]{
+html:root{
   --k-bg:#fafafa;--k-sf:#fff;--k-ink:#0d0d0d;--k-mut:#5e5e5e;--k-chip:#f4f4f0;--k-hair:rgba(13,13,13,.09);--k-hair2:rgba(13,13,13,.14);
   --k-lime:#d7fc00;--k-on:#0d0d0d;--k-ontx:#fff;--k-sel:#0d0d0d;--k-seltx:#fff;--k-off:rgba(13,13,13,.3);--k-sh:0 30px 80px -30px rgba(13,13,13,.28);--k-sh2:0 16px 32px -24px rgba(13,13,13,.45);
   --f-ui:"Alexandria","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
-html[data-skin="clean"][data-paper="night"],html[data-skin="clean"][data-paper="black"],html[data-skin="clean"][data-paper="sky"]{
+html:root[data-paper="night"],html:root[data-paper="black"],html:root[data-paper="sky"]{
   --k-bg:#121211;--k-sf:#1c1c1a;--k-ink:#faf9f6;--k-mut:#a3a39d;--k-chip:#2a2a27;--k-hair:rgba(255,255,255,.09);--k-hair2:rgba(255,255,255,.16);
   --k-on:#d9f207;--k-ontx:#0d0d0d;--k-sel:#f1f0ea;--k-seltx:#0d0d0d;--k-off:rgba(255,255,255,.3);--k-sh:0 30px 80px -30px rgba(0,0,0,.7);--k-sh2:0 16px 32px -20px rgba(0,0,0,.8)}
 
 /* chrome containers get the new tokens; the page inside #book never sees them */
-html[data-skin="clean"] :is(.bar,.foot,#prefs,#drawer,#sheet,#cont,.si,#recPick,#lpBar,#sDrop,#repBox,#quiz,#guide,#easyBox,#colEd,#sInfo,#keysBox,#noteBox,#dlBox,#shareBox,#scrubBig,#autoBar,#deck,.flbar,#toast){
+html:root :is(.bar,.foot,#prefs,#drawer,#sheet,#cont,.si,#recPick,#lpBar,#sDrop,#repBox,#quiz,#guide,#easyBox,#colEd,#sInfo,#keysBox,#noteBox,#dlBox,#shareBox,#scrubBig,#autoBar,#deck,.flbar,#toast){
   --bar:var(--k-sf);--bar-ink:var(--k-ink);--muted:var(--k-mut);--orn:var(--k-sel);--sel:var(--k-chip);--line:var(--k-hair);
   --gold:var(--k-ink);--rule:var(--k-hair);--paper:var(--k-sf);--ink:var(--k-ink);--paper-edge:var(--k-hair2);--shadow:rgba(13,13,13,.22);font-family:var(--f-ui)}
 
 /* bars: white, a single hairline, heavy sans title */
-html[data-skin="clean"] body{background:var(--k-bg)}
-html[data-skin="clean"] body::before{background:var(--k-sf)}
-html[data-skin="clean"] .where b{font-family:var(--f-ui);font-weight:800;font-size:18px;letter-spacing:-.01em}
-html[data-skin="clean"] .where small{font-size:12px;font-weight:500;color:var(--k-mut);letter-spacing:-.01em}
-html[data-skin="clean"] .where b svg{fill:var(--k-ink)}
+html:root body{background:var(--k-bg)}
+html:root body::before{background:var(--k-sf)}
+html:root .where b{font-family:var(--f-ui);font-weight:800;font-size:18px;letter-spacing:-.01em}
+html:root .where small{font-size:12px;font-weight:500;color:var(--k-mut);letter-spacing:-.01em}
+html:root .where b svg{fill:var(--k-ink)}
 
 /* round icon buttons with a hairline ring (like the site's 44px circle buttons) */
-html[data-skin="clean"] :is(.bar,.foot,.flbar) .ib{border-radius:999px;border:1px solid var(--k-hair2);background:var(--k-sf);color:var(--k-ink)}
-html[data-skin="clean"] .tools{gap:6px}
-html[data-skin="clean"] .ib svg{stroke-width:1.8}
-html[data-skin="clean"] #bPrefs[aria-expanded="true"],html[data-skin="clean"] .ib[aria-pressed="true"]{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
-html[data-skin="clean"] .btn-index{border-radius:999px;background:var(--k-chip);color:var(--k-ink);font-weight:700}
+html:root :is(.bar,.foot,.flbar) .ib{border-radius:999px;border:1px solid var(--k-hair2);background:var(--k-sf);color:var(--k-ink)}
+html:root .tools{gap:6px}
+html:root .ib svg{stroke-width:1.8}
+html:root #bPrefs[aria-expanded="true"],html:root .ib[aria-pressed="true"]{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
+html:root .btn-index{border-radius:999px;background:var(--k-chip);color:var(--k-ink);font-weight:700}
 
 /* the main call to action: a black pill (lime in the dark) */
-html[data-skin="clean"] #fListen{background:var(--k-sel);color:var(--k-seltx);font-weight:700;box-shadow:var(--k-sh2)}
-html[data-skin="clean"] .pg-n{font-weight:800}
-html[data-skin="clean"] .pg-n em{font-weight:500}
+html:root #fListen{background:var(--k-sel);color:var(--k-seltx);font-weight:700;box-shadow:var(--k-sh2)}
+html:root .pg-n{font-weight:800}
+html:root .pg-n em{font-weight:500}
 
 /* menu: a white card, big radius, long soft shadow */
-html[data-skin="clean"] #prefs{border-radius:24px;border:1px solid var(--k-hair);box-shadow:var(--k-sh);padding:16px}
-html[data-skin="clean"] .qt{background:var(--k-sf);border:1px solid var(--k-hair);border-radius:18px;font-weight:600;color:var(--k-ink)}
-html[data-skin="clean"] .qa.q4 .qt{border-radius:18px}
-html[data-skin="clean"] .qt svg{stroke:var(--k-ink);stroke-width:1.8}
-html[data-skin="clean"] .qt[aria-pressed="true"]{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx)}
-html[data-skin="clean"] .qt[aria-pressed="true"] svg{stroke:var(--k-seltx)}
-html[data-skin="clean"] #prefs h3{font-weight:700;color:var(--k-mut)}
-html[data-skin="clean"] #prefs h3.ph{font-size:15px;font-weight:800;color:var(--k-ink)}
+html:root #prefs{border-radius:24px;border:1px solid var(--k-hair);box-shadow:var(--k-sh);padding:16px}
+html:root .qt{background:var(--k-sf);border:1px solid var(--k-hair);border-radius:18px;font-weight:600;color:var(--k-ink)}
+html:root .qa.q4 .qt{border-radius:18px}
+html:root .qt svg{stroke:var(--k-ink);stroke-width:1.8}
+html:root .qt[aria-pressed="true"]{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx)}
+html:root .qt[aria-pressed="true"] svg{stroke:var(--k-seltx)}
+html:root #prefs h3{font-weight:700;color:var(--k-mut)}
+html:root #prefs h3.ph{font-size:15px;font-weight:800;color:var(--k-ink)}
 /* the gold diamond before section titles becomes a small lime dot with an ink ring */
-html[data-skin="clean"] #prefs h3.ph::before,html[data-skin="clean"] .grp span:first-child::before{width:8px;height:8px;border-radius:50%;transform:translateY(-1px);background:#d7fc00;box-shadow:0 0 0 1.5px var(--k-ink);opacity:1}
-html[data-skin="clean"] .qlink{font-weight:600;color:var(--k-mut)}
+html:root #prefs h3.ph::before,html:root .grp span:first-child::before{width:8px;height:8px;border-radius:50%;transform:translateY(-1px);background:#d7fc00;box-shadow:0 0 0 1.5px var(--k-ink);opacity:1}
+html:root .qlink{font-weight:600;color:var(--k-mut)}
 
 /* segmented choices and tabs: pills; the chosen one is solid */
-html[data-skin="clean"] .seg button,html[data-skin="clean"] button.sw{border-radius:16px;border:1px solid var(--k-hair);background:var(--k-sf);font-weight:600}
-html[data-skin="clean"] .seg button[aria-pressed="true"],html[data-skin="clean"] .seg button[aria-checked="true"],html[data-skin="clean"] .seg button.on,html[data-skin="clean"] button.sw[aria-pressed="true"],html[data-skin="clean"] button.sw[aria-checked="true"],html[data-skin="clean"] button.sw.on{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
-html[data-skin="clean"] .tabs{background:var(--k-chip);border-radius:999px}
-html[data-skin="clean"] .tabs button{border-radius:999px;font-weight:600}
-html[data-skin="clean"] .tabs button[aria-selected="true"]{background:none;color:var(--k-seltx);box-shadow:none;font-weight:700}
-html[data-skin="clean"] .tg[aria-checked="true"]{background:var(--k-sel)!important}
-html[data-skin="clean"][data-paper="night"] .tg[aria-checked="true"]::after,html[data-skin="clean"][data-paper="black"] .tg[aria-checked="true"]::after,html[data-skin="clean"][data-paper="sky"] .tg[aria-checked="true"]::after{background:#0d0d0d!important}
-html[data-skin="clean"] .rsel{border-radius:16px;background:var(--k-sf);border-color:var(--k-hair2);color:var(--k-ink);font-weight:600}
-html[data-skin="clean"] .rsel svg{stroke:var(--k-ink)}
+html:root .seg button,html:root button.sw{border-radius:16px;border:1px solid var(--k-hair);background:var(--k-sf);font-weight:600}
+html:root .seg button[aria-pressed="true"],html:root .seg button[aria-checked="true"],html:root .seg button.on,html:root button.sw[aria-pressed="true"],html:root button.sw[aria-checked="true"],html:root button.sw.on{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
+html:root .tabs{background:var(--k-chip);border-radius:999px}
+html:root .tabs button{border-radius:999px;font-weight:600}
+html:root .tabs button[aria-selected="true"]{background:none;color:var(--k-seltx);box-shadow:none;font-weight:700}
+html:root .tg[aria-checked="true"]{background:var(--k-sel)!important}
+html:root[data-paper="night"] .tg[aria-checked="true"]::after,html:root[data-paper="black"] .tg[aria-checked="true"]::after,html:root[data-paper="sky"] .tg[aria-checked="true"]::after{background:#0d0d0d!important}
+html:root .rsel{border-radius:16px;background:var(--k-sf);border-color:var(--k-hair2);color:var(--k-ink);font-weight:600}
+html:root .rsel svg{stroke:var(--k-ink)}
 
 /* buttons on cards: outline pills, and the solid one is the black pill */
-html[data-skin="clean"] .ctb{border-radius:999px;font-weight:600;border-color:var(--k-hair2)}
-html[data-skin="clean"] .ctb.solid{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx);font-weight:700}
-html[data-skin="clean"] #cont .cb #cPl{background:var(--k-sf);border:1px solid var(--k-hair2);color:var(--k-ink)}
+html:root .ctb{border-radius:999px;font-weight:600;border-color:var(--k-hair2)}
+html:root .ctb.solid{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx);font-weight:700}
+html:root #cont .cb #cPl{background:var(--k-sf);border:1px solid var(--k-hair2);color:var(--k-ink)}
 
 /* the index */
-html[data-skin="clean"] #drawer{box-shadow:var(--k-sh)}
-html[data-skin="clean"] #drawer input{border-radius:999px!important;background:var(--k-chip)!important;border-color:transparent!important;font-family:var(--f-ui)}
+html:root #drawer{box-shadow:var(--k-sh)}
+html:root #drawer input{border-radius:999px!important;background:var(--k-chip)!important;border-color:transparent!important;font-family:var(--f-ui)}
 
 /* cards and dialogs */
-html[data-skin="clean"] #cont{border-radius:24px;border:1px solid var(--k-hair);box-shadow:var(--k-sh)}
-html[data-skin="clean"] #cont .ch i{border-radius:999px;background:var(--k-sel);color:var(--k-seltx)}
-html[data-skin="clean"] #cont b{font-family:var(--f-ui);font-weight:800;font-size:16px}
-html[data-skin="clean"] #cont .cw span i{background:var(--k-sel)}
-html[data-skin="clean"] .si{border-radius:28px;border:1px solid var(--k-hair);box-shadow:var(--k-sh)}
-html[data-skin="clean"] #sheet{border-radius:28px 28px 0 0}
-html[data-skin="clean"] #recPick .rp{border-radius:28px 28px 0 0}
+html:root #cont{border-radius:24px;border:1px solid var(--k-hair);box-shadow:var(--k-sh)}
+html:root #cont .ch i{border-radius:999px;background:var(--k-sel);color:var(--k-seltx)}
+html:root #cont b{font-family:var(--f-ui);font-weight:800;font-size:16px}
+html:root #cont .cw span i{background:var(--k-sel)}
+html:root .si{border-radius:28px;border:1px solid var(--k-hair);box-shadow:var(--k-sh)}
+html:root #sheet{border-radius:28px 28px 0 0}
+html:root #recPick .rp{border-radius:28px 28px 0 0}
 
 /* the ayah pop-up: a white card, the main action a black pill */
-html[data-skin="clean"] #lpBar{border-radius:22px;border:1px solid var(--k-hair);box-shadow:var(--k-sh)}
-html[data-skin="clean"] #lpBar .lpRow button{font-weight:600}
-html[data-skin="clean"] #lpBar .lpRow .pri{background:var(--k-sel);color:var(--k-seltx)}
-html[data-skin="clean"] #lpBar .lpRef{background:var(--k-sel);color:var(--k-seltx);border-radius:999px;font-weight:700}
+html:root #lpBar{border-radius:22px;border:1px solid var(--k-hair);box-shadow:var(--k-sh)}
+html:root #lpBar .lpRow button{font-weight:600}
+html:root #lpBar .lpRow .pri{background:var(--k-sel);color:var(--k-seltx)}
+html:root #lpBar .lpRef{background:var(--k-sel);color:var(--k-seltx);border-radius:999px;font-weight:700}
 
 /* adhkar: keep the night sky and the moon, flatten the cards, lime instead of gold for actions */
-html[data-skin="clean"] #az{font-family:var(--f-ui)}
-html[data-skin="clean"] .az-ib{border-radius:999px;background:#1c1c1a;border-color:rgba(255,255,255,.12)}
-html[data-skin="clean"] .az-cat{background:#161615!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:24px}
-html[data-skin="clean"] .az-cat b,html[data-skin="clean"] .az-sec{font-family:var(--f-ui);font-weight:800;color:#faf9f6}
-html[data-skin="clean"] .az-pt{background:#161615;border:1px solid rgba(255,255,255,.09);border-radius:24px}
-html[data-skin="clean"] .az-pt button:not(.az-ib){border-radius:999px!important;font-weight:700}
-html[data-skin="clean"] .az-chip,html[data-skin="clean"] .az-btn{border-radius:999px}
-html[data-skin="clean"] .az-set{border-radius:24px;background:#161615}
+html:root #az{font-family:var(--f-ui)}
+html:root .az-ib{border-radius:999px;background:#1c1c1a;border-color:rgba(255,255,255,.12)}
+html:root .az-cat{background:#161615!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:24px}
+html:root .az-cat b,html:root .az-sec{font-family:var(--f-ui);font-weight:800;color:#faf9f6}
+html:root .az-pt{background:#161615;border:1px solid rgba(255,255,255,.09);border-radius:24px}
+html:root .az-pt button:not(.az-ib){border-radius:999px!important;font-weight:700}
+html:root .az-chip,html:root .az-btn{border-radius:999px}
+html:root .az-set{border-radius:24px;background:#161615}
 
 /* the phone layout (html.phoneM) dressed its bars as a gilded mushaf frame; in this skin they become plain white bars */
-html[data-skin="clean"].phoneM{--b-bg:var(--k-sf);--b-rim:var(--k-hair2);--b-soft:var(--k-hair)}
-html[data-skin="clean"].phoneM #app>.bar{background:var(--k-sf);border-bottom:1px solid var(--k-hair);box-shadow:none}
-html[data-skin="clean"].phoneM #app>.foot{background:var(--k-sf);border-top:1px solid var(--k-hair);box-shadow:none}
-html[data-skin="clean"].phoneM #app>.bar::after,html[data-skin="clean"].phoneM #app>.foot::after,
-html[data-skin="clean"].phoneM .where b::before,html[data-skin="clean"].phoneM .where b::after{display:none}
-html[data-skin="clean"].phoneM .where b{font-size:18px}
-html[data-skin="clean"].phoneM #jprog{background:var(--k-sel);opacity:1}
-html[data-skin="clean"].phoneM .bar .ib,html[data-skin="clean"].phoneM #bPrefs,html[data-skin="clean"].phoneM .btn-index{border-radius:999px;background:var(--k-sf);border:1px solid var(--k-hair2);box-shadow:none;color:var(--k-ink)}
-html[data-skin="clean"].phoneM .bar .ib.azb{color:var(--k-ink)}
-html[data-skin="clean"].phoneM .bar .ib:active,html[data-skin="clean"].phoneM .btn-index:active,html[data-skin="clean"].phoneM #bPrefs[aria-expanded="true"]{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
-html[data-skin="clean"].phoneM .tools{gap:3px}
-html[data-skin="clean"].phoneM .pnum{border-radius:999px;background:var(--k-chip);border:0;box-shadow:none}
-html[data-skin="clean"].phoneM .pnum b{font-weight:800}
-html[data-skin="clean"].phoneM .trk{background:var(--k-hair2)}
-html[data-skin="clean"].phoneM .trk>i{background:var(--k-sel)}
-html[data-skin="clean"].phoneM .trk>b{background:var(--k-hair2)}
-html[data-skin="clean"].phoneM #range::-webkit-slider-thumb{width:22px;height:22px;border-radius:50%;transform:none;background:var(--k-sel);border:3px solid var(--k-sf);box-shadow:0 0 0 1px var(--k-hair2),0 4px 10px -2px rgba(13,13,13,.35)}
-html[data-skin="clean"].phoneM #range:active::-webkit-slider-thumb{transform:scale(1.2)}
-html[data-skin="clean"].phoneM #range::-moz-range-thumb{border-radius:50%;transform:none}
-html[data-skin="clean"].phoneM #player .pp{background:var(--k-sel);color:var(--k-seltx);box-shadow:0 12px 24px -12px rgba(13,13,13,.6)}
-html[data-skin="clean"].phoneM #player .pbar{background:var(--k-hair2)}
-html[data-skin="clean"].phoneM #player .pbar i{background:var(--k-sel)}
-html[data-skin="clean"].phoneM #player .ib{color:var(--k-ink);border-radius:999px}
-html[data-skin="clean"].phoneM #player .ib+.ib{border-inline-start:0;border-radius:999px}
-html[data-skin="clean"].phoneM #player .ib:active{background:var(--k-chip)}
-html[data-skin="clean"].phoneM #player .cap{font-weight:600}
-html[data-skin="clean"].phoneM #prefs{border-radius:24px;border:1px solid var(--k-hair);box-shadow:var(--k-sh)}
-html[data-skin="clean"].phoneM .qa.q4 .qt,html[data-skin="clean"].phoneM .qt{border-radius:18px;background:var(--k-sf);border:1px solid var(--k-hair)}
-html[data-skin="clean"].phoneM .qt[aria-pressed="true"],html[data-skin="clean"].phoneM .qa.q4 .qt[aria-pressed="true"]{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx)}
-html[data-skin="clean"].phoneM #prefs h3{color:var(--k-mut)}
-html[data-skin="clean"].phoneM #prefs h3.ph,html[data-skin="clean"].phoneM #prefs .qh{color:var(--k-ink);font-weight:800}
-html[data-skin="clean"].phoneM #prefs .qh::before{width:8px;height:8px;border-radius:50%;transform:translateY(-1px);background:#d7fc00;box-shadow:0 0 0 1.5px var(--k-ink)}
-html[data-skin="clean"] .ptabs,html[data-skin="clean"].phoneM .ptabs{border-radius:999px;background:var(--k-chip);border:0;padding:4px}
-html[data-skin="clean"] .ptabs button,html[data-skin="clean"].phoneM .ptabs button{border-radius:999px;font-weight:600}
-html[data-skin="clean"] .ptabs button[aria-selected="true"],html[data-skin="clean"].phoneM .ptabs button[aria-selected="true"]{background:none;color:var(--k-seltx);box-shadow:none;font-weight:700}
-html[data-skin="clean"] :is(.ptabs,.tabs) .tpill{border-radius:999px;background:var(--k-sel);box-shadow:none}
-html[data-skin="clean"].phoneM button.sw{border-radius:16px;border-color:var(--k-hair)}
-html[data-skin="clean"].phoneM #sheet{border-color:var(--k-hair);border-radius:28px 28px 0 0}
-html[data-skin="clean"].phoneM #sheet .shh{background:var(--k-sf);border-bottom:1px solid var(--k-hair)}
-html[data-skin="clean"].phoneM #sheet .grab{background:var(--k-hair2)}
-html[data-skin="clean"] #toast .tundo{border-color:var(--k-lime);color:var(--k-lime)}
+html:root.phoneM{--b-bg:var(--k-sf);--b-rim:var(--k-hair2);--b-soft:var(--k-hair)}
+html:root.phoneM #app>.bar{background:var(--k-sf);border-bottom:1px solid var(--k-hair);box-shadow:none}
+html:root.phoneM #app>.foot{background:var(--k-sf);border-top:1px solid var(--k-hair);box-shadow:none}
+html:root.phoneM #app>.bar::after,html:root.phoneM #app>.foot::after,
+html:root.phoneM .where b::before,html:root.phoneM .where b::after{display:none}
+html:root.phoneM .where b{font-size:18px}
+html:root.phoneM #jprog{background:var(--k-sel);opacity:1}
+html:root.phoneM .bar .ib,html:root.phoneM #bPrefs,html:root.phoneM .btn-index{border-radius:999px;background:var(--k-sf);border:1px solid var(--k-hair2);box-shadow:none;color:var(--k-ink)}
+html:root.phoneM .bar .ib.azb{color:var(--k-ink)}
+html:root.phoneM .bar .ib:active,html:root.phoneM .btn-index:active,html:root.phoneM #bPrefs[aria-expanded="true"]{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
+html:root.phoneM .tools{gap:3px}
+html:root.phoneM .pnum{border-radius:999px;background:var(--k-chip);border:0;box-shadow:none}
+html:root.phoneM .pnum b{font-weight:800}
+html:root.phoneM .trk{background:var(--k-hair2)}
+html:root.phoneM .trk>i{background:var(--k-sel)}
+html:root.phoneM .trk>b{background:var(--k-hair2)}
+html:root.phoneM #range::-webkit-slider-thumb{width:22px;height:22px;border-radius:50%;transform:none;background:var(--k-sel);border:3px solid var(--k-sf);box-shadow:0 0 0 1px var(--k-hair2),0 4px 10px -2px rgba(13,13,13,.35)}
+html:root.phoneM #range:active::-webkit-slider-thumb{transform:scale(1.2)}
+html:root.phoneM #range::-moz-range-thumb{border-radius:50%;transform:none}
+html:root.phoneM #player .pp{background:var(--k-sel);color:var(--k-seltx);box-shadow:0 12px 24px -12px rgba(13,13,13,.6)}
+html:root.phoneM #player .pbar{background:var(--k-hair2)}
+html:root.phoneM #player .pbar i{background:var(--k-sel)}
+html:root.phoneM #player .ib{color:var(--k-ink);border-radius:999px}
+html:root.phoneM #player .ib+.ib{border-inline-start:0;border-radius:999px}
+html:root.phoneM #player .ib:active{background:var(--k-chip)}
+html:root.phoneM #player .cap{font-weight:600}
+html:root.phoneM #prefs{border-radius:24px;border:1px solid var(--k-hair);box-shadow:var(--k-sh)}
+html:root.phoneM .qa.q4 .qt,html:root.phoneM .qt{border-radius:18px;background:var(--k-sf);border:1px solid var(--k-hair)}
+html:root.phoneM .qt[aria-pressed="true"],html:root.phoneM .qa.q4 .qt[aria-pressed="true"]{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx)}
+html:root.phoneM #prefs h3{color:var(--k-mut)}
+html:root.phoneM #prefs h3.ph,html:root.phoneM #prefs .qh{color:var(--k-ink);font-weight:800}
+html:root.phoneM #prefs .qh::before{width:8px;height:8px;border-radius:50%;transform:translateY(-1px);background:#d7fc00;box-shadow:0 0 0 1.5px var(--k-ink)}
+html:root .ptabs,html:root.phoneM .ptabs{border-radius:999px;background:var(--k-chip);border:0;padding:4px}
+html:root .ptabs button,html:root.phoneM .ptabs button{border-radius:999px;font-weight:600}
+html:root .ptabs button[aria-selected="true"],html:root.phoneM .ptabs button[aria-selected="true"]{background:none;color:var(--k-seltx);box-shadow:none;font-weight:700}
+html:root :is(.ptabs,.tabs) .tpill{border-radius:999px;background:var(--k-sel);box-shadow:none}
+html:root.phoneM button.sw{border-radius:16px;border-color:var(--k-hair)}
+html:root.phoneM #sheet{border-color:var(--k-hair);border-radius:28px 28px 0 0}
+html:root.phoneM #sheet .shh{background:var(--k-sf);border-bottom:1px solid var(--k-hair)}
+html:root.phoneM #sheet .grab{background:var(--k-hair2)}
+html:root #toast .tundo{border-color:var(--k-lime);color:var(--k-lime)}
 /* simple mode puts a caption under each top button: a circle can't hold it, so those become soft rounded tiles */
-html[data-skin="clean"].simple .bar .tools .ib,html[data-skin="clean"].phoneM.simple .bar .tools .ib,html[data-skin="clean"].phoneM.simple .bar #bPrefs{border-radius:16px}
-html[data-skin="clean"].simple .bar .tools .tcap{font-size:11px;font-weight:600;letter-spacing:-.01em}
+html:root.simple .bar .tools .ib,html:root.phoneM.simple .bar .tools .ib,html:root.phoneM.simple .bar #bPrefs{border-radius:16px}
+html:root.simple .bar .tools .tcap{font-size:11px;font-weight:600;letter-spacing:-.01em}
 /* council r27: Alexandria is wider than the classic UI font, so on a 360px phone with the biggest interface text
    three things spilled: the index tabs crowded, long Latin names pushed the sources text past its card, and the
    repeat box grew past the screen */
-html[data-skin="clean"] .tabs button{font-size:13px;letter-spacing:-.02em}
-html[data-skin="clean"] .si>*{min-width:0}
-html[data-skin="clean"] .si p{overflow-wrap:anywhere}
-html[data-skin="clean"] #repBox{letter-spacing:-.01em;max-height:calc((100dvh - var(--fh,56px) - var(--bh,56px) - var(--cutT,0px) - 20px) / var(--uz,1));overflow-y:auto;overscroll-behavior:contain}
-html[data-skin="clean"] .rbhint{font-size:12px}
+html:root .tabs button{font-size:13px;letter-spacing:-.02em}
+html:root .si>*{min-width:0}
+html:root .si p{overflow-wrap:anywhere}
+html:root #repBox{letter-spacing:-.01em;max-height:calc((100dvh - var(--fh,56px) - var(--bh,56px) - var(--cutT,0px) - 20px) / var(--uz,1));overflow-y:auto;overscroll-behavior:contain}
+html:root .rbhint{font-size:12px}
 
 /* ---- designers' review 2026-11-13 ---- */
 /* the one primary action on a screen keeps the accent (black by day, lime by night); everything merely selected is quiet */
-html[data-skin="clean"] :is(#fListen,.ctb.solid,#player .pp,.kh-go,.gnav .solid,.mb.solid,#rbGo,#siGo,.sbx .solid,#nbS,.sdP .solid),
-html[data-skin="clean"].phoneM #player .pp,html[data-skin="clean"] #lpBar .lpRow .pri{background:var(--k-on);color:var(--k-ontx);border-color:var(--k-on)}
+html:root :is(#fListen,.ctb.solid,#player .pp,.kh-go,.gnav .solid,.mb.solid,#rbGo,#siGo,.sbx .solid,#nbS,.sdP .solid),
+html:root.phoneM #player .pp,html:root #lpBar .lpRow .pri{background:var(--k-on);color:var(--k-ontx);border-color:var(--k-on)}
 /* 1 · one font: titles that were still set in the classic display face */
-html[data-skin="clean"] :is(.pnum b,.pg-n,#drawer b,.kh-w,#pTitle,#rpT,.rp-h b,.sdP b,.src-h b,#gT,.sbx b,#rbFrom,#rbTo,#mTitle,#shNum,.si h4,#cont b,.az-tt b,#azTitle,.az-hero h2,.az-pt .nx,.az-sec,.az-cat b){font-family:var(--f-ui);font-weight:800;letter-spacing:-.01em}
-html[data-skin="clean"] :is(#rbFrom,#rbTo,#pTitle,.pnum b){font-weight:700}
-html[data-skin="clean"] .az-hero h2{font-size:26px}
+html:root :is(.pnum b,.pg-n,#drawer b,.kh-w,#pTitle,#rpT,.rp-h b,.sdP b,.src-h b,#gT,.sbx b,#rbFrom,#rbTo,#mTitle,#shNum,.si h4,#cont b,.az-tt b,#azTitle,.az-hero h2,.az-pt .nx,.az-sec,.az-cat b){font-family:var(--f-ui);font-weight:800;letter-spacing:-.01em}
+html:root :is(#rbFrom,#rbTo,#pTitle,.pnum b){font-weight:700}
+html:root .az-hero h2{font-size:26px}
 /* 2 · one shape: every tab strip and segmented choice is a pill track with a solid pill */
-html[data-skin="clean"] :is(.shtabs,.sdScope,.rseg){border-radius:999px;background:var(--k-chip)!important;padding:4px;box-shadow:none}
-html[data-skin="clean"] .shtabs{box-shadow:0 -10px 0 var(--k-sf),0 8px 12px -8px var(--k-sf)}
-html[data-skin="clean"] :is(.shtabs,.sdScope,.rseg) button{border-radius:999px;font-weight:600}
-html[data-skin="clean"] :is(.shtabs,.sdScope) button[aria-selected="true"],html[data-skin="clean"] .sdScope button[aria-checked="true"]{color:var(--k-seltx);font-weight:700}
-html[data-skin="clean"] :is(.shtabs,.sdScope) .tpill{border-radius:999px;background:var(--k-sel);box-shadow:none}
-html[data-skin="clean"] .rseg button[aria-pressed="true"]{background:var(--k-sel);color:var(--k-seltx);box-shadow:none;font-weight:700}
-html[data-skin="clean"] .rst{background:var(--k-chip);color:var(--k-ink)}
-html[data-skin="clean"] .mb{border-radius:999px;background:var(--k-chip);color:var(--k-ink)}
-html[data-skin="clean"] .mb[aria-pressed="true"],html[data-skin="clean"] #mMic.on{background:var(--k-sel);color:var(--k-seltx)}
+html:root :is(.shtabs,.sdScope,.rseg){border-radius:999px;background:var(--k-chip)!important;padding:4px;box-shadow:none}
+html:root .shtabs{box-shadow:0 -10px 0 var(--k-sf),0 8px 12px -8px var(--k-sf)}
+html:root :is(.shtabs,.sdScope,.rseg) button{border-radius:999px;font-weight:600}
+html:root :is(.shtabs,.sdScope) button[aria-selected="true"],html:root .sdScope button[aria-checked="true"]{color:var(--k-seltx);font-weight:700}
+html:root :is(.shtabs,.sdScope) .tpill{border-radius:999px;background:var(--k-sel);box-shadow:none}
+html:root .rseg button[aria-pressed="true"]{background:var(--k-sel);color:var(--k-seltx);box-shadow:none;font-weight:700}
+html:root .rst{background:var(--k-chip);color:var(--k-ink)}
+html:root .mb{border-radius:999px;background:var(--k-chip);color:var(--k-ink)}
+html:root .mb[aria-pressed="true"],html:root #mMic.on{background:var(--k-sel);color:var(--k-seltx)}
 /* 3 · fields and rows inside panels: white with a hairline, or a chip, never the page's cream */
-html[data-skin="clean"] :is(.rp-q,.sdIn input){border-radius:999px}
-html[data-skin="clean"] .sdIn input{background:var(--k-chip);border-color:transparent}
-html[data-skin="clean"] .sdIn input:focus{border-color:var(--k-hair2);box-shadow:none}
-html[data-skin="clean"] .rp-q{background:var(--k-chip);border-color:transparent}
-html[data-skin="clean"] .rp-o{border-radius:16px;border-color:var(--k-hair)}
-html[data-skin="clean"] .cay{border-radius:18px;background:var(--k-chip);box-shadow:none}
-html[data-skin="clean"] .cay>small{color:var(--k-mut)}
+html:root :is(.rp-q,.sdIn input){border-radius:999px}
+html:root .sdIn input{background:var(--k-chip);border-color:transparent}
+html:root .sdIn input:focus{border-color:var(--k-hair2);box-shadow:none}
+html:root .rp-q{background:var(--k-chip);border-color:transparent}
+html:root .rp-o{border-radius:16px;border-color:var(--k-hair)}
+html:root .cay{border-radius:18px;background:var(--k-chip);box-shadow:none}
+html:root .cay>small{color:var(--k-mut)}
 /* 7 · "time for adhkar" row on the today card: an even chip */
-html[data-skin="clean"] .cazb{border-radius:16px;background:var(--k-chip);box-shadow:none;border:0;font-weight:600}
-html[data-skin="clean"] .cazb svg{stroke:var(--k-ink)}html[data-skin="clean"] .cazb b{color:var(--k-ink)}
+html:root .cazb{border-radius:16px;background:var(--k-chip);box-shadow:none;border:0;font-weight:600}
+html:root .cazb svg{stroke:var(--k-ink)}html:root .cazb b{color:var(--k-ink)}
 /* 8 · a switch that is off still reads as a switch */
-html[data-skin="clean"] .tg{background:var(--k-off)!important}
-html[data-skin="clean"] .tg[aria-checked="true"]{background:var(--k-sel)!important}
-html[data-skin="clean"] .tg[aria-checked="true"]::before{color:var(--k-ink)}
+html:root .tg{background:var(--k-off)!important}
+html:root .tg[aria-checked="true"]{background:var(--k-sel)!important}
+html:root .tg[aria-checked="true"]::before{color:var(--k-ink)}
 /* 9 · juz progress under the top bar: a quiet hairline, not a tab mark */
-html[data-skin="clean"] #jprog,html[data-skin="clean"].phoneM #jprog{height:2px;bottom:-1px;background:var(--k-mut);opacity:.45}
-html[data-skin="clean"] .sdScope>i{top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:999px;background:var(--k-sel);box-shadow:none}
-html[data-skin="clean"] #drawer b,html[data-skin="clean"] .sdP b{font-weight:700;font-size:16px}
-html[data-skin="clean"] .sbx :is(#sbGo,.solid,[data-k="img"]){background:var(--k-on);color:var(--k-ontx);border-color:var(--k-on)}
+html:root #jprog,html:root.phoneM #jprog{height:2px;bottom:-1px;background:var(--k-mut);opacity:.45}
+html:root .sdScope>i{top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:999px;background:var(--k-sel);box-shadow:none}
+html:root #drawer b,html:root .sdP b{font-weight:700;font-size:16px}
+html:root .sbx :is(#sbGo,.solid,[data-k="img"]){background:var(--k-on);color:var(--k-ontx);border-color:var(--k-on)}
 /* player captions: the wider face pushed «السابقة» past its button (Fold, Windows, big text) */
-html[data-skin="clean"] #player .cap{letter-spacing:-.03em}
-html[data-skin="clean"] #player .ib{width:auto;min-width:40px}
-html[data-skin="clean"].uzL #player .cap{font-size:12px}
-html[data-skin="clean"].uzL #player .cap{font-size:11px;letter-spacing:-.04em}
-html[data-skin="clean"].uzL .ptabs button{font-size:12.5px;letter-spacing:-.03em;padding-inline:4px}
-html[data-skin="clean"] .qa.q4 .qt{min-width:0}
-html[data-skin="clean"].uzL .qa.q4 .qt{font-size:12px;letter-spacing:-.02em}
+html:root #player .cap{letter-spacing:-.03em}
+html:root #player .ib{width:auto;min-width:40px}
+html:root.uzL #player .cap{font-size:12px}
+html:root.uzL #player .cap{font-size:11px;letter-spacing:-.04em}
+html:root.uzL .ptabs button{font-size:12.5px;letter-spacing:-.03em;padding-inline:4px}
+html:root .qa.q4 .qt{min-width:0}
+html:root.uzL .qa.q4 .qt{font-size:12px;letter-spacing:-.02em}
 /* the second row of menu tiles (icon beside the word) is too narrow for the wider face at big text: icon above the word */
-html[data-skin="clean"].uzL .qa.q4>:is(#bAdhkar,#bToday,#bFull,#bAuto,#bStudy){flex-direction:column;gap:3px;padding:6px 2px}
-html[data-skin="clean"].uzL .qa.q4>.qt span{white-space:normal;line-height:1.2;text-align:center}
+html:root.uzL .qa.q4>:is(#bAdhkar,#bToday,#bFull,#bAuto,#bStudy){flex-direction:column;gap:3px;padding:6px 2px}
+html:root.uzL .qa.q4>.qt span{white-space:normal;line-height:1.2;text-align:center}
 /* player buttons carry a caption under the icon: no ring around them, so neighbouring words don't collide */
-html[data-skin="clean"] .foot #player .ib,html[data-skin="clean"].phoneM .foot #player .ib{border:0;background:none;border-radius:14px}
-html[data-skin="clean"] .rseg button{padding:0 2px;letter-spacing:-.03em;min-width:0}
+html:root .foot #player .ib,html:root.phoneM .foot #player .ib{border:0;background:none;border-radius:14px}
+html:root .rseg button{padding:0 2px;letter-spacing:-.03em;min-width:0}
 
 /* Reading text that is not Quran (tafsir, word meanings, adhkar) in the UI font. Quran text keeps its mushaf font:
    Alexandria has no Uthmani marks (round sukun, small waw/ya, waqf signs), so every ayah quote stays in .q / f-quran.
    Scheherazade sits second in the stack so a stray Quranic mark outside brackets still draws instead of a box. */
-html[data-skin="clean"]{--f-read:"Alexandria","Scheherazade New","IBM Plex Sans Arabic",sans-serif}
-html[data-skin="clean"] .tf{font-family:var(--f-read);font-size:calc(16px * var(--tfz));line-height:2}
-html[data-skin="clean"] .wxm{font-family:var(--f-read);font-size:calc(15.5px * var(--tfz));line-height:1.85}
-html[data-skin="clean"] .gw span:not(.q){font-family:var(--f-read)}
-html[data-skin="clean"] .az-txt:not(.q){font-family:var(--f-read);font-weight:600;line-height:1.85}
-html[data-skin="clean"] .az-list li .t:not(.q){font-family:var(--f-read);font-weight:600;font-size:calc(17.5px * var(--azs));line-height:1.9}
+html:root{--f-read:"Alexandria","Scheherazade New","IBM Plex Sans Arabic",sans-serif}
+html:root .tf{font-family:var(--f-read);font-size:calc(16px * var(--tfz));line-height:2}
+html:root .wxm{font-family:var(--f-read);font-size:calc(15.5px * var(--tfz));line-height:1.85}
+html:root .gw span:not(.q){font-family:var(--f-read)}
+html:root .az-txt:not(.q){font-family:var(--f-read);font-weight:600;line-height:1.85}
+html:root .az-list li .t:not(.q){font-family:var(--f-read);font-weight:600;font-size:calc(17.5px * var(--azs));line-height:1.9}
 /* pen writing toolbar */
-html[data-skin="clean"] #inkBar{background:var(--k-sf);color:var(--k-ink);border-color:var(--k-hair);font-family:var(--f-ui)}
-html[data-skin="clean"] #inkBar .ik[aria-pressed="true"]:not(.ic){background:var(--k-sel);color:var(--k-seltx)}
-html[data-skin="clean"] #inkBar .ikG{border-color:var(--k-hair)}
+html:root #inkBar{background:var(--k-sf);color:var(--k-ink);border-color:var(--k-hair);font-family:var(--f-ui)}
+html:root #inkBar .ik[aria-pressed="true"]:not(.ic){background:var(--k-sel);color:var(--k-seltx)}
+html:root #inkBar .ikG{border-color:var(--k-hair)}
 
 /* 2026-11-24 last old-look leftovers: the gilded cartouches and medallions still framed chrome titles and list numbers
    (index, ayah sheet, quiz, surah card, search results) and a few headings stayed in the serif display face.
    In this skin chrome titles are heavy sans on plain white, numbers sit in a quiet chip. Mushaf pages are untouched. */
-html[data-skin="clean"] :is(.bar,.foot,#prefs,#drawer,#sheet,#cont,.si,#recPick,#lpBar,#sDrop,#repBox,#quiz,#guide,#easyBox,#colEd,#sInfo,#keysBox,#noteBox,#dlBox,#shareBox,#manBox,#srcBox,#az,#wb,.flbar,#toast){--f-display:var(--f-ui)}
-html[data-skin="clean"] .dh h2{background:none;width:auto;height:auto;padding:4px 0;font-size:20px;font-weight:800;letter-spacing:-.01em}
-html[data-skin="clean"] .sht b{background:none;width:auto;max-width:100%;height:auto;padding:4px 0 0;font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
-html[data-skin="clean"] .si-h{background:none;height:auto;min-height:44px;margin:26px 0 0}
-html[data-skin="clean"] .si-h b{font-size:24px;font-weight:800;letter-spacing:-.01em}
-html[data-skin="clean"] :is(.star,.si-h .si-n){background:var(--k-chip);border:1px solid var(--k-hair);border-radius:50%;padding-top:0;font-family:var(--f-ui);font-weight:700;color:var(--k-ink)}
-html[data-skin="clean"] .si-h .si-n{right:0}
-html[data-skin="clean"] .row.cur .star{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx);transform:none}
-html[data-skin="clean"] .rn b{font-weight:700;font-size:17px}
-html[data-skin="clean"] :is(.gcard h2,#easyQ,.rp-h b,.src-h b){font-family:var(--f-ui);font-weight:800;letter-spacing:-.01em}
+html:root :is(.bar,.foot,#prefs,#drawer,#sheet,#cont,.si,#recPick,#lpBar,#sDrop,#repBox,#quiz,#guide,#easyBox,#colEd,#sInfo,#keysBox,#noteBox,#dlBox,#shareBox,#manBox,#srcBox,#az,#wb,.flbar,#toast){--f-display:var(--f-ui)}
+html:root .dh h2{background:none;width:auto;height:auto;padding:4px 0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+html:root .sht b{background:none;width:auto;max-width:100%;height:auto;padding:4px 0 0;font-size:18px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+html:root .si-h{background:none;height:auto;min-height:44px;margin:26px 0 0}
+html:root .si-h b{font-size:24px;font-weight:800;letter-spacing:-.01em}
+html:root :is(.star,.si-h .si-n){background:var(--k-chip);border:1px solid var(--k-hair);border-radius:50%;padding-top:0;font-family:var(--f-ui);font-weight:700;color:var(--k-ink)}
+html:root .si-h .si-n{right:0}
+html:root .row.cur .star{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx);transform:none}
+html:root .rn b{font-weight:700;font-size:17px}
+html:root :is(.gcard h2,#easyQ,.rp-h b,.src-h b){font-family:var(--f-ui);font-weight:800;letter-spacing:-.01em}
