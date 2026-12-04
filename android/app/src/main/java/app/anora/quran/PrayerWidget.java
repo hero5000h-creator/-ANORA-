@@ -86,7 +86,7 @@ public class PrayerWidget extends AppWidgetProvider {
             // not set up yet (or the app has not been opened for two weeks)
             boolean never = pt == null || pt.length() == 0;
             v.setTextViewText(R.id.pTitle, "مواقيت الصلاة");
-            v.setTextViewText(R.id.pSub, never ? "المس لتختار مدينتك وطريقة الحساب" : "افتح أنورا لتتحدّث المواقيت");
+            v.setTextViewText(R.id.pSub, never ? "المس لتختار مدينتك وطريقة الحساب" : "افتح أنورا لتُحدَّث المواقيت");
             v.setViewVisibility(R.id.pLeftBox, View.GONE);
             v.setViewVisibility(R.id.pRow, View.GONE);
             if (tall) v.setTextViewText(R.id.pBig, "—");

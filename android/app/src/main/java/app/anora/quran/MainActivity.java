@@ -69,7 +69,7 @@ public class MainActivity extends BridgeActivity {
 
     /**
      * If Android ends the web view's page process (low memory with the app in the background), the default
-     * is to crash the whole app. Instead, open the app again: the page then offers "كمّل التلاوة" from the
+     * is to crash the whole app. Instead, open the app again: the page then offers "أكمل التلاوة" from the
      * last ayah heard.
      */
     private void survivePageLoss() {

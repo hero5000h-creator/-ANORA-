@@ -116,7 +116,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="باقي"
+                    android:text="بقي"
                     android:textColor="#B3EAE6DC"
                     android:textSize="11sp" />
 

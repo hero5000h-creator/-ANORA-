@@ -263,7 +263,7 @@ public class AnoraWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.wgPrayT, s.prayer);
         v.setTextViewText(R.id.wgReadT, s.read);
         v.setContentDescription(R.id.wgPray, "الصلاة القادمة: " + s.prayer);
-        v.setContentDescription(R.id.wgRead, "كمّل القراءة: " + s.read);
+        v.setContentDescription(R.id.wgRead, "أكمل القراءة: " + s.read);
         v.setOnClickPendingIntent(R.id.wgBody, open(c, s.go));
         v.setOnClickPendingIntent(R.id.wgOpen, open(c, ""));
         v.setOnClickPendingIntent(R.id.wgPray, open(c, s.prayGo));
