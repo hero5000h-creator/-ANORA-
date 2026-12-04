@@ -105,18 +105,28 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run sync
-      - name: Build the Play bundle with the analyzer on
+      - name: Install a headless browser (reads the report)
+        run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      # the keep rules on main first, then this branch's, so a change to them shows its effect side by side
+      - name: Build the Play bundle with the analyzer on (main's rules, then this branch's)
         working-directory: android
         env:
           ANORA_MINIFY: "1"
           ANORA_R8_ANALYZE: "1"
         run: |
-          OUT="$GITHUB_WORKSPACE/r8-analysis"; mkdir -p "$OUT"
-          chmod +x gradlew && ./gradlew bundleRelease --no-daemon \
-            "-Dcom.android.tools.r8.dumpkeepradiushtmltodirectory=$OUT" \
-            "-Dorg.gradle.jvmargs=-Xmx3g -Dcom.android.tools.r8.dumpkeepradiushtmltodirectory=$OUT"
-          ls -la "$OUT"
-          python3 "$GITHUB_WORKSPACE/tools/ci/r8-scores.py" "$OUT"/*.html | tee -a "$GITHUB_STEP_SUMMARY"
+          chmod +x gradlew
+          cp app/proguard-rules.pro "$RUNNER_TEMP/branch-rules.pro"
+          git fetch -q --depth=1 origin main && git show FETCH_HEAD:android/app/proguard-rules.pro > "$RUNNER_TEMP/main-rules.pro"
+          for which in main branch; do
+            OUT="$GITHUB_WORKSPACE/r8-analysis/$which"; mkdir -p "$OUT"
+            cp "$RUNNER_TEMP/$which-rules.pro" app/proguard-rules.pro
+            ./gradlew bundleRelease --no-daemon --rerun-tasks -q \
+              "-Dcom.android.tools.r8.dumpkeepradiushtmltodirectory=$OUT" \
+              "-Dorg.gradle.jvmargs=-Xmx3g -Dcom.android.tools.r8.dumpkeepradiushtmltodirectory=$OUT"
+            { echo "### R8 Configuration Analyzer: $which keep rules"; echo '```'
+              node "$GITHUB_WORKSPACE/tools/ci/r8-scores.mjs" "$(ls "$OUT"/*.html | head -1)"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          cp "$RUNNER_TEMP/branch-rules.pro" app/proguard-rules.pro
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,37 +1,40 @@
 # R8 rules for the Google Play bundle (minify is on only when ANORA_MINIFY=1, see build.gradle).
-# Everything that is looked up by name at run time is kept whole; the rest of the libraries
-# (AndroidX, Media3, Kotlin) are shrunk and renamed using the rules they ship with.
+#
+# Play Console scores how much of the DEX code R8 shrinks, optimises and renames ("DEX code optimization").
+# So only what is really found by name at run time is kept here; everything else, the app's own code included,
+# is shrunk, optimised and renamed. CI (android.yml "r8-check") starts the shrunk build on an emulator and calls
+# every native plugin method the page uses, so a rule missing here fails there and not on phones.
+#
+# Already kept without a rule here:
+#  - activities, services and widgets named in AndroidManifest.xml (AAPT writes their rules);
+#  - Capacitor plugins: the Capacitor library ships rules that keep every class that extends
+#    com.getcapacitor.Plugin whole (Capacitor loads them by class name and calls @PluginMethod methods by name),
+#    the plugin annotations, and Cordova plugin classes;
+#  - @JavascriptInterface methods (Android's default proguard-android-optimize.txt).
 
-# Readable crash reports in Play Console
+# Readable crash reports in Play Console (with the mapping file release.yml keeps)
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
--keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+# Capacitor reads @CapacitorPlugin / @PluginMethod / @Permission at run time
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
-# The app's own code: Capacitor plugins (found by class name from capacitor.plugins.json and
-# @CapacitorPlugin / @PluginMethod), widgets, services and the JNI-free recogniser classes
--keep class app.anora.quran.** { *; }
-
-# Capacitor bridge and plugins, Cordova compatibility layer
--keep class com.getcapacitor.** { *; }
--keep class com.capacitorjs.** { *; }
--keep class org.apache.cordova.** { *; }
--keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+# @PluginMethod methods declared on Capacitor's own Plugin class (addListener, checkPermissions ...) and on any
+# base class of a plugin are looked up by name as well
 -keepclassmembers class * {
     @com.getcapacitor.PluginMethod public *;
-    @android.webkit.JavascriptInterface <methods>;
 }
--keep public class * extends com.getcapacitor.Plugin { *; }
--keep public class * extends org.apache.cordova.CordovaPlugin { *; }
 
-# Ionic native libraries used by the file-transfer / filesystem plugins
--keep class io.ionic.** { *; }
--dontwarn io.ionic.**
+# Cordova compatibility layer: Capacitor starts Cordova's PluginManager, which creates its plugins from
+# config.xml by class name (e.g. org.apache.cordova.CoreAndroid). Small, kept whole to stay safe.
+-keep class org.apache.cordova.** { *; }
 
-# ONNX Runtime: the native library calls back into these classes by name
+# ONNX Runtime (the on-device Quran recogniser): its native library finds these classes, fields and methods by
+# name through JNI, so they must stay exactly as they are
 -keep class ai.onnxruntime.** { *; }
 
 -dontwarn ai.onnxruntime.**
 -dontwarn org.apache.cordova.**
 -dontwarn com.getcapacitor.**
+-dontwarn io.ionic.**
 -dontwarn javax.annotation.**
 -dontwarn org.jetbrains.annotations.**
