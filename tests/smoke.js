@@ -4,7 +4,7 @@ const {chromium}=require("playwright");const fs=require("fs"),path=require("path
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
 const src=fs.readFileSync(path.join(WWW,"index.html"),"utf8"),hook='recUI();audData(reciter).then(d=>{if(!aud)aud=d});';
 if(!src.includes(hook))throw new Error("test hook point not found in www/index.html");
-fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet()};"));
+fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,echoStart:id=>echoStart(id)};"));
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -408,6 +408,25 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         await W(400);__smk.goTo(pg0);await W(900);return {p:S.p,a:S.a,b:S.b,at,flw,n:ws.length,sheet,top:/ممتاز/.test(txt),log:log.length,r:log[0]&&log[0].r,left}});
       ok(r.p===5&&r.at&&r.flw&&r.n>0,`${name}: «اختبرني بصوتي» opens a memorised page in follow-along at a random ayah ${JSON.stringify(r)}`);
       ok(r.sheet&&r.top&&r.log===1&&r.r===0&&r.left,`${name}: «اختبرني بصوتي» recited right gives «ممتاز» and keeps the result ${JSON.stringify(r)}`);}
+      /* «استمع ثم ردّد»: the reciter reads one ayah, then follow-along on that ayah alone; said right, a result of
+         100٪ with «الآية التالية», which starts the next ayah the same way */
+      {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),H=t=>window.__L.Speechheard({text:t,final:true,engine:"q"}),M=el=>__smk.mk(el.textContent);
+        const pg0=+localStorage.getItem("mushaf.last")||1,id=__smk.pStart(5)+1;localStorage.removeItem("mushaf.echo");
+        __smk.echoStart(id);const lis=__smk.echo().ph==="listen"&&!document.getElementById("player").hidden;
+        for(let g=0;g<200&&__smk.echo().ph!=="say";g++)await W(100);
+        for(let g=0;g<40&&!document.querySelector(`#book .pg[data-p="5"] .nx`);g++)await W(100);await W(300);
+        const nx=document.querySelector(`#book .pg[data-p="5"] .nx`),at=!!nx&&+nx.dataset.a===id,flw=document.getElementById("app").classList.contains("follow");
+        const ws=[...document.querySelectorAll(`#book .pg[data-p="5"] .lb [data-a="${id}"][data-w]`)];
+        const others=[...document.querySelectorAll(`#book .pg[data-p="5"] .lb [data-a].hid`)].filter(w=>+w.dataset.a!==id).length;
+        for(let i=0;i<ws.length;i+=3){H("="+ws.slice(i,i+3).map(M).join(" "));await W(140)}
+        for(let g=0;g<30&&document.getElementById("quiz").hidden;g++)await W(100);await W(300);
+        const q=document.getElementById("quiz"),txt=document.getElementById("qzBody").textContent,log=JSON.parse(localStorage.getItem("mushaf.echo")||"[]");
+        const sheet=!q.hidden&&q.classList.contains("on"),left=!document.getElementById("app").classList.contains("follow"),page=__smk.turn.cur();
+        const nb=document.getElementById("ecNext");nb&&nb.click();await W(500);const E=__smk.echo(),next=E.on&&E.a===id+1&&E.ph==="listen";
+        document.getElementById("pStop")?document.getElementById("pStop").click():null;await W(200);
+        __smk.goTo(pg0);await W(900);return {lis,at,flw,n:ws.length,others,sheet,full:/١٠٠٪/.test(txt),log:log.length,r:log[0]&&log[0].r,left,page,next}});
+      ok(r.lis&&r.at&&r.flw&&r.n>0&&r.others===0,`${name}: «استمع ثم ردّد» plays the ayah, then follows that ayah alone ${JSON.stringify(r)}`);
+      ok(r.sheet&&r.full&&r.log===1&&r.r===0&&r.left&&r.page===5&&r.next,`${name}: «استمع ثم ردّد» said right gives 100٪, keeps the result, stays on the page, and «الآية التالية» goes on ${JSON.stringify(r)}`);}
       /* page strength, a peek that counts as a mistake, the wird that ends on a quarter of a hizb */
       {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),t=__smk.today(),m0=localStorage.getItem("mushaf.memo");
         localStorage.setItem("mushaf.memo",JSON.stringify({"10":{n:5,lv:5,due:t+10},"11":{n:1,lv:0,due:t-3},"12":{n:0,lv:-1,due:t}}));const SM=__smk.pStrMap();
