@@ -38,7 +38,9 @@ jobs:
         run: |
           J=android/app/src/main/java/app/anora/quran
           javac -encoding UTF-8 -cp ort.jar -d out $J/QuranAsr.java $J/QuranListen.java $J/QuranAlign.java $J/HarakatAsr.java tests/qasr/Noise.java
-          java -cp ort.jar:out Noise android/app/src/main/assets/qasr/model.onnx android/app/src/main/assets/qasr/harakat.onnx | tee log.txt
+          # the model is kept in two parts (a repository file may not pass 100 MB), joined on the phone as here
+          cat android/app/src/main/assets/qasr/model.onnx.* > model.onnx && cp android/app/src/main/assets/qasr/model.fb model.fb
+          java -cp ort.jar:out Noise model.onnx | tee log.txt
           grep -q "QASR OK" log.txt
 
   emulator:

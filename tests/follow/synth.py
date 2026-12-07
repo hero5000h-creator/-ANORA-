@@ -17,7 +17,7 @@ import json, os, random, subprocess, sys, urllib.request
 import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'wtime'))
-from walign import Model, align, spoken, RATE, load
+from walign import Model, align, spoken, RATE, load, default_model
 from words import mk
 
 CACHE = os.environ.get('EA_CACHE', '/tmp/fh/ea')
@@ -237,7 +237,7 @@ def build(model, AW, PG, SA, rec, page, nev, style, seed, maxsec=50):
 
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
-    model = Model(os.path.join(ROOT, 'android/app/src/main/assets/qasr/model.onnx'))
+    model = Model(default_model())
     AW, PG, SA = pages()
     for spec in sys.argv[2:]:
         rec, page, nev, style = spec.split(':')

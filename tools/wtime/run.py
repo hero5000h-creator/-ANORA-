@@ -12,7 +12,7 @@ Runs on CI (the dev sandbox cannot reach the audio host)."""
 import json, os, sys, time, urllib.request, tempfile, subprocess
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
-from walign import Model, align, spoken, RATE
+from walign import Model, align, spoken, RATE, default_model
 from words import ayat, mk, ROOT
 
 MIN_SCORE = -0.55   # mean log-prob per 40 ms frame of the aligned path; clean murattal sits near -0.03
@@ -82,6 +82,6 @@ def reciter(key, model, A):
     print('RESULT', key, json.dumps(stats), flush=True)
 
 if __name__ == '__main__':
-    M = Model(os.path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'qasr', 'model.onnx'), threads=os.cpu_count() or 4)
+    M = Model(default_model(), threads=os.cpu_count() or 4)
     A = ayat()
     for k in sys.argv[1:]: reciter(k, M, A)

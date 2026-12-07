@@ -5,7 +5,8 @@ Feeds recordings through the real recogniser (`QuranListen`, Java, in lockstep) 
 Needs node + Playwright, Java 17+, Python 3 with numpy/onnxruntime, and the ONNX Runtime jar of the app's version:
 `curl -fsSL -o /tmp/fh/ort.jar https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime/1.22.0/onnxruntime-1.22.0.jar`
 
+- `synth.py`, `oracle.py` and `tools/wtime` line words up with quran-asr-small (not the app's model): `curl -L -o ~/.cache/anora/quran-asr-small.onnx https://huggingface.co/Abdou/quran-asr-small/resolve/main/model.onnx` (or `QASR_ALIGN_MODEL=path`).
 - `synth.py <out> rec:page:mistakes:style ...` builds clips from everyayah reciters with planted mistakes (sub/omit/rep) and phone-like audio (`clean`, `phone`, `noisy`). Use `PYTHONHASHSEED=0` for the same clips each time.
 - `oracle.py audio.s16 first_gid:j out.truth.json [slip keys]` builds the truth file for a real recording.
-- `run.sh <set dir> <out dir> [jobs]` replays every `*.s16` + `*.truth.json` in a set. `MODEL=` picks another model; `FH_DECODE_MS` is the simulated decode time (default 150); `FH_DEBUG=1` traces the recogniser.
+- `run.sh <set dir> <out dir> [jobs]` replays every `*.s16` + `*.truth.json` in a set. `MODEL=` picks another model (default: the app's, joined from its parts); `FH_VOWELS=1` runs the vowel check (the app's model hears the vowels itself; `FH_HARAKAT=path` for the older vowel model); `FH_DECODE_MS` is the simulated decode time (default 150); `FH_DEBUG=1` traces the recogniser.
 - `score.py <out dir> [-v] [--json f]` prints lag, late, lost, early, caught mistakes, false reds and faults per 100 words.

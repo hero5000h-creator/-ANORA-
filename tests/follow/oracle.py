@@ -8,7 +8,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'wtime'))
 sys.path.insert(0, os.path.dirname(__file__))
-from walign import Model, LET, RATE
+from walign import Model, LET, RATE, default_model
 from words import mk
 from synth import pages, lev
 
@@ -54,7 +54,7 @@ def main():
     audio, first, outp = sys.argv[1], sys.argv[2], sys.argv[3]
     slips = sys.argv[4:]
     w = np.fromfile(audio, np.int16).astype(np.float32) / 32768
-    m = Model(os.path.join(ROOT, 'android/app/src/main/assets/qasr/model.onnx'))
+    m = Model(default_model())
     WIN, HOP = 16.0, 8.0
     heard = []
     s = 0.0

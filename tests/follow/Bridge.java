@@ -43,6 +43,20 @@ public class Bridge {
             }
 
             public void phrase(float[] w, int n) {
+                if (hk == null && asr.fc && System.getenv("FH_VOWELS") != null) {
+                    // the larger model hears the vowels itself (QasrService does the same on the phone)
+                    int s = ++seq[0];
+                    ev.append("P ").append(s).append('\n');
+                    try {
+                        QuranAsr.Full r = asr.full(w.clone(), n);
+                        ev.append("U ").append(s);
+                        if (r != null) for (int i = 0; i < r.text.length(); i++) ev.append(i == 0 ? ' ' : '\t').append(r.text.charAt(i)).append('\u0001').append(Math.round(r.prob[i] * 100) / 100.0);
+                        ev.append('\n');
+                    } catch (Exception e) {
+                        System.err.println("vowels " + e);
+                    }
+                    return;
+                }
                 if (hk == null) return;
                 int s = ++seq[0];
                 ev.append("P ").append(s).append('\n');

@@ -10,7 +10,8 @@ public class Noise {
     public static void main(String[] a) throws Exception {
         for (int threads = 1; threads <= 2; threads++) {
             QuranAsr q = new QuranAsr(a[0], threads);
-            QuranAsr qb = new QuranAsr(Files.readAllBytes(Paths.get(a[0])), threads);
+            // (the larger model needs its filterbank beside the file: it is loaded from a file only)
+            QuranAsr qb = q.fc ? q : new QuranAsr(Files.readAllBytes(Paths.get(a[0])), threads);
             Random r = new Random(7);
             StringBuilder heard = new StringBuilder();
             QuranListen l = new QuranListen(q, (t, fin) -> heard.append(fin ? "F:" : "p:").append(t).append(' '));
@@ -31,8 +32,12 @@ public class Noise {
             String s1 = q.decode(w, w.length), s2 = qb.decode(w, w.length), s3 = q.decode(w, 300), s4 = q.decode(w, 401);
             System.out.printf("threads=%d stream %dms (last decode %dms) heard=[%s] full=[%s] same=%b short=[%s][%s]%n",
                 threads, (System.nanoTime() - t0) / 1000000, l.decodeMs, heard, s1, s1.equals(s2), s3, s4);
+            if (q.fc) {
+                QuranAsr.Full f = q.full(w, w.length);
+                System.out.printf("full text on noise: [%s]%n", f == null ? "" : f.text);
+            }
             q.close();
-            qb.close();
+            if (qb != q) qb.close();
         }
         if (a.length > 1) {
             HarakatAsr h = new HarakatAsr(a[1], 1);

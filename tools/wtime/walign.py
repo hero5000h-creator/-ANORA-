@@ -30,6 +30,15 @@ def load(path, ss=None, to=None):
     if to is not None: cmd += ['-t', '%.3f' % to]
     cmd += ['-ac', '1', '-ar', str(RATE), '-f', 's16le', '-']
     return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768.0
+def default_model():
+    """The model these tools line words up with: quran-asr-small (its Kaldi features, 31 tokens). The app now ships a
+    larger model of another kind, so this one is fetched once: QASR_ALIGN_MODEL=path, or
+    curl -L -o ~/.cache/anora/quran-asr-small.onnx https://huggingface.co/Abdou/quran-asr-small/resolve/main/model.onnx"""
+    import os
+    p = os.environ.get('QASR_ALIGN_MODEL') or os.path.expanduser('~/.cache/anora/quran-asr-small.onnx')
+    if not os.path.exists(p): sys.exit('no alignment model at %s: see walign.default_model()' % p)
+    return p
+
 class Model:
     def __init__(s, path, threads=4):
         o = ort.SessionOptions(); o.intra_op_num_threads = threads

@@ -44,23 +44,23 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
   await p.waitForTimeout(500);
   const sendBias=async()=>{const B=await p.evaluate(()=>window.__bias.splice(0));for(const x of B){if(x.reset){await cmd("R");continue}await cmd("E "+(x.back?1:0)+" "+x.next.join("\t"))}};
   await sendBias();
-  const lit={},red={},uns={},ev=[],holds=[];let t=0,last=-1;const STEP=1600;
-  const snap=()=>p.evaluate(()=>{const F=window.__fh,M=F.memo(),L=F.LS(),o={lit:[],red:[],uns:[],hold:null,turn:false};
-    for(const q of F.deck()){const ws=F.pageWords(q),n=M.rev.get(q)||0;ws.forEach((w,i)=>{if(F.isMk(w))return;const k=w.dataset.a+":"+w.dataset.w;if(i<n)o.lit.push(k);if(w.classList.contains("err"))o.red.push(k);if(w.classList.contains("uns"))o.uns.push(k);if(w===L.hold)o.hold=k})}
+  const lit={},red={},uns={},vw={},ev=[],holds=[];let t=0,last=-1;const STEP=1600;
+  const snap=()=>p.evaluate(()=>{const F=window.__fh,M=F.memo(),L=F.LS(),o={lit:[],red:[],uns:[],vw:[],hold:null,turn:false};
+    for(const q of F.deck()){const ws=F.pageWords(q),n=M.rev.get(q)||0;ws.forEach((w,i)=>{if(F.isMk(w))return;const k=w.dataset.a+":"+w.dataset.w;if(i<n)o.lit.push(k);if(w.classList.contains("err"))o.red.push(k);if(w.classList.contains("uns"))o.uns.push(k);if(w.classList.contains("vw"))o.vw.push(k);if(w===L.hold)o.hold=k})}
     return o});
   for(;;){const r=await cmd("F "+STEP);t+=STEP/16000;
     for(const line of r.body.split("\n")){
       const pm=/^P (\d+)$/.exec(line);if(pm){await p.evaluate(q=>{const h=window.__L.Speechphrase;h&&h({seq:q})},+pm[1]);continue}
-      const vm=/^V (\d+) ?(.*)$/.exec(line);if(vm){const it=vm[2]?vm[2].split("\t").map(x=>x.split("\u0001")):[];ev.push([+t.toFixed(2),2,"V "+it.map(x=>x[0]).join("")]);
-        await p.evaluate(([q,a])=>{const h=window.__L.Speechvowels;h&&h({seq:q,sym:a.map(x=>x[0]),prob:a.map(x=>+x[1])})},[+vm[1],it]);continue}
+      const vm=/^([VU]) (\d+) ?(.*)$/.exec(line);if(vm){const it=vm[3]?vm[3].split("\t").map(x=>x.split("\u0001")):[];ev.push([+t.toFixed(2),2,vm[1]+" "+it.map(x=>x[0]).join("")]);
+        await p.evaluate(([q,a,u])=>{const h=window.__L.Speechvowels;h&&h({seq:q,sym:a.map(x=>x[0]),prob:a.map(x=>+x[1]),u})},[+vm[2],it,vm[1]==="U"]);continue}
       const m=/^H ([01]) (.*)$/.exec(line);if(!m)continue;ev.push([+t.toFixed(2),+m[1],m[2]]);
       await p.evaluate(([f,x])=>{const h=window.__L.Speechheard;h&&h({text:x,final:f==="1",engine:"q"})},[m[1],m[2]])}
     await p.waitForTimeout(5);await sendBias();
-    const s=await snap();for(const k of s.lit)if(!(k in lit))lit[k]=+t.toFixed(2);for(const k of s.red)if(!(k in red))red[k]=+t.toFixed(2);for(const k of s.uns)if(!(k in uns))uns[k]=+t.toFixed(2);
+    const s=await snap();for(const k of s.lit)if(!(k in lit))lit[k]=+t.toFixed(2);for(const k of s.red)if(!(k in red))red[k]=+t.toFixed(2);for(const k of s.uns)if(!(k in uns))uns[k]=+t.toFixed(2);for(const k of s.vw)if(!(k in vw))vw[k]=+t.toFixed(2);
     if(process.env.FH_DEBUG)console.error(t.toFixed(1),JSON.stringify(await p.evaluate(()=>window.__fh.deck())),s.lit.length,s.red);if(s.hold!==last){holds.push([+t.toFixed(2),s.hold]);last=s.hold}
     if(r.eof)break}
   /* a page turned at the very end lands after its pause */
   await p.waitForTimeout(1500);await sendBias();
   const st=await cmd("S");br.stdin.end();
-  fs.writeFileSync(OUT,JSON.stringify({case:C,dur:+t.toFixed(2),words,lit,red,uns,holds,ev,stats:st.body.trim(),errs},null,0));
+  fs.writeFileSync(OUT,JSON.stringify({case:C,dur:+t.toFixed(2),words,lit,red,uns,vw,holds,ev,stats:st.body.trim(),errs},null,0));
   await b.close();srv.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
