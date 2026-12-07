@@ -323,6 +323,74 @@ final class QuranAlign {
         return Math.min(pv[S - 1], pv[S - 2]);
     }
 
+    /** what a frame costs fitIn() when it lies outside the word (before it or after it) */
+    static double OUT = 0.4;
+
+    /**
+     * fit() of a word somewhere inside frames [f0, f1): the frames before and after it may be anything, at OUT each.
+     * Two words compared this way over the same stretch say which of them was said there, even when the stretch
+     * holds a little of the words beside it.
+     */
+    static double fitIn(float[][] lp, int f0, int f1, int[] w, int blank, int sep) {
+        f0 = Math.max(0, f0);
+        f1 = Math.min(lp.length, f1);
+        int n = w.length, S = 2 * n + 1;
+        if (n == 0 || f1 - f0 < n) return 1e9;
+        final double INF = 1e18;
+        // state 0: before the word; 1..S: the word (blank, letter, ..., blank); S+1: after it
+        double[] pv = new double[S + 2], cu = new double[S + 2];
+        Arrays.fill(pv, INF);
+        for (int f = f0; f < f1; f++) {
+            float[] p = lp[f];
+            float mx = p[0];
+            for (int k = 1; k < p.length; k++) if (p[k] > mx) mx = p[k];
+            float gapS = Math.max(p[blank], p[sep]);
+            for (int s = 0; s < S + 2; s++) {
+                double best;
+                if (f == f0) best = s <= 2 ? 0 : INF;
+                else {
+                    best = pv[s];
+                    if (s > 0) best = Math.min(best, pv[s - 1]);
+                    if (s == 2) best = Math.min(best, pv[0]);
+                    int ws = s - 1;
+                    if (ws >= 0 && ws < S && (ws & 1) == 1 && ws > 1 && w[ws / 2] != w[ws / 2 - 1]) best = Math.min(best, pv[s - 2]);
+                    if (s == S + 1) best = Math.min(best, pv[S - 1]);
+                }
+                if (best >= INF) { cu[s] = INF; continue; }
+                double c;
+                if (s == 0 || s == S + 1) c = OUT;
+                else {
+                    int ws = s - 1;
+                    c = (ws & 1) == 1 ? mx - score(p, w[ws / 2], ws / 2 == n - 1) : mx - gapS;
+                }
+                cu[s] = best + c;
+            }
+            double[] t = pv; pv = cu; cu = t;
+        }
+        return Math.min(Math.min(pv[S], pv[S - 1]), pv[S + 1]);
+    }
+
+    /** fitIn() of a word of the page, with or without its long alifs (as fitWord) */
+    static double fitWordIn(float[][] lp, int f0, int f1, int[] w, int blank, int sep) {
+        double a = fitIn(lp, f0, f1, w, blank, sep);
+        int[] b = new int[w.length];
+        int n = 0;
+        for (int i = 0; i < w.length; i++) if (i == 0 || w[i] != ALIF) b[n++] = w[i];
+        return n == w.length ? a : Math.min(a, fitIn(lp, f0, f1, Arrays.copyOf(b, n), blank, sep));
+    }
+
+    /** frames in [f0, f1) where the model's own pick is a letter (not a blank, not the word separator) */
+    static int voiced(float[][] lp, int f0, int f1, int blank, int sep) {
+        int c = 0;
+        for (int f = Math.max(0, f0); f < Math.min(lp.length, f1); f++) {
+            float[] p = lp[f];
+            int a = 0;
+            for (int k = 1; k < p.length; k++) if (p[k] > p[a]) a = k;
+            if (a != blank && a != sep) c++;
+        }
+        return c;
+    }
+
     /**
      * fit() of a word of the page, said with or without its long alifs inside it (the model often leaves a long a
      * out, and the mushaf's small alif is said as one): the better of the two.

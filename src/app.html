@@ -6190,7 +6190,8 @@ function judged(J){if(!memo.follow)return false;let back=false;
     const B=shownBefore(+m[2]+4);let el=null;for(const d of [0,1,-1,2,3,-2]){const e=B[B.length-1-(+m[2])-d];if(e&&mk(e.textContent)===m[3]){el=e;break}}if(!el)continue;
     if(m[1]==="+"){el.classList.remove("uns");LS.un.delete(mKey(el));continue}
     if(back||LS.hold||notErr.has(mKey(el)))continue;
-    if((m[4]||"").split("|").some(h=>slipOk(h,m[3]))){stopAt(el);back=true}}
+    /* "-": the word was left out (the words before and after it were heard right next to each other) */
+    const H=(m[4]||"").split("|");if((H[0]==="-"&&(errLvl()>0||m[3].length>=5))||H.some(h=>slipOk(h,m[3],true))){stopAt(el);back=true}}
   if(!back)rcRender();return back}
 /* At the reader's pause, the phrase as the recogniser wrote it by itself. A word of it that is a word of the Quran
    close to one of the words just taken as said right (the same letters but for a long vowel or one letter:
@@ -6213,8 +6214,10 @@ const slip=(w,t)=>w.length>=3&&!near(w,t)&&ck(w)!==ck(t)&&!t.startsWith(w)&&!w.s
 const ck=w=>w[0]+w.slice(1).replace(/ا/g,"");
 /* what the own recogniser heard in the due word's place is a slip of the reader: a word of the Quran unlike the
    one due, long enough not to be a scrap (or a short word one letter off: قال for قيل) */
-const slipOk=(h,t)=>{const l=errLvl();return wrongWord(h,t)&&(l===2?h.length>=3:l===0?h.length>=5:(h.length>=4||(h.length===t.length&&[...h].filter((c,i)=>c!==t[i]).length===1)))};
-const wrongWord=(w,t)=>w!==t&&ck(w)!==ck(t)&&w.length>=3&&t.length>=3&&qLex().has(w)&&!t.startsWith(w)&&!w.startsWith(t)&&!fromRecent(w);
+const slipOk=(h,t,j)=>{const l=errLvl();return wrongWord(h,t,j)&&(l===2?h.length>=3:l===0?h.length>=5:(h.length>=4||(h.length===t.length&&[...h].filter((c,i)=>c!==t[i]).length===1)))};
+/* j: the recogniser's verdict on the whole phrase (judge): it already told a repeat of the words around it from a slip,
+   and its verdict comes after the reader read on, when the word said in its place may well be among the words just read */
+const wrongWord=(w,t,j)=>w!==t&&ck(w)!==ck(t)&&w.length>=3&&t.length>=3&&qLex().has(w)&&!t.startsWith(w)&&!w.startsWith(t)&&(j||!fromRecent(w));
 /* a word (or the cut end of one) just read: the reader going back over it, not a slip */
 const fromRecent=w=>recent().some(r=>r===w||(w.length>=3&&(r.endsWith(w)||r.startsWith(w))));
 function resync(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textContent));
