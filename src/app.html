@@ -2327,6 +2327,81 @@ html.simple #sx .sx-wb{display:none}
   #sx .sx-df{max-width:560px;margin-inline:auto}
   #sx .sx-hd{margin-bottom:34px}}
 @media (max-height:520px) and (min-width:700px){#sx .sx-hd{margin-bottom:16px}#sx .sx-c,#sx .sx-c.sx-qr{padding:18px 14px}}
+/* ---------- first-run setup («إعداد أنورا»): the reader picks what to switch on, with a short line on each choice.
+   Always dark, like the start screen it leads to; every choice is the same setting as in «المزيد» ‹ الإعدادات ---------- */
+#su{position:fixed;inset:0;z-index:70;background:#080b10;color:#ece6d8;font-family:var(--f-ui);display:flex;flex-direction:column;
+  padding:max(14px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom));--suz:var(--uz,1);--sug:#d9b25f;--sud:#a39c88;--sul:rgba(255,255,255,.09);-webkit-user-select:none;user-select:none}
+#su[hidden]{display:none}
+#su .su-sky{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 55% at 50% 112%,rgba(86,116,190,.28),transparent 62%),repeating-conic-gradient(from -90deg at 50% 108%,rgba(140,170,230,.08) 0 .6deg,transparent .6deg 4deg);
+  -webkit-mask:linear-gradient(to top,#000 0,#000 25%,transparent 62%);mask:linear-gradient(to top,#000 0,#000 25%,transparent 62%)}
+#su .su-top,#su .su-bd,#su .su-ft{position:relative;width:100%;max-width:600px;margin:0 auto;box-sizing:border-box;padding-inline:18px}
+#su .su-top{display:flex;align-items:center;gap:10px;min-height:44px}
+#su .su-top .su-l{all:unset;cursor:pointer;color:var(--sud);font-size:calc(14px*var(--suz));padding:10px 6px;min-width:56px}
+#su .su-top .su-l:last-child{text-align:left}
+#su .su-top .su-l:focus-visible{outline:2px solid var(--sug);border-radius:8px}
+#su .su-top .su-l[aria-hidden=true]{visibility:hidden}
+#su .su-dots{flex:1;display:flex;justify-content:center;gap:6px}
+#su .su-dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.18);transition:width .25s,background-color .25s}
+#su .su-dots i.on{width:20px;background:var(--sug)}#su .su-dots i.done{background:rgba(217,178,95,.5)}
+#su .su-bd{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding-top:6px;padding-bottom:12px;scrollbar-width:none}
+#su .su-bd::-webkit-scrollbar{display:none}
+#su .su-hd{text-align:center;margin:6px 0 16px}
+#su .su-ic{width:calc(50px*var(--suz));height:calc(50px*var(--suz));margin:0 auto 8px;border-radius:16px;display:grid;place-items:center;border:1px solid rgba(217,178,95,.3);color:var(--sug);background:rgba(217,178,95,.06)}
+#su .su-ic svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#su h2:focus{outline:none}
+#su h2{font-family:"Amiri",serif;font-weight:700;font-size:calc(26px*var(--suz));color:var(--sug);line-height:1.35;margin:0}
+#su .su-hd p{color:var(--sud);font-size:calc(13.5px*var(--suz));line-height:1.7;margin:4px auto 0;max-width:440px}
+#su .su-g{display:flex;flex-direction:column;gap:10px}
+#su .su-r{border:1px solid var(--sul);border-radius:18px;background:rgba(255,255,255,.03);padding:13px 14px}
+#su .su-r.su-tg{display:flex;align-items:center;gap:12px;cursor:pointer}
+#su .su-r.su-tg[aria-disabled=true]{cursor:default}
+#su .su-t{flex:1;min-width:0;font-size:calc(15px*var(--suz));line-height:1.55;font-weight:600}
+#su .su-t small,#su .su-n{display:block;font-weight:400;color:var(--sud);font-size:calc(12.5px*var(--suz));line-height:1.65;margin-top:2px}
+#su .su-n{margin-top:8px}
+#su .su-n b{color:#ece6d8;font-weight:600}
+#su .su-sw{all:unset;flex:none;width:46px;height:28px;border-radius:14px;background:rgba(255,255,255,.16);position:relative;cursor:pointer;transition:background-color .2s}
+#su .su-sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#cfc8b6;transition:right .2s,background-color .2s}
+#su .su-sw[aria-checked=true]{background:var(--sug)}
+#su .su-sw[aria-checked=true]::after{right:21px;background:#1a1408}
+#su .su-sw:disabled{opacity:.4;cursor:default}
+#su .su-sw:focus-visible,#su .su-o:focus-visible,#su .su-b:focus-visible,#su select:focus-visible{outline:2px solid var(--sug);outline-offset:3px}
+#su .su-os{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(74px*var(--suz)),1fr));gap:7px;margin-top:9px}
+#su .su-o{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:8px 6px;border-radius:13px;border:1px solid var(--sul);
+  text-align:center;font-size:calc(13.5px*var(--suz));line-height:1.35;color:#ddd6c6;transition:background-color .18s,border-color .18s}
+#su .su-o[aria-checked=true]{border-color:var(--sug);background:rgba(217,178,95,.14);color:var(--sug);font-weight:600}
+#su .su-o i{display:grid;place-items:center;width:34px;height:24px;border-radius:7px;border:1px solid rgba(255,255,255,.18);font-style:normal;font-family:"Amiri",serif;font-size:12px;overflow:hidden}
+#su .su-o i.sk{background:radial-gradient(1px 1px at 30% 30%,#fff,transparent 2px),radial-gradient(1px 1px at 70% 60%,#fff,transparent 2px),#0b1020;color:#d9c08a}
+#su .su-o i.au{display:flex;padding:0}#su .su-o i.au b{flex:1;align-self:stretch;display:grid;place-items:center;font-weight:400}
+#su .su-pv{margin:2px auto 12px;max-width:420px;border-radius:14px;padding:14px 12px;text-align:center;background:var(--paper);color:var(--ink);border:1px solid var(--paper-edge);box-shadow:0 14px 34px -18px #000;
+  font-family:"QMH Old Madina","Scheherazade New",serif;font-size:calc(23px*var(--suz));line-height:1.9;transition:background-color .3s,color .3s}
+#su .su-pv small{display:block;font-family:var(--f-ui);font-size:calc(11.5px*var(--suz));color:var(--muted);line-height:1.4}
+#su .su-bs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#su .su-b{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:8px 14px;border-radius:12px;border:1px solid rgba(217,178,95,.35);color:var(--sug);font-size:calc(13.5px*var(--suz));display:inline-flex;align-items:center;gap:6px}
+#su .su-b:active{background:rgba(217,178,95,.1)}
+#su .su-b svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#su select{box-sizing:border-box;width:100%;min-height:42px;margin-top:9px;padding:6px 12px;border-radius:12px;border:1px solid var(--sul);background:#11151c;color:#ece6d8;font:inherit;font-size:calc(14px*var(--suz))}
+#su .su-sub{margin-top:10px;padding-top:10px;border-top:1px solid var(--sul)}
+#su .su-sub .su-r{border:0;background:none;padding:6px 0}
+#su .su-ok{color:#9ccc6e}
+#su .su-ft{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding-top:10px}
+#su .su-go{all:unset;box-sizing:border-box;cursor:pointer;height:calc(50px*var(--suz));border-radius:16px;background:var(--sug);color:#1a1408;font-weight:700;font-size:calc(16px*var(--suz));text-align:center;display:grid;place-items:center}
+#su .su-go:active{filter:brightness(.92)}#su .su-go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#su .su-sk{all:unset;cursor:pointer;text-align:center;color:var(--sud);font-size:calc(13.5px*var(--suz));padding:6px}
+#su .su-sk[hidden]{display:none}
+#su .su-lamp{width:calc(46px*var(--suz));height:calc(52px*var(--suz));color:var(--sug);display:block;margin:4vh auto 6px}
+#su .su-wl{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+#su .su-wl div{display:flex;gap:10px;align-items:flex-start;font-size:calc(13.5px*var(--suz));line-height:1.65;color:#d6cfbf}
+#su .su-wl div::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--sug);margin-top:.65em}
+#su.in .su-hd,#su.in .su-r,#su.in .su-pv,#su.in .su-wl{animation:sxUp .38s cubic-bezier(.2,.7,.2,1) both}
+#su.in .su-r:nth-child(2){animation-delay:.04s}#su.in .su-r:nth-child(3){animation-delay:.08s}#su.in .su-r:nth-child(4){animation-delay:.12s}#su.in .su-r:nth-child(n+5){animation-delay:.16s}
+#su.out{opacity:0;transition:opacity .22s}
+@media (prefers-reduced-motion:reduce){#su.in .su-hd,#su.in .su-r,#su.in .su-pv,#su.in .su-wl{animation:none}#su.out,#su .su-dots i{transition:none}}
+@media (min-width:700px){#su .su-hd{margin-bottom:22px}#su .su-lamp{margin-top:8vh}}
+/* a wide screen (Fold open, tablet): the rows sit in two columns, so a step fits without scrolling */
+@media (min-width:760px){#su .su-top,#su .su-bd,#su .su-ft{max-width:880px}#su .su-ft{max-width:520px}#su .su-g{display:grid;grid-template-columns:1fr 1fr;align-items:start}#su .su-wl{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}#su .su-pv{max-width:520px}}
+@media (max-height:560px){#su .su-hd{margin:0 0 10px}#su .su-ic{display:none}#su .su-lamp{margin-top:0}}
+html.suOn #toast{z-index:71}
 #wb{position:fixed;inset:0;z-index:71;background-color:#080b10;color:#ece6d8;font-family:var(--f-ui);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 /* the colour of each word lies on its own layer: changing it repaints one flat colour, never the words over it */
 .wb-tint{position:absolute;inset:0;transform:translateZ(0);background-color:#080b10;transition:background-color 1s var(--ease)}
@@ -2603,6 +2678,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
         <div class="bkb"><button class="ctb" id="bkOut">حفظ نسخة</button><button class="ctb" id="bkIn">استرجاع</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>
       </section>
       <button class="qlink" id="bGuide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8v.2"/></svg><span>دليل الاستخدام</span></button>
+      <button class="qlink" id="bSetup" style="margin-top:0"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>معالج الإعداد</span></button>
       <button class="qlink" id="bKeys" hidden style="margin-top:0"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M8 14h8"/></svg><span>اختصارات لوحة المفاتيح</span></button>
       <button class="pclose" id="prefsX" aria-label="إغلاق الإعدادات"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>إغلاق</span></button>
       <button class="qlink" id="bSrc" style="margin-top:0"><svg viewBox="0 0 24 24"><path d="M5 4.5h9l5 5v10H5z"/><path d="M14 4.5v5h5M8.5 13h7M8.5 16.5h5"/></svg><span>المصادر والتراخيص</span></button>
@@ -2896,6 +2972,12 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
     </div>
     <div class="sx-df"><label class="sx-tg" for="sxSw"><span>افتح اختياري مباشرةً في المرّات القادمة<small>يمكنك تغييره من الإعدادات ‹ القراءة ‹ واجهة البداية</small></span><button class="sx-sw" id="sxSw" role="switch" aria-checked="false" aria-label="افتح اختياري مباشرةً في المرّات القادمة"></button></label></div>
   </div>
+</section>
+<section id="su" hidden role="dialog" aria-modal="true" aria-labelledby="suT" dir="rtl">
+  <div class="su-sky"></div>
+  <div class="su-top"><button class="su-l" id="suPrev">السابق</button><div class="su-dots" id="suDots" role="img"></div><button class="su-l" id="suX">تخطَّ</button></div>
+  <div class="su-bd" id="suBd"><svg class="su-lamp" viewBox="36 18 36 64" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true"><path d="M54 22 L41.5 33M54 22 L66.5 33M54 22 V33" stroke-width="1.1" opacity=".9"/><circle cx="54" cy="21" r="2" stroke-width="1.4"/><path d="M39 33 H69 C66.5 36 62 38.5 60.5 43 C70 46.5 72.5 59 65 66.5 C62.5 69 59 70.5 54 70.5 C49 70.5 45.5 69 43 66.5 C35.5 59 38 46.5 47.5 43 C46 38.5 41.5 36 39 33 Z" stroke-width="2.2" fill="currentColor" fill-opacity=".12"/><path d="M44.5 49 H63.5" stroke-width="1.2" opacity=".8"/><path d="M49 70 H59 L60.5 75.5 H47.5 Z" fill="currentColor"/><path d="M54 75.5 V80" stroke-width="1.4" stroke-linecap="round"/><circle cx="54" cy="58" r="4" fill="#fff3c9" stroke="none"/></svg></div>
+  <div class="su-ft"><button class="su-go" id="suGo">ابدأ الإعداد</button><button class="su-sk" id="suSk">تخطَّ، وأبقِ الإعداد المعتاد</button></div>
 </section>
 <section id="wb" hidden role="dialog" aria-modal="true" aria-label="كلمة بكلمة" dir="rtl">
   <div class="wb-tint" id="wbTint"></div>
@@ -8027,6 +8109,132 @@ document.addEventListener("keydown",e=>{if(sxOn&&e.key!=="Tab"&&e.key!=="Enter"&
 $("aWbw").onclick=()=>{if(selA)wbOpenUI(selA)};
 $("aEcho").onclick=()=>{if(selA)echoStart(selA)};if(PLAT==="electron")$("aEcho").hidden=true;
 $("bWbw").onclick=$("bWbH").onclick=$("fWbH").onclick=()=>wbOpenUI(selA||pStart(Math.max(1,Math.min(NP,cur))));
+/* ---------- first-run setup («إعداد أنورا») ----------
+   Shown once on a new install, before the three gesture cards: the reader chooses what to switch on, with a short
+   line on what each choice does. Every choice drives the very same control as «المزيد» ‹ الإعدادات (the wizard clicks
+   it), so nothing is stored twice and the settings show the same state. No permission is asked until the reader
+   switches on the thing that needs it (location for prayer times, notifications for reminders); the microphone is
+   only asked by «تتبّع التلاوة» itself. Can be run again from the settings («معالج الإعداد»). */
+let suOn=false,suI=0,suFirst=false,suFocus=null,suBusy=false;
+const SU_SV={look:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" fill-opacity=".3"/></svg>',
+ read:'<svg viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-1.6V19c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6z"/><path d="M12 6v14.6"/></svg>',
+ start:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="7.5" rx="2"/><rect x="13" y="4" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="13.5" width="7.5" height="7.5" rx="2"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+ mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.8 11a6.2 6.2 0 0 0 12.4 0M12 17.2V21"/></svg>',
+ done:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg>',
+ pin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>'};
+const suEsc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+/* the label of a settings button without its little preview («بسم») */
+const suLbl=b=>([...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join("").trim()||b.textContent.trim());
+const suShown=b=>b&&!b.hidden&&getComputedStyle(b).display!=="none";
+/* a choice row that mirrors a segment of the settings (its buttons and their aria-pressed) */
+function suSeg(t,note,sel,attr,notes){const bs=[...document.querySelectorAll(sel+" .sw")].filter(suShown),on=bs.find(b=>b.getAttribute("aria-pressed")==="true"),v=on?on.dataset[attr]:"";
+  return {h:`<div class="su-t">${t}${note?`<small>${note}</small>`:""}</div><div class="su-os" role="radiogroup" aria-label="${t}">${bs.map((b,i)=>`<button class="su-o" role="radio" aria-checked="${b===on}" data-o="${i}">${b.innerHTML}</button>`).join("")}</div>${notes&&notes[v]?`<p class="su-n">${notes[v]}</p>`:""}`,
+    act:(x,e)=>{const o=e.type==="click"&&x.closest("[data-o]");if(o&&bs[+o.dataset.o].getAttribute("aria-pressed")!=="true")bs[+o.dataset.o].click()},sum:on?[t,suLbl(on)]:null}}
+/* an on/off row; a settings switch by id, or get/set of its own */
+function suSw(t,note,get,set,dis){const on=!!get();
+  return {c:"su-tg",dis,h:`<div class="su-t">${t}<small>${note}</small></div><button class="su-sw" role="switch" aria-checked="${on}" aria-label="${t}"${dis?" disabled":""}></button>`,act:(x,e)=>{if(e.type!=="click"||dis||x.closest("input"))return;return set(!get())},sum:[t,on?"مفعّل":"متوقف"]}}
+const suTg=(id,t,note)=>suSw(t,note,()=>$(id).getAttribute("aria-checked")==="true",()=>$(id).click());
+/* prayer times: city (current location or the offline list), method, and the notification at each prayer */
+function suPtSave(p){ptSave(p);ptCache.d="";try{ptCard()}catch(e){}try{azMarkDue()}catch(e){}ptNotify();suRender()}
+function suGeo(b){if(!navigator.geolocation){toast("الموقع غير متاح، اختر مدينتك من القائمة");return}b.disabled=true;b.lastChild.textContent="أحدّد موقعك…";
+  navigator.geolocation.getCurrentPosition(pos=>{const q=ptGet();q.lat=+pos.coords.latitude.toFixed(4);q.lng=+pos.coords.longitude.toFixed(4);q.city="موقعي الحالي";q.cc=ptNear(q.lat,q.lng);
+    if(!q.m&&(PT_SUGG[q.cc]||[]).length)q.m=PT_SUGG[q.cc][0];suPtSave(q)},
+    ()=>{suRender();toast("تعذّر تحديد الموقع، اختر مدينتك من القائمة")},{enableHighAccuracy:false,timeout:15000,maximumAge:36e5})}
+function suPt(){const p=ptGet(),has=p.lat!=null,sug=PT_SUGG[p.cc]||[],M=[...PT_M].sort((a,b)=>(sug.includes(b.k)?1:0)-(sug.includes(a.k)?1:0));
+  const city=`<select data-a="city" aria-label="اختر مدينتك"><option value="">${has?"غيّر المدينة من القائمة":"أو اختر مدينتك من القائمة"}</option>${PT_CITIES.map(([g,L])=>`<optgroup label="${g}">${L.map(([n,a,b])=>`<option value="${g}|${n}|${a}|${b}"${p.city===n&&p.cc===g?" selected":""}>${n}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const meth=has?`<p class="su-n">المدينة: <b>${suEsc(p.city)}</b></p><select data-a="m" aria-label="طريقة الحساب">${p.m?"":'<option value="">اختر طريقة الحساب التي يتّبعها مسجدك</option>'}${M.map(m=>`<option value="${m.k}"${m.k===p.m?" selected":""}>${m.n}${sug.includes(m.k)?" (مقترحة لبلدك)":""}</option>`).join("")}</select>
+    <p class="su-n">إذا اختلف وقتٌ عن أذان مسجدك فعدّله بالدقائق من شاشة الأذكار ‹ مواقيت الصلاة.</p>`:"";
+  const nOn=NATIVE&&!!p.n,noti=has?`<div class="su-sub"><div class="su-r su-tg" data-a="n"><div class="su-t">تنبيه عند دخول وقت كل صلاة<small>${NATIVE?"إشعار قصير بصوت الهاتف. يُطلب إذن الإشعارات حين تفعّله":"يعمل في تطبيق الهاتف"}</small></div><button class="su-sw" role="switch" aria-checked="${nOn}" aria-label="تنبيه عند دخول وقت كل صلاة"${NATIVE?"":" disabled"}></button></div></div>`:"";
+  return {h:`<div class="su-t">مواقيت الصلاة<small>تُحسب الأوقات على جهازك دون إنترنت، ويكفي أن تحدّد مدينتك. لا يُرسل موقعك إلى أي جهة، ويُطلب إذن الموقع فقط إذا ضغطت «حدّد موقعي».</small></div>
+    <div class="su-bs"><button class="su-b" data-a="geo">${SU_SV.pin}<span>حدّد موقعي</span></button></div>${city}${meth}${noti}`,
+    act:async(x,e)=>{const a=x.closest("[data-a]");if(!a)return;const k=a.dataset.a,q=ptGet();
+      if(k==="geo"&&e.type==="click"){suGeo(a);return}
+      if(k==="city"&&e.type==="change"&&a.value){const [g,n,la,ln]=a.value.split("|");Object.assign(q,{lat:+la,lng:+ln,city:n,cc:g});if(!q.m&&(PT_SUGG[g]||[]).length)q.m=PT_SUGG[g][0];suPtSave(q);return}
+      if(k==="m"&&e.type==="change"&&a.value){q.m=a.value;suPtSave(q);return}
+      if(k==="n"&&e.type==="click"&&NATIVE){if(!q.n){let ok=false;try{let r=await nat("LocalNotifications","checkPermissions");if(r.display!=="granted")r=await nat("LocalNotifications","requestPermissions");ok=r.display==="granted"}catch(_){}
+          if(!ok){toast("اسمح لأنورا بالإشعارات من إعدادات الهاتف حتى يصلك التنبيه");return}}
+        q.n=!q.n;suPtSave(q);if(q.n)toast("سيصلك إشعار عند دخول وقت كل صلاة")}},
+    sum:["مواقيت الصلاة",has?`${p.city}${p.n&&NATIVE?" │ مع التنبيه":""}`:"لم تُضبط"]}}
+/* the daily adhkar reminder, morning or evening, with its time */
+function suAz(w){const r=azRemGet()[w],on=NATIVE&&r.on,t=w==="m"?"تذكير أذكار الصباح":"تذكير أذكار المساء";
+  const row=suSw(t,NATIVE?(on?"إشعار هادئ كل يوم في هذا الوقت":"إشعار هادئ كل يوم. يُطلب إذن الإشعارات حين تفعّله"):"يعمل في تطبيق الهاتف",()=>NATIVE&&azRemGet()[w].on,()=>azRemToggle(w),!NATIVE);
+  if(on)row.h=row.h.replace("</small></div>",`</small><input type="time" dir="ltr" data-a="t" value="${r.t}" aria-label="وقت ${t}" style="margin-top:6px;background:#11151c;color:#ece6d8;border:1px solid var(--sul);border-radius:10px;padding:4px 8px;font:inherit"></div>`);
+  const act=row.act;row.act=(x,e)=>{const i=x.closest("input");if(i){if(e.type==="change"&&/^\d\d:\d\d$/.test(i.value)){const q=azRemGet();q[w].t=i.value;store.set("mushaf.azRem",JSON.stringify(q));azSetUI();azRemApply()}return}return act(x,e)};
+  row.sum=[t,on?ar(r.t):"متوقف"];return row}
+const SU_PAPER={light:"ورق أبيض هادئ، مريح في النهار.",sepia:"ورق مائل إلى الصفرة كالمصاحف القديمة، أخفّ على العين.",night:"خلفية داكنة وحروف فاتحة، مريحة في الظلام.",black:"أسود تام، يوفّر البطارية في الشاشات الداكنة.",sky:"خلفية داكنة تحت سماء نجوم هادئة.",auto:"يتبع الوقت: فاتح في النهار، وليلي من المغرب إلى الفجر."};
+const SU_TURN={slide:"تنزلق الصفحة جانباً بنعومة، وهي الأخفّ على الهاتف.",book:"تدور الصفحة حول كعب المصحف كأنك تقلب كتاباً.",curl:"تنثني الورقة تحت إصبعك كورق المصحف.",none:"تتبدّل الصفحة فوراً دون حركة."};
+const SU_START={ask:"تظهر عند كل فتح ثلاث بطاقات: القرآن الكريم، والأذكار، وكلمة بكلمة.",q:"يفتح المصحف مباشرةً على آخر صفحة قرأتها.",az:"تفتح الأذكار مباشرةً على ذكر الوقت.",wb:"يفتح «كلمة بكلمة»: الآية ومعنى كل كلمة فيها."};
+const SU=[
+ {k:"hi"},
+ {k:"look",t:"المظهر",d:"اختر لون الورق وحجم الكتابة. تظهر المعاينة هنا مباشرةً.",rows:()=>[
+   suSeg("لون الورق","","#paperSeg","paper",SU_PAPER),
+   suSeg("حجم خط الواجهة","القوائم والأزرار والتفسير والأذكار","#uzSeg","uz"),
+   suSw("الآيات بخط كبير","تُعرض الآيات بخط كبير متصل بدل صفحة المصحف، وتقلّبها بالسحب كالمعتاد. يناسب من يصعب عليه الخط الدقيق",()=>flowOn,on=>setFlow(on)),
+   suSeg("شكل الصفحة","","#frmSeg","frm")]},
+ {k:"read",t:"القراءة",d:"كيف تنقلب الصفحة، وما يظهر على النص.",rows:()=>[
+   suSeg("تقليب الصفحة","","#turnSeg","turn",SU_TURN),
+   suTg("bTaj","ألوان التجويد","تلوين أحكام المد والغنة والإخفاء والقلقلة في النص"),
+   suTg("bMut","المتشابهات الملوّنة","تلوين العبارات التي تتكرر بلفظ قريب في موضع آخر، عوناً على ضبط الحفظ"),
+   suTg("bWake","إبقاء الشاشة مضاءة","لا تنطفئ الشاشة وأنت تقرأ"),
+   suTg("bSnd","صوت الورق","حفيف خفيف عند قلب الصفحة"),
+   suTg("bBuzz","اهتزاز عند قلب الصفحة","نبضة خفيفة تشعر معها بالورقة")]},
+ {k:"start",t:"البداية",d:"ما يفتح عليه التطبيق كل مرة، وكم أداة تظهر لك.",rows:()=>[
+   suSeg("واجهة البداية","","#sxSeg","start",SU_START),
+   suTg("bSimple","الوضع البسيط","يُبقي الأساسيات فقط: القراءة والاستماع والعلامة والأذكار، ويخفي الأدوات المتقدمة. يناسب من يريد واجهة هادئة قليلة الأزرار")]},
+ {k:"bell",t:"الصلاة والتذكير",d:"لا يُطلب أي إذن الآن. يُطلب الإذن فقط حين تفعّل خياراً يحتاج إليه.",rows:()=>[suPt(),suAz("m"),suAz("e")]},
+ {k:"mic",t:"التلاوة والتسميع",d:"القارئ الذي تستمع إليه، وما يرافق التلاوة.",rows:()=>{const L=[
+   {h:`<div class="su-t">القارئ<small>صوت التلاوة حين تستمع. ويمكنك لاحقاً تحميل السور للاستماع دون إنترنت</small></div><div class="su-bs"><button class="su-b" data-a="rec">${suEsc($("recSelN").textContent)}<span aria-hidden="true">‹</span></button></div>`,
+    act:(x,e)=>{if(e.type==="click"&&x.closest("[data-a=rec]"))rpOpen()},sum:["القارئ",$("recSelN").textContent]},
+   suTg("bWl","إضاءة الكلمة مع التلاوة","إضاءة ناعمة تسير مع القارئ على الكلمة التي يقرؤها")];
+   if(!$("bgRow").hidden)L.push(suTg("bBg","التلاوة في الخلفية","تستمر التلاوة إذا خرجت من التطبيق أو أطفأت الشاشة"));
+   if(!$("bFollow").hidden){const sub=[["vwRow","bVw","تنبيه الحركات","تصير الكلمة حمراء إذا قرأت حركتها على غير وجهها"],["esRow","bEs","لا تكمل حتى أصحح الخطأ","تتوقف المتابعة عند الخطأ وتعود كلمتين حتى تقرأها صحيحة"],["ebRow","bEb","اهتزاز وصوت عند الخطأ","هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء"]]
+       .filter(([r])=>!$(r).hidden).map(([,id,t,n])=>{const on=$(id).getAttribute("aria-checked")==="true";return `<div class="su-r su-tg" data-a="${id}"><div class="su-t">${t}<small>${n}</small></div><button class="su-sw" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`}).join("");
+     L.push({h:`<div class="su-t">تتبّع التلاوة بالصوت<small>اقرأ من حفظك، فيتابعك التطبيق كلمةً كلمة ويلوّن ما أخطأت فيه. يُطلب إذن الميكروفون أول مرة تضغط فيها «تتبّع التلاوة» فقط</small></div>${sub?`<div class="su-sub">${sub}</div>`:""}`,
+       act:(x,e)=>{const a=e.type==="click"&&x.closest("[data-a]");if(a&&$(a.dataset.a))$(a.dataset.a).click()}})}
+   return L}},
+ {k:"done",t:"كل شيء جاهز",d:"هذه اختياراتك. يمكنك تغيير أيٍّ منها لاحقاً من «المزيد» ‹ الإعدادات، أو تشغيل هذا الإعداد من جديد من هناك.",rows:()=>{const L=[];
+   if(PLAT==="android")L.push({h:`<div class="su-t">على الشاشة الرئيسية<small>أضف أداة لمواقيت الصلاة، أو ذكر الوقت، أو آية اليوم، أو مسبحة بلمسة واحدة</small></div><div class="su-bs">${[["prayer","المواقيت"],["adhkar","الأذكار"],["ayah","آية اليوم"],["tasbih","المسبحة"]].map(([k,n])=>`<button class="su-b" data-wg="${k}">${n}</button>`).join("")}</div>`,
+     act:(x,e)=>{const b=e.type==="click"&&x.closest("[data-wg]");if(b){const o=$("azWgRow").querySelector(`[data-wg="${b.dataset.wg}"]`);if(o)o.click()}}});
+   return L}}];
+function suSum(){const out=[];for(const s of SU)if(s.rows&&s.k!=="done")for(const r of s.rows())if(r.sum)out.push(r.sum);return out}
+let suRows=[];
+function suRender(anim){if(!suOn)return;const z=$("su"),s=SU[suI],bd=$("suBd"),y=anim?0:bd.scrollTop,n=SU.length-1;
+  $("suDots").innerHTML=suI?SU.slice(1).map((_,j)=>`<i class="${j+1===suI?"on":j+1<suI?"done":""}"></i>`).join(""):"";
+  $("suDots").setAttribute("aria-label",suI?`الخطوة ${ar(suI)} من ${ar(n)}`:"");
+  $("suPrev").setAttribute("aria-hidden",String(!suI));$("suPrev").tabIndex=suI?0:-1;$("suX").setAttribute("aria-hidden",String(!suI||suI===n));$("suX").tabIndex=suI&&suI<n?0:-1;
+  $("suGo").textContent=!suI?"ابدأ الإعداد":suI<n?"التالي":(suFirst?"ابدأ القراءة":"تمّ");$("suSk").hidden=!!suI;
+  if(!suI){suRows=[];bd.innerHTML=`${$("su").dataset.lamp}<div class="su-hd"><h2 id="suT" tabindex="-1">أهلاً بك في أنورا</h2><p>في خمس خطوات قصيرة تختار ما تريد تفعيله وما لا تريده، مع شرح موجز لكل خيار.</p></div>
+    <div class="su-wl"><div>المظهر: لون الورق وحجم الكتابة</div><div>القراءة: تقليب الصفحة وألوان التجويد</div><div>البداية: ما يفتح عليه التطبيق</div><div>الصلاة والتذكير: المواقيت وأذكار الصباح والمساء</div><div>التلاوة: القارئ وتتبّع التلاوة بالصوت</div></div>`}
+  else{suRows=s.rows();const pv=s.k==="look"?`<div class="su-pv" aria-hidden="true">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ<small>معاينة الورق</small></div>`:"";
+    const sum=s.k==="done"?`<div class="su-wl">${suSum().map(([a,b])=>`<div><span>${a}: <b style="color:var(--sug);font-weight:600">${suEsc(b)}</b></span></div>`).join("")}</div>`:"";
+    bd.innerHTML=`<div class="su-hd"><div class="su-ic">${SU_SV[s.k]}</div><h2 id="suT" tabindex="-1">${s.t}</h2><p>${s.d}</p></div>${pv}<div class="su-g">${suRows.map((r,i)=>`<div class="su-r ${r.c||""}" data-r="${i}"${r.dis?' aria-disabled="true"':""}>${r.h}</div>`).join("")}</div>${sum}`}
+  z.classList.toggle("in",!!anim&&!reduce);bd.scrollTop=y}
+async function suAct(e){if(suBusy)return;const r=e.target.closest("[data-r]");if(!r)return;const row=suRows[+r.dataset.r];if(!row||!row.act)return;
+  if(e.type==="click"&&e.target.closest("select,input"))return;
+  suBusy=true;try{await row.act(e.target,e)}catch(x){}suBusy=false;
+  /* the settings controls mark their state at once, the paper after its view transition */
+  suRender();setTimeout(suRender,reduce?0:120)}
+function suGo(i){suI=Math.max(0,Math.min(SU.length-1,i));if(SU[suI].k==="start")sxMark();suRender(true);$("suBd").scrollTop=0;
+  setTimeout(()=>{const t=$("suT");if(t)t.focus({preventScroll:true})},60)}
+function suShow(i){if(suOn)return;suOn=true;suFocus=document.activeElement;showPrefs(false);try{contHide()}catch(e){}hideHint();root.classList.add("suOn");
+  const z=$("su");clearTimeout(suHide.t);z.classList.remove("out");z.hidden=false;suGo(i||0);setTimeout(()=>$("suGo").focus({preventScroll:true,focusVisible:false}),80)}
+function suHide(){if(!suOn)return;suOn=false;root.classList.remove("suOn");const z=$("su");z.classList.remove("in");if(reduce){z.hidden=true;return}z.classList.add("out");suHide.t=setTimeout(()=>{if(!suOn){z.hidden=true;z.classList.remove("out")}},230)}
+function suDone(){store.set("mushaf.setup","1");const first=suFirst;suFirst=false;suHide();
+  if(first&&!store.get("mushaf.intro"))setTimeout(()=>guide(true),reduce?0:260);else if(suFocus&&suFocus.focus)suFocus.focus({preventScroll:true})}
+/* a new install sees it once (unless a test driver runs the page: ?setup asks for it) */
+const suWant=()=>(!store.get("mushaf.setup")&&!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]setup\b/.test(location.search);
+$("su").dataset.lamp=$("su").querySelector(".su-lamp").outerHTML;$("su").querySelector(".su-lamp").remove();
+$("suBd").addEventListener("click",suAct);$("suBd").addEventListener("change",suAct);
+$("suGo").onclick=()=>{if(suI<SU.length-1)suGo(suI+1);else suDone()};
+$("suPrev").onclick=()=>{if(suI)suGo(suI-1)};
+$("suX").onclick=$("suSk").onclick=()=>suDone();
+$("bSetup").onclick=()=>{suFirst=false;showPrefs(false);setTimeout(()=>suShow(1),reduce?0:120)};
+/* the reciter list opens above the wizard; when a reciter is chosen the row shows the new name */
+try{new MutationObserver(()=>{if(suOn)suRender()}).observe($("recSelN"),{childList:true,characterData:true,subtree:true})}catch(e){}
+/* the wizard owns the keyboard while it shows: no page turns behind it; Escape steps back */
+document.addEventListener("keydown",e=>{if(!suOn||!$("recPick").hidden)return;if(e.key==="Tab"||e.key==="Enter"||e.key===" "||(e.target.closest&&e.target.closest("select,input")&&e.key!=="Escape"))return;
+  e.stopPropagation();e.preventDefault();if(e.key==="Escape"&&suI)suGo(suI-1)},true);
 const backSig=()=>[azOpen,azCat,indexOpen,memo.on,RC.on,inkOn,$("sheet").classList.contains("on"),$("app").classList.contains("imm"),
   $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","noteBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azCity","azQb","azList","repBox","easyBox","quiz","wb"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
 /* Android back, one step at a time:
@@ -8045,6 +8253,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   else if(t.id==="qzOpen"&&indexOpen)backFrom.quiz=()=>openIndex();
   else if(t.dataset.note&&indexOpen)backFrom.sheet=()=>openIndex()},true);
 window.anoraBack=()=>{try{
+  if(suOn){if(!$("recPick").hidden)rpClose();else if(suI)suGo(suI-1);return true}
   if(sxOn)return false;
   for(const id in backFrom){const open=id==="quiz"||id==="sheet"?$(id).classList.contains("on"):vis(id);
     if(!open){delete backFrom[id];continue}
@@ -8071,7 +8280,8 @@ function start(){if(started)return;started=true;liteSet();setTimeout(()=>{(windo
   {const pp=store.get("mushaf.paper");setPaper(["light","sepia","night","black","sky","auto"].includes(pp)?pp:"light")}
   setWarm(store.get("mushaf.warm"));$("bWake").setAttribute("aria-checked",String(wakeOn));$("bSnd").setAttribute("aria-checked",String(sndOn));$("bBuzz").setAttribute("aria-checked",String(buzzOn));wake();
   addEventListener("pointerdown",wake,{passive:true});$("app").classList.toggle("tajweed",tajOn);if(mutOn)setMut(true,true);markView();setCover(root.dataset.cover,false);ornaments();resize();{const l=$("loading"),w=reduce?0:Math.max(0,800-(performance.now()-splT));setTimeout(()=>{l.classList.add("out");if(!reduce){const bw=$("bookwrap");bw.classList.add("intro");setTimeout(()=>bw.classList.remove("intro"),800)}setTimeout(()=>l.remove(),reduce?0:600)},w)}{const n=+store.get("mushaf.hintN")||0;store.set("mushaf.hintN",String(n+1));if(n>=3)hideHint();else setTimeout(hideHint,6000)}
-  if((!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]intro\b/.test(location.search)){if(!store.get("mushaf.start"))store.set("mushaf.start","ask");setTimeout(()=>guide(true),400)}
+  if(suWant()){suFirst=true;if(!store.get("mushaf.start"))store.set("mushaf.start","ask");sxMark();setTimeout(()=>suShow(0),reduce?0:700)}
+  else if((!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]intro\b/.test(location.search)){if(!store.get("mushaf.start"))store.set("mushaf.start","ask");setTimeout(()=>guide(true),400)}
   else if(sxBoot());
   else if((hadLast&&!navigator.webdriver)||/[?&]cont\b/.test(location.search))setTimeout(contShow,500);else setCalm(false);
   setTfz(tfz)}
