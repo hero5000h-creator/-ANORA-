@@ -3111,7 +3111,11 @@ function fit(el,fresh){
   else{
   const outer=el.querySelector(".box");
   /* the print's letters are taller than this font's: set it larger and narrow each line back to the width */
-  const rowH=outer.clientHeight/15, bw=box.clientWidth, f=Math.min(bw/LW*1.2, rowH/1.5);
+  const rowH=outer.clientHeight/15, bw=box.clientWidth,
+    /* a tall phone (S24/S26 Ultra and the like): each row is far taller than the letters, and the page looked pulled
+       apart. Like the reference apps, the letters grow taller (and a little narrower, so each line still fits the
+       width) until they fill the row as on a printed page; other screens keep the print's own proportion */
+    K=phoneM&&!opening?Math.max(1.2,Math.min(1.42,rowH*LW/bw/1.48)):1.2, f=Math.min(bw/LW*K, rowH/1.4);
   box.style.fontSize=f+"px";
   /* a web view that scales text on its own (the phone's font size, a browser's text zoom) gives back a bigger size than asked: undo it */
   {const got=parseFloat(getComputedStyle(box).fontSize)||f;if(Math.abs(got/f-1)>.01){textK=f/got;root.style.setProperty("--tk",textK.toFixed(4));box.style.fontSize=f*textK+"px"}}
@@ -3156,7 +3160,10 @@ function hizbMarks(el){
     else{m.className="hm sj";m.textContent="سجدة";m.setAttribute("aria-label","سجدة")}
     m.style.top=(lr.top+lr.height/2-pr.top)+"px";
     /* plain page (no frame band): centre the medallion in the outer margin, never past the paper's edge */
-    if(!bw){el.querySelector(".frame").after(m);const mw=m.offsetWidth,gap=(outerR?pr.right-br.right:br.left-pr.left)+(parseFloat(getComputedStyle(box).paddingLeft)||0);m.style[outerR?"right":"left"]=Math.max(1,(gap-mw)/2).toFixed(1)+"px";return}
+    if(!bw){el.querySelector(".frame").after(m);const mw=m.offsetWidth,gap=(outerR?pr.right-br.right:br.left-pr.left)+(parseFloat(getComputedStyle(box).paddingLeft)||0);m.style[outerR?"right":"left"]=Math.max(1,(gap-mw)/2).toFixed(1)+"px";
+      /* a phone's margin is narrower than the badge: it sat over the line's last word. It shrinks to the margin instead */
+      if(mw>gap-2&&gap>8){m.style.transform=`translateY(-50%) scale(${Math.max(.5,(gap-2)/mw).toFixed(3)})`;m.style.transformOrigin=outerR?"right center":"left center"}
+      return}
     const c=outerR?pr.right-br.right+bw/2:br.left-pr.left+bw/2;
     m.style[outerR?"right":"left"]=`calc(${c}px - var(--pw) * ${m.classList.contains("q")?.038:.044})`;
     el.querySelector(".frame").after(m)});
