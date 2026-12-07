@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * On-device Quran recitation recogniser: quran-asr-tiny (Conformer-CTC, 16M parameters, MIT licence), run with
+ * On-device Quran recitation recogniser: quran-asr-small (Conformer-CTC, 33M parameters, MIT licence), run with
  * ONNX Runtime. Audio (16 kHz mono, samples in [-1, 1]) becomes 80-bin Kaldi log-mel features, the model gives
  * letter probabilities per 40 ms, and greedy CTC turns them into bare Uthmani letters with spaces between words
  * (no harakat; ة→ه, ى/ئ→ي, ؤ→و, alif forms→ا). Plain Java (no Android classes) so it can be tested on a desktop JVM.

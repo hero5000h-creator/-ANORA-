@@ -168,7 +168,9 @@ public class QasrService extends Service {
     static synchronized QuranAsr model(Context ctx) {
         if (asr != null || failed) return asr;
         try {
-            File f = copiedFile(ctx, "qasr/model.onnx", "qasr-1.onnx");
+            // (qasr-1: the smaller model of earlier versions, no longer used)
+            new File(ctx.getFilesDir(), "qasr-1.onnx").delete();
+            File f = copiedFile(ctx, "qasr/model.onnx", "qasr-2.onnx");
             int cores = Runtime.getRuntime().availableProcessors();
             // more threads, a quicker decode each step, so the word lights sooner (an 8-core phone: about a quarter faster)
             asr = new QuranAsr(f.getAbsolutePath(), cores >= 8 ? 4 : cores >= 6 ? 2 : 1);
