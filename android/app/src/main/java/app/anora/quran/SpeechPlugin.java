@@ -101,7 +101,8 @@ public class SpeechPlugin extends Plugin {
 
     /** Main thread: hand a phrase's audio to the vowel check. */
     private void hearVowels(int seq, Bundle d) {
-        if (hFailed || d == null) return;
+        // (no audio: the recogniser heard the vowels itself, the larger model)
+        if (hFailed || d == null || d.getString("path") == null) return;
         Message m = Message.obtain(null, HarakatService.HEAR, seq, 0);
         m.setData(d);
         m.replyTo = inbox;
@@ -360,6 +361,8 @@ public class SpeechPlugin extends Plugin {
                 o.put("seq", m.arg1);
                 o.put("sym", js);
                 o.put("prob", jp);
+                // u: the recogniser's own Uthmani text, harakat and all (else the vowel model's phonetic script)
+                o.put("u", b.getBoolean("u", false));
                 notifyListeners("vowels", o);
                 return true;
             }

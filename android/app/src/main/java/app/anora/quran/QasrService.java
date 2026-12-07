@@ -46,7 +46,9 @@ public class QasrService extends Service {
     private static boolean failed = false;
     /** follow-along: each phrase's audio is handed on for the vowel check (HarakatService, a process of its own) */
     private volatile boolean checkVowels = false;
-    private int phraseSeq = 0;
+    private volatile int phraseSeq = 0;
+    /** the larger model's vowel check, one phrase at a time, beside the listener */
+    private final java.util.concurrent.ExecutorService vowelWork = java.util.concurrent.Executors.newSingleThreadExecutor();
     private static String why = "";
 
     private volatile boolean on = false;
@@ -168,9 +170,15 @@ public class QasrService extends Service {
     static synchronized QuranAsr model(Context ctx) {
         if (asr != null || failed) return asr;
         try {
-            // (qasr-1: the smaller model of earlier versions, no longer used)
+            // (qasr-1, qasr-2: the smaller models of earlier versions, no longer used)
             new File(ctx.getFilesDir(), "qasr-1.onnx").delete();
-            File f = copiedFile(ctx, "qasr/model.onnx", "qasr-2.onnx");
+            new File(ctx.getFilesDir(), "qasr-2.onnx").delete();
+            // (harakat-1: the vowel model of earlier versions; this model hears the vowels itself)
+            new File(ctx.getFilesDir(), "harakat-1.onnx").delete();
+            // the model is kept in the APK in parts (a file of the source repository may not pass 100 MB), joined
+            // once; its mel filterbank goes beside it (QuranAsr reads "<name>.fb")
+            copiedFile(ctx, "qasr/model.fb", "qasr-3.fb");
+            File f = copiedFile(ctx, "qasr/model.onnx", "qasr-3.onnx");
             int cores = Runtime.getRuntime().availableProcessors();
             // more threads, a quicker decode each step, so the word lights sooner (an 8-core phone: about a quarter faster)
             asr = new QuranAsr(f.getAbsolutePath(), cores >= 8 ? 4 : cores >= 6 ? 2 : 1);
@@ -185,12 +193,23 @@ public class QasrService extends Service {
     /** An asset copied once to app storage (ONNX Runtime reads a file, so the model is not held twice in memory). */
     static File copiedFile(Context ctx, String asset, String name) throws Exception {
         File f = new File(ctx.getFilesDir(), name);
-        if (!f.exists() || f.length() < 1000000) {
+        if (!f.exists() || (f.length() < 1000000 && !name.endsWith(".fb"))) {
             File tmp = new File(ctx.getFilesDir(), name + ".tmp");
-            try (InputStream in = ctx.getAssets().open(asset); OutputStream out = new FileOutputStream(tmp)) {
+            // asset, or asset.0, asset.1, ... joined in order
+            java.util.List<String> parts = new java.util.ArrayList<>();
+            String dir = asset.contains("/") ? asset.substring(0, asset.lastIndexOf('/')) : "", base = asset.substring(dir.isEmpty() ? 0 : dir.length() + 1);
+            String[] all = ctx.getAssets().list(dir);
+            if (all != null && !java.util.Arrays.asList(all).contains(base))
+                for (int i = 0; java.util.Arrays.asList(all).contains(base + "." + i); i++) parts.add(asset + "." + i);
+            if (parts.isEmpty()) parts.add(asset);
+            try (OutputStream out = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[1 << 16];
-                int k;
-                while ((k = in.read(buf)) > 0) out.write(buf, 0, k);
+                for (String part : parts) {
+                    try (InputStream in = ctx.getAssets().open(part)) {
+                        int k;
+                        while ((k = in.read(buf)) > 0) out.write(buf, 0, k);
+                    }
+                }
             }
             if (f.exists()) f.delete();
             if (!tmp.renameTo(f)) throw new Exception("rename");
@@ -211,6 +230,31 @@ public class QasrService extends Service {
         // a hot phone skips the vowel check (a second model, run after every phrase) until it cools down
         if (warm >= 2) return;
         int seq = ++phraseSeq;
+        QuranAsr q = asr;
+        if (q != null && q.fc) {
+            // the FastConformer writes the harakat itself: the phrase is heard again whole, on a thread of its own
+            // (the listener goes on), and what it wrote goes to the page as the phrase's vowels
+            float[] copy = java.util.Arrays.copyOf(a, n);
+            // the page keeps the words lit in this phrase under its number now (they are what the vowels are of)
+            send(PHRASE, seq, null);
+            vowelWork.execute(() -> {
+                try {
+                    if (thread != me || seq != phraseSeq) return;          // a newer phrase came: this one is moot
+                    QuranAsr.Full r = q.full(copy, copy.length);
+                    if (r == null) return;
+                    String[] sym = new String[r.text.length()];
+                    for (int i = 0; i < sym.length; i++) sym[i] = String.valueOf(r.text.charAt(i));
+                    Bundle v = new Bundle();
+                    v.putStringArray("sym", sym);
+                    v.putFloatArray("prob", r.prob);
+                    v.putBoolean("u", true);
+                    send(VOWELS, seq, v);
+                } catch (Throwable e) {
+                    Log.e(TAG, "vowels", e);
+                }
+            });
+            return;
+        }
         // a file per phrase (64 names in turn): with only four, a vowel check four phrases behind read newer audio
         // and marked the vowels of the wrong words
         File f = new File(getCacheDir(), "phrase-" + (seq % 64) + ".pcm");

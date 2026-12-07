@@ -318,13 +318,13 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
           const parts=four.map(el=>window.__smk.wordSound(el)||[]);let done=false;
           if(swap)parts[1]=parts[1].map(c=>!done&&"\u064E\u064F\u0650".includes(c)?(done=true,c==="\u0650"?"\u064E":"\u0650"):c);
           const sym=parts.flat();window.__L.Speechvowels({seq,sym,prob:sym.map(()=>1)});await W(200);
-          return {sounds:parts.map(p=>p.length).join(","),red:four.map(el=>el.classList.contains("vw")?1:0).join("")}};
+          return {sounds:parts.map(p=>p.length).join(","),red:four.map(el=>el.classList.contains("vw")?1:0).join(""),err:four.map(el=>el.classList.contains("err")?1:0).join("")}};
         const vOk=await vw(1,false),vBad=await vw(2,true);
         /* the same four words read again with every vowel right: the red goes (a thin line stays) */
         const vFix=await(async()=>{const i2=ws.indexOf(nx()),four=ws.slice(i2-4,i2);
           window.__L.Speechheard({text:four.map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(100);window.__L.Speechphrase({seq:3});
           const sym=four.map(el=>window.__smk.wordSound(el)||[]).flat();window.__L.Speechvowels({seq:3,sym,prob:sym.map(()=>1)});await W(200);
-          return {moved:ws.indexOf(nx())-i2,red:four.map(el=>el.classList.contains("err")?1:0).join(""),fx:four.map(el=>el.classList.contains("fx")?1:0).join("")}})();
+          return {moved:ws.indexOf(nx())-i2,red:four.map(el=>el.classList.contains("err")?1:0).join(""),vw:four.map(el=>el.classList.contains("vw")?1:0).join("")}})();
         /* a wrong word alone: the word due turns red at once and the follow-along waits on it; said right, it goes on */
         const hold=await(async()=>{const i3=ws.indexOf(nx()),swap=bare(ws[i3].textContent)==="السماء"?"الارض":"السماء";
           window.__L.Speechheard({text:swap,final:true,engine:"q"});await W(150);const red=ws[i3].classList.contains("err"),wait=ws.indexOf(nx())-i3;
@@ -341,8 +341,8 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(r.lit&&r.moved===5&&!r.red0,`${name}: the Quran recogniser's letters follow the page word by word ${JSON.stringify(r)}`);
       ok(r.slipRed&&r.after===-2&&r.still===-2&&/الحمراء/.test(r.msg),`${name}: following along, a word said wrong turns red and the follow-along stops two words back ${JSON.stringify(r)}`);
       ok(r.again===2&&r.fixed,`${name}: following along, read again from there with the word right, the follow-along goes on ${JSON.stringify(r)}`);
-      ok(r.vOk&&r.vOk.red==="0000"&&r.vBad&&r.vBad.red==="0100"&&!/(^|,)0(,|$)/.test(r.vOk.sounds),`${name}: following along, a vowel said wrong turns its word red and an exact reading nothing ${JSON.stringify({vOk:r.vOk,vBad:r.vBad})}`);
-      ok(r.vFix&&r.vFix.moved===0&&r.vFix.red==="0000"&&r.vFix.fx==="0100",`${name}: following along, a vowel said wrong and then read again right loses its red ${JSON.stringify(r.vFix)}`);
+      ok(r.vOk&&r.vOk.red==="0000"&&r.vBad&&r.vBad.red==="0100"&&r.vBad.err==="0000"&&!/(^|,)0(,|$)/.test(r.vOk.sounds),`${name}: following along, a vowel heard otherwise gets a soft line (never red) and an exact reading nothing ${JSON.stringify({vOk:r.vOk,vBad:r.vBad})}`);
+      ok(r.vFix&&r.vFix.moved===0&&r.vFix.red==="0000"&&r.vFix.vw==="0000",`${name}: following along, a vowel heard otherwise and then read again right loses its line ${JSON.stringify(r.vFix)}`);
       ok(r.hold&&r.hold.red&&r.hold.wait===-2&&r.hold.held===-2&&r.hold.past===5&&r.hold.kept,`${name}: following along, reading on three words past a red word goes on from there, the word stays red ${JSON.stringify(r.hold)}`);
       ok(r.hold2&&r.hold2.red&&r.hold2.wait===-2&&r.hold2.on===1&&r.hold2.cleared&&r.hold2.fx,`${name}: following along, a word said wrong waits in red until it is said right ${JSON.stringify(r.hold2)}`);
       ok(r.back===5&&r.gap===18,`${name}: following along, a repeated stretch moves nothing and a lost stretch is caught up ${JSON.stringify(r)}`);

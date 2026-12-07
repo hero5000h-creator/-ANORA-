@@ -833,6 +833,10 @@ public final class QuranListen {
     static double SUB_FAR = 12.0;
     /** ... and this much more for the last word before the reader stopped */
     static double SUB_LAST = 4.0;
+    /** the larger model (FastConformer) is surer of what it hears, right or wrong: a close word needs more */
+    static double FC_CLOSE = 12.0;
+    /** ... and a word held before a breath more still */
+    static double FC_HELD = 15.0;
     /** ... a -ين word heard as its -ون form (the model leans to -ون): far more */
     static double SUB_UN = 20.0;
 
@@ -982,6 +986,8 @@ public final class QuranListen {
                     // a word of the page close by (eight words either side) heard there is the reader going back
                     // over it, or the model hearing its neighbour (فمنهم ... ومنهم), not a slip
                     if (h.equals(g.sp) || !slipLike(g.sp, h, L, i) || pageNear(h, L, i, 8)) continue;
+                    // a letter three times in a row is the model stuttering over a stretch it did not make out, not a word
+                    if (h.matches(".*(.)\\1\\1.*")) continue;
                     double[] fb = QuranAlign.fitInBoth(lp, o0, o1, toks(h), QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
                     // (the word heard must fit where it was found by itself: its own frames, not the stretch around it)
                     if (fin - fb[0] > bm) { bm = fin - fb[0]; bh = h; bfa = fb[1]; }
@@ -1003,7 +1009,10 @@ public final class QuranListen {
                 else if ((nextIn || (all && r.end[i] >= 0)) && !bh.isEmpty() && bfa <= SUB_FIT * bh.length()) {
                     boolean close = lev(bh, g.sp) <= 1;
                     boolean un = g.sp.endsWith("\u064A\u0646") && bh.endsWith("\u0648\u0646");
-                    double need = un ? SUB_UN : close ? SUB_CLOSE : SUB_FAR;
+                    double need = un ? SUB_UN : close ? (asr.fc ? FC_CLOSE : SUB_CLOSE) : SUB_FAR;
+                    // a word the reader held and then breathed after (an ayah's end): its long vowel is heard less surely
+                    if (asr.fc && r.end[i] >= 0 && i + 1 < W && r.start[i + 1] - r.end[i] > 15) need += FC_HELD;
+                    if (asr.fc && r.end[i] < 0 && b0 - a0 > 40) need += FC_HELD;
                     // the phrase's last word trails off now and then: only its close form (مصبحين for مصلحين
                     // style: one letter apart), and with more margin
                     if (!nextIn) { if (!close) need = 1e9; else need += SUB_LAST; }
