@@ -33,7 +33,29 @@ public class Bridge {
         short[] pcm = new short[raw.length / 2];
         ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm);
         StringBuilder ev = new StringBuilder();
-        QuranListen l = new QuranListen(asr, (t, fin) -> ev.append("H ").append(fin ? 1 : 0).append(' ').append(t).append('\n'));
+        // FH_HARAKAT=path: each phrase's vowels heard too (the phone's vowel check), sent as "P seq" then "V seq sym\tprob ..."
+        String hp = System.getenv("FH_HARAKAT");
+        app.anora.quran.HarakatAsr hk = hp == null || hp.isEmpty() ? null : new app.anora.quran.HarakatAsr(hp, 2);
+        int[] seq = {0};
+        QuranListen l = new QuranListen(asr, new QuranListen.Out() {
+            public void heard(String t, boolean fin) {
+                ev.append("H ").append(fin ? 1 : 0).append(' ').append(t).append('\n');
+            }
+
+            public void phrase(float[] w, int n) {
+                if (hk == null) return;
+                int s = ++seq[0];
+                ev.append("P ").append(s).append('\n');
+                try {
+                    app.anora.quran.HarakatAsr.Heard r = hk.hear(w.clone(), n);
+                    ev.append("V ").append(s);
+                    for (int i = 0; i < r.sym.length; i++) ev.append(i == 0 ? ' ' : '\t').append(r.sym[i]).append('\u0001').append(Math.round(r.prob[i] * 100) / 100.0);
+                    ev.append('\n');
+                } catch (Exception e) {
+                    System.err.println("vowels " + e);
+                }
+            }
+        });
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
         int pos = 0;
         long dec = 0, decN = 0;

@@ -23,14 +23,14 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
 (async()=>{const port=srv.address().port;
   const b=await chromium.launch({args:["--autoplay-policy=no-user-gesture-required"]});
   const ctx=await b.newContext({viewport:C.viewport||{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();
-  const errs=[];p.on("pageerror",e=>errs.push(e.message));
+  const errs=[];p.on("pageerror",e=>errs.push(e.message));if(process.env.FH_CONSOLE)p.on("console",m=>console.error("PAGE",m.text()));
   await p.addInitScript(o=>{localStorage.setItem("mushaf.last",String(o.page));localStorage.setItem("mushaf.hintN","9");localStorage.setItem("mushaf.easyQ","1");
-    localStorage.setItem("mushaf.vowels","0");localStorage.setItem("mushaf.madd","0");for(const [k,v] of Object.entries(o.store||{}))localStorage.setItem(k,v);
+    localStorage.setItem("mushaf.vowels",o.vowels?"1":"0");localStorage.setItem("mushaf.madd","0");for(const [k,v] of Object.entries(o.store||{}))localStorage.setItem(k,v);
     window.__L={};window.__bias=[];
     window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",convertFileSrc:u=>u,isPluginAvailable:()=>false,addListener:(pl,ev,fn)=>{window.__L[pl+ev]=fn},
       nativePromise:(pl,m,a)=>{if(pl==="Speech"&&(m==="bias"||m==="start")&&a&&a.next)window.__bias.push({next:a.next,back:!!a.back});
         if(pl==="Speech"&&m==="reset")window.__bias.push({reset:true});
-        if(pl==="Speech"&&m==="start")return Promise.resolve({device:true,quran:true});return Promise.resolve({})}}},{page:C.page,store:C.store});
+        if(pl==="Speech"&&m==="start")return Promise.resolve({device:true,quran:true});return Promise.resolve({})}}},{page:C.page,store:C.store,vowels:!!process.env.FH_VOWELS});
   await p.goto(`http://localhost:${port}/follow.html`);await p.waitForTimeout(2500);
   if(C.firstKey){const [a,w]=C.firstKey.split(":").map(Number);C.page=await p.evaluate(([a,w])=>{const F=window.__fh;let q=F.pOf(a);
       for(let k=0;k<3;k++,q++){if(F.pageWords(q).some(e=>+e.dataset.a===a&&+e.dataset.w===w))return q}return F.pOf(a)},[a,w]);C.fromKey=C.firstKey;
@@ -49,7 +49,11 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
     for(const q of F.deck()){const ws=F.pageWords(q),n=M.rev.get(q)||0;ws.forEach((w,i)=>{if(F.isMk(w))return;const k=w.dataset.a+":"+w.dataset.w;if(i<n)o.lit.push(k);if(w.classList.contains("err"))o.red.push(k);if(w.classList.contains("uns"))o.uns.push(k);if(w===L.hold)o.hold=k})}
     return o});
   for(;;){const r=await cmd("F "+STEP);t+=STEP/16000;
-    for(const line of r.body.split("\n")){const m=/^H ([01]) (.*)$/.exec(line);if(!m)continue;ev.push([+t.toFixed(2),+m[1],m[2]]);
+    for(const line of r.body.split("\n")){
+      const pm=/^P (\d+)$/.exec(line);if(pm){await p.evaluate(q=>{const h=window.__L.Speechphrase;h&&h({seq:q})},+pm[1]);continue}
+      const vm=/^V (\d+) ?(.*)$/.exec(line);if(vm){const it=vm[2]?vm[2].split("\t").map(x=>x.split("\u0001")):[];ev.push([+t.toFixed(2),2,"V "+it.map(x=>x[0]).join("")]);
+        await p.evaluate(([q,a])=>{const h=window.__L.Speechvowels;h&&h({seq:q,sym:a.map(x=>x[0]),prob:a.map(x=>+x[1])})},[+vm[1],it]);continue}
+      const m=/^H ([01]) (.*)$/.exec(line);if(!m)continue;ev.push([+t.toFixed(2),+m[1],m[2]]);
       await p.evaluate(([f,x])=>{const h=window.__L.Speechheard;h&&h({text:x,final:f==="1",engine:"q"})},[m[1],m[2]])}
     await p.waitForTimeout(5);await sendBias();
     const s=await snap();for(const k of s.lit)if(!(k in lit))lit[k]=+t.toFixed(2);for(const k of s.red)if(!(k in red))red[k]=+t.toFixed(2);for(const k of s.uns)if(!(k in uns))uns[k]=+t.toFixed(2);

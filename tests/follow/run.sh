@@ -5,7 +5,7 @@ set -e
 SET=$(realpath "$1"); OUT=$(mkdir -p "$2" && realpath "$2"); JOBS=${3:-2}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); J=$ROOT/android/app/src/main/java/app/anora/quran
 ORT=${ORT_JAR:-/tmp/fh/ort.jar}
-rm -rf "$OUT/cls"; javac -nowarn -encoding UTF-8 -cp "$ORT" -d "$OUT/cls" $J/QuranAsr.java $J/QuranListen.java $J/QuranAlign.java $ROOT/tests/follow/Bridge.java 2>/dev/null
+rm -rf "$OUT/cls"; javac -nowarn -encoding UTF-8 -cp "$ORT" -d "$OUT/cls" $J/QuranAsr.java $J/QuranListen.java $J/QuranAlign.java $J/HarakatAsr.java $ROOT/tests/follow/Bridge.java 2>/dev/null
 [ -f "$ROOT/www/index.html" ] || (cd "$ROOT" && npm run build >/dev/null)
 rm -f "$OUT"/*.case.json "$OUT"/*.run.json; for t in "$SET"/*.truth.json; do n=$(basename "$t" .truth.json)
   python3 - "$t" "$SET/$n.s16" "$OUT/$n.case.json" "$ORT:$OUT/cls" "$ROOT" <<'PY'

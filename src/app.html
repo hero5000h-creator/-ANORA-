@@ -2221,6 +2221,7 @@ html.uzL .rn small{white-space:normal;text-overflow:clip}
 .cwd span small{display:block;font-size:11.5px;color:var(--gold);font-weight:600}.cwd q{quotes:none;font-family:var(--f-quran);font-size:17px;color:var(--ink);margin-inline-end:4px}
 .wd-w{font-size:40px;line-height:1.7}.wd-m{text-align:center;font-size:16px;line-height:1.9}
 .acc-sp{flex:none;margin-inline-start:6px;overflow:visible}.acc-sp polyline{fill:none;stroke:var(--orn);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.acc-sp circle{fill:var(--orn)}
+#app.memo.follow #book .lb [data-a].vw:not(.err){background:repeating-linear-gradient(90deg,#b0574f 0 2px,transparent 2px 5px) left 86%/100% 2px no-repeat}
 #app.memo.follow #book .lb [data-a].msh:not(.err){background:repeating-linear-gradient(90deg,#e08a2a 0 5px,transparent 5px 8px) left 84%/100% 2px no-repeat}
 .ec-t .ec-m{text-decoration:underline wavy 1.5px #e08a2a;text-underline-offset:.35em}
 .ec-k{text-align:center;font-size:12.5px;color:var(--muted);margin:-4px 0 0}
@@ -6510,9 +6511,12 @@ function vowelCheck(ws,sym,prob){
     if(d===D[i-1][j-1]+(R[i-1]===sym[j-1]?0:1)){
       if(R[i-1]!==sym[j-1]&&VWL.includes(R[i-1])&&VWL.includes(sym[j-1])&&prob[j-1]>=.7&&O[i-1]<ws.length-1)bad.add(O[i-1]);i--;j--}
     else if(d===D[i-1][j]+1)i--;else j--}
-  [...bad].slice(0,2).forEach(k=>{const el=ws[k];if(!el.classList.contains("err")){sErr(el);el.classList.add("vw")}});
-  /* a word red for a vowel, heard again with every vowel right: corrected */
-  ws.forEach((el,k)=>{if(el.classList.contains("vw")&&!bad.has(k)&&k<ws.length-1)sFix(el)});
+  /* a soft dotted line, never red: the vowel model hears a fatha, damma or kasra in the place of another now and then
+     on a right reading (a phone's microphone, a master reciter's recording too: replayed in tests/follow), so a vowel
+     heard otherwise only asks the reader to check it; it does not stop the follow-along or count as a mistake */
+  [...bad].slice(0,2).forEach(k=>{const el=ws[k];if(!el.classList.contains("err"))el.classList.add("vw")});
+  /* heard again with every vowel right: the line goes */
+  ws.forEach((el,k)=>{if(el.classList.contains("vw")&&!bad.has(k)&&k<ws.length-1)el.classList.remove("vw")});
 }
 natOn("Speech","phrase",d=>{if(!LS.on||!memo.follow)return;LS.ph.set(d.seq,LS.lit.splice(0));if(LS.ph.size>8)LS.ph.delete(LS.ph.keys().next().value)});
 natOn("Speech","vowels",d=>{if(!LS.on||!memo.follow)return;const ws=LS.ph.get(d.seq);LS.ph.delete(d.seq);if(!ws)return;
