@@ -6191,8 +6191,11 @@ function judged(J){if(!memo.follow)return false;let back=false;
     if(m[1]==="+"){el.classList.remove("uns");LS.un.delete(mKey(el));continue}
     if(back||LS.hold||notErr.has(mKey(el)))continue;
     /* "-": the word was left out (the words before and after it were heard right next to each other) */
-    const H=(m[4]||"").split("|");if((H[0]==="-"&&(errLvl()>0||m[3].length>=5))||H.some(h=>slipOk(h,m[3],true))){stopAt(el);back=true}}
+    const H=(m[4]||"").split("|").map(lexIn);if((H[0]==="-"&&(errLvl()>0||m[3].length>=5))||H.some(h=>slipOk(h,m[3],true))){stopAt(el);back=true}}
   if(!back)rcRender();return back}
+/* what the recogniser wrote in a word's place, as a word of the Quran: as it is, or the longest word of the Quran
+   inside it (it writes a letter or two of the words beside it now and then: يهالحسنه for الحسنه) */
+function lexIn(h){if(!h||h==="-"||qLex().has(h))return h;for(let n=h.length-1;n>=Math.max(4,h.length-3);n--)for(let i=0;i+n<=h.length;i++){const x=h.slice(i,i+n);if(qLex().has(x))return x}return h}
 /* At the reader's pause, the phrase as the recogniser wrote it by itself. A word of it that is a word of the Quran
    close to one of the words just taken as said right (the same letters but for a long vowel or one letter:
    المفسدين for المفسدون, مصبحين for مصلحون) was a slip after all: it turns red and the follow-along goes back to it */

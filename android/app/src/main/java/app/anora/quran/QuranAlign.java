@@ -332,13 +332,22 @@ final class QuranAlign {
      * holds a little of the words beside it.
      */
     static double fitIn(float[][] lp, int f0, int f1, int[] w, int blank, int sep) {
+        return fitInBoth(lp, f0, f1, w, blank, sep)[0];
+    }
+
+    /**
+     * fitIn(), and (second) the cost of the word's own frames alone (without the frames outside it): how well the word
+     * itself fits where it was found.
+     */
+    static double[] fitInBoth(float[][] lp, int f0, int f1, int[] w, int blank, int sep) {
         f0 = Math.max(0, f0);
         f1 = Math.min(lp.length, f1);
         int n = w.length, S = 2 * n + 1;
-        if (n == 0 || f1 - f0 < n) return 1e9;
+        if (n == 0 || f1 - f0 < n) return new double[] { 1e9, 1e9 };
         final double INF = 1e18;
         // state 0: before the word; 1..S: the word (blank, letter, ..., blank); S+1: after it
         double[] pv = new double[S + 2], cu = new double[S + 2];
+        int[] po = new int[S + 2], co = new int[S + 2];                // frames outside the word on the best path
         Arrays.fill(pv, INF);
         for (int f = f0; f < f1; f++) {
             float[] p = lp[f];
@@ -347,27 +356,34 @@ final class QuranAlign {
             float gapS = Math.max(p[blank], p[sep]);
             for (int s = 0; s < S + 2; s++) {
                 double best;
+                int bo = 0;
                 if (f == f0) best = s <= 2 ? 0 : INF;
                 else {
-                    best = pv[s];
-                    if (s > 0) best = Math.min(best, pv[s - 1]);
-                    if (s == 2) best = Math.min(best, pv[0]);
+                    best = pv[s]; bo = po[s];
+                    if (s > 0 && pv[s - 1] < best) { best = pv[s - 1]; bo = po[s - 1]; }
+                    if (s == 2 && pv[0] < best) { best = pv[0]; bo = po[0]; }
                     int ws = s - 1;
-                    if (ws >= 0 && ws < S && (ws & 1) == 1 && ws > 1 && w[ws / 2] != w[ws / 2 - 1]) best = Math.min(best, pv[s - 2]);
-                    if (s == S + 1) best = Math.min(best, pv[S - 1]);
+                    if (ws >= 0 && ws < S && (ws & 1) == 1 && ws > 1 && w[ws / 2] != w[ws / 2 - 1] && pv[s - 2] < best) { best = pv[s - 2]; bo = po[s - 2]; }
+                    if (s == S + 1 && pv[S - 1] < best) { best = pv[S - 1]; bo = po[S - 1]; }
                 }
-                if (best >= INF) { cu[s] = INF; continue; }
+                if (best >= INF) { cu[s] = INF; co[s] = 0; continue; }
                 double c;
-                if (s == 0 || s == S + 1) c = OUT;
+                boolean out = s == 0 || s == S + 1;
+                if (out) c = OUT;
                 else {
                     int ws = s - 1;
                     c = (ws & 1) == 1 ? mx - score(p, w[ws / 2], ws / 2 == n - 1) : mx - gapS;
                 }
                 cu[s] = best + c;
+                co[s] = bo + (out ? 1 : 0);
             }
             double[] t = pv; pv = cu; cu = t;
+            int[] u = po; po = co; co = u;
         }
-        return Math.min(Math.min(pv[S], pv[S - 1]), pv[S + 1]);
+        int e = S;
+        if (pv[S - 1] < pv[e]) e = S - 1;
+        if (pv[S + 1] < pv[e]) e = S + 1;
+        return new double[] { pv[e], pv[e] - OUT * po[e] };
     }
 
     /** fitIn() of a word of the page, with or without its long alifs (as fitWord) */
