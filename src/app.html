@@ -2476,9 +2476,11 @@ html.lite .wbw.on q{text-shadow:none}
 /* a toast in the bar grows with its text instead of spilling its lines over the bar and the pen tools */
 #toast.inbar{line-height:1.4;padding-block:6px;text-wrap:balance}
 /* top bar: the bookmark mark gets smaller, then steps aside, before the surah name is ever cut («آل عمرا…» on S24 Ultra) */
-.where b.t3 svg{width:12px;height:12px;margin-inline-start:3px}.where b.t4 svg{display:none}
+.where b.t3 svg{width:12px;height:12px;margin-inline-start:3px}.where b.t4 svg{display:none}html .bar .where b.t5{font-size:14px!important;letter-spacing:-.01em}
+/* a toast under the pen bar takes its text's width (left:50% alone gave it half the screen and four lines) */
+#toast.ikt{width:max-content;padding-inline:16px}
 /* player with big text on a phone: the reciter moves under the title, so «آل عمران – آية ١» keeps its ayah number */
-@media (max-width:440px){html.uzL #player .pinfo{grid-template-columns:minmax(0,1fr);row-gap:2px}html.uzL #player .pinfo small{max-width:100%}}
+@media (max-width:440px){html.uzL #player .pinfo{grid-template-columns:minmax(0,1fr);row-gap:1px}html.uzL #player .pinfo small{grid-column:1;grid-row:3;max-width:100%;justify-self:start;line-height:1.3}}
 /* full-screen layers clear the Android status bar (env() is 0 in the Android WebView; the app gets the bar's height as --cutT) */
 html.android .az-in,html.android .wb-in{padding-top:calc(env(safe-area-inset-top,0px) + var(--cutT,0px))}
 html.android #sx{padding-top:calc(max(22px,env(safe-area-inset-top)) + var(--cutT,0px))}
@@ -2489,7 +2491,7 @@ html.android #manBox,html.android:not(.thumb) #srcBox{padding-top:calc(16px + va
 /* menu tiles land together with the panel (.3s) instead of the last ones arriving at about 0.6s */
 .qa>.qt{animation-duration:.26s}.qa>:nth-child(n+4){animation-delay:90ms}.qa>:nth-child(3){animation-delay:70ms}
 /* repeat panel: the start button stays in view at the bottom while the options scroll */
-#repBox:not(.side) .rbb{position:sticky;bottom:-14px;margin-bottom:-14px;padding-block:8px 14px;background:var(--bar);z-index:1}
+#repBox:not(.side) .rbb{position:sticky;bottom:-14px;margin-bottom:-14px;padding-block:8px 14px;background:var(--bar);z-index:1;box-shadow:0 -12px 12px -12px var(--shadow)}
 /* Fold inner screen: search opens over the left page, never across the hinge, and stops above the bottom bar */
 html.spreadM:not(.study) #sDrop{align-items:flex-end;padding-left:calc(25vw - min(520px,50vw - 28px) / 2);padding-bottom:calc(10px + var(--fh,0px))}
 html.spreadM:not(.study) .sdP{width:calc(min(520px,50vw - 28px) / var(--sdZ,1))}
@@ -3788,7 +3790,7 @@ function ui(){fitGuard();
     ui.raf=requestAnimationFrame(()=>{const ws=$("wSurah"),wb=ws.parentNode,over=()=>wb.scrollWidth>wb.clientWidth+.5;
       /* a long name in a full row of buttons: first the little diamonds go, then the word "سورة", then the name gets a size
          smaller; it is never cut */
-      wb.classList.remove("t1","t2","t3","t4");if(over()){wb.classList.add("t1");if(sn&&over())ws.textContent=sn;if(over())wb.classList.add("t2");if(over())wb.classList.add("t3");if(over())wb.classList.add("t4")}
+      wb.classList.remove("t1","t2","t3","t4","t5");if(over()){wb.classList.add("t1");if(sn&&over())ws.textContent=sn;if(over())wb.classList.add("t2");if(over())wb.classList.add("t3");if(over())wb.classList.add("t4");if(over())wb.classList.add("t5")}
       if(wm.scrollWidth>wm.clientWidth+1){wm.textContent=short;if(wm.scrollWidth>wm.clientWidth+1)wm.textContent=least}})}
   {const j=jOf(id),a=pOf(JUZ[j-1]),b=j<30?pOf(JUZ[j])-1:NP,last=mode==="spread"?Math.min(cur+1,NP):cur;$("jprog").style.transform="scaleX("+Math.max(.04,Math.min(1,(last-a+1)/(b-a+1))).toFixed(3)+")"}
   $("range").value=cur;trkFill(cur);bump($("pnum"));$("pnum").innerHTML=`<b>${mode==="spread"&&cur<NP?ar(cur)+"–"+ar(cur+1):ar(cur)}</b><small>من ${ar(NP)}</small>`;
@@ -4355,7 +4357,8 @@ let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelec
     /* a phone in calm reading: the bar is slid away, the toast takes its usual band (over the page's own header, never the text) */
     const br0=bar&&bar.getBoundingClientRect(),br=ph&&a.classList.contains("calm")&&br0?{top:br0.top+br0.height+6,height:br0.height}:br0,th=t.offsetHeight||40;t.style.bottom="auto";
     const z=root.classList.contains("uzL")?(parseFloat(root.style.getPropertyValue("--uz"))||1):1;
-    const inBar=!calmO&&br&&br.height>8;t.classList.toggle("inbar",!!inBar);
+    const ik=a.classList.contains("ink")&&$("inkBar").getBoundingClientRect();/* writing: under the pen bar, never over its tools */
+    const inBar=!ik&&!calmO&&br&&br.height>8;t.classList.toggle("inbar",!!inBar);t.classList.toggle("ikt",!!ik);if(ik){t.style.top=(ik.bottom+8)/z+"px";t.style.height="";t.style.minHeight=""}else
     if(inBar){t.style.top=br.top/z+"px";t.style.height="";t.style.minHeight=br.height/z+"px"}else{t.style.top="calc(6px + env(safe-area-inset-top,0px) + var(--cutT,0px))";t.style.height="";t.style.minHeight=""}}
   t.classList.add("on");$("app").classList.add("toasting");clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove("on");$("app").classList.remove("toasting")},Math.min(4500,1800+Math.max(0,m.length-40)*45))}
 const colRd=(key,def)=>{try{const v=JSON.parse(store.get(key)||"null");if(Array.isArray(v)&&v.length&&v.every(x=>x&&/^[\w-]{1,16}$/.test(x.k)&&typeof x.n==="string"&&/^#[0-9a-f]{6}$/i.test(x.c)))return v}catch(e){}return def.map(x=>({...x}))};
