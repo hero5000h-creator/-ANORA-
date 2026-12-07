@@ -123,9 +123,11 @@ def lev(a, b):
 
 def degrade(x, style, rnd):
     """a phone in a room: band limits, a little room echo, noise at the given level (dB below the voice)"""
+    # (a phone records at 16 kHz up to about 7-8 kHz: the band is cut there, not at a telephone line's 3.4 kHz,
+    # which takes away the very sounds (س ش ث ف) that tell many words apart)
     if style == 'clean': snr, fl = 35, 'highpass=f=80'
-    elif style == 'phone': snr, fl = 22, 'highpass=f=150,lowpass=f=4000,aecho=0.8:0.5:35:0.25'
-    else: snr, fl = 14, 'highpass=f=200,lowpass=f=3400,aecho=0.8:0.6:45|80:0.3|0.2'
+    elif style == 'phone': snr, fl = 24, 'highpass=f=120,lowpass=f=7000,aecho=0.8:0.5:30:0.2'
+    else: snr, fl = 15, 'highpass=f=150,lowpass=f=6000,aecho=0.8:0.6:40|75:0.3|0.2'
     raw = (np.clip(x, -1, 1) * 32767).astype(np.int16).tobytes()
     y = subprocess.run(['ffmpeg', '-v', 'quiet', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af', fl,
                         '-f', 's16le', '-'], input=raw, capture_output=True, check=True).stdout
