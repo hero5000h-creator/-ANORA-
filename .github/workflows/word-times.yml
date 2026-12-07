@@ -47,6 +47,8 @@ jobs:
           python-version: '3.12'
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: pip install -q numpy==2.2.6 onnxruntime==1.22.0
+      # the words are lined up with quran-asr-small (the app now ships a larger model of another kind)
+      - run: mkdir -p ~/.cache/anora && curl -fsSL --retry 4 -o ~/.cache/anora/quran-asr-small.onnx https://huggingface.co/Abdou/quran-asr-small/resolve/main/model.onnx
       - run: python3 tools/wtime/run.py ${{ matrix.reciter }}
       - uses: actions/upload-artifact@v4
         with:
