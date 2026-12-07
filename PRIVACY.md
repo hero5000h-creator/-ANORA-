@@ -1,6 +1,6 @@
 # سياسة الخصوصية — أنورا (ANORA)
 
-آخر تحديث: ٢ ديسمبر ٢٠٢٦
+آخر تحديث: ٧ ديسمبر ٢٠٢٦
 
 أنورا مصحف مجاني، بلا إعلانات، وبلا حساب ولا تسجيل دخول.
 
@@ -16,7 +16,7 @@
 - لا يرسل التطبيق شيئاً غير ذلك.
 
 ## الميكروفون
-يُستعمل الميكروفون فقط عندما تضغط بنفسك زر التسميع في «وضع الحفظ» أو زر «تتبّع التلاوة»، ليتعرّف على ما تقرؤه ويكشف الكلمات وينبّهك على الخطأ. يتم التعرّف بمحرّك أنورا الخاص داخل هاتفك، بلا إنترنت. وإذا لم يعمل هذا المحرّك على جهازك، قد تُستعمل خدمة التعرّف على الكلام في هاتفك (مثل خدمة Google)، وفق سياسة تلك الخدمة. لا يسجّل أنورا صوتك ولا يحفظه ولا يرسله إلينا.
+يُستعمل الميكروفون فقط عندما تضغط بنفسك زر التسميع في «وضع الحفظ»، أو زر «تتبّع التلاوة»، أو تبدأ «استمع ثم ردّد»، ليتعرّف على ما تقرؤه ويكشف الكلمات وينبّهك على الخطأ. يتم التعرّف بمحرّك أنورا الخاص داخل هاتفك، بلا إنترنت. وإذا لم يعمل هذا المحرّك على جهازك، قد تُستعمل خدمة التعرّف على الكلام في هاتفك (مثل خدمة Google)، وفق سياسة تلك الخدمة. لا يسجّل أنورا صوتك ولا يحفظه ولا يرسله إلينا.
 
 ## الموقع
 يُستعمل الموقع التقريبي فقط إذا ضغطت «استعمل موقعي الحالي» في مواقيت الصلاة، لحساب المواقيت على جهازك. يُحفظ على هاتفك ولا يُرسل إلى أي جهة. ويمكنك بدلاً منه أن تختار مدينتك من القائمة دون أي إذن. وتستعمل «القبلة» بوصلة هاتفك وهذا الموقع نفسه، على الجهاز فقط.
@@ -37,7 +37,7 @@
 
 # Privacy Policy — ANORA
 
-Last updated: 2 December 2026
+Last updated: 7 December 2026
 
 ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
@@ -47,7 +47,7 @@ ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
 **Internet:** recitations stream from MP3Quran.net servers (with their permission), which see your IP address and the file requested, like any website. All fonts ship inside the app; none is fetched from the internet. Nothing else is sent.
 
-**Microphone:** used only when you tap the recite button in memorisation mode or «follow my recitation», so the app can recognise what you recite, reveal the words and flag a slip. Recognition runs on your phone with ANORA's own offline recogniser. If that recogniser cannot run on your device, your phone's speech recognition service (for example Google's) may be used instead, under that service's policy. ANORA does not record, store or send your voice.
+**Microphone:** used only when you tap the recite button in memorisation mode, «follow my recitation», or start «listen then repeat», so the app can recognise what you recite, reveal the words and flag a slip. Recognition runs on your phone with ANORA's own offline recogniser. If that recogniser cannot run on your device, your phone's speech recognition service (for example Google's) may be used instead, under that service's policy. ANORA does not record, store or send your voice.
 
 **Location:** approximate location is used only if you tap «use my location» in prayer times, to compute them on the phone. It is kept on the phone and sent nowhere. You can pick your city from the list instead, with no permission. The qibla compass uses your phone's compass and the same location, on the phone only.
 

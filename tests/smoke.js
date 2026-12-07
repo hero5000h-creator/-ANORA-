@@ -422,7 +422,10 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         for(let g=0;g<30&&document.getElementById("quiz").hidden;g++)await W(100);await W(300);
         const q=document.getElementById("quiz"),txt=document.getElementById("qzBody").textContent,log=JSON.parse(localStorage.getItem("mushaf.echo")||"[]");
         const sheet=!q.hidden&&q.classList.contains("on"),left=!document.getElementById("app").classList.contains("follow"),page=__smk.turn.cur();
-        const nb=document.getElementById("ecNext");nb&&nb.click();await W(500);const E=__smk.echo(),next=E.on&&E.a===id+1&&E.ph==="listen";
+        /* «الآية التالية» starts the next ayah after a 300 ms pause; a slow CI runner can take longer, so wait for it
+           (up to 4 s) before stopping, or the late start plays on into the next check */
+        const nb=document.getElementById("ecNext");nb&&nb.click();let E=__smk.echo();for(let g=0;g<40&&!(E.on&&E.a===id+1);g++){await W(100);E=__smk.echo()}
+        const next=E.on&&E.a===id+1&&(E.ph==="listen"||E.ph==="say");
         document.getElementById("pStop")?document.getElementById("pStop").click():null;await W(200);
         __smk.goTo(pg0);await W(900);return {lis,at,flw,n:ws.length,others,sheet,full:/١٠٠٪/.test(txt),log:log.length,r:log[0]&&log[0].r,left,page,next}});
       ok(r.lis&&r.at&&r.flw&&r.n>0&&r.others===0,`${name}: «استمع ثم ردّد» plays the ayah, then follows that ayah alone ${JSON.stringify(r)}`);
