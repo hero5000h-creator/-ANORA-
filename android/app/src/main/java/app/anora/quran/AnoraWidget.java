@@ -164,13 +164,13 @@ public class AnoraWidget extends AppWidgetProvider {
             s.done = today && cat != null && s.of > 0 && cat.isNull("nx");
             if (s.done) {
                 s.text = "تَقَبَّلَ اللَّهُ مِنْكَ";
-                s.src = "أتممتها اليوم · ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾";
-                s.sub = "✓ " + ar(s.of) + " من " + ar(s.of) + " · " + sub;
+                s.src = "أتممتها اليوم │ ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾";
+                s.sub = "✓ " + ar(s.of) + " من " + ar(s.of) + " │ " + sub;
                 s.go = "az:home";
             } else {
                 s.text = it != null ? it.optString("t", def[2]) : def[2];
                 s.src = it != null ? it.optString("s", "") : "";
-                s.sub = (s.of > 0 ? ar(s.n) + " من " + ar(s.of) + " · " : "") + sub;
+                s.sub = (s.of > 0 ? ar(s.n) + " من " + ar(s.of) + " │ " : "") + sub;
                 s.go = "az:" + k;
             }
         } else {
@@ -178,7 +178,7 @@ public class AnoraWidget extends AppWidgetProvider {
             int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
             s.icon = R.drawable.wg_ic_free;
             s.title = "اذكر الله";
-            s.sub = "التسبيح الحر · سبحتك في كل وقت";
+            s.sub = "التسبيح الحر │ سبحتك في كل وقت";
             s.text = fr != null && fr.length() > 0 ? fr.optString(h % fr.length(), FREE[0]) : FREE[h % FREE.length];
             s.src = "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾";
             s.go = "az:free";
@@ -205,7 +205,7 @@ public class AnoraWidget extends AppWidgetProvider {
         // carry on reading
         int page = d.optInt("page", 0);
         String sur = d.optString("sur", "");
-        s.read = page > 1 ? (sur.isEmpty() ? "" : sur + " · ") + "ص " + ar(page) : "افتح المصحف";
+        s.read = page > 1 ? (sur.isEmpty() ? "" : sur + " │ ") + "ص " + ar(page) : "افتح المصحف";
         s.readGo = "page:" + page;
         return s;
     }
