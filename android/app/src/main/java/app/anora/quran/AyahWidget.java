@@ -10,7 +10,7 @@ import org.json.JSONObject;
 
 /**
  * The ayah of the day on the home screen: the same short ayah the today card shows. The page sends the
- * next fifteen days at once (AnoraWidget data "ayd": [{d: day number, t: text, r: "سورة … · آية …", id}]),
+ * next fifteen days at once (AnoraWidget data "ayd": [{d: day number, t: text, r: "سورة … │ آية …", id}]),
  * so the widget turns to the new ayah at midnight by itself (AnoraWidget's hourly alarm redraws it).
  * A tap opens the ayah in the mushaf.
  */

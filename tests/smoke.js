@@ -164,8 +164,14 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     /* tapping an ayah sets the range end; tapping before "from" keeps the range within 300 */
     {const r=await p.evaluate(async()=>{const S=__smk.SST[2];const tap=async id=>{const w=[...document.querySelectorAll('#book .pg [data-a="'+id+'"]')].map(e=>e.getBoundingClientRect()).find(q=>{if(!(q.width&&q.top>0&&q.bottom<innerHeight))return false;const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return h&&h.closest("#book")});
         if(!w)return false;const o={bubbles:true,clientX:w.left+w.width/2,clientY:w.top+w.height/2,pointerId:9,isPrimary:true};document.elementFromPoint(o.clientX,o.clientY).dispatchEvent(new PointerEvent("pointerdown",o));await new Promise(z=>setTimeout(z,150));return true};
-      const t=await tap(S+6),to=document.getElementById("rbTo").textContent,open=!document.getElementById("repBox").hidden;return {t,to,open}});
+      const t=await tap(S+6),to=document.getElementById("rbToN").value,open=!document.getElementById("repBox").hidden;return {t,to,open}});
       ok(r.t&&r.open&&/٧/.test(r.to),`${name}: tapping an ayah sets the repeat end (${r.to})`)}
+    /* the ayah numbers can be typed (number keyboard): Arabic-Indic or Latin digits, checked against the surah's ayah count */
+    {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),f=document.getElementById("rbFromN"),t=document.getElementById("rbToN");
+        const set=async(el,v)=>{el.focus();el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));el.blur();await W(150)};
+        await set(f,"٣");await set(t,"12");const a=[f.value,t.value];await set(t,"999");const b=t.value;await set(f,"20");const c=[f.value,t.value];await set(f,"3");await set(t,"7");
+        return {a,b,c,im:f.inputMode+t.inputMode}});
+      ok(r.im==="numericnumeric"&&r.a.join()==="٣,١٢"&&r.b==="١٢"&&r.c.join()==="٢٠,٢٠",`${name}: repeat range numbers can be typed and are checked (${JSON.stringify(r)})`)}
     await p.evaluate(()=>document.getElementById("rbX").click());await p.waitForTimeout(400);
     await p.evaluate(()=>document.getElementById("pStop").click());await p.waitForTimeout(300);
     await p.evaluate(()=>__smk.openAyah(__smk.SST[2]+3));await p.waitForTimeout(1500);await lay(p,`${name}: ayah sheet`,["sheet"]);
@@ -441,7 +447,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         document.getElementById("bFollow").click();await W(400);
         __smk.goTo(pg0);await W(900);
         /* reading the open page: no jump, and the looking stops */
-        document.getElementById("bFollow").click();await W(700);const pw=[...document.querySelectorAll("#book .pg .lb [data-a][data-w]")].slice(0,4).map(e=>__smk.mk(e.textContent));
+        document.getElementById("bFollow").click();await W(700);const pw=[...document.querySelectorAll(`#book .pg[data-p="${pg0}"] .lb [data-a][data-w]`)].slice(0,4).map(e=>__smk.mk(e.textContent));
         H(pw.join(" "));await W(500);const stay=__smk.turn.cur()===pg0,off=!__smk.find().on;
         document.getElementById("bFollow").click();await W(400);
         return {armed,page,want,at,id,stay,off}});
