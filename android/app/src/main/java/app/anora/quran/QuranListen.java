@@ -52,6 +52,8 @@ public final class QuranListen {
     private String[] prevNew = new String[0];               // the new words of the previous decode
     public long decodeMs = 0;
     public static boolean DEBUG = false;
+    /** a test replay sets how long a decode takes (ms), so a run does not depend on how busy the computer is */
+    public static long SIM_MS = -1;
 
     /**
      * How warm the phone is (0 cool .. 3 very hot, from the phone's thermal status; any thread): a warm phone
@@ -292,11 +294,13 @@ public final class QuranListen {
         aFloor = total;
         aSaid.clear();
         phraseWords.clear();
+        judgedLast = null;
         lastGivenE = -1;
         aPos = 0;
         suspect = null;
         voicedFrom = -1;
         alPhrase = -1;
+        strongAt.clear();
         lastVoice = -1;
         quiet = 0;
         sameLast = 0;
@@ -359,7 +363,7 @@ public final class QuranListen {
         if (an0 != null || (aWords != null && aWords.length > 0)) {
             float[][] lp = asr.scores(win, n);
             decodeMs = (System.nanoTime() - t0) / 1_000_000;
-            step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, decodeMs * RATE / 1000 * 3 / 2));
+            step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));
             if (aligned(lp, start, pause)) {
                 // the reader paused (or the phrase ended): the words read since are judged as a whole; a reader who
                 // reads on without a pause has them judged once a few seconds have been said after them
@@ -374,7 +378,7 @@ public final class QuranListen {
         String text = asr.decode(win, n);
         decodeMs = (System.nanoTime() - t0) / 1_000_000;
         // a phone that needs longer than a step to decode decodes less often, so it never falls behind
-        step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, decodeMs * RATE / 1000 * 3 / 2));
+        step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));
         if (DEBUG) System.out.printf("   dec %.2f-%.2f%s: %s%n", start / (double) RATE, total / (double) RATE, pause ? " P" : "", text);
         String[] ne = expectNew;
         if (ne != null) {
@@ -461,6 +465,10 @@ public final class QuranListen {
     private int aGiven = 0;
     private long alPhrase = -1;                             // where the first word given out since the last pause began
     private String slipKey = null;                          // the last word given out as said wrong ("!")
+    /** when each word due (word@place) was first heard whole */
+    private final java.util.HashMap<String, Long> strongAt = new java.util.HashMap<>();
+    /** a word heard whole this long ago and still not over is given out (the reader is holding a madd, or breathing) */
+    static int HELD = RATE;
     private String suspect = null;                          // a word heard unlike the one due, waiting for a second decode
     private long voicedFrom = -1;                           // nothing lined up since this sample (the reader may be elsewhere)
     private static final int HOP_F = RATE / 25;              // samples per model frame (40 ms)
@@ -488,10 +496,12 @@ public final class QuranListen {
             suspectH.clear();
             // the page went back two words before the word said wrong, which waits (red) for the reader
             slipKey = w.length > 2 ? w[2] : null;
+            strongAt.clear();
             aPos = 0;
             aFloor = total;
             aSaid.clear();
             phraseWords.clear();
+            judgedLast = null;
             lastGivenE = -1;
             return;
         }
@@ -544,6 +554,23 @@ public final class QuranListen {
             strong[w] = r.bad[w] <= (aSp[aPos + w].length() >= 5 ? 1 : 0) && heardAs(aSp[aPos + w], hs[w]) <= allowed(aSp[aPos + w]);
             if (strong[w]) strongN++;
         }
+        // A word heard whole once stays heard: as the window moves on, a word ending in a long madd or followed by a
+        // breath is seen held on to the window's edge (the model writes its last letters at the end of what it hears),
+        // or passed over, and it waited there, holding back the words read after it, until the reader paused.
+        boolean[] held = new boolean[W];
+        for (int w = 0; w < W; w++) {
+            String key = aWords[aPos + w] + "@" + (aGiven + w);
+            Long at = strongAt.get(key);
+            if (strong[w]) {
+                if (at == null) strongAt.put(key, total);
+                else held[w] = total - at >= HELD;
+            } else if (at != null && (r.skipped[w] || r.end[w] >= 0)) {
+                strong[w] = true;
+                held[w] = true;
+                strongN++;
+            }
+        }
+        if (strongAt.size() > 64) strongAt.clear();
         // what the model wrote from the word's start up to the next word lined up: a word said wrong is often
         // longer than the letters of the word due that lined up with it (مصبحين for مصلحون)
         String[] hx = new String[W];
@@ -561,7 +588,7 @@ public final class QuranListen {
         java.util.ArrayList<Integer> unclear = new java.util.ArrayList<>();
         for (int w = 0; w < W; w++) {
             String word = aWords[aPos + w];
-            boolean over = r.done[w] || pause;
+            boolean over = r.done[w] || pause || held[w];
             if (unclear.isEmpty()) {
                 // Said wrong: something else, a clear word, said in the due word's place: its frames written by the
                 // model as another word (قال for قيل, المفسدين for المفسدون), or a clear stretch of something else
@@ -598,8 +625,16 @@ public final class QuranListen {
                     // words red (الصافنات heard الي, ربي heard رين). Heard so twice in a row (or the reader stopped
                     // after it), it goes on as not heard clearly, with what was heard in its place, and the whole
                     // phrase decides at the reader's pause (judge()).
-                    if (!over) partial = "~" + word;
-                    else if (again || (pause && (r.end[w] < 0 || r.done[w]))) {
+                    // It goes out only once the reader is heard past it (a word after it heard whole and right, below):
+                    // given out on its own (heard so twice, or at a pause) it lit words the reader had not reached
+                    // when they stopped to read the last words again, and the follow-along ran ahead of them.
+                    if (!over) {
+                        partial = "~" + word;
+                        break;
+                    }
+                    // the reader stopped right after it, and most of its letters were heard there: the phrase's last
+                    // word, said (well or not: the judge decides), goes out now rather than when the reader goes on
+                    if (pause && r.end[w] >= 0 && r.bad[w] <= Math.max(1, aSp[aPos + w].length() / 3)) {
                         if (word.equals(slipKey)) slipKey = null;
                         done.append(done.length() > 0 ? " ?" : "?").append(word);
                         aSaid.add(word);
@@ -610,9 +645,11 @@ public final class QuranListen {
                         suspectH.clear();
                         gave++;
                         unsure++;
-                        lastEnd = Math.max(r.end[w], r.elseTo[w]);
+                        lastEnd = r.end[w];
                         continue;
-                    } else break;
+                    }
+                    unclear.add(w);
+                    continue;
                 }
             }
             if (strong[w]) {
@@ -625,6 +662,12 @@ public final class QuranListen {
                     int nx = w + 1;
                     while (nx < W && r.end[nx] < 0) nx++;
                     boolean sure = word.length() >= 5 || (nx < W && strong[nx] && (r.done[nx] || pause) && word.length() >= 2) || (pause && word.length() >= 3);
+                    // two or more passed over with nothing of them heard: a long word heard after them may be the
+                    // model making a word due further on out of the start of the words due (من الله العزيز heard as
+                    // العليم): the word after it must be heard too, or the reader pause there
+                    int passed = 0;
+                    for (int u : unclear) if (r.end[u] < 0) passed++;
+                    if (passed >= 2 && !pause) sure = nx < W && strong[nx] && r.done[nx];
                     if (unclear.size() > 3) {
                         // many passed over (the reader went on further down, or back after a slip): three heard in a row
                         int run = 0;
@@ -680,6 +723,31 @@ public final class QuranListen {
             if (!over && !r.skipped[w]) break;                      // still being said
             unclear.add(w);
         }
+        // The reader stopped with words not heard clearly still waiting (a word said wrong or left out, then a word or
+        // two more read, then the pause): those up to the last one that lined up fairly well go out now, as not heard
+        // clearly, so the judge weighs them with the whole phrase while it is fresh. Waiting for the reader to go on
+        // left a word left out unjudged: the reader read it again after the pause and it was never marked.
+        if (pause && !unclear.isEmpty()) {
+            int lastOk = -1;
+            for (int u : unclear) if (r.end[u] >= 0 && r.bad[u] <= Math.max(1, aSp[aPos + u].length() / 3)) lastOk = u;
+            for (int u : unclear) {
+                if (u > lastOk) break;
+                String word = aWords[aPos + u];
+                if (word.equals(slipKey)) slipKey = null;
+                done.append(done.length() > 0 ? " ?" : "?").append(word);
+                aSaid.add(word);
+                Given g = given(u, r, start);
+                g.unclear = true;
+                if ((word + "@" + (aGiven + u)).equals(suspect)) {
+                    suspectH.forEach((h1, c) -> g.alts.merge(h1, c, Integer::sum));
+                    suspect = null;
+                    suspectH.clear();
+                }
+                gave++;
+                unsure++;
+                if (r.end[u] >= 0) lastEnd = Math.max(lastEnd, r.end[u]);
+            }
+        }
         while (aSaid.size() > 24) aSaid.remove(0);
         if (lastEnd >= 0) aFloor = Math.max(aFloor, start + (long) (lastEnd + 1) * HOP_F);
         aPos += gave;
@@ -731,7 +799,8 @@ public final class QuranListen {
     }
 
     private final List<Given> phraseWords = new ArrayList<>();
-    private long lastGivenE = -1;                           // where the last word given out ended (samples)
+    private long lastGivenE = -1;
+    private Given judgedLast;                               // the last word judged (lined up), for the next judge                           // where the last word given out ended (samples)
     public int judged = 0, cleared = 0;
 
     /** word w of this decode's list goes out: kept for the judge at the pause */
@@ -751,6 +820,35 @@ public final class QuranListen {
         phraseWords.add(g);
         if (phraseWords.size() > 80) phraseWords.remove(0);
         return g;
+    }
+
+    /** a word left out: at most this many frames (40 ms) between the words before and after it */
+    static int OMIT_GAP = 6;
+    static boolean OLD_JUDGE = System.getenv("FH_OLDJ") != null;
+    /** a word said in the due word's place must fit the stretch itself: at most this much per letter below the model's pick */
+    static double SUB_FIT = 1.0;
+    /** ... and fit it this much better than the word due: a word close to it (a letter or two off: قال for قيل) */
+    static double SUB_CLOSE = 4.0;
+    /** ... a word unlike it */
+    static double SUB_FAR = 12.0;
+    /** ... and this much more for the last word before the reader stopped */
+    static double SUB_LAST = 4.0;
+    /** ... a -ين word heard as its -ون form (the model leans to -ون): far more */
+    static double SUB_UN = 20.0;
+
+    static int allowedBad(int n) {
+        return n >= 5 ? 1 : 0;
+    }
+
+    static int lev(String a, String b) {
+        int[] p = new int[b.length() + 1], c = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) p[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            c[0] = i;
+            for (int j = 1; j <= b.length(); j++) c[j] = Math.min(Math.min(c[j - 1] + 1, p[j] + 1), p[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+            int[] t = p; p = c; c = t;
+        }
+        return p[b.length()];
     }
 
     /** a slip needs the word said to fit this much better than the word due (the model's scores, summed over the frames) */
@@ -799,6 +897,10 @@ public final class QuranListen {
         List<Given> L = new ArrayList<>(phraseWords.subList(0, Math.min(phraseWords.size(), cut + 1)));
         phraseWords.subList(0, cut).clear();
         int judgeN = cut;
+        // the last word judged before goes first (not judged again): a word left out at the start of these has a
+        // word heard right before it to stand against
+        Given head = judgedLast;
+        if (head != null && head.e >= 0) { L.add(0, head); judgeN++; } else head = null;
         long first = -1;
         for (Given g : L) if (g.s >= 0) { first = g.s; break; }
         if (first < 0) return;
@@ -812,6 +914,7 @@ public final class QuranListen {
         }
         int n = (int) (total - from);
         if (L.isEmpty() || n < RATE / 2) return;
+        int h0 = head != null && L.get(0) == head ? 1 : 0;
         if (DEBUG) System.out.printf("      JUDGE%s %d words %.2f-%.2f%n", all ? " all" : "", L.size(), from / (double) RATE, total / (double) RATE);
         for (int i = 0; i < n; i++) phraseBuf[i] = longRing[(int) ((from + i) % LONG)];
         long t0 = System.nanoTime();
@@ -827,7 +930,7 @@ public final class QuranListen {
         // too short against the reader's own pace in the same phrase. The phrase's last word is left out: its end is
         // not known (the model's alignment stops at the last letter it writes, before the voice dies away).
         StringBuilder dur = new StringBuilder();
-        for (int i = 0; i < Math.min(W, judgeN); i++) {
+        for (int i = h0; i < Math.min(W, judgeN); i++) {
             if (r.end[i] < 0) continue;
             int nx = -1;
             for (int k = i + 1; k < W; k++) if (r.start[k] >= 0) { nx = r.start[k]; break; }
@@ -835,9 +938,15 @@ public final class QuranListen {
             int after = L.size() - 1 - i + phraseWords.size() - (L.size() - judgeN);
             dur.append(dur.length() > 0 ? " " : "").append('%').append(after).append(':').append(L.get(i).w).append(':').append((nx - r.start[i]) * 40);
         }
-        for (int i = 0; i < Math.min(W, judgeN); i++) {
+        judgedLast = null;
+        for (int i = h0; i < Math.min(W, judgeN); i++) {
             Given g = L.get(i);
-            if (r.end[i] < 0 && !r.skipped[i]) { if (DEBUG) System.out.println("        jw " + g.w + " -"); continue; }
+            judgedLast = r.end[i] >= 0 ? g : null;
+            // not lined up, and not passed over either: nothing of it was heard before the alignment ran out. With a
+            // word after it lined up, it was passed over all the same (said wrong, or left out): it is weighed like one.
+            boolean laterIn = false;
+            for (int k = i + 1; k < W; k++) if (r.end[k] >= 0) { laterIn = true; break; }
+            if (r.end[i] < 0 && !r.skipped[i] && !laterIn) { if (DEBUG) System.out.println("        jw " + g.w + " -"); continue; }
             int s0 = 0, s1 = T;
             for (int k = i - 1; k >= 0; k--) if (r.end[k] >= 0) { s0 = r.end[k] + 1; break; }
             boolean nextIn = false;
@@ -849,12 +958,74 @@ public final class QuranListen {
                 // the phrase's last word, judged after the reader stopped: up to the end (quiet follows it)
                 if (nextIn || !all) s1 = Math.min(s1, r.end[i] + 12);
             }
+            // The word against what the model hears between the words beside it (a0..b0), and against each word it
+            // writes there: a word left out leaves (almost) nothing between its neighbours; a word said in its place
+            // fits that stretch clearly better than the word due does.
+            {
+                int a0 = 0, b0 = T;
+                boolean prevIn = false;
+                for (int k = i - 1; k >= 0; k--) if (r.end[k] >= 0) { a0 = r.end[k] + 1; prevIn = k == i - 1; break; }
+                if (i == 0 && r.end[i] < 0) prevIn = false;
+                for (int k = i + 1; k < W; k++) if (r.start[k] >= 0) { b0 = r.start[k]; break; }
+                int o0 = r.end[i] >= 0 ? Math.max(a0, r.start[i] - 3) : a0, o1 = r.end[i] >= 0 ? Math.min(b0, r.end[i] + 5) : b0;
+                double fin = QuranAlign.fitWordIn(lp, o0, o1, g.tok, QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
+                String fr = QuranAsr.greedy(lp, a0, b0).trim();
+                String bh = "";
+                double bm = -1e9, bfa = 0;
+                java.util.LinkedHashSet<String> cs = new java.util.LinkedHashSet<>(g.alts.keySet());
+                for (String f : fr.split(" ")) if (f.length() >= 2) cs.add(f);
+                // and the word's own close forms (a long vowel said as another: المفسدين for المفسدون, قال for قيل):
+                // the larger model often writes the word due even where the reader said its close form, so they
+                // are weighed against the audio directly
+                cs.addAll(closeForms(g.sp));
+                for (String h : cs) {
+                    // a word of the page close by (eight words either side) heard there is the reader going back
+                    // over it, or the model hearing its neighbour (فمنهم ... ومنهم), not a slip
+                    if (h.equals(g.sp) || !slipLike(g.sp, h, L, i) || pageNear(h, L, i, 8)) continue;
+                    double[] fb = QuranAlign.fitInBoth(lp, o0, o1, toks(h), QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
+                    // (the word heard must fit where it was found by itself: its own frames, not the stretch around it)
+                    if (fin - fb[0] > bm) { bm = fin - fb[0]; bh = h; bfa = fb[1]; }
+                }
+                int vo = QuranAlign.voiced(lp, a0, b0, QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
+                boolean nextNear = i + 1 < W && r.start[i + 1] >= 0;
+                if (DEBUG) System.out.printf("        feat %s L %d fin %.2f gap %d voiced %d lined %b bad %d next %b alt %s m %.1f fr [%s] t %.2f%n", g.w, g.tok.length,
+                    fin / g.tok.length, b0 - a0, vo, r.end[i] >= 0, r.bad[i], nextIn, bh, bm, fr, (from + (long) a0 * HOP_F) / (double) RATE);
+                String verdict = null;
+                // left out: the words before and after it were both heard, right next to each other
+                // (and the model does not write the word anywhere around there: a short word said quickly may line up
+                // with nothing, its letters taken by the words beside it)
+                int w0 = r.start[i - Math.min(i, 1)] >= 0 ? r.start[i - Math.min(i, 1)] : a0, w1 = i + 1 < W && r.end[i + 1] >= 0 ? r.end[i + 1] + 1 : b0;
+                String around = QuranAsr.greedy(lp, Math.max(0, w0 - 2), Math.min(T, w1 + 3)).replace(" ", "");
+                if (r.end[i] < 0 && prevIn && nextNear && g.tok.length >= 4 && b0 - a0 <= OMIT_GAP && vo == 0 && !around.contains(g.sp) && heardAs(g.sp, around) > allowed(g.sp)
+                        && r.bad[i - 1] <= allowedBad(L.get(i - 1).tok.length) && r.bad[i + 1] <= allowedBad(L.get(i + 1).tok.length)) verdict = "-";
+                // said wrong: a word heard there that fits it clearly better than the word due, with the word after it
+                // heard (the phrase's last word trails off now and then)
+                else if ((nextIn || (all && r.end[i] >= 0)) && !bh.isEmpty() && bfa <= SUB_FIT * bh.length()) {
+                    boolean close = lev(bh, g.sp) <= 1;
+                    boolean un = g.sp.endsWith("\u064A\u0646") && bh.endsWith("\u0648\u0646");
+                    double need = un ? SUB_UN : close ? SUB_CLOSE : SUB_FAR;
+                    // the phrase's last word trails off now and then: only its close form (مصبحين for مصلحين
+                    // style: one letter apart), and with more margin
+                    if (!nextIn) { if (!close) need = 1e9; else need += SUB_LAST; }
+                    if (bm >= need && (r.end[i] < 0 || r.bad[i] >= 1 || close)) verdict = bh;
+                }
+                if (verdict != null) {
+                    int after = L.size() - 1 - i + phraseWords.size() - (L.size() - judgeN);
+                    done.append(done.length() > 0 ? " " : "").append('^').append(after).append(':').append(g.w).append(':').append(verdict);
+                    if (!verdict.equals("-") && !g.alts.isEmpty()) for (String h1 : g.alts.keySet()) if (!h1.equals(verdict)) done.append('|').append(h1);
+                    slips++;
+                    if (DEBUG) System.out.println("      VERDICT " + g.w + " " + verdict);
+                    judgedLast = null;
+                    break;
+                }
+            }
             if (s1 - s0 < 2) continue;
             double fd = QuranAlign.fitWord(lp, s0, s1, g.tok, QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
             java.util.LinkedHashSet<String> cand = new java.util.LinkedHashSet<>(g.alts.keySet());
             // what the model writes there by itself: each word of it (a word passed over may have two said in its place)
             String free = QuranAsr.greedy(lp, s0, s1);
-            if (DEBUG) System.out.printf("        jw %s [%d-%d] fd %.1f free %s alts %s%s%n", g.w, s0, s1, fd, free, g.alts, r.skipped[i] ? " skip" : "");
+            if (DEBUG) System.out.printf("        jw %s [%d-%d] fd %.1f free %s alts %s%s t %.2f-%.2f bad %d next %b%n", g.w, s0, s1, fd, free, g.alts, r.skipped[i] ? " skip" : "",
+                (from + (long) s0 * HOP_F) / (double) RATE, (from + (long) s1 * HOP_F) / (double) RATE, r.bad[i], nextIn);
             for (String f : free.split(" ")) if (!f.isEmpty()) cand.add(f);
             String best = null;
             double bestFit = 1e9;
@@ -875,11 +1046,14 @@ public final class QuranListen {
                 heard.append(heard.length() > 0 ? "|" : "").append(h);
             }
             int after = L.size() - 1 - i + phraseWords.size() - (L.size() - judgeN);
-            if (best != null) {
+            // (the older weighing over the stretch up to the next word turned right words red with the larger model:
+            // the verdict above alone turns a word red)
+            if (best != null && OLD_JUDGE) {
                 // the best fitting first: the page takes the first that is a word of the Quran unlike the one due
                 String rest = heard.toString().replace(best, "").replace("||", "|").replaceAll("^\\||\\|$", "");
                 done.append(done.length() > 0 ? " " : "").append('^').append(after).append(':').append(g.w).append(':').append(best).append(rest.isEmpty() ? "" : "|" + rest);
                 slips++;
+                judgedLast = null;
                 break;                                             // the page goes back to it: what follows is read again
             }
             // clearing an orange line costs nothing if wrong: a looser fit will do
@@ -904,6 +1078,37 @@ public final class QuranListen {
             if (o.equals(h) || (o.length() >= 3 && (o.contains(h) || h.contains(o)))) return false;   // a repeat
         }
         return true;
+    }
+
+    /** a word's forms a long vowel apart (و ي ا swapped inside it, or its -ون / -ين ending swapped) */
+    static java.util.List<String> closeForms(String w) {
+        java.util.ArrayList<String> o = new java.util.ArrayList<>();
+        if (w.length() < 3) return o;
+        final String V = "\u0627\u0648\u064A";
+        for (int i = 1; i < w.length(); i++) {
+            char c = w.charAt(i);
+            if (V.indexOf(c) < 0) continue;
+            for (int k = 0; k < 3; k++) {
+                char d = V.charAt(k);
+                if (d != c) o.add(w.substring(0, i) + d + w.substring(i + 1));
+            }
+        }
+        return o;
+    }
+
+    /** h is one of the words of the list L within d of word i (the same letters, or but for a long vowel or its first letter) */
+    private boolean pageNear(String h, List<Given> L, int i, int d) {
+        java.util.ArrayList<String> os = new java.util.ArrayList<>();
+        for (int k = Math.max(0, i - d); k < Math.min(L.size(), i + d + 1); k++) if (k != i) os.add(L.get(k).sp);
+        // the words given out before the phrase (the reader may have gone back over them) and those due after it
+        for (int k = Math.max(0, aSaid.size() - d); k < aSaid.size(); k++) if (!aSaid.get(k).equals(L.get(i).w)) os.add(aSaid.get(k));
+        if (aWords != null) for (int k = aPos; k < Math.min(aWords.length, aPos + d); k++) os.add(aSp[k]);
+        String hb = h.replace("\u0627", "");
+        for (String o : os) {
+            if (o.equals(h) || o.replace("\u0627", "").equals(hb)) return true;
+            if (o.length() >= 4 && h.length() >= 4 && o.substring(1).equals(h.substring(1))) return true;
+        }
+        return false;
     }
 
     /** h is (about) one of the words around word w of the list, or of the last words given out: a repeat, not a slip */

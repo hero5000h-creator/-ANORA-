@@ -33,7 +33,7 @@ import java.util.List;
 /**
  * Listens while the user recites (from memory, or following the page).
  *
- * First choice: the app's own Quran recogniser (quran-asr-tiny, in assets/qasr), which runs on the phone with
+ * First choice: the app's own Quran recogniser (quran-asr-small, in assets/qasr), which runs on the phone with
  * no internet and knows recitation (madd, ghunna, waqf) far better than a general Arabic recogniser. It emits the
  * same "heard" events, with engine "q": the bare Uthmani letters of each word, given out word by word.
  *
