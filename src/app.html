@@ -5160,6 +5160,7 @@ function spotShow(x){const sh=$("quiz"),g=spotGrade(x),L=spotLog().slice(-10),go
    with the page in front of them (follow-along limited to that ayah), then a result: how many of its words came
    out right, which ones did not, and «أعد» or «الآية التالية». Results are kept (last 100) for the trend. */
 const ECHO={on:false,a:0,ph:"",t:0,iv:0,n:0};
+const FIND={on:false,W:[]};/* the ayah found by voice: see findFeed */
 const echoLog=()=>{try{const v=JSON.parse(store.get("mushaf.echo")||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
 function echoStop(){clearInterval(ECHO.iv);ECHO.iv=0;ECHO.on=false;ECHO.ph=""}
 function echoStart(id){if(!(id>=1&&id<=NA))return;spotStop();clearInterval(ECHO.iv);ECHO.iv=0;quizClose();
@@ -5746,7 +5747,7 @@ function revealAyah(id){
 }
 function setMemo(on){if(on)contHide();
   if(!on&&LS.on)micStop();
-  memo.on=on;memo.rev.clear();memo.last=null;LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;if(!on){memo.range=null;memo.follow=false;flHearHide()}
+  memo.on=on;memo.rev.clear();memo.last=null;if(!on){FIND.on=false;FIND.W=[]}LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;if(!on){memo.range=null;memo.follow=false;flHearHide()}
   if(on){stopPlay();closeAyah();hideHint();setCalm(false)}
   if(!on)footOut($("memo"));$("app").classList.toggle("memo",on);$("app").classList.toggle("mhint",on&&memo.hint&&!memo.follow);$("app").classList.toggle("follow",on&&!!memo.follow);$("bFollow").setAttribute("aria-pressed",String(on&&!!memo.follow));$("mExit").setAttribute("aria-label",memo.follow?"إنهاء تتبّع التلاوة":"إنهاء وضع الحفظ");$("mReset").textContent=memo.follow?"من البداية":"أخفِ";$("mReset").setAttribute("aria-label",memo.follow?"ابدأ الصفحة من أولها":"أخفِ الصفحة من جديد");$("mHint").setAttribute("aria-pressed",String(memo.hint));$("memo").hidden=!on;document.querySelector(".foot").classList.toggle("memo-on",on);
   $("bMemo").setAttribute("aria-pressed",String(on&&!memo.follow));
@@ -5799,7 +5800,8 @@ function flHearDone(quiet){clearTimeout(flH.t);const a=flH.au;flH.au=null;if(a){
   if(flH.was&&memo.on&&memo.follow&&!LS.on)micStart();flH.was=false}
 addEventListener("resize",flHearPlace);
 function setFollow(on){if(memo.on)setMemo(false);{const el=$("flPill");if(el)el.hidden=true}if(!on)return;memo.range=null;memo.follow=true;setMemo(true);micStart()}
-$("bFollow").onclick=()=>{showPrefs(false);setFollow(!(memo.on&&memo.follow))};
+$("bFollow").onclick=()=>{showPrefs(false);const on=!(memo.on&&memo.follow);setFollow(on);FIND.W=[];FIND.adv=0;FIND.on=on;
+  if(on){toast("اقرأ من أي موضع في القرآن، وسأجد الآية وأتابعك");setTimeout(()=>window.requestIdleCallback?requestIdleCallback(qIndex,{timeout:3000}):qIndex(),500)}};
 /* Windows has no speech recogniser for the page: the tile would only say so */
 if(PLAT==="electron")$("bFollow").hidden=true;
 /* the soft pill that glides from word to word: one element on the page, moved with transform (its size eases too),
@@ -5971,8 +5973,46 @@ function align(W,T){const st=[];let k=0;
       if(near(w,t))hit=[1,k+d,1];else if(w2&&near(w2,t))hit=[2,k+d,1];else if(t2&&near(w,t2))hit=[1,k+d,2]}
     if(hit){st.push([i,...hit]);i+=hit[0]-1;k=hit[1]+hit[2]}}
   return st}
+/* ---- the ayah found by voice ----
+   Follow-along started from the menu listens to the whole Quran first: the reader may start anywhere without
+   opening the page. Every word heard before the page's own words start to light is looked up in all the Quran
+   (pairs of words in a row, long alifs left out as the mushaf often does, then the run grown word by word with the same leeway as on the page); once one
+   place fits clearly better than any other, the mushaf opens there and follow-along goes on from the next word.
+   Once a word of the open page lights, it stops looking. */
+let QIX=null;
+function qIndex(){if(QIX)return QIX;const ids=[],wi=[],ws=[],bg=new Map();
+  for(let id=1;id<=NA;id++)AW[id].forEach((w,i)=>{const m=mk(w);if(!m)return;ids.push(id);wi.push(i);ws.push(m)});
+  for(let g=0;g+1<ws.length;g++){const k=ck(ws[g])+" "+ck(ws[g+1]),a=bg.get(k);a?a.push(g):bg.set(k,[g])}
+  return QIX={ids,wi,ws,bg}}
+/* the place that fits the words heard: {g: the next word's place, n: words matched}, or null while unsure */
+function findWhere(W){const X=qIndex(),by=new Map();
+  for(let i=0;i+1<W.length;i++){const P=X.bg.get(ck(W[i])+" "+ck(W[i+1]));if(!P||P.length>400)continue;
+    for(const g of P){const st=align(W.slice(i),X.ws.slice(g,g+(W.length-i)*2+4));if(!st.length)continue;
+      const n=st.reduce((s,x)=>s+x[3],0),l=st[st.length-1],end=g+l[2]+l[3];if(!(by.get(end)>=n))by.set(end,n)}}
+  const R=[...by].sort((a,b)=>b[1]-a[1]);if(!R.length)return null;const [g,n]=R[0];
+  const rival=R.find(([e,m])=>Math.abs(e-g)>3&&m>=n-1);
+  const letters=W.join("").length;
+  return n>=4&&!rival||(n>=3&&letters>=16&&!R.some(([e])=>Math.abs(e-g)>3))?{g,n}:null}
+function findFeed(words){if(!FIND.on)return false;
+  const W=words.map(mk).filter(w=>w.length>1);if(!W.length)return false;FIND.W=FIND.W.concat(W).slice(-16);
+  const hit=findWhere(FIND.W);if(!hit)return false;const X=qIndex();
+  const g=Math.min(hit.g,X.ids.length-1),id=X.ids[g],wi=hit.g<X.ids.length?X.wi[g]:AW[id].length-1,p=pOf(id);
+  if(deckPages().includes(p)){FIND.on=false;FIND.W=[];return false}
+  FIND.on=false;FIND.W=[];goTo(p);let tries=0;
+  const go=()=>{const pg=cache.get(p);if((!pg||!deckPages().includes(p))&&++tries<40){setTimeout(go,100);return}if(!pg||!memo.on||!memo.follow)return;
+    const w=pg.querySelector(`.lb [data-a="${id}"][data-w="${wi}"]`)||pageWords(p).find(x=>+x.dataset.a===id);if(!w)return;
+    flHearHide();followFromW(w);toast(`وجدتُ موضعك: سورة ${SUR[sOf(id)][0]}، الآية ${ar(aOf(id))}`);
+    if(LS.nat)nat("Speech","bias",{words:biasWords(),next:nextWords()}).catch(()=>{})};
+  setTimeout(go,reduce?0:250);return true}
+const memoSum=()=>{let n=0;memo.rev.forEach(v=>n+=v);return n};
 /* sure: the page's own words, lined up by the recogniser with what was said (nothing to second-guess) */
-function heardWords(words,fin,q,sure){const key=q?mk:sk;
+function heardWords(words,fin,q,sure){
+  if(!FIND.on||!memo.follow)return heardOnPage(words,fin,q,sure);
+  if(fin&&!sure&&findFeed(words))return;/* while it may still be another place, nothing on this page turns red (nor goes in the mistakes log) */
+  const n0=memoSum(),al=LS.al;LS.al=true;try{heardOnPage(words,fin,q,sure)}finally{LS.al=al}
+  /* a common word (الذي، من) lights on the page now and then: three words of the page in all mean the reader is here */
+  FIND.adv=(FIND.adv||0)+Math.max(0,memoSum()-n0);if(FIND.adv>=3){FIND.on=false;FIND.W=[]}}
+function heardOnPage(words,fin,q,sure){const key=q?mk:sk;
   skipMarks();const nx=hiddenNext(LOOK*Math.max(2,words.length));if(!nx.length)return;
   const T=nx.map(x=>key(x[1].textContent)),W=words.map(key).filter(w=>w&&!/^\d+$/.test(w));if(!W.length)return;
   /* following with the Quran recogniser, a word said wrong stops the follow-along (stopAt): the place goes back two
@@ -6076,7 +6116,7 @@ function holdPast(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textConten
    - "!heard": something else said in the place of the word due: red, and the place goes back two words (stopAt);
    - partial "~word": the word due sounds unlike itself; a second hearing decides (orange, in doubt).
    Each event replaces the doubt shown before it. */
-function alHeard(ws,fin){LS.al=true;document.querySelectorAll("#book .sus").forEach(w=>w.classList.remove("sus"));
+function alHeard(ws,fin){LS.al=true;if(FIND.on&&ws.some(w=>/^[!?~]?[^\^+]/.test(w))){FIND.on=false;FIND.W=[]}document.querySelectorAll("#book .sus").forEach(w=>w.classList.remove("sus"));
   /* the whole phrase weighed at the reader's pause: "^n:word:heard|heard" a word given out n words back was said
      wrong (another word fits the audio clearly better), "+n:word" a word not heard clearly fits well after all */
   const J=ws.filter(w=>w[0]==="^"||w[0]==="+");if(J.length){ws=ws.filter(w=>w[0]!=="^"&&w[0]!=="+");if(!ws.length){judged(J);return}}
@@ -6124,7 +6164,7 @@ function judged(J){if(!memo.follow)return false;let back=false;
 /* At the reader's pause, the phrase as the recogniser wrote it by itself. A word of it that is a word of the Quran
    close to one of the words just taken as said right (the same letters but for a long vowel or one letter:
    المفسدين for المفسدون, مصبحين for مصلحون) was a slip after all: it turns red and the follow-along goes back to it */
-function phraseCheck(ws){if(!memo.follow||LS.hold)return;
+function phraseCheck(ws){if(!memo.follow||LS.hold||FIND.on)return;
   const sk=w=>w.replace(/[اويء]/g,""),rec=LS.lit.slice(-(ws.length+2)).filter(el=>el.isConnected&&!el.classList.contains("err")),T=rec.map(el=>mk(el.textContent));
   for(const w0 of ws){const w=mk(w0);if(w.length<3||T.includes(w))continue;
     for(let j=T.length-1;j>=0;j--)if(!notErr.has(mKey(rec[j]))&&slipOk(w,T[j])&&lev(sk(w),sk(T[j]))<=(errLvl()===0?0:1)){stopAt(rec[j]);return}}}
@@ -6292,7 +6332,7 @@ const micMsg=()=>{const eng=LS.q?"محرّك القرآن":LS.dev?"Google على
   /* stopped on a red word: what to do, first */
   if(memo.follow&&LS.hold)return "أعد الكلمة الحمراء صحيحة"+(hw.length?" · سمعت: "+hw.slice(-2).join(" "):"");
   if(hw.length)return (eng?eng+" · ":"")+"سمعت: "+hw.join(" ");
-  return (memo.follow?"أتابعك… اقرأ والكلمات تتلوّن":"أسمعك… اقرأ من حفظك")+(eng?" · "+eng:"")};
+  return (memo.follow?(FIND.on?"اقرأ من هنا أو من أي موضع، وسأجد الآية":"أتابعك… اقرأ والكلمات تتلوّن"):"أسمعك… اقرأ من حفظك")+(eng?" · "+eng:"")};
 $("mMic").onclick=()=>{LS.on?micStop():micStart()};
 /* keyboard (and switch access): Tab stays inside the panel on top, and never reaches the buttons behind it */
 document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;
