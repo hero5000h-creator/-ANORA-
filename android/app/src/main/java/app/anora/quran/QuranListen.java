@@ -823,6 +823,18 @@ public final class QuranListen {
         QuranAlign.Result r = QuranAlign.run(lp, 0, tk, QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
         judged++;
         StringBuilder done = new StringBuilder();
+        // how long each word lasted, up to the start of the next one (ms): the page weighs a long vowel (madd) held
+        // too short against the reader's own pace in the same phrase. The phrase's last word is left out: its end is
+        // not known (the model's alignment stops at the last letter it writes, before the voice dies away).
+        StringBuilder dur = new StringBuilder();
+        for (int i = 0; i < Math.min(W, judgeN); i++) {
+            if (r.end[i] < 0) continue;
+            int nx = -1;
+            for (int k = i + 1; k < W; k++) if (r.start[k] >= 0) { nx = r.start[k]; break; }
+            if (nx < 0 || nx <= r.start[i]) continue;
+            int after = L.size() - 1 - i + phraseWords.size() - (L.size() - judgeN);
+            dur.append(dur.length() > 0 ? " " : "").append('%').append(after).append(':').append(L.get(i).w).append(':').append((nx - r.start[i]) * 40);
+        }
         for (int i = 0; i < Math.min(W, judgeN); i++) {
             Given g = L.get(i);
             if (r.end[i] < 0 && !r.skipped[i]) { if (DEBUG) System.out.println("        jw " + g.w + " -"); continue; }
@@ -877,6 +889,7 @@ public final class QuranListen {
             }
         }
         decodeMs = (System.nanoTime() - t0) / 1_000_000;
+        if (dur.length() > 0) done.append(done.length() > 0 ? " " : "").append(dur);
         if (done.length() > 0) out.heard("=" + done, true);
     }
 

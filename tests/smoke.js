@@ -4,7 +4,7 @@ const {chromium}=require("playwright");const fs=require("fs"),path=require("path
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
 const src=fs.readFileSync(path.join(WWW,"index.html"),"utf8"),hook='recUI();audData(reciter).then(d=>{if(!aud)aud=d});';
 if(!src.includes(hook))throw new Error("test hook point not found in www/index.html");
-fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,findWhere:W=>findWhere(W),echoStart:id=>echoStart(id)};"));
+fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id)};"));
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -447,6 +447,36 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         return {armed,page,want,at,id,stay,off}});
       ok(r.armed&&(r.page===r.want||r.page+1===r.want)&&r.at&&r.at[0]===r.id&&r.at[1]===6,`${name}: follow-along finds the ayah from the voice and goes on from the next word ${JSON.stringify(r)}`);
       ok(r.stay&&r.off,`${name}: reading the open page stays there and stops looking elsewhere ${JSON.stringify(r)}`);}
+      /* «دقّة تلاوتي»: words recited while following are counted per surah and day, and the memorise tab draws them;
+         «كلمة اليوم» on the today card opens the word with its meaning and «عرفتها» keeps it; a madd held short
+         (the recogniser's word durations) gets an orange line, never a red word */
+      {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),H=(t,f=true)=>window.__L.Speechheard({text:t,final:f,engine:"q"}),M=el=>__smk.mk(el.textContent);
+        const pg0=__smk.turn.cur();localStorage.removeItem("mushaf.acc");localStorage.removeItem("mushaf.wkn");
+        __smk.goTo(3);await W(900);__smk.setFollow(true);await W(500);
+        const ws=[...document.querySelectorAll('#book .pg[data-p="3"] .lb [data-a][data-w]')].slice(0,9);
+        H("="+ws.slice(0,3).map(M).join(" "));await W(200);H("="+ws.slice(3,9).map(M).join(" "));await W(400);
+        const A=JSON.parse(localStorage.getItem("mushaf.acc")||"{}"),acc=A[2]?Object.values(A[2])[0]:null;
+        /* durations: a madd word (with ٓ) said as fast as the others */
+        const md=[...document.querySelectorAll('#book .pg[data-p="3"] .lb [data-a][data-w]')].slice(0,40).filter(w=>!w.classList.contains("hid"));
+        const sh=[...document.querySelectorAll('#book .pg[data-p="3"] .lb [data-a][data-w]')];const mi=sh.findIndex(w=>/\u0653/.test(w.textContent));
+        let madd=null;const shown=sh.filter(w=>!w.classList.contains("hid")).length;if(mi>=3&&mi+1<shown){const take=sh.slice(mi-3,mi+2);
+          const D=take.slice(0,-1).map((w,i)=>`%${shown-1-(mi-3+i)}:${M(w)}:${M(w).length*90}`);H("="+D.join(" "));await W(300);
+          madd={cls:sh[mi].classList.contains("msh"),red:document.querySelectorAll("#book .err").length,others:take.filter((w,i)=>i!==3&&w.classList.contains("msh")).length}}
+        __smk.setFollow(false);await W(300);
+        /* the memorise tab shows the surah's line */
+        localStorage.setItem("mushaf.memo",JSON.stringify({"5":{due:0,lv:1,n:1}}));
+        const tab=await (async()=>{__smk.openIndex();await W(600);document.getElementById("t-r").click();await W(500);
+          const g=[...document.querySelectorAll(".grp")].some(x=>/دقّة تلاوتي/.test(x.textContent)),sp=!!document.querySelector(".acc-sp");return {g,sp}})();
+        localStorage.removeItem("mushaf.memo");document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));await W(400);
+        /* word of the day */
+        document.getElementById("bToday").click();await W(1500);const cw=document.getElementById("cWd"),card=!cw.hidden&&/كلمة اليوم/.test(cw.textContent);
+        cw.click();await W(900);const q=document.getElementById("quiz"),sheet=!q.hidden&&!!document.getElementById("wdKn");
+        document.getElementById("wdKn")&&document.getElementById("wdKn").click();await W(500);const kn=JSON.parse(localStorage.getItem("mushaf.wkn")||"[]").length;
+        __smk.goTo(pg0);await W(900);
+        return {acc,madd,tab,card,sheet,kn}});
+      ok(r.acc&&r.acc[0]>=8&&r.acc[1]===0&&r.tab.g&&r.tab.sp,`${name}: «دقّة تلاوتي» counts the words recited per surah and shows the surah's line ${JSON.stringify(r)}`);
+      ok(r.madd&&r.madd.cls&&r.madd.red===0&&r.madd.others===0,`${name}: a madd held as short as the other words gets the orange line, and nothing turns red ${JSON.stringify(r)}`);
+      ok(r.card&&r.sheet&&r.kn===1,`${name}: «كلمة اليوم» shows on the today card, opens with its meaning, and «عرفتها» keeps it ${JSON.stringify(r)}`);}
       /* page strength, a peek that counts as a mistake, the wird that ends on a quarter of a hizb */
       {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),t=__smk.today(),m0=localStorage.getItem("mushaf.memo");
         localStorage.setItem("mushaf.memo",JSON.stringify({"10":{n:5,lv:5,due:t+10},"11":{n:1,lv:0,due:t-3},"12":{n:0,lv:-1,due:t}}));const SM=__smk.pStrMap();
