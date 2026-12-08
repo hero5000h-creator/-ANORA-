@@ -58,7 +58,7 @@ public class AyahWidget extends AppWidgetProvider {
         }
         String t = pick.optString("t", ""), r = pick.optString("r", "");
         v.setTextViewText(R.id.ayTitle, "آية اليوم");
-        v.setTextViewText(R.id.aySub, r);
+        AnoraWidget.say(v, R.id.aySub, r);
         v.setTextViewText(R.id.ayText, t);
         v.setOnClickPendingIntent(R.id.ayBody, AnoraWidget.open(c, "ayah:" + pick.optLong("id")));
         v.setContentDescription(R.id.ayBody, "آية اليوم: " + t + "، " + r);

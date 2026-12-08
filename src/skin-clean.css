@@ -1,16 +1,16 @@
-/* ANORA "clean" skin: the app's chrome in a calm monochrome language (near-black ink on soft white, one bright
-   lime accent, white cards with a hairline edge, pill buttons, round icon buttons, heavy sans headings).
+/* ANORA "clean" skin: the app's chrome in a calm monochrome language (near-black ink on soft white, one gold
+   accent (the colour of the mushaf's ornaments), white cards with a hairline edge, pill buttons, round icon buttons, heavy sans headings).
    Only the chrome: the mushaf page (paper, Quran text, surah header, ayah markers, page fonts) keeps the root tokens,
    because every rule here sets tokens on chrome containers only, never on :root or #book.
    No new animation, no :has(), nothing per frame: colours, radii, borders and static shadows only. */
 
 html:root{
   --k-bg:#fafafa;--k-sf:#fff;--k-ink:#0d0d0d;--k-mut:#5e5e5e;--k-chip:#f4f4f0;--k-hair:rgba(13,13,13,.09);--k-hair2:rgba(13,13,13,.14);
-  --k-lime:#d7fc00;--k-on:#0d0d0d;--k-ontx:#fff;--k-sel:#0d0d0d;--k-seltx:#fff;--k-off:rgba(13,13,13,.3);--k-sh:0 30px 80px -30px rgba(13,13,13,.28);--k-sh2:0 16px 32px -24px rgba(13,13,13,.45);
+  --k-gold:#b38f4a;--k-on:#0d0d0d;--k-ontx:#fff;--k-sel:#0d0d0d;--k-seltx:#fff;--k-off:rgba(13,13,13,.3);--k-sh:0 30px 80px -30px rgba(13,13,13,.28);--k-sh2:0 16px 32px -24px rgba(13,13,13,.45);
   --f-ui:"Alexandria","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
 html:root[data-paper="night"],html:root[data-paper="black"],html:root[data-paper="sky"]{
   --k-bg:#121211;--k-sf:#1c1c1a;--k-ink:#faf9f6;--k-mut:#a3a39d;--k-chip:#2a2a27;--k-hair:rgba(255,255,255,.09);--k-hair2:rgba(255,255,255,.16);
-  --k-on:#d9f207;--k-ontx:#0d0d0d;--k-sel:#f1f0ea;--k-seltx:#0d0d0d;--k-off:rgba(255,255,255,.3);--k-sh:0 30px 80px -30px rgba(0,0,0,.7);--k-sh2:0 16px 32px -20px rgba(0,0,0,.8)}
+  --k-on:#d6b56c;--k-gold:#d6b56c;--k-ontx:#0d0d0d;--k-sel:#f1f0ea;--k-seltx:#0d0d0d;--k-off:rgba(255,255,255,.3);--k-sh:0 30px 80px -30px rgba(0,0,0,.7);--k-sh2:0 16px 32px -20px rgba(0,0,0,.8)}
 
 /* chrome containers get the new tokens; the page inside #book never sees them */
 html:root :is(.bar,.foot,#prefs,#drawer,#sheet,#cont,.si,#recPick,#lpBar,#sDrop,#repBox,#quiz,#guide,#easyBox,#colEd,#sInfo,#keysBox,#noteBox,#dlBox,#shareBox,#scrubBig,#autoBar,#deck,.flbar,#toast){
@@ -31,7 +31,7 @@ html:root .ib svg{stroke-width:1.8}
 html:root #bPrefs[aria-expanded="true"],html:root .ib[aria-pressed="true"]{background:var(--k-sel);color:var(--k-seltx);border-color:var(--k-sel)}
 html:root .btn-index{border-radius:999px;background:var(--k-chip);color:var(--k-ink);font-weight:700}
 
-/* the main call to action: a black pill (lime in the dark) */
+/* the main call to action: a black pill (gold in the dark) */
 html:root #fListen{background:var(--k-sel);color:var(--k-seltx);font-weight:700;box-shadow:var(--k-sh2)}
 html:root .pg-n{font-weight:800}
 html:root .pg-n em{font-weight:500}
@@ -45,8 +45,8 @@ html:root .qt[aria-pressed="true"]{background:var(--k-sel);border-color:var(--k-
 html:root .qt[aria-pressed="true"] svg{stroke:var(--k-seltx)}
 html:root #prefs h3{font-weight:700;color:var(--k-mut)}
 html:root #prefs h3.ph{font-size:15px;font-weight:800;color:var(--k-ink)}
-/* the gold diamond before section titles becomes a small lime dot with an ink ring */
-html:root #prefs h3.ph::before,html:root .grp span:first-child::before{width:8px;height:8px;border-radius:50%;transform:translateY(-1px);background:#d7fc00;box-shadow:0 0 0 1.5px var(--k-ink);opacity:1}
+/* the gold diamond before section titles becomes a small gold dot with an ink ring */
+html:root #prefs h3.ph::before,html:root .grp span:first-child::before{width:8px;height:8px;border-radius:50%;transform:translateY(-1px);background:var(--k-gold);box-shadow:0 0 0 1.5px var(--k-ink);opacity:1}
 html:root .qlink{font-weight:600;color:var(--k-mut)}
 
 /* segmented choices and tabs: pills; the chosen one is solid */
@@ -84,7 +84,7 @@ html:root #lpBar .lpRow button{font-weight:600}
 html:root #lpBar .lpRow .pri{background:var(--k-sel);color:var(--k-seltx)}
 html:root #lpBar .lpRef{background:var(--k-sel);color:var(--k-seltx);border-radius:999px;font-weight:700}
 
-/* adhkar: keep the night sky and the moon, flatten the cards, lime instead of gold for actions */
+/* adhkar: keep the night sky and the moon, flatten the cards, plain pills for actions */
 html:root #az{font-family:var(--f-ui)}
 html:root .az-ib{border-radius:999px;background:#1c1c1a;border-color:rgba(255,255,255,.12)}
 html:root .az-cat{background:#161615!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:24px}
@@ -126,7 +126,7 @@ html:root.phoneM .qa.q4 .qt,html:root.phoneM .qt{border-radius:18px;background:v
 html:root.phoneM .qt[aria-pressed="true"],html:root.phoneM .qa.q4 .qt[aria-pressed="true"]{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx)}
 html:root.phoneM #prefs h3{color:var(--k-mut)}
 html:root.phoneM #prefs h3.ph,html:root.phoneM #prefs .qh{color:var(--k-ink);font-weight:800}
-html:root.phoneM #prefs .qh::before{width:8px;height:8px;border-radius:50%;transform:translateY(-1px);background:#d7fc00;box-shadow:0 0 0 1.5px var(--k-ink)}
+html:root.phoneM #prefs .qh::before{width:8px;height:8px;border-radius:50%;transform:translateY(-1px);background:var(--k-gold);box-shadow:0 0 0 1.5px var(--k-ink)}
 html:root .ptabs,html:root.phoneM .ptabs{border-radius:999px;background:var(--k-chip);border:0;padding:4px}
 html:root .ptabs button,html:root.phoneM .ptabs button{border-radius:999px;font-weight:600}
 html:root .ptabs button[aria-selected="true"],html:root.phoneM .ptabs button[aria-selected="true"]{background:none;color:var(--k-seltx);box-shadow:none;font-weight:700}
@@ -135,7 +135,7 @@ html:root.phoneM button.sw{border-radius:16px;border-color:var(--k-hair)}
 html:root.phoneM #sheet{border-color:var(--k-hair);border-radius:28px 28px 0 0}
 html:root.phoneM #sheet .shh{background:var(--k-sf);border-bottom:1px solid var(--k-hair)}
 html:root.phoneM #sheet .grab{background:var(--k-hair2)}
-html:root #toast .tundo{border-color:var(--k-lime);color:var(--k-lime)}
+html:root #toast .tundo{border-color:var(--k-gold);color:var(--k-gold)}
 /* simple mode puts a caption under each top button: a circle can't hold it, so those become soft rounded tiles */
 html:root.simple .bar .tools .ib,html:root.phoneM.simple .bar .tools .ib,html:root.phoneM.simple .bar #bPrefs{border-radius:16px}
 html:root.simple .bar .tools .tcap{font-size:11px;font-weight:600;letter-spacing:-.01em}
@@ -149,7 +149,7 @@ html:root #repBox{letter-spacing:-.01em;max-height:calc((100dvh - var(--fh,56px)
 html:root .rbhint{font-size:12px}
 
 /* ---- designers' review 2026-11-13 ---- */
-/* the one primary action on a screen keeps the accent (black by day, lime by night); everything merely selected is quiet */
+/* the one primary action on a screen keeps the accent (black by day, gold by night); everything merely selected is quiet */
 html:root :is(#fListen,.ctb.solid,#player .pp,.kh-go,.gnav .solid,.mb.solid,#rbGo,#siGo,.sbx .solid,#nbS,.sdP .solid),
 html:root.phoneM #player .pp,html:root #lpBar .lpRow .pri{background:var(--k-on);color:var(--k-ontx);border-color:var(--k-on)}
 /* 1 · one font: titles that were still set in the classic display face */
