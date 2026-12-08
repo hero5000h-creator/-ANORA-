@@ -86,13 +86,13 @@ html:root #lpBar .lpRef{background:var(--k-sel);color:var(--k-seltx);border-radi
 
 /* adhkar: keep the night sky and the moon, flatten the cards, plain pills for actions */
 html:root #az{font-family:var(--f-ui)}
-html:root .az-ib{border-radius:999px;background:#1c1c1a;border-color:rgba(255,255,255,.12)}
-html:root .az-cat{background:#161615!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:24px}
-html:root .az-cat b,html:root .az-sec{font-family:var(--f-ui);font-weight:800;color:#faf9f6}
-html:root .az-pt{background:#161615;border:1px solid rgba(255,255,255,.09);border-radius:24px}
+html:root .az-ib{border-radius:999px;background:var(--azib,#1c1c1a);border-color:rgba(var(--azw,255,255,255),.12)}
+html:root .az-cat{background:var(--azcd,#161615)!important;border:1px solid rgba(var(--azw,255,255,255),.09)!important;border-radius:24px}
+html:root .az-cat b,html:root .az-sec{font-family:var(--f-ui);font-weight:800;color:var(--azcb,#faf9f6)}
+html:root .az-pt{background:var(--azcd,#161615);border:1px solid rgba(var(--azw,255,255,255),.09);border-radius:24px}
 html:root .az-pt button:not(.az-ib){border-radius:999px!important;font-weight:700}
 html:root .az-chip,html:root .az-btn{border-radius:999px}
-html:root .az-set{border-radius:24px;background:#161615}
+html:root .az-set{border-radius:24px;background:var(--azcd,#161615)}
 
 /* the phone layout (html.phoneM) dressed its bars as a gilded mushaf frame; in this skin they become plain white bars */
 html:root.phoneM{--b-bg:var(--k-sf);--b-rim:var(--k-hair2);--b-soft:var(--k-hair)}
