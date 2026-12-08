@@ -252,16 +252,16 @@ public class AnoraWidget extends AppWidgetProvider {
     static RemoteViews build(Context c, St s, boolean tall) {
         RemoteViews v = new RemoteViews(c.getPackageName(), tall ? R.layout.wg_adhkar : R.layout.wg_adhkar_small);
         v.setImageViewResource(R.id.wgIcon, s.icon);
-        v.setTextViewText(R.id.wgTitle, s.title);
-        v.setTextViewText(R.id.wgSub, s.sub);
-        v.setTextViewText(R.id.wgText, s.text);
+        say(v, R.id.wgTitle, s.title);
+        say(v, R.id.wgSub, s.sub);
+        say(v, R.id.wgText, s.text);
         if (s.of > 0) {
             v.setViewVisibility(R.id.wgBar, View.VISIBLE);
             v.setProgressBar(R.id.wgBar, s.of, s.n, false);
         } else v.setViewVisibility(R.id.wgBar, View.INVISIBLE);
-        if (tall) v.setTextViewText(R.id.wgSrc, s.src);
-        v.setTextViewText(R.id.wgPrayT, s.prayer);
-        v.setTextViewText(R.id.wgReadT, s.read);
+        if (tall) say(v, R.id.wgSrc, s.src);
+        say(v, R.id.wgPrayT, s.prayer);
+        say(v, R.id.wgReadT, s.read);
         v.setContentDescription(R.id.wgPray, "الصلاة القادمة: " + s.prayer);
         v.setContentDescription(R.id.wgRead, "أكمل القراءة: " + s.read);
         v.setOnClickPendingIntent(R.id.wgBody, open(c, s.go));
@@ -309,5 +309,12 @@ public class AnoraWidget extends AppWidgetProvider {
         }
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am != null) am.set(AlarmManager.RTC, next + 1500, tick(c));
+    }
+
+    /** Sets a widget line, and the same line for TalkBack with the thin bar «│» spoken as a pause (it was read aloud
+     *  as "box drawings light vertical"). */
+    static void say(android.widget.RemoteViews v, int id, CharSequence t) {
+        v.setTextViewText(id, t);
+        v.setContentDescription(id, t == null ? "" : t.toString().replace(" │ ", "، ").replace("│", "،"));
     }
 }

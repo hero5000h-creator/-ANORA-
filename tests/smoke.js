@@ -548,14 +548,14 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       const pl=await p.evaluate(()=>document.getElementById("player").hidden);
       ok(c.hid&&!c.app&&pl&&errs.length===e0,`${name}: word by word closes cleanly and stops its recitation ${errs.slice(e0).join(" | ")}`);
       /* its own button on the bar, like the adhkar one; a word change fades (the card goes out, then the meaning comes in word by word) */
-      const bt=await p.evaluate(()=>{const az=[document.getElementById("bAz"),document.getElementById("fAz")].find(e=>e.offsetParent),b=[document.getElementById("bWbH"),document.getElementById("fWbH")].find(e=>e.offsetParent);/* where the adhkar button shows, this one shows beside it; where neither fits (big text on a phone) the menu tile opens it */
-        if(!b){if(az)return "";document.getElementById("bWbw").click();return "tile "+document.documentElement.className.match(/uzL|phoneM/g)}b.click();return b.id});
+      const bt=await p.evaluate(()=>{const az=[document.getElementById("bAz"),document.getElementById("fAz")].find(e=>e.offsetParent),b=[document.getElementById("fWbH")].find(e=>e.offsetParent);/* the Fold's thumb bar has its own button; elsewhere the top bar has none (it opens from its menu tile) */
+        if(!b){if(document.getElementById("bWbH"))return "";document.getElementById("bWbw").click();return "tile "+document.documentElement.className.match(/uzL|phoneM/g)}b.click();return b.id});
       await p.waitForFunction(()=>document.querySelector("#wbAy .wbw.on"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(900);
       const fd=await p.evaluate(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)),c=document.getElementById("wbCard");document.getElementById("wbNext").click();await W(60);const out=c.classList.contains("wbout");
         await W(400);return {open:!document.getElementById("wb").hidden,out,words:c.querySelectorAll(".wb-m b span.wbf").length,moved:[...c.querySelectorAll(".wbf")].some(e=>getComputedStyle(e).transform!=="none")}});
-      ok(!!bt&&fd.open&&fd.out&&fd.words>0&&!fd.moved,`${name}: the bar button opens word by word, and a word change fades without moving (${bt} ${JSON.stringify(fd)})`);
+      ok(!!bt&&fd.open&&fd.out&&fd.words>0&&!fd.moved,`${name}: the menu tile (or the Fold thumb bar) opens word by word, and a word change fades without moving (${bt} ${JSON.stringify(fd)})`);
       /* heat: a word left open stops drawing its picture after a few seconds (the canvas stays the same) */
-      if(!/tile/.test(bt)){await p.waitForTimeout(9800);const st=await p.evaluate(async()=>{const cv=document.getElementById("wbCv"),h=()=>{const d=cv.getContext("2d").getImageData(0,0,cv.width,cv.height).data;let x=0;for(let k=0;k<d.length;k+=97)x=(x*31+d[k])|0;return x};const a=h();await new Promise(r=>setTimeout(r,700));return {w:cv.width,same:a===h()}});
+      if(bt){await p.waitForTimeout(9800);const st=await p.evaluate(async()=>{const cv=document.getElementById("wbCv"),h=()=>{const d=cv.getContext("2d").getImageData(0,0,cv.width,cv.height).data;let x=0;for(let k=0;k<d.length;k+=97)x=(x*31+d[k])|0;return x};const a=h();await new Promise(r=>setTimeout(r,700));return {w:cv.width,same:a===h()}});
         ok(st.w>1&&st.same,`${name}: word by word picture rests after a few seconds, nothing keeps drawing (${JSON.stringify(st)})`)}
       await p.keyboard.press("Escape");await p.waitForTimeout(500)}
     await ctx.close()}
