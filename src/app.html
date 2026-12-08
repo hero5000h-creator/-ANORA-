@@ -4968,7 +4968,7 @@ function shBody(id){
     if(T.k==="muyassar")load(()=>TF,tafsir,()=>tfGrp(i=>TF[i-1],id)+tfHTML(TF[id-1])+shb,"التفسير");
     else load(()=>tfHave(T.k,id),()=>tfChunk(T.k,id),()=>tfOther(T.k,id)+shb,`تفسير ${T.n}`)}
   else if(k==="wd"){src.innerHTML="<span>مستكشف الكلمة</span><span>مدوّنة القرآن الكريم اللغوية</span>";load(()=>WD,wdData,()=>wxHTML(id,wSel),"تحليل الكلمات")}
-  else if(k==="gh"){src.innerHTML="<span>الميسّر في غريب القرآن</span><span>مجمع الملك فهد</span>";load(()=>GH,gharib,()=>ghHTML(GH[id-1]),"معاني الكلمات")}
+  else if(k==="gh"){src.innerHTML="<span>الميسّر في غريب القرآن</span>";load(()=>GH,gharib,()=>ghHTML(GH[id-1]),"معاني الكلمات")}
   else if(k==="nt"){src.innerHTML="<span>تأمّلي في هذه الآية</span><span>يُحفظ على جهازك</span>";
     const n=notes.get()[id];tf.innerHTML=`<div class="note"><textarea id="ntT" dir="rtl" readonly placeholder="ما الذي استوقفك في هذه الآية؟ اكتب خاطرة أو عملاً تنوي فعله…">${n?escH(n.t):""}</textarea><div class="nh"><span id="ntS">${n?"آخر تعديل "+dayLabel(n.at):""}</span>${n?'<button id="ntDel">حذف</button>':""}</div></div>`;
     /* tapping the note opens the writing window at the top of the screen */
@@ -8109,7 +8109,7 @@ function wbWord(id,j){const t=qY(AW[id][j]),W0=WD&&WD.W[id-1]&&WD.W[id-1][j];
 function wbCardHTML(o){
   const big=o.mean?o.mean.tx:o.lem||o.t,lbl=o.mean?(o.mean.ph?`معنى ﴿${escH(o.mean.ph)}﴾`:"معناها"):o.lem?"أصل الكلمة":"";
   let h=`<div class="wb-m${big.length>46?" long":""}">${lbl?`<small>${lbl}</small>`:""}<b>${escH(big)}</b>`+
-    `<p class="wb-sr">${o.mean?"المعنى من «الميسّر في غريب القرآن» │ مجمع الملك فهد":o.sg.length?"الأصل والجذر من مدوّنة القرآن الكريم اللغوية":""}</p></div><div class="wb-d">`;
+    `<p class="wb-sr">${o.mean?"المعنى من «الميسّر في غريب القرآن»":o.sg.length?"الأصل والجذر من مدوّنة القرآن الكريم اللغوية":""}</p></div><div class="wb-d">`;
   if(o.root){const su=new Set(WD.byR[o.r].map(l=>sOf(l>>8))).size;h+=`<p class="wb-r"><small>الجذر</small><b>${escH(o.root)}</b></p>`;
     h+=`<p class="wb-c">ورد الجذر في ${nPl(o.rootN)} من ${numW(su,"سورة واحدة","سورتين","سور","سورة")}</p>`}
   if(o.sg.length)h+=`<p class="wb-s">${o.sg.map(([t,d])=>`<span><q>${escH(t)}</q>${escH(d)}</span>`).join("<i>+</i>")}</p>`;
