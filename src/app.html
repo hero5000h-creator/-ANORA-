@@ -172,6 +172,15 @@ html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!
 
 /* desk + book */
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--desk);background-image:radial-gradient(120% 90% at 50% 42%,color-mix(in srgb,var(--desk) 55%,var(--paper)),var(--desk));transition:background-color .3s}
+/* the pinch zoom, the half-open pan and the leaves' thickness are set on #bookwrap, around every word of the book: as
+   ordinary (inherited) variables each pinch frame and each page turn restyled the whole book, a thousand elements.
+   Registered as not inherited, only #bookwrap (and its ::after, which takes them explicitly) is restyled */
+@property --zs{syntax:"<number>";inherits:false;initial-value:1}
+@property --zx{syntax:"<length>";inherits:false;initial-value:0px}
+@property --zy{syntax:"<length>";inherits:false;initial-value:0px}
+@property --ty{syntax:"<length>";inherits:false;initial-value:0px}
+@property --el{syntax:"<length>";inherits:false;initial-value:5px}
+@property --er{syntax:"<length>";inherits:false;initial-value:5px}
 #bookwrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translate(var(--zx,0px),calc(var(--zy,0px) + var(--ty,0px))) scale(var(--zs,1))}
 #bookwrap.tglide{transition:transform .32s var(--ease)}
 /* half open on a phone: a soft shade at the edge says more of the page lies that way */
@@ -282,7 +291,7 @@ html.phoneM #bookwrap::after{display:none}
 .edge.l{border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,.03) 45%,rgba(0,0,0,0) 80%,rgba(0,0,0,.08)),repeating-linear-gradient(90deg,var(--paper) 0 1px,var(--paper-edge) 1px 1.6px,var(--paper) 1.6px 2.4px)}
 .edge.r{border-radius:0 3px 3px 0;background:linear-gradient(270deg,rgba(0,0,0,.16),rgba(0,0,0,.03) 45%,rgba(0,0,0,0) 80%,rgba(0,0,0,.08)),repeating-linear-gradient(90deg,var(--paper) 0 1px,var(--paper-edge) 1px 1.6px,var(--paper) 1.6px 2.4px)}
 .edge::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.08)}
-#bookwrap::after{left:calc(-6px - var(--el,5px));right:calc(-6px - var(--er,5px));transition:background-color .4s}
+#bookwrap::after{--el:inherit;--er:inherit;left:calc(-6px - var(--el,5px));right:calc(-6px - var(--er,5px));transition:background-color .4s}
 /* hizb, quarter and sajda medallions in the outer margin, as the Madinah print sets them */
 .hm{position:absolute;z-index:2;display:grid;place-items:center;pointer-events:none;width:calc(var(--pw) * .088);height:calc(var(--pw) * .088);transform:translateY(-50%);
   background:var(--o-hizb) center/contain no-repeat;font-family:var(--f-display);font-weight:700;color:var(--orn);font-size:calc(var(--pw) * .03 * var(--tk,1));line-height:1;padding-top:.1em;box-sizing:border-box;font-variant-numeric:tabular-nums}
@@ -456,11 +465,12 @@ html[data-theme="dark"][data-cover="green"]{--cover:#1d2622}html[data-theme="dar
 /* panels arrive with a long soft deceleration and leave quicker, gathering speed, as if pushed away */
 #sheet:not(.on),#quiz:not(.on),#drawer:not(.on){transition-duration:.24s;transition-timing-function:cubic-bezier(.5,0,.75,.4)}
 #sheet.drag{transition:none}
-#sheet.on .acard{animation:rise .42s var(--ease) .06s both}
-#sheet.on .acts>*{animation:rise .38s var(--ease) both}
-#sheet.on .acts>:nth-child(1){animation-delay:.12s}#sheet.on .acts>:nth-child(2){animation-delay:.15s}#sheet.on .acts>:nth-child(3){animation-delay:.18s}#sheet.on .acts>:nth-child(4){animation-delay:.21s}
-#sheet.on .shtabs{animation:rise .38s var(--ease) .24s both}
-#sheet.on .amed{animation:pop .5s var(--ease) .18s both}
+/* its contents rise with the sheet and have all landed by about .4s (they used to trail on to .7s) */
+#sheet.on .acard{animation:rise .3s var(--ease) .04s both}
+#sheet.on .acts>*{animation:rise .26s var(--ease) .1s both}
+#sheet.on .acts>:nth-child(1){animation-delay:.05s}#sheet.on .acts>:nth-child(2){animation-delay:.065s}#sheet.on .acts>:nth-child(3){animation-delay:.08s}#sheet.on .acts>:nth-child(4){animation-delay:.095s}
+#sheet.on .shtabs{animation:rise .26s var(--ease) .1s both}
+#sheet.on .amed{animation:pop .28s var(--ease) .08s both}
 #sheet .shh,#sheet .grab{touch-action:none;cursor:grab}
 #sheet .shbody{touch-action:pan-y}
 #sheet .shbody.sw{transition:transform .25s var(--ease),opacity .25s}
@@ -686,7 +696,7 @@ html.pOpn #pScrim{opacity:1;pointer-events:auto}
 #pRep[aria-pressed="true"]{color:var(--orn);background:color-mix(in srgb,var(--orn) 14%,transparent)}
 /* v61 range repeat: from ayah to ayah, each ayah n times, the passage m times (∞ = until stopped) */
 #repBox{position:fixed;z-index:27;align-content:start;left:50%;bottom:calc(var(--fh,56px) + 12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(360px,calc(100% - 24px));box-sizing:border-box;
-  padding:12px 14px 14px;border-radius:18px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);box-shadow:0 18px 40px -16px var(--shadow);display:grid;gap:10px;animation:nudgeIn .4s var(--spring)}
+  padding:12px 14px 14px;border-radius:18px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);box-shadow:0 18px 40px -16px var(--shadow);display:grid;gap:10px;animation:nudgeIn .32s var(--spring)}
 #repBox[hidden]{display:none}
 /* never taller than the room above the player (the box is zoomed by the app text size, so its own px are divided by it) */
 #repBox:not(.side){max-height:calc((100dvh - var(--fh,56px) - 24px - env(safe-area-inset-bottom,0px) - var(--cutT,0px)) / var(--uz,1));overflow-y:auto;overscroll-behavior:contain}
@@ -880,13 +890,13 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #app.memo.follow #book .lb [data-a].err.hid{background:color-mix(in srgb,var(--tj-md) 14%,transparent);border-radius:4px}
 /* a word in doubt (.sus) or shown though not heard clearly (.uns) carries no mark: on a right reading it is no mistake, and an orange line read as one */
 #app.memo.follow #book .lb [data-a].fx:not(.err){background:linear-gradient(color-mix(in srgb,var(--tj-md) 70%,transparent),color-mix(in srgb,var(--tj-md) 70%,transparent)) left 82%/100% 1.5px no-repeat}
-#flPill{position:absolute;left:0;top:0;border-radius:999px;background:var(--flp);pointer-events:none;z-index:2;transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease}
-#flPill.jump{transition:none}
+/* the pills below glide by transform alone (glideBox): the box takes its new size at once and a scale carries it from the old one */
+#flPill{position:absolute;left:0;top:0;border-radius:999px;background:var(--flp);pointer-events:none;z-index:2;transform-origin:0 0}
 /* the word being recited: a soft bubble that glides from word to word with the reciter */
 /* the same pill as follow-along (#flPill), and the ayah's band is not drawn while it shows */
 #wlB{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;z-index:2;background:color-mix(in srgb,#2f63d8 15%,transparent);
-  transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease,opacity .25s ease}
-#wlB.jump{transition:opacity .25s ease}#wlB.off{opacity:0}
+  transform-origin:0 0;transition:opacity .25s ease}
+#wlB.off{opacity:0}
 :root:is([data-paper="night"],[data-paper="black"]) #wlB,[data-theme="dark"] #wlB{background:color-mix(in srgb,#5b8cff 30%,transparent)}
 #flPill[hidden],#app:not(.follow) #flPill{display:none}
 #flHear{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:2px;padding:4px;border-radius:24px;background:var(--bar);color:var(--ink);border:1px solid color-mix(in srgb,#c0392b 40%,transparent);box-shadow:0 8px 22px var(--shadow);max-width:calc(100vw - 32px)}
@@ -900,7 +910,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #flHear.on{border-color:color-mix(in srgb,var(--orn) 55%,transparent)}#flHear.on .fh-go svg{color:var(--orn)}
 /* the ayah being heard shows on the page, its hidden words too, on the recitation colour */
 #app.memo.follow #book .lb [data-a].hear{transition:color .25s,opacity .25s;color:var(--ink)!important;opacity:1!important;-webkit-text-fill-color:currentColor}
-@media (prefers-reduced-motion:reduce){#flPill,#wlB{transition:none}}
+@media (prefers-reduced-motion:reduce){#wlB{transition:none}}
 #app.memo.follow #book .lb [data-a].hid.nx *{color:var(--ink)}
 :root:is([data-paper="night"],[data-paper="black"]) #app.memo.follow{--flp:color-mix(in srgb,#5b8cff 30%,transparent)}
 #app.follow #memo .mb.step:not(#mReset),#app.follow #memo .rate{display:none}
@@ -909,8 +919,9 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 /* hide the words to come (follow-along from memory): only the pill shows where you are; a peek shows the word due for a moment */
 #app.memo.follow.flhide #book .lb [data-a].hid,#app.memo.follow.flhide #book .lb [data-a].hid *,#app.memo.follow.flhide #book .lb [data-a].hid.nx,#app.memo.follow.flhide #book .lb [data-a].hid.nx *{color:transparent}
 #app.follow.flhide #rcTx .w.hid{color:transparent}
-#app.memo.follow.flhide #book .lb [data-a].hid.pk,#app.memo.follow.flhide #book .lb [data-a].hid.pk *{color:var(--tj-md);transition:color .2s}
-#app.follow.flhide #rcTx .w.hid.pk{color:var(--tj-md)}
+/* the peeked word is .pkw, not .pk: that is the parked page's class, and a rule ending «.pk *» restyled every word of a page each time it was parked */
+#app.memo.follow.flhide #book .lb [data-a].hid.pkw,#app.memo.follow.flhide #book .lb [data-a].hid.pkw *{color:var(--tj-md);transition:color .2s}
+#app.follow.flhide #rcTx .w.hid.pkw{color:var(--tj-md)}
 /* follow-along in large text: the pages in view flow as one large text; the word due rides in a soft glass lens that
    glides from word to word, recited words take the reading colour, words to come wait faint, and the text rolls up
    so the reading line stays a little above the middle. Pinch out on the page to come in, pinch in to go back. */
@@ -938,8 +949,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #rcTx .rp::before,#rcTx .rp::after{content:"";flex:1;height:1px;background:var(--rule)}
 #rcLens{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;pointer-events:none;background:color-mix(in srgb,#fff 72%,var(--paper));
   box-shadow:0 .16em .5em -.22em rgba(40,30,10,.42),0 0 0 1px rgba(255,255,255,.75) inset,0 -.05em .1em rgba(255,255,255,.9) inset,0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent);
-  transition:transform .44s cubic-bezier(.22,1,.36,1),width .44s cubic-bezier(.22,1,.36,1),height .3s ease,opacity .25s ease}
-#rcLens.jump{transition:none}
+  transform-origin:0 0;transition:opacity .25s ease}
 #rcLens.off{opacity:0}
 :root:is([data-paper="night"],[data-paper="black"]) #rcLens{background:color-mix(in srgb,#fff 11%,var(--paper));box-shadow:0 .16em .5em -.2em rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.14) inset,0 -.05em .1em rgba(255,255,255,.1) inset}
 html.lite #rcTx .w{transition:color .3s ease}
@@ -1048,12 +1058,12 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 .gnav .solid{background:var(--orn);color:var(--bar);font-weight:600;min-width:120px}
 @keyframes gsw{0%,15%{transform:translateX(-34px);opacity:0}25%{opacity:1}70%{transform:translateX(34px);opacity:1}85%,100%{transform:translateX(34px);opacity:0}}
 @keyframes gpr{0%,20%{transform:scale(1);opacity:0}30%{opacity:1}45%,75%{transform:scale(.86);opacity:1}100%{opacity:0}}
-@keyframes grg{0%,40%{r:0;opacity:0}50%{opacity:.5}80%,100%{r:22;opacity:0}}
+@keyframes grg{0%,40%{transform:scale(0);opacity:0}50%{opacity:.5}80%,100%{transform:scale(1);opacity:0}}
 @keyframes gbar{0%,30%{transform:translateY(0)}45%,80%{transform:translateY(-26px)}95%,100%{transform:translateY(0)}}
 @keyframes gbarb{0%,30%{transform:translateY(0)}45%,80%{transform:translateY(26px)}95%,100%{transform:translateY(0)}}
 .gart .hand{animation:gsw 2.4s ease-in-out infinite}
 .gart .press{animation:gpr 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.gart .ring{animation:grg 2.4s ease-out infinite}
+.gart .ring{opacity:0;transform:scale(0);transform-box:fill-box;transform-origin:center;animation:grg 2.4s ease-out infinite}/* the tap ring grows by transform (its radius was animated, a repaint on every frame) */
 .gart .bt{animation:gbar 3s ease-in-out infinite}.gart .bb{animation:gbarb 3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gart *{animation:none!important}}
 /* ---------- motion across the interface: calm, short, never in the way ---------- */
@@ -1064,7 +1074,7 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
 @keyframes hlPress{from{transform:scaleX(0);opacity:.35}to{transform:scaleX(1);opacity:1}}
 /* bars fade away while reading and return with a tap; the page keeps its size */
-.bar,.foot{transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.bar,.foot{transition:opacity .28s var(--ease),transform .28s var(--ease)}
 #app.calm .bar{opacity:0;transform:translateY(-10px);pointer-events:none}
 #app.calm .foot{opacity:0;transform:translateY(10px);pointer-events:none}
 #app.calm .foot.memo-on,#app.calm .foot.playing,#app.table.calm .bar,#app.table.calm .foot{opacity:1;transform:none;pointer-events:auto}
@@ -1093,11 +1103,13 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 #app.ovl.calm #zoomR{bottom:14px}#app.ovl.calm .hint{bottom:6px}
 #app.ovl:not(.calm) #azNudge{opacity:0;pointer-events:none}
 #app.ovl.calm #azNudge{display:none;bottom:6px;left:8px;transform:none;padding:3px 12px 3px 3px;gap:7px;font-size:12.5px;max-width:calc(50% - 44px)}
-#app.ovl.calm #azNudge span{overflow:hidden;text-overflow:ellipsis}
+#app.ovl.calm #azNudgeT{overflow:hidden;text-overflow:ellipsis}
 #app.ovl.calm #azNudge.off{transform:translateY(10px)}
-#app.ovl.calm #azNudge b{display:none}
+#app.ovl.calm #azNudge>.azA{display:none}
+/* the calm rules above name ids and classes, never a bare tag or :not(): a toggle of .calm (every tap on the page) then
+   restyles only those elements, not the thousand words of the book (a «span» or «>:not()» at the end matched them all) */
 #app.ovl.calm #autoBar{bottom:6px;left:auto;right:8px;translate:none;padding:2px;gap:0}
-#app.ovl.calm #autoBar>:not(#atPlay){display:none}
+#app.ovl.calm #atMinus,#app.ovl.calm #atSec,#app.ovl.calm #atPlus,#app.ovl.calm #atDim,#app.ovl.calm #atX{display:none}
 #app.ovl.calm #autoBar #atPlay{width:34px;height:34px}
 #app.toasting #azNudge,#app.hPlay #azNudge,#app.table #azNudge,#app.memo #azNudge{opacity:0;pointer-events:none}
 /* where you are in the juz: a hairline under the top bar */
@@ -1112,12 +1124,14 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 #prefs:not([hidden]){animation:menuIn .3s var(--spring);transform-origin:top left}
 .qa>.qt{animation:rise .4s var(--spring) both}
 .qa>:nth-child(1){animation-delay:40ms}.qa>:nth-child(2){animation-delay:75ms}.qa>:nth-child(3){animation-delay:110ms}.qa>:nth-child(4){animation-delay:145ms}.qa>:nth-child(5){animation-delay:180ms}.qa>:nth-child(6){animation-delay:215ms}
+/* the docked menu on the open Fold slides in whole: its tiles do not rise on top of that */
+html.thumb body #prefs .qa>.qt,html.thumb body #prefs #dlBox{animation:none}
 #bmMark:not([hidden]){animation:pop .4s var(--ease)}
 .qt[aria-pressed="true"] svg{animation:pop .35s var(--ease)}
 #shTafsir.in,#gArt.in,#gT.in,#gP.in{animation:fadeUp .3s var(--ease) both}
 #gT.in{animation-delay:.04s}#gP.in{animation-delay:.08s}
-.list.anim>*{animation:rise .34s var(--ease) both}
-.list.anim>:nth-child(1){animation-delay:0ms}.list.anim>:nth-child(2){animation-delay:22ms}.list.anim>:nth-child(3){animation-delay:44ms}.list.anim>:nth-child(4){animation-delay:66ms}.list.anim>:nth-child(5){animation-delay:88ms}.list.anim>:nth-child(6){animation-delay:110ms}.list.anim>:nth-child(7){animation-delay:132ms}.list.anim>:nth-child(8){animation-delay:154ms}.list.anim>:nth-child(9){animation-delay:176ms}.list.anim>:nth-child(10){animation-delay:198ms}.list.anim>:nth-child(11){animation-delay:220ms}.list.anim>:nth-child(12){animation-delay:242ms}.list.anim>:nth-child(13){animation-delay:264ms}.list.anim>:nth-child(14){animation-delay:286ms}.list.anim>:nth-child(n+15){animation-delay:308ms}.list.anim>:nth-child(n+25){animation:none}
+.list.anim>*{animation:rise .24s var(--ease) both}
+.list.anim>:nth-child(1){animation-delay:0ms}.list.anim>:nth-child(2){animation-delay:10ms}.list.anim>:nth-child(3){animation-delay:20ms}.list.anim>:nth-child(4){animation-delay:30ms}.list.anim>:nth-child(5){animation-delay:40ms}.list.anim>:nth-child(6){animation-delay:50ms}.list.anim>:nth-child(7){animation-delay:60ms}.list.anim>:nth-child(8){animation-delay:70ms}.list.anim>:nth-child(9){animation-delay:80ms}.list.anim>:nth-child(10){animation-delay:90ms}.list.anim>:nth-child(11){animation-delay:100ms}.list.anim>:nth-child(12){animation-delay:110ms}.list.anim>:nth-child(13){animation-delay:120ms}.list.anim>:nth-child(14){animation-delay:130ms}.list.anim>:nth-child(n+15){animation-delay:140ms}.list.anim>:nth-child(n+25){animation:none}
 /* tab groups: a pill slides under the chosen tab */
 .tabs{position:relative}.shtabs{position:sticky}
 .shtabs button,.tabs button{position:relative;z-index:1}
@@ -1130,7 +1144,7 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 /* continue card */
 #cont{box-sizing:border-box;position:fixed;z-index:26;left:50%;bottom:calc((var(--fh,56px) + 14px + env(safe-area-inset-bottom,0px)) / var(--czf,1));width:min(380px,calc(100% - 28px));transform:translate(-50%,0);
   background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -16px var(--shadow);padding:14px 16px;display:grid;gap:10px;
-  transition:opacity .35s var(--ease),transform .35s var(--ease)}
+  transition:opacity .2s cubic-bezier(.4,0,.6,1),transform .2s cubic-bezier(.4,0,.6,1)}
 html.spreadM:not(.study) #cont{left:25%;width:min(400px,calc(50% - 28px))}
 /* the lines it covers fade out above it, so no line of the page is seen cut in half */
 html.spreadM:not(.study) #cont{box-shadow:0 -56px 44px -6px var(--paper),0 10px 30px rgba(0,0,0,.12)}
@@ -1139,7 +1153,7 @@ html.spreadM:not(.study) #cont{box-shadow:0 -56px 44px -6px var(--paper),0 10px 
 #cont{max-height:calc((100dvh - var(--fh,56px) - var(--bh,56px) - var(--cutT,0px) - 28px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px)) / var(--czf,1));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 html.uzL #cont{--czf:var(--uz,1)}
 #cont.off{opacity:0;transform:translate(-50%,16px)}
-#cont:not(.off){animation:contIn .45s var(--ease)}
+#cont:not(.off){animation:contIn .32s var(--ease)}
 @keyframes contIn{from{opacity:0;transform:translate(-50%,20px)}}
 #cont .ch{display:flex;align-items:center;gap:12px}
 #cont .ch i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--sel);display:grid;place-items:center;color:var(--orn)}
@@ -1155,12 +1169,12 @@ html.uzL #cont{--czf:var(--uz,1)}
 .ctb.solid{background:var(--orn);color:var(--bar);border-color:var(--orn);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 #toast{position:fixed;z-index:40;left:50%;top:8px;bottom:auto;transform:translate(-50%,-8px);max-width:calc((100vw - 24px) / var(--uz,1));box-sizing:border-box;text-align:center;opacity:0;pointer-events:none;
-  background:var(--bar);color:var(--bar-ink);font-size:13.5px;padding:8px 14px;border-radius:12px;box-shadow:0 8px 22px -10px rgba(0,0,0,.4),inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent);transition:opacity .2s,transform .2s;white-space:normal}
-#toast.on{opacity:1;transform:translate(-50%,0)}
+  background:var(--bar);color:var(--bar-ink);font-size:13.5px;padding:8px 14px;border-radius:12px;box-shadow:0 8px 22px -10px rgba(0,0,0,.4),inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent);transition:opacity .18s cubic-bezier(.4,0,1,1),transform .18s cubic-bezier(.4,0,1,1);white-space:normal}
+#toast.on{opacity:1;transform:translate(-50%,0);transition:opacity .24s var(--ease),transform .26s var(--ease)}
 /* inside the top bar the toast covers the whole bar for a moment, so nothing peeks out around it */
 #toast.inbar{left:0;right:0;max-width:none;box-sizing:border-box;border-radius:0;display:flex;align-items:center;justify-content:center;padding:0 16px;font-size:15px;font-weight:600;transform:translateY(-4px);box-shadow:inset 0 -1px 0 var(--line)}
 #toast.inbar.on{transform:none}
-@media (prefers-reduced-motion:reduce){#sheet,#quiz,#toast{transition:none}}
+@media (prefers-reduced-motion:reduce){#sheet,#quiz,#toast,#toast.on{transition:none}}
 
 /* v39: settings in three short sections under the quick tiles */
 .ptabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:11px;background:var(--sel);margin-top:2px}
@@ -1238,11 +1252,11 @@ html.thumb #fPrefs[aria-expanded="true"]{background:var(--orn);color:var(--bar)}
 /* the whole screen's group never moves or changes size, but the browser's own animation for it tweens width and height,
    which cannot run on the compositor: it asked the page for a full frame (style, paint, layers) every frame of the fade */
 ::view-transition-group(root){animation:none}
-.where b.bump{animation:fadeUp .4s var(--ease)}.where b.bump2{animation:fadeUp2 .4s var(--ease)}
+.where b.bump{animation:fadeUp .3s var(--ease)}.where b.bump2{animation:fadeUp2 .3s var(--ease)}
 .pnum.bump b,.pnum.bump2 b{display:inline-block;animation:tick .32s var(--ease)}
 @keyframes tick{from{opacity:.2;transform:translateY(5px)}}
-#kh.bump>*{animation:fadeUp .32s var(--ease) both}#kh.bump2>*{animation:fadeUp2 .32s var(--ease) both}
-:is(#kh.bump,#kh.bump2)>:nth-child(2){animation-delay:.04s}:is(#kh.bump,#kh.bump2)>:nth-child(3){animation-delay:.08s}:is(#kh.bump,#kh.bump2)>:nth-child(4){animation-delay:.12s}:is(#kh.bump,#kh.bump2)>:nth-child(5){animation-delay:.16s}
+#kh.bump>*{animation:fadeUp .28s var(--ease) both}#kh.bump2>*{animation:fadeUp2 .28s var(--ease) both}
+:is(#kh.bump,#kh.bump2)>:nth-child(2){animation-delay:.025s}:is(#kh.bump,#kh.bump2)>:nth-child(3){animation-delay:.05s}:is(#kh.bump,#kh.bump2)>:nth-child(4){animation-delay:.07s}:is(#kh.bump,#kh.bump2)>:nth-child(5){animation-delay:.09s}
 .kh-bar i{transition:transform .7s var(--ease)}
 /* memorisation: a revealed word fades in like ink, not a blink */
 #app.memo #book .lb [data-a]:not(.hid){transition:color .35s ease,background-size .3s ease}
@@ -1320,7 +1334,7 @@ html[data-paper="sky"] .pnum{color:var(--gold)}
 .cay>span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 .cay:active{transform:scale(.985)}
 /* v48 pinch zoom: a chip to get back to the whole page */
-#zoomR{position:absolute;z-index:7;bottom:14px;left:14px;height:34px;padding:0 12px;border-radius:17px;display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--bar) 90%,transparent);color:var(--bar-ink);border:1px solid var(--line);font-size:13px;box-shadow:0 8px 20px -10px var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fadeUp .3s var(--ease)}
+#zoomR{position:absolute;z-index:7;bottom:14px;left:14px;height:34px;padding:0 12px;border-radius:17px;display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--bar) 94%,transparent);color:var(--bar-ink);border:1px solid var(--line);font-size:13px;box-shadow:0 8px 20px -10px var(--shadow);animation:fadeUp .3s var(--ease)}/* no glass blur: the zoomed page pans right under it, and the blur was drawn again every frame of the pan */
 #zoomR[hidden]{display:none}
 #zoomR svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 /* v48 coloured mark groups */
@@ -1502,6 +1516,11 @@ html[data-theme="dark"] .dnb .dn-m{transform:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.si.man{scroll-behavior:auto}.mn.play *{animation:none!important}.a-w,.a-ink,.a-res,.a-fix{opacity:1}.a-ring,.a-bad{opacity:0}}
 #srcBox{position:fixed;inset:0;z-index:58;display:grid;place-items:center;padding:16px;background:var(--scrim);opacity:0;transition:opacity .25s}
 #srcBox[hidden]{display:none}#srcBox.on{opacity:1}#srcBox.on .si{transform:none}
+/* the three windows opened from the menu (sources, manual, colours): the card settles in .32s and leaves in .2s,
+   gathering speed, instead of sinking back on the entrance's spring and being cut off before it ended */
+#colEd.on .si,#manBox.on .si,#srcBox.on .si{transition-duration:.32s}
+#colEd:not(.on),#manBox:not(.on),#srcBox:not(.on){transition:opacity .2s cubic-bezier(.4,0,1,1)}
+#colEd:not(.on) .si,#manBox:not(.on) .si,#srcBox:not(.on) .si{transition:transform .2s cubic-bezier(.5,0,.75,.4)}
 .src-h{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-14px;margin:-14px -16px 0;padding:12px 16px 8px;background:var(--bar);z-index:1}
 .src-h b{font-family:var(--f-display);font-size:21px;font-weight:700}
 .src .si-t p{font-size:14.5px}
@@ -1568,15 +1587,16 @@ html.dimmed #autoBar{z-index:9}
 
 /* v49 motion */
 /* today card: its rows arrive one after another, the ayah of the day is written in from the right like ink */
-#cont:not(.off)>*{animation:fadeUp .42s var(--ease) both}
-#cont:not(.off)>:nth-child(2){animation-delay:.07s}#cont:not(.off)>:nth-child(3){animation-delay:.14s}#cont:not(.off)>:nth-child(4){animation-delay:.21s}#cont:not(.off)>:nth-child(5){animation-delay:.28s}#cont:not(.off)>:nth-child(6){animation-delay:.35s}
+/* capped: the last row lands with the card, about a third of a second in (it took three quarters) */
+#cont:not(.off)>*{animation:fadeUp .26s var(--ease) both}
+#cont:not(.off)>:nth-child(2){animation-delay:.025s}#cont:not(.off)>:nth-child(3){animation-delay:.05s}#cont:not(.off)>:nth-child(4){animation-delay:.07s}#cont:not(.off)>:nth-child(n+5){animation-delay:.09s}
 #cont:not(.off) .cay q{-webkit-mask-image:linear-gradient(270deg,#000 40%,transparent 60%);mask-image:linear-gradient(270deg,#000 40%,transparent 60%);-webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;animation:inkIn 1.5s var(--ease) .45s both}
 @keyframes inkIn{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:100% 0;mask-position:100% 0}}
 #cont:not(.off) .cay>small{background:linear-gradient(100deg,var(--gold) 40%,color-mix(in srgb,var(--gold) 30%,#fff) 50%,var(--gold) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldSweep 2.4s ease-in-out .9s both}
 @keyframes goldSweep{from{background-position:100% 0}to{background-position:-50% 0}}
 #cont .ch i svg{animation:pageFlap 1.1s var(--ease) .2s both;transform-origin:50% 50%}
 @keyframes pageFlap{0%{transform:rotateY(80deg);opacity:0}60%{transform:rotateY(-12deg);opacity:1}100%{transform:none}}
-#cont .ch .cd em{animation:fadeUp .5s var(--ease) .3s both}
+#cont .ch .cd em{animation:fadeUp .26s var(--ease) .06s both}
 /* marking an ayah: the ribbon icon drops in, the group chips follow */
 .acts #aMark[aria-pressed="true"] i{animation:markDrop .5s var(--spring)}
 @keyframes markDrop{0%{transform:translateY(-8px) scale(.8)}60%{transform:translateY(2px) scale(1.08)}100%{transform:none}}
@@ -2150,7 +2170,14 @@ html.thumb body #prefs.pOut{animation:dockOut .22s cubic-bezier(.5,0,.75,.4) for
 @keyframes menuOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
 @keyframes dockOut{to{opacity:0;transform:translateX(-30px)}}
 /* the bars' shadow fades with them instead of snapping off */
-#app.ovl>.bar,#app.ovl>.foot{transition:opacity .4s var(--ease),transform .4s var(--ease)}
+#app.ovl>.bar,#app.ovl>.foot{transition:opacity .28s var(--ease),transform .28s var(--ease)}
+/* leaving is quicker than coming, on the same path back: the bars going calm, and going away for the full-screen reading
+   (.imq: they slide off first and only then leave the layout, and come back the same way, instead of blinking) */
+#app.calm>.bar,#app.calm>.foot,#app.imq>.bar,#app.imq>.foot{transition-duration:.2s;transition-timing-function:cubic-bezier(.4,0,.6,1)}
+#app.imq>.bar{opacity:0;transform:translateY(calc(-100% - 6px));pointer-events:none}
+#app.imq>.foot{opacity:0;transform:translateY(calc(100% + 6px));pointer-events:none}
+#app.imq>.foot.memo-on,#app.imq>.foot.playing{opacity:1;transform:none;pointer-events:auto}
+#app.calm>.foot.memo-on,#app.calm>.foot.playing,#app.imq>.foot.memo-on,#app.imq>.foot.playing{transition-duration:.28s;transition-timing-function:var(--ease)}
 /* memorising on a phone: the five step buttons share one row (no lone "أخفِ" on a second line); the hint stays one line so the bar never changes height mid-test */
 /* a phone: the five tools in two rows (microphone and two, then three), each label whole */
 @media (max-width:560px){#memo .mb.step{flex:1 1 calc(33% - 8px);min-width:0;padding:0 4px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}}
@@ -2180,7 +2207,7 @@ html.thumb body #prefs.pOut{animation:dockOut .22s cubic-bezier(.5,0,.75,.4) for
 /* a common word lists hundreds of ayat: only the rows on screen are laid out, the rest wait until scrolled to */
 .sres>.row{content-visibility:auto;contain-intrinsic-size:auto 64px}
 .sres .grp{background:var(--bar)}
-.sres.anim>*{animation:sdRow .3s var(--ease) both;animation-delay:calc(min(var(--i,0),10) * 26ms)}
+.sres.anim>*{animation:sdRow .26s var(--ease) both;animation-delay:calc(min(var(--i,0),8) * 14ms)}
 .sres.anim>:nth-child(n+16){animation:none}
 .sdTips{display:grid;gap:8px;padding:12px 6px 8px}
 .sdTips small+.sdChips{margin-bottom:6px}
@@ -2215,6 +2242,8 @@ html.thumb #srcBox .si.src{transform:translateX(-100%);transition:transform .24s
    view. html.dockR is set as a window opens when the person reads the left page (readLeft) */
 html.thumb.dockR body #prefs{left:auto;right:0;border-inline-start:0;border-inline-end:1px solid var(--line);box-shadow:-14px 0 40px -18px var(--shadow);animation-name:sideInR}
 html.thumb.dockR body #prefs.pOut{animation-name:sideOutR!important}
+html.thumb body #prefs.pOut.pStay{animation:none!important}
+#prefs.pBack,#prefs.pBack .qa>.qt{animation:none!important}
 html.thumb.dockR #srcBox{place-items:stretch start}
 html.thumb.dockR #srcBox .si.src{transform:translateX(100%);box-shadow:-14px 0 40px -18px var(--shadow);border-inline-start:0;border-inline-end:1px solid var(--line)}
 html.thumb.dockR #srcBox.on .si.src{transform:none}
@@ -2793,7 +2822,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
       <b>أنورا</b><small>مصحف المدينة │ برواية حفص عن عاصم</small><i></i></div></div>
     <section id="flow" hidden aria-label="قراءة بخط كبير"><div class="flbar"><button class="ib" id="flBack" aria-label="العودة إلى صفحة المصحف"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg></button><span id="flInfo"></span><button class="ib fz" id="flMinus" aria-label="تصغير الخط"><span class="aa">أ</span><sub>−</sub><span class="fzw">تصغير</span></button><button class="ib fz" id="flPlus" aria-label="تكبير الخط"><span class="aa">أ</span><sub>+</sub><span class="fzw">تكبير</span></button></div><div id="flBody"></div></section>
     <section id="rcBig" hidden aria-label="تتبّع التلاوة بخط كبير"><div id="rcBg"></div><div id="rcSc"><div id="rcIn"><div id="rcTx"></div></div></div></section>
-    <button id="azNudge" hidden><i><svg viewBox="0 0 24 24"><circle cx="12.0" cy="14.5" r="1.25"/><circle cx="8.5" cy="13.4" r="1.25"/><circle cx="6.4" cy="10.4" r="1.25"/><circle cx="6.4" cy="6.8" r="1.25"/><circle cx="8.5" cy="3.8" r="1.25"/><circle cx="12.0" cy="2.7" r="1.25"/><circle cx="15.5" cy="3.8" r="1.25"/><circle cx="17.6" cy="6.8" r="1.25"/><circle cx="17.6" cy="10.4" r="1.25"/><circle cx="15.5" cy="13.4" r="1.25"/><path d="M12 15.8v1.4M12 19.6l-1.8 2.4M12 19.6v2.6M12 19.6l1.8 2.4"/><circle cx="12" cy="18.4" r="1.1"/></svg></i><span id="azNudgeT"></span><b aria-hidden="true">‹</b></button>
+    <button id="azNudge" hidden><i><svg viewBox="0 0 24 24"><circle cx="12.0" cy="14.5" r="1.25"/><circle cx="8.5" cy="13.4" r="1.25"/><circle cx="6.4" cy="10.4" r="1.25"/><circle cx="6.4" cy="6.8" r="1.25"/><circle cx="8.5" cy="3.8" r="1.25"/><circle cx="12.0" cy="2.7" r="1.25"/><circle cx="15.5" cy="3.8" r="1.25"/><circle cx="17.6" cy="6.8" r="1.25"/><circle cx="17.6" cy="10.4" r="1.25"/><circle cx="15.5" cy="13.4" r="1.25"/><path d="M12 15.8v1.4M12 19.6l-1.8 2.4M12 19.6v2.6M12 19.6l1.8 2.4"/><circle cx="12" cy="18.4" r="1.1"/></svg></i><span id="azNudgeT"></span><b class="azA" aria-hidden="true">‹</b></button>
     <div id="scrubBig" aria-hidden="true" hidden><small id="sbgS"></small><b id="sbgJ"></b><span id="sbgH"></span></div>
     <div id="autoBar" hidden role="group" aria-label="التقليب التلقائي">
       <button id="atPlay" aria-label="إيقاف مؤقت"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle id="atRing" cx="20" cy="20" r="17"/></svg><svg class="ic pa" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="ic pl" viewBox="0 0 24 24"><path d="M8.5 6v12l9.5-6z"/></svg></button>
@@ -3393,7 +3422,11 @@ function tPanApply(glide){const w=$("bookwrap");if(!w)return;stage.classList.tog
   if(glide)setTimeout(()=>w.classList.remove("tglide"),360)}
 function segments(){try{const v=window.viewport&&window.viewport.segments;return v&&v.length===2?v:null}catch(e){return null}}
 function resize(){if(!started)return;
-  posture();applyStudy();$("app").classList.toggle("ovl",!inTable&&!inStudy);root.style.setProperty("--fh",document.querySelector(".foot").offsetHeight+"px");root.style.setProperty("--bh",document.querySelector(".bar").offsetHeight+"px");
+  posture();applyStudy();$("app").classList.toggle("ovl",!inTable&&!inStudy);
+  /* the bars' heights are measured now but given to the root only once the old pages have left the book (or nothing
+     else changes): a variable moved on the root restyles every element below it, and with the pages of the old size
+     still in place that was a thousand words restyled for nothing, a fifth of the memo bar's re-layout on a slow phone */
+  const bars=(fh=>{const bh=document.querySelector(".bar").offsetHeight+"px";return()=>{root.style.setProperty("--fh",fh);root.style.setProperty("--bh",bh)}})(document.querySelector(".foot").offsetHeight+"px");
   /* the tab pills of the index and the ayah sheet, only when they are open (each is set again as it opens): measuring a
      closed index forced a whole layout of it at start, about a sixth of the first second on a slow phone */
   requestAnimationFrame(()=>{if(!$("drawer").classList.contains("shut"))pillTo(document.querySelector(".tabs"));if(!$("sheet").hidden)pillTo(document.querySelector(".shtabs"))});
@@ -3436,7 +3469,7 @@ function resize(){if(!started)return;
   edges.room=(Math.min(cx,SW-cx+(sg?0:0))-(m==="spread"?w:w/2));
   wrap.style.left=cx+"px";wrap.style.top=cy+"px";
   $("app").classList.toggle("full",full);
-  if(w===W&&h===H&&m===mode&&book.childElementCount) return;
+  if(w===W&&h===H&&m===mode&&book.childElementCount){bars();return}
   /* the same screen giving the book a little more or less room (the player or the bars arriving): the book glides to
      its new size instead of jumping. A new screen (unfolding, rotating) or another layout just appears */
   const r0=book.childElementCount&&m===mode&&!reduce&&zoom.s===1&&resize.vw===innerWidth&&resize.vh===innerHeight?book.getBoundingClientRect():null;
@@ -3450,9 +3483,11 @@ function resize(){if(!started)return;
   if(cache.size&&cache.ck&&cache.ck!==ck){cache.forEach(e=>{e.classList.add("pk");e.classList.remove("t3","sld","nb");e.style.transform="";e.style.opacity="";e.remove()});
     pgStash.delete(cache.ck);pgStash.set(cache.ck,cache);while(pgStash.size>2)pgStash.delete(pgStash.keys().next().value)}
   else cache.forEach(e=>e.remove());
+  bars();
   cache=pgStash.get(ck)||new Map();pgStash.delete(ck);cache.ck=ck;
   cache.forEach(e=>book.appendChild(e));
-  document.documentElement.style.setProperty("--pw",W+"px");
+  /* the page width lives on the book, the only place that reads it: set on the root it restyled every element of the app */
+  book.style.setProperty("--pw",W+"px");
   book.style.width=(mode==="spread"?2*W:W)+"px";book.style.overflow=mode==="single"?"hidden":"visible";book.style.height=H+"px";
   if(mode==="spread"&&cur%2===0)cur--;
   layoutIdle();
@@ -4025,7 +4060,8 @@ function renderFlow(){
   const b=$("flBody");b.innerHTML=h;b.style.setProperty("--flz",FLZ);
   const id=pStart(cur);$("flInfo").textContent=`سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))} │ ${last>cur?`الصفحتان ${ar(cur)}–${ar(last)}`:`صفحة ${ar(cur)}`}`;
   /* set only when the reader had scrolled: writing it lays the whole page out at once, inside the frozen frame of the switch */
-  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");void b.offsetWidth;b.classList.add(dir>0?"in":"inr")}}
+  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");/* restarted without reading the layout back: the forced restyle of the whole new text sat inside the swipe */
+    try{if(renderFlow.an)renderFlow.an.cancel();renderFlow.an=b.animate([{opacity:0,transform:`translateX(${dir>0?-40:40}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}}
 }
 /* a soft cross-fade for changes that repaint the whole screen (paper, cover, layout, large print) */
 /* light mode for slower phones (a Note 20 and its age): the screen held at 60 Hz, no paper grain, no glass blur,
@@ -4185,7 +4221,7 @@ function rasterPage(p){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["'
   const wrap=document.createElement("div");
   RS.vars.forEach(v=>{const val=cs.getPropertyValue(v);if(val)wrap.style.setProperty(v,val)});
   wrap.id="app";wrap.className=$("app").className;wrap.setAttribute("dir","rtl");wrap.style.height=H+"px";wrap.style.padding="0";/* the camera-cutout padding of the real #app would push the page image down */
-  const bk=document.createElement("div");bk.id="book";bk.style.cssText=`position:relative;direction:ltr;width:${W}px;height:${H}px`;
+  const bk=document.createElement("div");bk.id="book";bk.style.cssText=`position:relative;direction:ltr;width:${W}px;height:${H}px;--pw:${W}px`;
   const c=el.cloneNode(true);c.querySelectorAll(".shd,.hlb.m,.hlb.p,.hlb.press").forEach(x=>x.remove());/* passing highlights are left out so the images survive each new ayah */
   c.style.left="0";c.style.top="0";c.style.transform="none";c.style.clipPath="none";c.style.visibility="visible";c.style.opacity="";c.classList.remove("ghost","pk","nb","t3","sld","bld");
   bk.appendChild(c);wrap.appendChild(bk);
@@ -4429,21 +4465,28 @@ function rebuild(){cancelFlip();cache.forEach(e=>e.remove());cache.clear();pgSta
     const dk=!Sh.hidden&&Sh.classList.contains("dock"),dr=Sh.classList.contains("dR");R.classList.toggle("hDockL",dk&&!dr);R.classList.toggle("hDockR",dk&&dr)};
   const mo=new MutationObserver(sync);for(const e of [F,Pf,Sb,Sh])mo.observe(e,{attributes:true,attributeFilter:["class","hidden"]});sync();
   document.querySelectorAll(".posture").forEach(e=>{if(e.querySelector(":scope>.tg"))e.classList.add("ptg")})})();
-function prefsOut(){const p=$("prefs");if(reduce||p.hidden)return;const g=p.cloneNode(true);g.classList.add("pOut");g.setAttribute("aria-hidden","true");g.inert=true;
-  g.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));p.after(g);g.scrollTop=p.scrollTop;const rm=()=>g.remove();g.addEventListener("animationend",rm);setTimeout(rm,450)}
-function showPrefs(on){if(on){contHide();dockSide()}if(on)try{dlUI()}catch(e){}$("fPrefs").setAttribute("aria-expanded",String(on));if(on){clearTimeout(calmT);$("app").classList.remove("calm");try{azNudgeHide()}catch(e){}requestAnimationFrame(()=>pillTo(document.querySelector(".ptabs")))}if(!on)prefsOut();root.classList.toggle("pOpn",on&&!inTable&&!root.classList.contains("thumb"));$("prefs").hidden=!on;$("bPrefs").setAttribute("aria-expanded",String(on));if(on)prefsFit()}
+/* the menu's scroll, kept as it scrolls (it survives closing): reading it as the menu closed forced a layout in the tap */
+let prefsST=0;$("prefs").addEventListener("scroll",e=>{prefsST=e.currentTarget.scrollTop},{passive:true});
+/* stay: on the open Fold a side window (sources) slides in over the menu from the same edge; the menu waits under it
+   instead of sliding out across it, and goes once covered */
+function prefsOut(stay){const p=$("prefs");if(reduce||p.hidden)return;const g=p.cloneNode(true);stay=stay&&root.classList.contains("thumb");g.classList.add("pOut");if(stay)g.classList.add("pStay");g.setAttribute("aria-hidden","true");g.inert=true;
+  g.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));p.after(g);{const st=prefsST;if(st)afterLayout(g,()=>{g.scrollTop=st})}const rm=()=>g.remove();if(!stay)g.addEventListener("animationend",rm);setTimeout(rm,stay?360:450)}
+function showPrefs(on,sub){if(!on)prefsOut(sub);if(!on||$("prefs").hidden)$("prefs").classList.remove("pBack");if(on){contHide();dockSide()}if(on)try{dlUI()}catch(e){}$("fPrefs").setAttribute("aria-expanded",String(on));if(on){clearTimeout(calmT);$("app").classList.remove("calm");try{azNudgeHide()}catch(e){}}root.classList.toggle("pOpn",on&&!inTable&&!root.classList.contains("thumb"));$("prefs").hidden=!on;$("bPrefs").setAttribute("aria-expanded",String(on));
+  /* fitted (tile pairs, height, tab pill) once laid out for its first frame, before it is painted: measuring it in the
+     tap forced a layout of the whole menu there (≈65 ms on a mid phone) */
+  if(on)afterLayout($("prefs"),()=>{if(!$("prefs").hidden){prefsFit(true);pillTo(document.querySelector(".ptabs"))}})}
 /* half open, the menu drops from a bar half way down: measure where it really starts (status bar, cut-outs and the
    fold's hinge all move it) and end it a little above the screen bottom so its close button is always in view */
-function prefsFit(){const x=$("prefs");x.style.maxHeight="";qaPairs();if(root.classList.contains("thumb")&&!inTable)return;const uz=root.classList.contains("uzL")?(parseFloat(root.style.getPropertyValue("--uz"))||1):1,
+function prefsFit(soft){const x=$("prefs");if(!soft)x.style.maxHeight="";qaPairs();if(root.classList.contains("thumb")&&!inTable){if(x.style.maxHeight)x.style.maxHeight="";return}const uz=root.classList.contains("uzL")?(parseFloat(root.style.getPropertyValue("--uz"))||1):1,
   cb=parseFloat(getComputedStyle($("app")).getPropertyValue("--cutB"))||0,top=x.getBoundingClientRect().top;let end=innerHeight-cb;
   /* the menu ends above the screen edge (the bottom bar steps aside while it is open; half open it ends above the bar) */
   const f=root.classList.contains("pOpn")?null:document.querySelector(".foot"),fr=f&&f.getBoundingClientRect();if(fr&&fr.height&&getComputedStyle(f).visibility!=="hidden"&&fr.top>top+200)end=Math.min(end,fr.top);
-  const room=end-top-10;if(room>120)x.style.maxHeight=(room/uz)+"px"}
+  const room=end-top-10,mh=room>120?(room/uz)+"px":"";if(x.style.maxHeight!==mh)x.style.maxHeight=mh}
 /* the slim tool pills sit two to a row; an odd last one takes the whole row so no row is left half empty */
 function qaPairs(){const q=document.querySelector("#prefs .qa.q4");if(!q)return;const v=[...q.children].filter(b=>!b.hidden&&getComputedStyle(b).display!=="none");
   const pills=v.filter(b=>b.classList.contains("qp"));
   const narrow=q.clientWidth<290;q.classList.toggle("qn",narrow);/* big text on a small phone: four tiles would break words; every tool becomes a pill */
-  const all=narrow?v:pills;v.forEach(b=>b.classList.remove("qw"));all.forEach((b,i)=>b.classList.toggle("qw",i===all.length-1&&all.length%2===1))}
+  const all=narrow?v:pills,last=all.length%2===1?all[all.length-1]:null;v.forEach(b=>b.classList.toggle("qw",b===last))}
 let study=store.get("mushaf.study")==="1",inStudy=false;
 function applyStudy(){
   const ok=innerWidth>=600&&!inTable,on=study&&ok,b=$("bStudy");b.hidden=!ok;b.setAttribute("aria-pressed",String(on));
@@ -4526,12 +4569,19 @@ function wdShow(x){const sh=$("quiz"),n=wknGet().length;
     <div class="qz-f"><button class="kh-x" id="wdSee" data-a="${x[0]}">افتح الآية</button><button class="kh-go" id="wdKn" data-k="${escH(x[0]+":"+x[1])}"${kn?" disabled":""}>${kn?"عرفتها":"عرفتها، أضفها إلى كلماتي"}</button></div>`;
   if(sh.hidden){sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
 $("cShare").onclick=()=>{contHide();shareOpen(aydId())};
-function contHide(){const c=$("cont");if(c.hidden||c.classList.contains("off"))return;c.classList.add("off");clearTimeout(contShow.t);setTimeout(()=>{if(c.classList.contains("off")){c.hidden=true;setCalm(false)}},reduce?0:360)}
+function contHide(){const c=$("cont");if(c.hidden||c.classList.contains("off"))return;c.classList.add("off");clearTimeout(contShow.t);setTimeout(()=>{if(c.classList.contains("off")){c.hidden=true;setCalm(false)}},reduce?0:220)}
 $("cGo").onclick=contHide;
-function toggleFull(){showPrefs(false);$("app").classList.toggle("imm");hideHint();resize()}
+function toggleFull(){showPrefs(false);hideHint();const a=$("app");clearTimeout(toggleFull.t);
+  /* a second press while the bars are still leaving: they come back, nothing else has changed yet */
+  if(a.classList.contains("imq")&&!a.classList.contains("imm")){a.classList.remove("imq");return}
+  const on=!a.classList.contains("imm");
+  /* the bars slide off (.imq) and only then leave the layout; coming back they are laid out off screen and slide in */
+  if(reduce||(on&&a.classList.contains("calm")&&a.classList.contains("ovl"))){a.classList.remove("imq");a.classList.toggle("imm",on);resize();return}
+  if(on){a.classList.add("imq");toggleFull.t=setTimeout(()=>{a.classList.add("imm");a.classList.remove("imq");resize()},200);return}
+  a.classList.add("imq");a.classList.remove("imm");resize();requestAnimationFrame(()=>a.classList.remove("imq"))}
 $("bPrefs").onclick=e=>{e.stopPropagation();showPrefs($("prefs").hidden)};
 function prefGroup(g,save){document.querySelectorAll(".ptabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.pg===g)));
-  document.querySelectorAll(".pgrp").forEach(x=>x.hidden=x.dataset.pg!==g);if(save)store.set("mushaf.pgrp",g);pillTo(document.querySelector(".ptabs"))}
+  document.querySelectorAll(".pgrp").forEach(x=>x.hidden=x.dataset.pg!==g);if(save)store.set("mushaf.pgrp",g);const t=document.querySelector(".ptabs");afterLayout(t,()=>pillTo(t))}
 prefGroup(["look","read","dev"].includes(store.get("mushaf.pgrp"))?store.get("mushaf.pgrp"):"look");
 $("prefs").addEventListener("click",e=>{e.stopPropagation();const t=e.target.closest(".ptabs button");if(t){prefGroup(t.dataset.pg,true);return}const b=e.target.closest(".sw");if(!b)return;
   if(b.dataset.paper){vt(()=>setPaper(b.dataset.paper,true));if(b.dataset.paper==="auto")toast("نهاري بالنهار، وليلي من المغرب إلى الفجر")}
@@ -4587,7 +4637,7 @@ let lastW=0,lpAt=0;
 let lastMs=0;
 function ayahAt(x,y){const el=document.elementFromPoint(x,y);const s=el&&el.closest&&el.closest("#book [data-a]");lastW=s&&s.dataset.w?+s.dataset.w:0;lastMs=s&&mutOn&&(s.classList.contains("ms")||s.classList.contains("md"))?performance.now():0;return s?+s.dataset.a:0}
 const ref=id=>`سورة ${SUR[sOf(id)][0]} │ الآية ${ar(aOf(id))}`;
-let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelector("#app>.foot");t.textContent=m;t.style.pointerEvents="";
+let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelector("#app>.foot"),was=t.classList.contains("on");t.textContent=m;t.style.pointerEvents="";
   /* toasts never sit on the mushaf text: they take the top bar's place for a moment (or the very top edge in calm reading) */
   {const bar=document.querySelector("#app>.bar"),ph=root.classList.contains("phoneM"),calmO=a.classList.contains("ovl")&&a.classList.contains("calm")&&!ph;
     /* a phone in calm reading: the bar is slid away, the toast takes its usual band (over the page's own header, never the text) */
@@ -4596,6 +4646,8 @@ let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelec
     const ik=a.classList.contains("ink")&&$("inkBar").getBoundingClientRect();/* writing: under the pen bar, never over its tools */
     const inBar=!ik&&!calmO&&br&&br.height>8;t.classList.toggle("inbar",!!inBar);t.classList.toggle("ikt",!!ik);if(ik){t.style.top=(ik.bottom+8)/z+"px";t.style.height="";t.style.minHeight=""}else
     if(inBar){t.style.top=br.top/z+"px";t.style.height="";t.style.minHeight=br.height/z+"px"}else{t.style.top="calc(6px + env(safe-area-inset-top,0px) + var(--cutT,0px))";t.style.height="";t.style.minHeight=""}}
+  /* a hidden toast takes its new place (in the bar or centred) at once: with a transition it swept in sideways from translate(-50%) */
+  if(!was){t.style.transition="none";getComputedStyle(t).opacity;t.style.transition=""}
   t.classList.add("on");$("app").classList.add("toasting");clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove("on");$("app").classList.remove("toasting")},Math.min(4500,1800+Math.max(0,m.length-40)*45))}
 const colRd=(key,def)=>{try{const v=JSON.parse(store.get(key)||"null");if(Array.isArray(v)&&v.length&&v.every(x=>x&&/^[\w-]{1,16}$/.test(x.k)&&typeof x.n==="string"&&/^#[0-9a-f]{6}$/i.test(x.c)))return v}catch(e){}return def.map(x=>({...x}))};
 const HLC0=[{k:"y",c:"#e2b93b",n:"رحمة وبشارة"},{k:"g",c:"#5fae7d",n:"دعاء"},{k:"b",c:"#4f8fd0",n:"قصص"},{k:"v",c:"#9a72c9",n:"تدبّر"},{k:"o",c:"#e0874a",n:"أوامر"},{k:"r",c:"#d0596b",n:"تحذير"}],HLC=colRd("mushaf.hlSet",HLC0);
@@ -4626,7 +4678,9 @@ let mFilt="";
 const marks={get(){return jget("mushaf.marks",[]).filter(x=>Number.isInteger(x)&&x>=1&&x<=NA)},has(id){return this.get().includes(id)},
   toggle(id){let m=this.get();m=m.includes(id)?m.filter(x=>x!==id):[id,...m];store.set("mushaf.marks",JSON.stringify(m));return m.includes(id)}};
 let TF=null,tfLoad=null;
-function tafsir(){if(!tfLoad)tfLoad=fetch("tafsir.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TF=d).catch(()=>{tfLoad=null;throw 0});return tfLoad}
+/* read and parsed off the main thread (2.8 MB): decoding it there took two long tasks (≈60 and 80 ms on a mid phone) in
+   the middle of the ayah sheet's entrance */
+function tafsir(){if(!tfLoad)tfLoad=jsonOff("tafsir.json").then(d=>TF=d).catch(()=>{tfLoad=null;throw 0});return tfLoad}
 const escH=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function tfHTML(t){
   return t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
@@ -4653,7 +4707,7 @@ function openAyah(id){contHide();
   sh.querySelector(".shbody").scrollTop=0;
   if(inStudy){sh.hidden=false;sh.classList.add("on")}
   else if(sh.hidden){sheetFocus=document.activeElement;{const dk=mode==="spread"&&innerWidth>=640&&!inTable,pg=pOf(selA||id);sh.classList.toggle("dock",dk);if(dk){clearTimeout(calmT);$("app").classList.add("calm")}sh.classList.toggle("dR",dk&&pg!==cur);$("ascrim").hidden=dk}sh.hidden=false;if(!sh.classList.contains("dock"))$("ascrim").hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")));setTimeout(()=>$("shClose").focus({preventScroll:true,focusVisible:false}),60)}
-  requestAnimationFrame(()=>pillTo(sh.querySelector(".shtabs")));
+  afterLayout(sh,()=>pillTo(sh.querySelector(".shtabs")));
 }
 function closeAyah(){
   const sh=$("sheet");if(sh.hidden||inStudy)return;
@@ -4937,7 +4991,7 @@ function ceSave(){const L=ceList();if(CE.w==="hl"){let n=jget("mushaf.hlNames",{
 function ceUsed(k){if(CE.w==="hl"){const d=hl.get();return Object.keys(d).filter(id=>d[id].k===k).length}
   const g=mgrp.get(),m=marks.get();return k===MG[0].k?0:m.filter(id=>g[id]===k).length}
 function ceUI(){const L=ceList(),nm=CE.w==="hl"?hl.names():null,sk=CE.w==="hl"?"mushaf.hlStr":"mushaf.mkStr",s=+store.get(sk)||2;
-  $("ceTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.w===CE.w)));requestAnimationFrame(()=>pillTo($("ceTabs")));
+  $("ceTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.w===CE.w)));afterLayout($("ceTabs"),()=>pillTo($("ceTabs")));
   $("ceList").innerHTML=L.map((c,i)=>`<div class="cer${CE.pick===i?" open":""}" style="--c:${c.c}"><button class="cesw" data-ci="${i}" aria-label="غيّر لون «${escH(nm?nm[c.k]:c.n)}»" aria-expanded="${CE.pick===i}"><i></i></button>
       <input class="cen" data-ci="${i}" value="${escH(nm?nm[c.k]:c.n)}" maxlength="24" aria-label="اسم اللون">
       ${L.length>1&&!(CE.w==="mg"&&i===0)?`<button class="cex" data-cx="${i}" aria-label="احذف «${escH(nm?nm[c.k]:c.n)}»"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:'<span class="cex"></span>'}
@@ -4946,8 +5000,8 @@ function ceUI(){const L=ceList(),nm=CE.w==="hl"?hl.names():null,sk=CE.w==="hl"?"
   $("ceStr").innerHTML=(CE.w==="hl"?STR.hk:STR.mk).map((x,i)=>`<button class="sw" data-cs="${i+1}" aria-pressed="${s===i+1}">${x[0]}</button>`).join("");
   $("ceStrL").textContent=CE.w==="hl"?"قوة التظليل على الصفحة":"قوة العلامة على الصفحة";
   const c0=L[0].c;$("cePv").innerHTML=`<span class="${CE.w==="hl"?"pvh":"pvm"}" style="--c:${c0}">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</span>`}
-function ceOpen(w){CE.w=w||CE.w;CE.pick=-1;const x=$("colEd");x.hidden=false;ceUI();void x.offsetWidth;x.classList.add("on")}
-function ceClose(){const x=$("colEd");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
+function ceOpen(w){CE.w=w||CE.w;CE.pick=-1;const x=$("colEd");x.hidden=false;ceUI();getComputedStyle(x).opacity;x.classList.add("on")}
+function ceClose(){const x=$("colEd");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{if(!x.classList.contains("on"))x.hidden=true},reduce?0:210)}
 $("colEd").addEventListener("click",e=>{const t=e.target;if(t.id==="colEd"||t.closest("#ceX")){ceClose();return}
   const L=ceList(),b=t.closest("button");if(!b)return;
   if(b.dataset.w){CE.w=b.dataset.w;CE.pick=-1;ceUI();return}
@@ -4973,6 +5027,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("colEd").hidden)
 colStrApply();
 /* ---------- tadabbur: tafsir, word meanings and similar ayat in the ayah sheet ---------- */
 /* a pill slides under the chosen tab of a tab group */
+/* fn runs once the next frame has been laid out, before it is painted: measuring there costs nothing, where measuring in
+   a tap or in requestAnimationFrame forced the newly shown panel's layout ahead of the frame's own */
+function afterLayout(el,fn){if(!el||!window.ResizeObserver){requestAnimationFrame(fn);return}const ro=new ResizeObserver(()=>{ro.disconnect();fn()});ro.observe(el)}
 function pillTo(g){if(!g||!g.offsetWidth)return;let p=g.querySelector(".tpill");const fresh=!p;if(fresh){p=document.createElement("i");p.className="tpill";g.prepend(p)}
   const b=g.querySelector('[aria-selected="true"]');if(!b)return;const gr=g.getBoundingClientRect(),br=b.getBoundingClientRect();
   /* screen sizes are zoomed with large text (--uz) but the pill's own sizes are not: divide the zoom back out */
@@ -5009,7 +5066,7 @@ function tfGrp(get,id){const v=get(id);if(!v)return"";const s=sOf(id);let a=id,b
 function shBody(id){
   const inMore=MORE.includes(shK);if(inMore)moreK=shK;
   document.querySelectorAll(".shtabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.k===shK||(b.dataset.k==="more"&&inMore))));
-  pillTo($("sheet").querySelector(".shtabs"));const st=$("shTafsir");st.classList.remove("in");void st.offsetWidth;st.classList.add("in");
+  {const t=$("sheet").querySelector(".shtabs");afterLayout(t,()=>pillTo(t))}const st=$("shTafsir");st.classList.remove("in");getComputedStyle(st).animationName;st.classList.add("in");
   $("moreSel").hidden=!inMore;$("moreSel").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.m===shK)));
   const tf=$("shTafsir"),src=$("shSrc");
   const load=(have,get,html,what)=>{
@@ -5508,7 +5565,9 @@ function repUI(){try{paintHL()}catch(e){}$("pRepCap").textContent=rep.on?"يكر
   $("pRep").setAttribute("aria-pressed",String(rep.on))}
 function repOpen(){const id=player.id||selA||pStart(cur);
   if(!rep.on||rep.from>id||rep.to<id){rep.from=id;const pe=pStart(cur+(mode==="spread"?2:1))-1;rep.to=Math.min(NA,Math.max(id,Math.min(id+4,pe>id?pe:id+4)))}
-  repUI();const b=$("repBox");b.classList.remove("out","top");b.hidden=false;paintHL();repPlace()}
+  /* the range bands and the box's place are measured once it is laid out, before its first frame is painted: measuring
+     them in the tap forced the layout there (≈20 ms on a mid phone) */
+  repUI();const b=$("repBox");b.classList.remove("out","top");b.hidden=false;afterLayout(b,()=>{if(b.hidden)return;paintHL();repPlace()})}
 function repPlace(){const b=$("repBox");if(b.hidden)return;b.classList.remove("top");b.style.left="";b.style.minHeight="";
   /* docked at the side it stays put: taking the class off and back on (after every ayah) slid it in again each time */
   const unSide=()=>b.classList.remove("side","sR");
@@ -5589,7 +5648,7 @@ if(window.ResizeObserver){let rq=0;const bb=document.querySelector("#app>.bar")|
        page out again for it cost a quarter of a second on a slow phone right as the recitation started */
     if(Math.abs(parseFloat(cs.getPropertyValue("--bh"))-parseFloat(bh))<=2&&Math.abs(parseFloat(cs.getPropertyValue("--fh"))-parseFloat(fh))<=2){root.style.setProperty("--bh",bh);root.style.setProperty("--fh",fh);return}
     /* the memo bar arriving: setMemo lays the page out itself once the bar has risen */
-    cancelAnimationFrame(rq);if(setMemo.fin)return;rq=requestAnimationFrame(()=>{if(!setMemo.fin)resize()})});
+    cancelAnimationFrame(rq);if(setMemo.fin)return;rq=requestAnimationFrame(()=>{if(!setMemo.fin&&!(performance.now()<resize.hold))resize()})});
   ro.observe(bb);ro.observe(ff)}
 /* ---------- Quran text lock: the text shown must match the reviewed release (checked at build time and here) ---------- */
 const QLOCK=/*QLOCK*/null;
@@ -5704,7 +5763,7 @@ function ayahDone(){if(ECHO.on&&ECHO.ph==="listen"&&player.id===ECHO.a){echoSay(
     player.gapT=setTimeout(()=>{if(!player.on||player.id!==id)return;player.id=n;startAyah(false,false)},d/(AU.playbackRate||1));return}
   player.id=n;startAyah(false,n===id+1)}
 function playFrom(id){
-  closeAyah();contHide();player.id=id;player.left=ayahDur(id);$("player").hidden=false;document.querySelector(".foot").classList.add("playing");requestAnimationFrame(()=>setTimeout(resize));hideHint();
+  closeAyah();contHide();player.id=id;player.left=ayahDur(id);$("player").hidden=false;document.querySelector(".foot").classList.add("playing");if(reduce)requestAnimationFrame(()=>setTimeout(resize));else barResize(340);hideHint();
   if(aud)setPlaying(true);else audData(reciter).then(d=>{aud=d;if(!$("player").hidden&&player.id===id)setPlaying(true)});
 }
 function startAyah(resume,flow){
@@ -5749,7 +5808,7 @@ function wtReal(id){const d=WTD[reciter];if(!d)return null;const s=sOf(id)+1,v=d
 function wlTimes(id){if(!aud)return null;const rows=aud.surahs[sOf(id)+1],r=rows&&rows.find(x=>x[0]===aOf(id));if(!r)return null;
   const real=wtReal(id);if(real)return real.map(x=>r[1]+x);
   const t=wbTimes(id);return t?t.cum.slice(0,-1).map(c=>t.s+c*(t.e-t.s)):null}
-function wlEl(){let el=$("wlB");if(!el){el=document.createElement("i");el.id="wlB";el.setAttribute("aria-hidden","true");el.className="off jump"}return el}
+function wlEl(){let el=$("wlB");if(!el){el=document.createElement("i");el.id="wlB";el.setAttribute("aria-hidden","true");el.className="off"}return el}
 function wlHide(){clearTimeout(wlTick.t);const el=$("wlB");if(el)el.classList.add("off")}
 function wlShow(id,i){const el=wlEl();let w=null;
   for(const x of book.querySelectorAll(`:scope>.pg:not(.pk) [data-a="${id}"][data-w="${i}"]`)){const q=x.getBoundingClientRect();if(q.width&&q.right>0&&q.left<innerWidth){w=x;break}}
@@ -5757,9 +5816,7 @@ function wlShow(id,i){const el=wlEl();let w=null;
   const pg=w.closest(".pg"),jump=el.parentNode!==pg||el.classList.contains("off");if(el.parentNode!==pg)pg.appendChild(el);
   const pr=pg.getBoundingClientRect(),r=w.getBoundingClientRect(),k=pr.width/(pg.offsetWidth||pr.width)||1,ln=w.closest(".ln"),lr=ln?ln.getBoundingClientRect():r;
   const h=Math.min(r.height,lr.height)*.8/k,x=(r.left-pr.left)/k-4,y=(lr.top+lr.height/2-pr.top)/k-h/2,wd=r.width/k+8;
-  if(jump){el.classList.add("jump");void el.offsetWidth}
-  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.width=wd.toFixed(1)+"px";el.style.height=h.toFixed(1)+"px";el.classList.remove("off");
-  if(jump){void el.offsetWidth;el.classList.remove("jump")}}
+  glideBox(el,x,y,wd,h,jump,260,"cubic-bezier(.25,.8,.25,1)");el.classList.remove("off")}
 function wlTick(){clearTimeout(wlTick.t);const g=player.seg,id=player.id;
   /* paused, the bubble stays on the word where the reciter stopped (the ayah band is not drawn any more) */
   if(!wlOn||!g||$("player").hidden||memo.on){wlHide();return}
@@ -5827,7 +5884,14 @@ function footOut(el){if(reduce||el.hidden||!el.offsetWidth||!started)return;cons
   Object.assign(g.style,{left:(r.left-fr.left)+"px",width:r.width+"px",bottom:(fr.bottom-r.bottom)+"px",height:r.height+"px"});el.after(g);
   const rm=()=>g.remove();g.addEventListener("animationend",rm);setTimeout(rm,400);
   f.classList.add("back");clearTimeout(footOut.t);footOut.t=setTimeout(()=>f.classList.remove("back"),450)}
-function stopPlay(){const fIn=$("player").contains(document.activeElement);if(ECHO.ph==="listen")echoStop();ltfHide();wlHide();{const b=$("repBox");if(!b.hidden)softHide(b)}rep.on=false;repUI();player.on=false;pStop();AU.pause();if(PLAT==="android")nat("Playback","stop").catch(()=>{});mediaSync();playA=0;footOut($("player"));$("player").hidden=true;document.querySelector(".foot").classList.remove("playing");resize();paintHL();if(fIn)$("fListen").focus({preventScroll:true})}
+/* the player arriving or leaving gives the book another size: it is laid out again once the bar has risen (or the
+   leaving one has sunk), as the memorising bar does, so the page's rebuild (a sixth of a second on a slow phone) never
+   lands among the frames of that motion, nor inside the press that stops the recitation; the book then glides */
+function barResize(ms){clearTimeout(barResize.t);if(reduce||!started){resize.hold=0;resize();return}
+  /* a page turning to the ayah just started (playing from another page) finishes first: a new size cancels a turn */
+  let n=0;const go=()=>{if((flip||busy)&&n++<12){resize.hold=performance.now()+300;barResize.t=setTimeout(go,120);return}resize.hold=0;if(!setMemo.fin)resize()};
+  resize.hold=performance.now()+ms+200;barResize.t=setTimeout(go,ms)}
+function stopPlay(){const fIn=$("player").contains(document.activeElement);if(ECHO.ph==="listen")echoStop();ltfHide();wlHide();{const b=$("repBox");if(!b.hidden)softHide(b)}rep.on=false;repUI();player.on=false;pStop();AU.pause();if(PLAT==="android")nat("Playback","stop").catch(()=>{});mediaSync();playA=0;const pl=document.querySelector(".foot").classList.contains("playing");footOut($("player"));$("player").hidden=true;document.querySelector(".foot").classList.remove("playing");if(pl)barResize(320);else resize();paintHL();if(fIn)$("fListen").focus({preventScroll:true})}
 function setReciter(r){if(!RECS[r]||r===reciter)return;const was=player.on;
   reciter=r;store.set("mushaf.reciter",reciter);recUI();AU.pause();auSrc="";
   {const r=reciter;audData(r).then(d=>{if(r!==reciter)return;aud=d;if(!d){toast("تعذّر تحميل توقيت هذا القارئ. تحقق من الاتصال");return}if(was&&player.on)startAyah(false)});}toast(`القارئ: ${RECS[reciter]}`)}
@@ -6127,9 +6191,16 @@ function flPill(){let el=$("flPill");const act=memoAct(),pg=cache.get(act),w=mem
   const jump=el.parentNode!==pg||el.hidden;if(el.parentNode!==pg)pg.appendChild(el);el.hidden=false;
   const pr=pg.getBoundingClientRect(),r=w.getBoundingClientRect(),k=pr.width/(pg.offsetWidth||pr.width)||1,ln=w.closest(".ln"),lr=ln?ln.getBoundingClientRect():r;
   const h=Math.min(r.height,lr.height)*.78/k,x=(r.left-pr.left)/k-3,y=(lr.top+lr.height/2-pr.top)/k-h/2,wd=r.width/k+6;
-  if(jump){el.classList.add("jump");void el.offsetWidth}
-  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.width=wd.toFixed(1)+"px";el.style.height=h.toFixed(1)+"px";
-  if(jump){void el.offsetWidth;el.classList.remove("jump")}}
+  glideBox(el,x,y,wd,h,jump,260,"cubic-bezier(.25,.8,.25,1)")}
+/* a pill gliding to a new box by transform alone: it takes the new size at once and a scale, from the box it shows now
+   (mid-glide too), eases back to 1. Animating its width laid the page out again every frame of every word */
+function glideBox(el,x,y,w,h,jump,ms,ez){let from=null;const b=el._bx;
+  if(!jump&&!reduce&&b&&w>0&&h>0){let m={a:1,d:1,e:b.x,f:b.y};if(el._an&&el._an.playState==="running")try{m=new DOMMatrix(getComputedStyle(el).transform)}catch(e){}
+    from={x:m.e,y:m.f,sx:m.a*b.w/w,sy:m.d*b.h/h}}
+  if(el._an){el._an.cancel();el._an=null}
+  el.style.width=w.toFixed(1)+"px";el.style.height=h.toFixed(1)+"px";const to=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.transform=to;el._bx={x,y,w,h};
+  if(from&&(Math.abs(from.x-x)>.5||Math.abs(from.y-y)>.5||Math.abs(from.sx-1)>.01||Math.abs(from.sy-1)>.01))
+    try{el._an=el.animate([{transform:`translate(${from.x.toFixed(1)}px,${from.y.toFixed(1)}px) scale(${from.sx.toFixed(4)},${from.sy.toFixed(4)})`},{transform:to}],{duration:ms,easing:ez})}catch(e){}}
 addEventListener("resize",()=>{if(memo.follow)setTimeout(flPill,120)});
 /* a tap on a word: start (again) from that word */
 function followFrom(x,y){const el=document.elementFromPoint(x,y),w=el&&el.closest&&el.closest(".lb [data-a]");if(w)followFromW(w)}
@@ -6171,9 +6242,7 @@ function rcSync(){let cur=null;
   RC.cur=cur}
 function rcLens(jump){const L=$("rcLens"),w=RC.cur;if(!L)return;if(!w){L.classList.add("off");return}
   const fs=rcSize(),h=fs*1.32,pad=fs*.2,x=w.offsetLeft-pad,y=w.offsetTop+w.offsetHeight*.5-h/2+fs*.05,wd=w.offsetWidth+pad*2;
-  jump=jump||L.classList.contains("off");if(jump){L.classList.add("jump");void L.offsetWidth}
-  L.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;L.style.width=wd.toFixed(1)+"px";L.style.height=h.toFixed(1)+"px";L.classList.remove("off");
-  if(jump){void L.offsetWidth;L.classList.remove("jump")}
+  jump=jump||L.classList.contains("off");glideBox(L,x,y,wd,h,jump,440,"cubic-bezier(.22,1,.36,1)");L.classList.remove("off");
   if(w.offsetTop!==RC.lineY){RC.lineY=w.offsetTop;rcScroll(jump)}}
 /* the reading line sits at 40% of the height; a reader who scrolled by hand is left alone for a few seconds */
 function rcScroll(now){const w=RC.cur,sc=$("rcSc");if(!w)return;if(!now&&performance.now()-RC.uy<3500)return;
@@ -6229,8 +6298,8 @@ flHidePaint();
 $("mHide").onclick=()=>{store.set("mushaf.flHide",flHideOn()?"0":"1");flHidePaint();rasterDirtyLazy();toast(flHideOn()?"الكلمات القادمة مخفية، و«لمحة» تكشف الكلمة وتُحسب خطأً":"الكلمات القادمة باهتة")};
 function peekDue(){const w=deckPages().map(p=>cache.has(p)&&pageWords(p)[memo.rev.get(p)||0]).find(Boolean);if(!w){toast("لم تبقَ كلمة مخفية في الصفحة");return null}
   errLogAdd(w);paintMemo();
-  const twins=[w,...RC.pairs.filter(x=>x[0]===w).map(x=>x[1])];twins.forEach(x=>x.classList.add("pk"));
-  clearTimeout(peekDue.t);peekDue.t=setTimeout(()=>twins.forEach(x=>x.classList.remove("pk")),2000);
+  const twins=[w,...RC.pairs.filter(x=>x[0]===w).map(x=>x[1])];twins.forEach(x=>x.classList.add("pkw"));
+  clearTimeout(peekDue.t);peekDue.t=setTimeout(()=>twins.forEach(x=>x.classList.remove("pkw")),2000);
   toast("حُسبت خطأً، وستعود إليك الصفحة غداً");return w}
 $("mPeek").onclick=peekDue;
 {const sc=$("rcSc"),In=$("rcIn");let P=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -6727,7 +6796,8 @@ document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;
   const openD=x=>!x.hidden&&(x.id==="drawer"?x.classList.contains("on"):x.id==="sheet"?x.classList.contains("on")&&!x.classList.contains("dock"):!x.classList.contains("out"));
   ["drawer","sDrop","sx","wb","recPick","colEd","easyBox","manBox","srcBox","az","prefs","sheet"].forEach(id=>{const x=$(id);if(!x)return;let was=openD(x),from=null;
     new MutationObserver(()=>{const o=openD(x);if(o===was)return;was=o;
-      if(o){from=opener&&!x.contains(opener)?opener:null;requestAnimationFrame(()=>{if(!openD(x)||x.contains(document.activeElement))return;if(!x.hasAttribute("tabindex"))x.setAttribute("tabindex","-1");try{x.focus({preventScroll:true})}catch(e){}})}
+      /* in the frame after the first one: focus() needs layout, and in the first frame it forced the new panel's layout ahead of time */
+      if(o){from=opener&&!x.contains(opener)?opener:null;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!openD(x)||x.contains(document.activeElement))return;if(!x.hasAttribute("tabindex"))x.setAttribute("tabindex","-1");try{x.focus({preventScroll:true})}catch(e){}}))}
       else{const b=from,a=document.activeElement;from=null;if(b&&b.isConnected&&b.getClientRects().length&&(!a||a===document.body||x.contains(a)))try{b.focus({preventScroll:true})}catch(e){}}}).observe(x,{attributes:true,attributeFilter:["hidden","class"]})})}
 /* the app went to the background: the microphone stops (battery, and the mic light stays off), and comes back on
    by itself when the reader returns to the same page */
@@ -6947,8 +7017,11 @@ function readLeft(){if(mode!=="spread")return false;const v=p=>p===cur||p===cur+
 function dockSide(){root.classList.toggle("dockR",readLeft())}
 book.addEventListener("pointerdown",e=>{const pg=e.target.closest&&e.target.closest(".pg");if(pg&&pg.dataset.p)rdTap.p=+pg.dataset.p},{passive:true});
 function openIndex(){contHide();
-  indexOpen=true;recentRender();khOpen=false;$("scrim").hidden=false;$("drawer").classList.remove("shut");void $("scrim").offsetWidth;requestAnimationFrame(()=>{$("scrim").classList.add("on");$("drawer").classList.add("on")});
-  if(khMode==="g")gkStart();khCard();renderList(true);setTimeout(()=>pillTo(document.querySelector(".tabs")),30);setTimeout(()=>{const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"})},60);
+  indexOpen=true;recentRender();khOpen=false;$("scrim").hidden=false;$("drawer").classList.remove("shut");getComputedStyle($("scrim")).opacity;requestAnimationFrame(()=>{$("scrim").classList.add("on");$("drawer").classList.add("on")});
+  if(khMode==="g")gkStart();khCard();renderList(true);
+  /* the tab pill and the current row are placed in the drawer's first frame, before it is painted: at 30 and 60 ms they
+     forced layouts while it slid, and the list jumped to the current row mid-slide */
+  afterLayout($("drawer"),()=>{if(!indexOpen)return;pillTo(document.querySelector(".tabs"));const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"})});
 }
 function closeIndex(){indexOpen=false;$("scrim").classList.remove("on");$("drawer").classList.remove("on");setTimeout(()=>{if(!indexOpen){$("scrim").hidden=true;$("drawer").classList.add("shut")}},340);$("bIndex").focus()}
 $("bIndex").onclick=openIndex;
@@ -6994,8 +7067,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sdOpen){e.stopImmed
 $("bSrch").onclick=e=>{e.stopPropagation();openSearch()};$("fSrch").onclick=e=>{e.stopPropagation();openSearch()};$("fIndex").onclick=openIndex;$("fPrefs").onclick=e=>{e.stopPropagation();showPrefs($("prefs").hidden)};$("bClose").onclick=closeIndex;$("scrim").onclick=closeIndex;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   tab=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
-  $("q").value="";pillTo(document.querySelector(".tabs"));
-  renderList(true);$("list").scrollTop=0;const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"});
+  $("q").value="";
+  renderList(true);afterLayout($("list"),()=>{pillTo(document.querySelector(".tabs"));$("list").scrollTop=0;const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"})});
 });
 $("q").addEventListener("focus",()=>setTimeout(wIndex,60),{once:true}); // the word index is ready by the first letter
 let qT;$("q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(()=>{renderList();$("list").scrollTop=0},180)});
@@ -7027,7 +7100,8 @@ function hlRows(){const d=hl.get(),nm=hl.names(),q=strip(hlQ.trim());
   return h}
 function renderList(anim){
   const raw=$("q").value.trim(),L=$("list");$("drawer").classList.toggle("searching",!!raw);
-  L.classList.remove("anim");if(anim===true){void L.offsetWidth;L.classList.add("anim");clearTimeout(renderList.t);renderList.t=setTimeout(()=>L.classList.remove("anim"),900)}
+  /* the rows are new elements each time, so their rise plays without forcing a layout of the old list first */
+  L.classList.remove("anim");if(anim===true){L.classList.add("anim");clearTimeout(renderList.t);renderList.t=setTimeout(()=>L.classList.remove("anim"),900)}
   if(raw){L.innerHTML=findHTML(raw);return}
   const q="",num=NaN;
   /* on a spread, a surah that opens on the facing page is the one being read */
@@ -7298,8 +7372,8 @@ $("devVer").textContent=APP_VER.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
     const r=document.createRange();r.selectNodeContents($("cfNum"));const g=getSelection();g.removeAllRanges();g.addRange(r);toast("حدِّد الرقم وانسخه يدوياً")};
    try{navigator.clipboard.writeText(num).then(ok,fail)}catch(e){fail()}}}}
 function devOpen(){srcOpen();setTimeout(()=>{const si=$("srcBox").querySelector(".si"),d=$("srcDev");si.scrollTo({top:si.scrollTop+d.getBoundingClientRect().top-si.getBoundingClientRect().top-56,behavior:reduce?"auto":"smooth"})},reduce?0:120)}
-function srcOpen(){showPrefs(false);dockSide();const x=$("srcBox");x.hidden=false;x.querySelector(".si").scrollTop=0;void x.offsetWidth;x.classList.add("on");setTimeout(()=>$("srcX").focus({preventScroll:true,focusVisible:false}),60)}
-function srcClose(){const x=$("srcBox");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
+function srcOpen(){showPrefs(false,"src");dockSide();const x=$("srcBox");x.hidden=false;getComputedStyle(x).opacity;x.classList.add("on");setTimeout(()=>$("srcX").focus({preventScroll:true,focusVisible:false}),60)}
+function srcClose(){const x=$("srcBox");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{if(!x.classList.contains("on")){x.querySelector(".si").scrollTo({top:0,behavior:"instant"});x.hidden=true}},reduce?0:root.classList.contains("thumb")?250:210)}
 $("bSrc").onclick=srcOpen;$("bDev").onclick=devOpen;$("prefsX").onclick=e=>{e.stopPropagation();showPrefs(false)};$("srcX").onclick=srcClose;$("srcBox").addEventListener("click",e=>{if(e.target.id==="srcBox")srcClose()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("srcBox").hidden){e.stopImmediatePropagation();srcClose()}},true);$("sInfo").addEventListener("click",e=>{if(e.target.id==="sInfo")sInfoClose()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sInfo").hidden){e.stopImmediatePropagation();sInfoClose()}},true);
@@ -7383,12 +7457,13 @@ let started=false;
 const GUIDE=[["اقلب الصفحة بالسحب","اسحب الصفحة بإصبعك كما تقلب ورق المصحف. اللمس وحده لا يقلبها، حتى لا تنقلب خطأً.",
   `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 34h62M44 48h62M44 62h62M44 76h62M44 90h48" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><path d="M30 118 Q24 70 30 12" fill="none" stroke="var(--line)" stroke-width="2"/><g class="hand"><circle cx="75" cy="72" r="13" fill="var(--orn)" opacity=".18"/><circle cx="75" cy="72" r="7" fill="var(--orn)"/><path d="M58 72h-10m5-5-5 5 5 5" stroke="var(--orn)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></g></svg>`],
  ["اضغط مطوّلاً على أي آية","تظهر لوحة فيها تفسيرها ومعنى كل كلمة وجذرها. اسحب اللوحة يميناً أو يساراً لتنتقل بين الآيات، وإلى الأسفل لإغلاقها.",
-  `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 34h62M44 48h62M44 90h62M44 104h40" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><rect x="40" y="56" width="70" height="26" rx="6" fill="var(--sel)"/><path d="M48 69h54" stroke="var(--orn)" stroke-width="3" stroke-linecap="round"/><circle class="ring" cx="80" cy="69" r="0" fill="none" stroke="var(--orn)" stroke-width="2"/><circle class="press" cx="80" cy="69" r="8" fill="var(--orn)"/></svg>`],
+  `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 34h62M44 48h62M44 90h62M44 104h40" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><rect x="40" y="56" width="70" height="26" rx="6" fill="var(--sel)"/><path d="M48 69h54" stroke="var(--orn)" stroke-width="3" stroke-linecap="round"/><circle class="ring" cx="80" cy="69" r="22" fill="none" stroke="var(--orn)" stroke-width="2"/><circle class="press" cx="80" cy="69" r="8" fill="var(--orn)"/></svg>`],
  ["لمسة واحدة لقراءة هادئة","تختفي الأشرطة وتبقى الصفحة وحدها، ولمسة أخرى تعيدها. ومن زر «المزيد» تجد العلامة والحفظ والإعدادات.",
   `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 46h62M44 60h62M44 74h62M44 88h48" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><rect class="bt" x="30" y="12" width="90" height="16" rx="4" fill="var(--sel)" stroke="var(--line)"/><rect class="bb" x="30" y="102" width="90" height="16" rx="4" fill="var(--sel)" stroke="var(--line)"/><circle cx="75" cy="67" r="7" fill="var(--orn)" opacity=".85"/></svg>`]];
 let gI=0,gFocus=null;
 function guideShow(i){gI=i;const [t,d,art]=GUIDE[i];$("gT").textContent=t;$("gP").textContent=d;$("gArt").innerHTML=art;
-  ["gArt","gT","gP"].forEach(k=>{const e=$(k);e.classList.remove("in");void e.offsetWidth;e.classList.add("in")});
+  /* the three restart their entrance after one style pass (a layout for each of them before) */
+  {const E=["gArt","gT","gP"].map($);E.forEach(e=>e.classList.remove("in"));getComputedStyle(E[0]).animationName;E.forEach(e=>e.classList.add("in"))}
   $("gDots").querySelectorAll("i").forEach((e,j)=>e.classList.toggle("on",j===i));$("gNext").textContent=i<GUIDE.length-1?"التالي":"ابدأ القراءة";$("gSkip").style.visibility=i<GUIDE.length-1?"visible":"hidden"}
 function guide(on){const g=$("guide");if(on){gFocus=document.activeElement;showPrefs(false);guideShow(0);g.classList.remove("out");g.hidden=false;hideHint();setTimeout(()=>$("gNext").focus({preventScroll:true}),50)}
   else{softHide(g);store.set("mushaf.intro","1");setCalm(false);if(gFocus&&gFocus.focus)gFocus.focus({preventScroll:true})}}
@@ -7397,14 +7472,15 @@ $("gSkip").onclick=()=>guide(false);
 $("bGuide").onclick=()=>manOpen();
 /* ---------- in-app manual ---------- */
 let manIO=null,manFocus=null;
+/* it opens at the top: the scroll is put back there as it closes (setting it as it opened forced its whole layout in the tap) */
 function manOpen(k){showPrefs(false);const x=$("manBox"),si=$("manSi");manFocus=document.activeElement;x.hidden=false;
-  si.scrollTop=0;if(k)manGo(k,false);void x.offsetWidth;x.classList.add("on");hideHint();
+  if(k)manGo(k,false);getComputedStyle(x).opacity;x.classList.add("on");hideHint();
   if(!manIO&&"IntersectionObserver" in window)manIO=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle("play",e.isIntersecting)},{root:si,threshold:.35});
   if(manIO)si.querySelectorAll(".mn").forEach(e=>manIO.observe(e));else si.querySelectorAll(".mn").forEach(e=>e.classList.add("play"));
-  manTry();si.dispatchEvent(new Event("scroll"));setTimeout(()=>$("manX").focus({preventScroll:true,focusVisible:false}),60)}
+  manTry();afterLayout(si,()=>si.dispatchEvent(new Event("scroll")));setTimeout(()=>$("manX").focus({preventScroll:true,focusVisible:false}),60)}
 function manClose(then){const x=$("manBox");if(x.hidden)return;x.classList.remove("on");
-  setTimeout(()=>{x.hidden=true;if(manIO)manIO.disconnect();x.querySelectorAll(".mn.play").forEach(e=>e.classList.remove("play"));
-    if(then)try{then()}catch(e){}else if(manFocus&&manFocus.focus)manFocus.focus({preventScroll:true})},reduce?0:260)}
+  setTimeout(()=>{$("manSi").scrollTo({top:0,behavior:"instant"});x.hidden=true;if(manIO)manIO.disconnect();x.querySelectorAll(".mn.play").forEach(e=>e.classList.remove("play"));
+    if(then)try{then()}catch(e){}else if(manFocus&&manFocus.focus)manFocus.focus({preventScroll:true})},reduce?0:210)}
 /* «جرّبها»: close the manual and open the feature itself; hidden where that feature is not on this device */
 const MAN_TRY={more:()=>showPrefs(true),index:()=>$("bIndex").click(),listen:()=>$("fListen").click(),follow:()=>$("bFollow").click(),
   search:()=>$("bSrch").click(),adhkar:()=>$("bAz").click(),prefs:()=>{showPrefs(true);const t=document.querySelector(".ptabs [role=tab]");if(t)t.click()}};
@@ -8559,12 +8635,15 @@ const backSig=()=>[azOpen,azCat,indexOpen,memo.on,RC.on,inkOn,$("sheet").classLi
      animating closed)
    3 on the bare page, the first press only says so; a second press within two seconds leaves the app */
 const backFrom={};let backQuitAt=0,backLast="";
+/* back from a window opened from the menu: the menu is already there under it, as it was left (no second entrance),
+   and the window leaves over it; before, the window left and then the menu played its entrance again (≈0.6 s) */
+const menuUnder=Object.assign(()=>{showPrefs(true);if(!reduce)$("prefs").classList.add("pBack")},{under:true});
 const backOpen=s=>s.split(",").some(x=>x==="true");
 const vis=id=>{const e=$(id);return !!e&&!e.hidden&&!e.classList.contains("out")&&!e.classList.contains("off")};
 /* remember where a sub-panel was opened from (capture phase: before the button's own handler closes the parent) */
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#bSrc,#bDev,#bGuide,#qzOpen,#list [data-note]");if(!t)return;
-  if((t.id==="bSrc"||t.id==="bDev")&&vis("prefs"))backFrom.srcBox=()=>showPrefs(true);
-  else if(t.id==="bGuide"&&vis("prefs"))backFrom.manBox=()=>showPrefs(true);
+  if((t.id==="bSrc"||t.id==="bDev")&&vis("prefs"))backFrom.srcBox=menuUnder;
+  else if(t.id==="bGuide"&&vis("prefs"))backFrom.manBox=menuUnder;
   else if(t.id==="qzOpen"&&indexOpen)backFrom.quiz=()=>openIndex();
   else if(t.dataset.note&&indexOpen)backFrom.sheet=()=>openIndex()},true);
 window.anoraBack=()=>{try{
@@ -8574,7 +8653,7 @@ window.anoraBack=()=>{try{
   for(const id in backFrom){const open=id==="quiz"||id==="sheet"?$(id).classList.contains("on"):vis(id);
     if(!open){delete backFrom[id];continue}
     const go=backFrom[id];delete backFrom[id];document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
-    setTimeout(()=>{try{go()}catch(e){}},reduce?0:260);backLast="";return true}
+    if(go.under)try{go()}catch(e){}else setTimeout(()=>{try{go()}catch(e){}},reduce?0:260);backLast="";return true}
   if(vis("repBox")){softHide($("repBox"));backLast="";return true}
   const a=backSig();
   if(backOpen(a)||memo.on){document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
