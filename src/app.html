@@ -2615,7 +2615,7 @@ html.lite .wbw.on q{text-shadow:none}
 @media (prefers-reduced-motion:reduce){#wb *,#wb{animation:none!important;transition:none!important}}
 /* light paper (Mn 2026-12-08): word by word follows the day theme. The same rules, the colours swapped through the
    variables above; the moving pictures are drawn for a night sky, so by day the canvas is shown inverted, as ink on paper */
-html[data-theme="light"] #wb{--wbi:46,40,30;--wbw:70,55,25;--wbg:146,108,38;--wbtx:#2a241a;--wbbg:#f7f3ea}
+html[data-theme="light"] #wb{--wbi:46,40,30;--wbw:70,55,25;--wbg:146,108,38;--wbtx:#2a241a;--wbbg:#f7f3ea;--azib:rgba(42,36,26,.07);--azw:42,36,26;--azx:#2a241a}
 html[data-theme="light"] #wb :is(#wbCv,.wbt canvas){filter:invert(1) hue-rotate(180deg)}
 html[data-theme="light"] .wbw.on q{text-shadow:0 0 18px rgba(176,132,48,.28)}
 html[data-theme="light"] .wb-btn.solid{background:#b8913f;border-color:#b8913f;color:#fff}
@@ -3251,8 +3251,11 @@ function msTip(w,id,h){let el=$("msTip");
   const n=(h.match(/class="simr/g)||[]).length,mc=w.style.getPropertyValue("--mc");
   el.dataset.a=id;el.style.setProperty("--mc",mc||"var(--ms1)");
   el.innerHTML=`<div class="msh">تتشابه مع ${n===2?"موضعين":nPl(n)}<small>اضغط لتنتقل إليه</small></div>${h}<button class="msall">اعرضها في نافذة الآية</button>`;
-  el.hidden=false;el.classList.remove("on","off");clearTimeout(msTip.t);const q=w.getBoundingClientRect(),bw=Math.min(innerWidth-24,380);el.style.width=bw+"px";
-  const eh=el.offsetHeight,up=q.top-eh-12>40;el.style.left=Math.max(12,Math.min(innerWidth-bw-12,(q.left+q.right)/2-bw/2))+"px";
+  el.hidden=false;el.classList.remove("on","off");clearTimeout(msTip.t);const q=w.getBoundingClientRect();
+  /* open Fold: the card stays on the word's own page, never across the hinge */
+  const pg=mode==="spread"&&w.closest(".pg"),pr=pg&&pg.getBoundingClientRect(),lo=pr?Math.max(12,pr.left+8):12,hi=pr?Math.min(innerWidth-12,pr.right-8):innerWidth-12;
+  const bw=Math.min(hi-lo,380);el.style.width=bw+"px";
+  const eh=el.offsetHeight,up=q.top-eh-12>40;el.style.left=Math.max(lo,Math.min(hi-bw,(q.left+q.right)/2-bw/2))+"px";
   el.style.top=Math.max(12,Math.min(innerHeight-eh-12,up?q.top-eh-10:q.bottom+10))+"px";el.style.setProperty("--my",up?"6px":"-6px");el.style.setProperty("--mo",up?"100%":"0%");
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")))}
 function msTipHide(){const el=$("msTip");if(!el||el.hidden)return;el.classList.remove("on");el.classList.add("off");clearTimeout(msTip.t);msTip.t=setTimeout(()=>{if(!el.classList.contains("on")){el.hidden=true;el.classList.remove("off")}},reduce?0:200)}
