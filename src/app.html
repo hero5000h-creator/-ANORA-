@@ -830,9 +830,12 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 .elNote{margin:6px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}
 #app.memo #book .lb [data-a].serr.hid{background:linear-gradient(var(--tj-md),var(--tj-md)) left 78%/100% 2px no-repeat}
 @keyframes miss{0%,100%{background-color:transparent}40%{background-color:color-mix(in srgb,var(--tj-md) 28%,transparent)}}
-#mMic.on{background:var(--orn);color:var(--bar);animation:micp 1.6s ease-in-out 3}
+#mMic.on{background:var(--orn);color:var(--bar);isolation:isolate}
+/* the pulse is a ring under the button that grows and fades (transform and opacity only): a box-shadow pulse was
+   painted again every frame for five seconds, right as the memo bar rose */
+#mMic.on::before{inset:-1px;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--orn) 45%,transparent);opacity:0;animation:micp 1.6s ease-in-out 3}
 #mMic.on svg{stroke:var(--bar)}
-@keyframes micp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--orn) 45%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
+@keyframes micp{0%,100%{opacity:1;transform:none}50%{opacity:0;transform:scale(1.39,1.35)}}
 .qz-p{font-family:var(--f-quran);font-size:25px;line-height:2;color:var(--ink);text-align:center;padding:8px 6px;margin:0 0 14px;border-block:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent)}
 .qz-q{font-size:14px;font-weight:600;color:var(--orn);margin:4px 0 10px}
 .qz-o{display:grid;gap:8px}
@@ -1213,6 +1216,9 @@ html.thumb #fPrefs[aria-expanded="true"]{background:var(--orn);color:var(--bar)}
 
 /* v41: motion for everything that still changed without any */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* the whole screen's group never moves or changes size, but the browser's own animation for it tweens width and height,
+   which cannot run on the compositor: it asked the page for a full frame (style, paint, layers) every frame of the fade */
+::view-transition-group(root){animation:none}
 .where b.bump{animation:fadeUp .4s var(--ease)}.where b.bump2{animation:fadeUp2 .4s var(--ease)}
 .pnum.bump b,.pnum.bump2 b{display:inline-block;animation:tick .32s var(--ease)}
 @keyframes tick{from{opacity:.2;transform:translateY(5px)}}
@@ -1221,6 +1227,7 @@ html.thumb #fPrefs[aria-expanded="true"]{background:var(--orn);color:var(--bar)}
 .kh-bar i{transition:transform .7s var(--ease)}
 /* memorisation: a revealed word fades in like ink, not a blink */
 #app.memo #book .lb [data-a]:not(.hid){transition:color .35s ease,background-size .3s ease}
+#app.memo.msw #book .lb [data-a]:not(.hid){transition:none}/* follow-along starting: the ayah marks take its colour at once, not repainting the page while the bar rises */
 /* quiz: each question rises in, a right answer glows, a wrong one shakes once */
 .qz-p,.qz-q{animation:fadeUp .35s var(--ease) both}
 .qz-o button{animation:rise .36s var(--ease) both}
@@ -2160,7 +2167,7 @@ html.thumb body #prefs.pOut{animation:dockOut .22s cubic-bezier(.5,0,.75,.4) for
 @keyframes sdOut{to{opacity:0;transform:translateY(-10px) scale(.98)}}
 @keyframes sdRow{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){#sDrop,#sDrop .sdP,.sres.anim>*{animation:none!important}}
-html.vtN :is(button,a,i,header,footer,nav,section):not(.dnb svg),html.vtN :is(button,a,i,header,footer,nav,section)::before,html.vtN :is(button,a,i,header,footer,nav,section)::after{transition:none!important}
+html.vtN body,html.vtN #stage,html.vtN #bookwrap::after,html.vtN :is(button,a,i,header,footer,nav,section):not(.dnb svg),html.vtN :is(button,a,i,header,footer,nav,section)::before,html.vtN :is(button,a,i,header,footer,nav,section)::after{transition:none!important}
 html.vtL::view-transition{background:var(--desk)}
 html.vtL::view-transition-old(root){animation:vtO .16s cubic-bezier(.4,0,1,1) both;mix-blend-mode:normal}
 html.vtL::view-transition-new(root){animation:vtI .32s cubic-bezier(.2,.8,.2,1) .12s both;mix-blend-mode:normal}
@@ -2608,7 +2615,7 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
 @media (max-width:620px){#player.nodl{grid-template-columns:auto repeat(5,minmax(0,1fr))}}@media (max-width:380px){html.uzL.phoneM #player .pp{width:44px;height:44px;margin-inline-end:2px}html:root.uzL.phoneM #player .cap{font-size:10px}}
 @media (max-width:560px){html.android #manBox{padding-top:0}html.android .si.man{padding-top:calc(14px + var(--cutT,0px) / var(--uz,1))}}
 /* the start screen fades in as it fades out, instead of a light page turning black in one frame */
-#sx.in{animation:sdFade .22s ease both}
+#sx.in{animation:sdFade .22s ease both}#sx.out{animation:none}
 /* menu tiles land together with the panel (.3s) instead of the last ones arriving at about 0.6s */
 .qa>.qt{animation-duration:.26s}.qa>:nth-child(n+4){animation-delay:90ms}.qa>:nth-child(3){animation-delay:70ms}
 /* repeat panel: the start button stays in view at the bottom while the options scroll */
@@ -3398,7 +3405,7 @@ function resize(){if(!started)return;
   layoutIdle();
   if(r0&&r0.width){const r1=book.getBoundingClientRect(),k=Math.abs(r0.width-r1.width)>1?r0.width/r1.width:r0.height/r1.height;/* one scale for both sides: the text is never squashed */
     if(r1.width&&Math.abs(k-1)>.004&&Math.abs(k-1)<.2){const dx=(r0.left+r0.width/2)-(r1.left+r1.width/2),dy=(r0.top+r0.height/2)-(r1.top+r1.height/2),base="translate(-50%,-50%)";
-      try{wrap.animate([{transform:`${base} translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(4)})`},{transform:base}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}}
+      try{wrap.animate([{transform:`${base} translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(4)})`},{transform:base}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});resize.gl=performance.now()+320/* the next pages wait for the glide */}catch(e){}}}
 }
 function layoutIdle(){
   /* the pages staying on show are never parked in between: that would re-style their whole text */
@@ -3409,7 +3416,8 @@ function layoutIdle(){
   if(inStudy&&selA&&pOf(selA)!==cur)openAyah(pStart(cur));
   clearTimeout(layoutIdle.t);
   const ns=(mode==="spread"?[cur+2,cur+3,cur-1,cur-2]:[cur+1,cur-1,cur+2]).filter(n=>n>=1&&n<=NP&&!cache.has(n));
-  const one=()=>{if(!ns.length){ready();return}if(flip||down||busy){layoutIdle.t=setTimeout(one,300);return}get(ns.shift());layoutIdle.t=setTimeout(nx,16)},
+  /* nor while a view transition fades (vtN): the main thread looks idle then, but a page built under the fade stalls it */
+  const one=()=>{if(!ns.length){ready();return}if(flip||down||busy||document.documentElement.classList.contains("vtN")||performance.now()<(resize.gl||0)){layoutIdle.t=setTimeout(one,300);return}get(ns.shift());layoutIdle.t=setTimeout(nx,16)},
     nx=()=>window.requestIdleCallback?requestIdleCallback(one,{timeout:600}):one();
   layoutIdle.t=setTimeout(nx,160);
 }
@@ -3938,7 +3946,7 @@ function ui(){fitGuard();
 }
 
 /* ---------- large print: the visible page(s) as flowing text, swipe sideways for the next page ---------- */
-let flowOn=store.get("mushaf.flow")==="1",flowShown=false,flowP=0,flowDir=0,FLZ=Math.max(.8,Math.min(1.8,+store.get("mushaf.flz")||1));
+let flowOn=store.get("mushaf.flow")==="1",flowShown=false,flowP=0,flowY=0,flowDir=0,FLZ=Math.max(.8,Math.min(1.8,+store.get("mushaf.flz")||1));
 const flowActive=()=>flowOn&&!memo.on&&!inTable&&!inStudy;
 function renderFlow(){
   const f=$("flow"),on=flowActive(),dir=flowDir;flowDir=0;f.hidden=!on;root.classList.toggle("flow",on);
@@ -3962,7 +3970,8 @@ function renderFlow(){
   h+=`<div class="flend"><i></i>${cur+(mode==="spread"?1:0)<NP?"اسحب لليمين للصفحة التالية":"تمّ المصحف"}</div>`;
   const b=$("flBody");b.innerHTML=h;b.style.setProperty("--flz",FLZ);
   const id=pStart(cur);$("flInfo").textContent=`سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))} │ ${last>cur?`الصفحتان ${ar(cur)}–${ar(last)}`:`صفحة ${ar(cur)}`}`;
-  if(!samePage){f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");void b.offsetWidth;b.classList.add(dir>0?"in":"inr")}}
+  /* set only when the reader had scrolled: writing it lays the whole page out at once, inside the frozen frame of the switch */
+  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");void b.offsetWidth;b.classList.add(dir>0?"in":"inr")}}
 }
 /* a soft cross-fade for changes that repaint the whole screen (paper, cover, layout, large print) */
 /* light mode for slower phones (a Note 20 and its age): the screen held at 60 Hz, no paper grain, no glass blur,
@@ -3984,7 +3993,8 @@ function vt(fn,lay){if(reduce||LITE.on||!document.startViewTransition)return fn(
   /* a change of layout (flow, study, one/two pages) dips through the paper: the old page is gone before the new one comes */
   if(lay)root.classList.add("vtL");
   /* the cross-fade already carries the change: the buttons' own colour transitions (about 180 of them at a paper or
-     night switch) would keep changing inside the new picture after the fade, so the screen settled in two steps */
+     night switch) would keep changing inside the new picture after the fade, so the screen settled in two steps. The
+     desk's and the body's background fades too: under the cross-fade they repainted the whole screen every frame */
   root.classList.add("vtN");const done=()=>root.classList.remove("vtL","vtN");
   try{const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{}).finally(done)}catch(e){done();fn()}}
 function setFlow(on){flowOn=on;store.set("mushaf.flow",on?"1":"0");flowShown=false;renderFlow();if(!on)layoutIdle()}
@@ -3993,11 +4003,14 @@ function flowPage(step){
   if(t<1||t>NP||(mode==="spread"&&t+1>NP+1))return;
   cur=mode==="spread"?(t%2?t:t-1):t;store.set("mushaf.last",cur);flowShown=false;flowDir=step;layoutIdle();paperFx();zoomReset(true);if(typeof atRestart==="function")atRestart();try{azNudgeHide()}catch(e){}
 }
-$("bFlow").onclick=()=>{showPrefs(false);const on=!flowOn;vt(()=>setFlow(on),1);toast(on?"القراءة بخط كبير │ اسحب للجانب لتقلب الصفحة":"عدت إلى صفحة المصحف")};
+/* the large print's spaces come from a small font file loaded on first use: fetched before the switch, so the text is
+   not laid out a second time (and its spacing does not jump) in the middle of the fade */
+const flowFont=()=>{const F='1em "Scheherazade New"';try{if(document.fonts.check(F,"\u00a0"))return null;return Promise.race([document.fonts.load(F,"\u00a0"),new Promise(r=>setTimeout(r,150))]).catch(()=>{})}catch(e){return null}};
+$("bFlow").onclick=()=>{showPrefs(false);const on=!flowOn,go=()=>vt(()=>setFlow(on),1),w=on&&flowFont();w?w.then(go):go();toast(on?"القراءة بخط كبير │ اسحب للجانب لتقلب الصفحة":"عدت إلى صفحة المصحف")};
 $("flBack").onclick=()=>vt(()=>setFlow(false),1);
 const flSize=d=>{FLZ=Math.round(Math.max(.8,Math.min(1.8,FLZ+d))*10)/10;store.set("mushaf.flz",String(FLZ));$("flBody").style.setProperty("--flz",FLZ)};
 $("flMinus").onclick=()=>flSize(-.1);$("flPlus").onclick=()=>flSize(.1);
-{let fd=null;const fl=$("flow");
+{let fd=null;const fl=$("flow");fl.addEventListener("scroll",()=>{flowY=fl.scrollTop},{passive:true});
   fl.addEventListener("pointerdown",e=>{if(e.target.closest(".flbar"))return;const a=e.target.closest(".fa");
     fd={x:e.clientX,y:e.clientY,t:performance.now(),a:a?+a.dataset.a:0,el:a};
     if(a){fd.pt=setTimeout(()=>{if(fd&&fd.el)fd.el.classList.add("press")},140);
@@ -4150,7 +4163,7 @@ function rasterSoon(){
   if(RS.busy)return;
   /* drawn only while nothing moves: a page drawn under the finger would stall the drag */
   const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1200}):setTimeout(fn,60);
-  const next=()=>{if(flip||down){RS.busy=false;setTimeout(rasterSoon,400);return}const p=RS.queue.shift();if(!p){RS.busy=false;return}
+  const next=()=>{if(flip||down||document.documentElement.classList.contains("vtN")){RS.busy=false;setTimeout(rasterSoon,400);return}const p=RS.queue.shift();if(!p){RS.busy=false;return}
     get(p);RS.busy=true;rasterPage(p).then(()=>idle(next))};
   RS.busy=true;idle(next);
 }
@@ -4252,8 +4265,16 @@ function drawCurl(f,M,n,d,k){
 /* Gilded border, surah cartouche and page medallion are SVG drawn in the current paper's own colours. */
 function hex(c){c=c.trim();if(c[0]!=="#")return [128,128,128];if(c.length===4)c="#"+[...c.slice(1)].map(x=>x+x).join("");return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
 const mixC=(a,b,t)=>"#"+a.map((v,i)=>Math.round(v*(1-t)+b[i]*t).toString(16).padStart(2,"0")).join("");
+/* the ornaments' colours, read from the paper's own rule: asking the page's computed style here restyled the whole
+   book a second time inside the day/night switch (the screen held still for it), before the new paper restyled it again */
+function ornC(){const p=root.dataset.paper,K=["--gold","--paper","--orn","--ink"];let m=ornC.m;
+  if(!m){m=ornC.m={};try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
+    for(const r of rs){const t=r.selectorText&&/^:root\[data-paper="(\w+)"\]$/.exec(r.selectorText);if(!t)continue;
+      const o=m[t[1]]||(m[t[1]]={});for(const k of K){const v=r.style.getPropertyValue(k);if(v)o[k]=v}}}}catch(e){}}
+  const o=p&&m[p];if(o&&K.every(k=>o[k]))return {getPropertyValue:k=>o[k]};
+  return getComputedStyle(root)}
 function ornaments(){
-  const cs=getComputedStyle(root),G=hex(cs.getPropertyValue("--gold")),P=hex(cs.getPropertyValue("--paper")),O=hex(cs.getPropertyValue("--orn"));
+  const cs=ornC(),G=hex(cs.getPropertyValue("--gold")),P=hex(cs.getPropertyValue("--paper")),O=hex(cs.getPropertyValue("--orn"));
   /* drawn only when its colours change: at start it was asked twice for the same paper, and each time the dozen large
      pictures it sets restyled the whole page */
   const oKey=[G,P,O,cs.getPropertyValue("--ink").trim()].join("|");if(ornaments.k===oKey)return;ornaments.k=oKey;
@@ -4377,7 +4398,9 @@ function applyStudy(){
     else{sh.classList.remove("on");sh.hidden=true;selA=0;paintHL()}}
   /* measured again in the next frame: resize() switches the bars out of overlay right after this, which moves them */
   const stM=()=>{if(!inStudy)return;const t=document.querySelector(".bar").getBoundingClientRect(),f=document.querySelector(".foot").getBoundingClientRect();
-    root.style.setProperty("--st-top",Math.max(0,t.bottom)+"px");root.style.setProperty("--st-bot",(f.height?Math.max(0,innerHeight-f.top):0)+"px")};
+    /* kept on the sheet, the one element that reads them: set on the root they restyled the whole document in the
+       first frames of the switch's fade, and the next frame's measuring (the tab pill) paid for it again */
+    const sh=$("sheet");sh.style.setProperty("--st-top",Math.max(0,t.bottom)+"px");sh.style.setProperty("--st-bot",(f.height?Math.max(0,innerHeight-f.top):0)+"px")};
   if(on)requestAnimationFrame(stM)
 }
 $("bStudy").onclick=()=>{showPrefs(false);study=!study;store.set("mushaf.study",study?"1":"0");vt(resize,1);toast(study?"اضغط على أي آية فيظهر تفسيرها بجانبها":"عادت الصفحتان")};
@@ -4386,8 +4409,11 @@ let calmT;
 function setCalm(on){const a=$("app");clearTimeout(calmT);
   if(on&&(memo.on||inStudy||!$("prefs").hidden||indexOpen||inTable||a.classList.contains("imm")||($("sheet").classList.contains("on")&&!inStudy)||!$("guide").hidden||!$("cont").hidden||document.activeElement===$("range")))on=false;
   a.classList.toggle("calm",on);if(!on&&started)calmT=setTimeout(calmLater,7000)}
-/* the bars never come or go in the middle of a page turn: the layout would jump under the moving page */
-function calmLater(){if(flip||down||busy){calmT=setTimeout(calmLater,600);return}setCalm(true)}
+/* the bars never come or go in the middle of a page turn (the layout would jump under the moving page), nor of a cross-fade */
+/* nor while a full screen (adhkar, word by word, start) covers the page or is coming in: hiding the bars restyles the
+   whole reading page (about 1,900 elements, a tenth of a second on a mid phone), and it landed among the frames of their motion */
+function calmLater(){if(azOpen||wbOpen||sxOn){calmT=setTimeout(calmLater,7000);return}/* counted again from its closing, not in the middle of it */
+  if(flip||down||busy||root.classList.contains("vtN")){calmT=setTimeout(calmLater,600);return}setCalm(true)}
 ["pointerdown","keydown","input"].forEach(t=>{document.querySelector(".bar").addEventListener(t,()=>{if(!$("app").classList.contains("calm"))setCalm(false)});document.querySelector(".foot").addEventListener(t,()=>{if(!$("app").classList.contains("calm"))setCalm(false)})});
 /* welcome back: where you stopped and today's portion */
 const hadLast=+store.get("mushaf.last")>1;
@@ -4906,7 +4932,14 @@ const TFZ=[1,1.12,1.25,1.4],TFZN=["عادي","كبير","أكبر","الأكبر
 function setTfz(i){tfz=i;root.style.setProperty("--tfz",TFZ[i]);store.set("mushaf.tfz",TFZ[i])}
 $("shSize").onclick=()=>{setTfz((tfz+1)%TFZ.length);toast("حجم الخط: "+TFZN[tfz])};
 let shK="tf",GH=null,ghLoad=null,moreK="gh";const MORE=["gh","sim","nt"];
-function gharib(){if(!ghLoad)ghLoad=fetch("gharib.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>GH=d).catch(()=>{ghLoad=null;throw 0});return ghLoad}
+/* a big JSON file is fetched and parsed in a worker, so neither its 1 MB+ body nor its parse holds the screen while a
+   section opens; where a worker cannot run or cannot fetch it, it is read here as before */
+let jsonW=null,jsonQ=0;const jsonCB={};
+function jsonOff(u){const here=()=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+  try{if(!jsonW){jsonW=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>{const q=e.data.q;fetch(e.data.u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>postMessage({q,ok:1,d}),()=>postMessage({q,ok:0}))}'],{type:"text/javascript"})));
+      jsonW.onmessage=e=>{const c=jsonCB[e.data.q];delete jsonCB[e.data.q];if(c)c(e.data)};jsonW.onerror=()=>{jsonW=null;for(const q in jsonCB){const c=jsonCB[q];delete jsonCB[q];c(null)}}}
+    const q=++jsonQ,w=jsonW;return new Promise(ok=>{jsonCB[q]=m=>ok(m&&m.ok?m.d:here());w.postMessage({q,u:new URL(u,location.href).href})})}catch(e){return here()}}
+function gharib(){if(!ghLoad)ghLoad=jsonOff("gharib.json").then(d=>GH=d).catch(()=>{ghLoad=null;throw 0});return ghLoad}
 const nPl=n=>n===1?"موضع واحد":n===2?"موضعان":`${ar(n)} ${n%100>=3&&n%100<=10?"مواضع":"موضعاً"}`;
 const muted=t=>`<p style="color:var(--muted)">${t}</p>`;
 function ghHTML(t){
@@ -4951,7 +4984,7 @@ const greetW=h=>h<4?"طابت ليلتك":h<12?"صباح الخير":h<17?"طا�
 const qY=t=>t.replace(/ي(?=[\u064B-\u0655\u0670\u06D6-\u06ED]*(?:\s|$))/g,"ى");
 const AW=[null,[]];for(const pg of K)for(const ln of pg){if(ln[0]!=="t")continue;for(const t of ln[6]){const x=typeof t==="string"?t:t[0];if(x.indexOf("\u06DD")>=0)AW.push([]);else AW[AW.length-1].push(x)}}
 let WD=null,wdLoad=null,wSel=0,wxLemma=-1,wxN=0;const WX_PAGE=30;
-function wdData(){if(!wdLoad)wdLoad=Promise.all([fetch("words.json").then(r=>{if(!r.ok)throw 0;return r.json()}),gharib().catch(()=>null)]).then(([d])=>{
+function wdData(){if(!wdLoad)wdLoad=Promise.all([jsonOff("words.json"),gharib().catch(()=>null)]).then(([d])=>{
   /* 77 000 words decoded in slices of a few ms (it was one block of a third of a second at the first press on
      "الكلمة", the screen frozen meanwhile) */
   const W=[],byR={},byL={};let i=0;
@@ -5501,7 +5534,8 @@ if(window.ResizeObserver){let rq=0;const bb=document.querySelector("#app>.bar")|
     /* a pixel or two (the player's title filling in a moment after it opens) only moves the bars' variables: laying every
        page out again for it cost a quarter of a second on a slow phone right as the recitation started */
     if(Math.abs(parseFloat(cs.getPropertyValue("--bh"))-parseFloat(bh))<=2&&Math.abs(parseFloat(cs.getPropertyValue("--fh"))-parseFloat(fh))<=2){root.style.setProperty("--bh",bh);root.style.setProperty("--fh",fh);return}
-    cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>resize())});
+    /* the memo bar arriving: setMemo lays the page out itself once the bar has risen */
+    cancelAnimationFrame(rq);if(setMemo.fin)return;rq=requestAnimationFrame(()=>{if(!setMemo.fin)resize()})});
   ro.observe(bb);ro.observe(ff)}
 /* ---------- Quran text lock: the text shown must match the reviewed release (checked at build time and here) ---------- */
 const QLOCK=/*QLOCK*/null;
@@ -5962,17 +5996,25 @@ function setMemo(on,lazy){if(on)contHide();
   if(!on&&LS.on)micStop();
   memo.on=on;memo.rev.clear();memo.last=null;if(!on){FIND.on=false;FIND.W=[]}LS.ms.clear();LS.msT=0;LS.accB=null;LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;if(!on){memo.range=null;memo.follow=false;flHearHide()}
   if(on){stopPlay();closeAyah();hideHint();setCalm(false)}
-  if(!on)footOut($("memo"));$("app").classList.toggle("memo",on);$("app").classList.toggle("mhint",on&&memo.hint&&!memo.follow);$("app").classList.toggle("follow",on&&!!memo.follow);$("bFollow").setAttribute("aria-pressed",String(on&&!!memo.follow));$("mExit").setAttribute("aria-label",memo.follow?"إنهاء تتبّع التلاوة":"إنهاء وضع الحفظ");$("mReset").textContent=memo.follow?"من البداية":"أخفِ";$("mReset").setAttribute("aria-label",memo.follow?"ابدأ الصفحة من أولها":"أخفِ الصفحة من جديد");$("mHint").setAttribute("aria-pressed",String(memo.hint));$("memo").hidden=!on;document.querySelector(".foot").classList.toggle("memo-on",on);
+  if(!on)footOut($("memo"));$("app").classList.toggle("msw",!!(on&&lazy&&!reduce&&memo.follow));$("app").classList.toggle("memo",on);$("app").classList.toggle("mhint",on&&memo.hint&&!memo.follow);$("app").classList.toggle("follow",on&&!!memo.follow);$("bFollow").setAttribute("aria-pressed",String(on&&!!memo.follow));$("mExit").setAttribute("aria-label",memo.follow?"إنهاء تتبّع التلاوة":"إنهاء وضع الحفظ");$("mReset").textContent=memo.follow?"من البداية":"أخفِ";$("mReset").setAttribute("aria-label",memo.follow?"ابدأ الصفحة من أولها":"أخفِ الصفحة من جديد");$("mHint").setAttribute("aria-pressed",String(memo.hint));$("memo").hidden=!on;document.querySelector(".foot").classList.toggle("memo-on",on);
   $("bMemo").setAttribute("aria-pressed",String(on&&!memo.follow));
   if(!on||!memo.follow)rcSet(false,on?"none":"fade");
-  if(!on)document.querySelectorAll(".hid,.nx").forEach(w=>w.classList.remove("hid","nx"));
+  /* the pages kept aside for the other size too: they may have been painted (and given the gliding pill) before the
+     deferred layout put them aside */
+  if(!on){document.querySelectorAll(".hid,.nx").forEach(w=>w.classList.remove("hid","nx"));pgStash.forEach(c=>c.forEach(e=>{e.querySelectorAll(".hid,.nx").forEach(w=>w.classList.remove("hid","nx"));const pl=e.querySelector("#flPill");if(pl)pl.remove()}))}
   /* a plain tap on the memorise button: the page's new size (the bars take their own room) is laid out after the bars
      have shown. Done inside the tap it held the press a quarter of a second on a slow Fold; the book then glides to its
      new size (resize's r0). Flows that pick a word right after (follow-along, «اختبرني بصوتي») need the new pages now */
-  const fin=()=>{resize();paintMemo();if(memo.on&&memo.follow&&rcWant())requestAnimationFrame(()=>{if(memo.on&&memo.follow)rcSet(true,"fade")})};
-  cancelAnimationFrame(setMemo.q);clearTimeout(setMemo.t);setMemo.q=0;
-  if(lazy)setMemo.q=requestAnimationFrame(()=>{setMemo.t=setTimeout(()=>{setMemo.q=0;fin()},0)});else fin();
+  const fin=()=>{$("app").classList.remove("msw");const c0=cache;resize();if(cache===c0)paintMemo();/* new pages: resize painted them */if(memo.on&&memo.follow&&rcWant())requestAnimationFrame(()=>{if(memo.on&&memo.follow)rcSet(true,"fade")})};
+  /* deferred: laid out once the bar has risen (or the leaving one has gone, about a third of a second), so the page's
+     rebuild never lands among the frames of that motion. Anything that reads the page's words before then (a word
+     heard, a word tapped) lays it out first (setMemo.flush), so no reference to a word of the old pages is kept */
+  clearTimeout(setMemo.t);setMemo.t=0;setMemo.fin=null;
+  /* following along, the words take their faint colour at once on the pages there now (the new ones are born painted);
+     memorising, they are hidden with the new pages, as before */
+  if(lazy&&!reduce){setMemo.fin=fin;setMemo.t=setTimeout(setMemo.flush,340);if(on&&memo.follow)paintMemo()}else fin();
 }
+setMemo.flush=()=>{const f=setMemo.fin;clearTimeout(setMemo.t);setMemo.t=0;setMemo.fin=null;if(f)f()};
 function rate(good){
   const db=memo.db(),t=today();let next=1;
   deckPages().forEach(p=>{const r=db[p]||{n:0,lv:-1};r.lv=good?Math.min(STEPS.length-1,r.lv+1):0;r.n++;r.due=t+(good?STEPS[r.lv]:1);next=r.due-t;db[p]=r;memo.rev.delete(p)});
@@ -6016,9 +6058,11 @@ function flHearDone(quiet){clearTimeout(flH.t);const a=flH.au;flH.au=null;if(a){
   if(!quiet&&flH.id)flHearShow(flH.id);
   if(flH.was&&memo.on&&memo.follow&&!LS.on)micStart();flH.was=false}
 addEventListener("resize",flHearPlace);
-function setFollow(on){if(memo.on)setMemo(false);{const el=$("flPill");if(el)el.hidden=true}if(!on)return;memo.range=null;memo.follow=true;setMemo(true);micStart()}
-$("bFollow").onclick=()=>{showPrefs(false);const on=!(memo.on&&memo.follow);setFollow(on);FIND.W=[];FIND.adv=0;FIND.on=on;
-  if(on){toast("اقرأ من أي موضع في القرآن، وسأجد الآية وأتابعك");setTimeout(()=>window.requestIdleCallback?requestIdleCallback(qIndex,{timeout:3000}):qIndex(),500)}};
+/* lazy: only the follow-along button (its page is laid out after the bar has risen, see setMemo); spot and echo pick a
+   word of the new pages right after, so they lay them out at once */
+function setFollow(on,lazy){if(memo.on)setMemo(false,lazy);{const el=$("flPill");if(el)el.hidden=true}if(!on)return;memo.range=null;memo.follow=true;setMemo(true,lazy);micStart()}
+$("bFollow").onclick=()=>{showPrefs(false);const on=!(memo.on&&memo.follow);setFollow(on,true);FIND.W=[];FIND.adv=0;FIND.on=on;
+  if(on){toast("اقرأ من أي موضع في القرآن، وسأجد الآية وأتابعك");qSoon(qIxStep,700)}};
 /* Windows has no speech recogniser for the page: the tile would only say so */
 if(PLAT==="electron")$("bFollow").hidden=true;
 /* the soft pill that glides from word to word: one element on the page, moved with transform (its size eases too),
@@ -6035,7 +6079,8 @@ function flPill(){let el=$("flPill");const act=memoAct(),pg=cache.get(act),w=mem
 addEventListener("resize",()=>{if(memo.follow)setTimeout(flPill,120)});
 /* a tap on a word: start (again) from that word */
 function followFrom(x,y){const el=document.elementFromPoint(x,y),w=el&&el.closest&&el.closest(".lb [data-a]");if(w)followFromW(w)}
-function followFromW(w){
+function followFromW(w){if(setMemo.fin){/* a word of the pages being replaced: the same word of the new ones */
+    const p=[...cache].find(([,e])=>e.contains(w)),i=p?pageWords(p[0]).indexOf(w):-1;setMemo.flush();if(!w.isConnected){w=i>=0&&pageWords(p[0])[i];if(!w)return}}
   const ps=deckPages();let seen=false;for(const p of ps){const ws=pageWords(p),i=ws.indexOf(w);if(i>=0){memo.rev.set(p,i);seen=true}else memo.rev.set(p,seen?0:ws.length)}
   if(!seen)return;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh").forEach(x=>x.classList.remove("msh"));LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;if(LS.nat)nat("Speech","reset").catch(()=>{});document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
   if(LS.nat)nat("Speech","bias",{words:biasWords(),next:nextWords()}).catch(()=>{})}
@@ -6196,11 +6241,17 @@ function align(W,T){const st=[];let k=0;
    (pairs of words in a row, long alifs left out as the mushaf often does, then the run grown word by word with the same leeway as on the page); once one
    place fits clearly better than any other, the mushaf opens there and follow-along goes on from the next word.
    Once a word of the open page lights, it stops looking. */
-let QIX=null;
-function qIndex(){if(QIX)return QIX;const ids=[],wi=[],ws=[],bg=new Map();
-  for(let id=1;id<=NA;id++)AW[id].forEach((w,i)=>{const m=mk(w);if(!m)return;ids.push(id);wi.push(i);ws.push(m)});
-  for(let g=0;g+1<ws.length;g++){const k=ck(ws[g])+" "+ck(ws[g+1]),a=bg.get(k);a?a.push(g):bg.set(k,[g])}
-  return QIX={ids,wi,ws,bg}}
+let QIX=null,QIB=null;
+/* built a few milliseconds at a time while the app is idle (in one go it held the page about half a second on a mid
+   phone, right as follow-along started); a lookup before it is done finishes it at once. lim: ms, null for all */
+function qIxStep(lim){const b=QIB||(QIB={ids:[],wi:[],ws:[],bg:new Map(),id:1,g:0}),t0=performance.now(),{ids,wi,ws,bg}=b,more=()=>lim==null||performance.now()-t0<lim;
+  while(b.id<=NA&&more()){const id=b.id++;AW[id].forEach((w,i)=>{const m=mk(w);if(!m)return;ids.push(id);wi.push(i);ws.push(m)})}
+  if(b.id>NA)while(b.g+1<ws.length&&more())for(const e=Math.min(ws.length-1,b.g+200);b.g<e;b.g++){const g=b.g,k=ck(ws[g])+" "+ck(ws[g+1]),a=bg.get(k);a?a.push(g):bg.set(k,[g])}
+  if(b.id>NA&&b.g+1>=ws.length){QIX={ids,wi,ws,bg};QIB=null}return QIX}
+function qIndex(){return QIX||qIxStep(null)}
+/* runs step(ms) in idle slices, after a delay, never while a page turns or a finger is down, until it returns a value */
+function qSoon(step,ms){setTimeout(()=>{if(!window.requestIdleCallback){step(null);return}
+  const go=d=>{if(flip||down||busy){setTimeout(()=>requestIdleCallback(go),300);return}if(!step(Math.max(1,Math.min(8,d.timeRemaining()-1))))requestIdleCallback(go)};requestIdleCallback(go)},ms)}
 /* the place that fits the words heard: {g: the next word's place, n: words matched}, or null while unsure */
 function findWhere(W){const X=qIndex(),by=new Map();
   for(let i=0;i+1<W.length;i++){const P=X.bg.get(ck(W[i])+" "+ck(W[i+1]));if(!P||P.length>400)continue;
@@ -6223,7 +6274,7 @@ function findFeed(words){if(!FIND.on)return false;
   setTimeout(go,reduce?0:250);return true}
 const memoSum=()=>{let n=0;memo.rev.forEach(v=>n+=v);return n};
 /* sure: the page's own words, lined up by the recogniser with what was said (nothing to second-guess) */
-function heardWords(words,fin,q,sure){
+function heardWords(words,fin,q,sure){setMemo.flush();
   if(!FIND.on||!memo.follow)return heardOnPage(words,fin,q,sure);
   if(fin&&!sure&&findFeed(words))return;/* while it may still be another place, nothing on this page turns red (nor goes in the mistakes log) */
   const n0=memoSum(),al=LS.al;LS.al=true;try{heardOnPage(words,fin,q,sure)}finally{LS.al=al}
@@ -6391,7 +6442,10 @@ function phraseCheck(ws){if(!memo.follow||LS.hold||FIND.on)return;
     for(let j=T.length-1;j>=0;j--)if(!notErr.has(mKey(rec[j]))&&slipOk(w,T[j])&&lev(sk(w),sk(T[j]))<=(errLvl()===0?0:1)){stopAt(rec[j]);return}}}
 const heard=word=>heardWords([word],true);
 /* every word of the Quran in bare letters (built once, on first use): a recogniser's garbled word is seldom one */
-let QLX=null;function qLex(){if(!QLX){QLX=new Set();for(let i=1;i<=NA;i++)toks(i).forEach(w=>QLX.add(mk(w[0])))}return QLX}
+let QLX=null,QLB=null;function qLex(){return QLX||qLexStep(null)}
+function qLexStep(lim){const b=QLB||(QLB={s:new Set(),i:1}),t0=performance.now();
+  while(b.i<=NA&&(lim==null||performance.now()-t0<lim))toks(b.i++).forEach(w=>b.s.add(mk(w[0])));
+  if(b.i>NA){QLX=b.s;QLB=null}return QLX}
 /* a heard word that is a slip of the reader, not of the recogniser: a real word of the Quran, unlike the one due */
 /* the last words read, in bare letters: what the reader says again while going back */
 const recent=()=>shownBefore(30).map(w=>mk(w.textContent));
@@ -6431,7 +6485,7 @@ function micStop(){const was=LS.on;LS.on=false;LS.hw=[];LS.hp="";$("mMic").class
    Partial text arrives while the user is still reciting; its words are matched as they come, except the last
    one, which can still change; the final text of the phrase settles the rest. */
 LS.done=0;
-natOn("Speech","heard",d=>{if(!LS.on||!d||!d.text)return;
+natOn("Speech","heard",d=>{if(!LS.on||!d||!d.text)return;setMemo.flush();
   /* the app's own recogniser: each final is new whole words; a partial is the one word being said, lit at once
      when it is exactly the word due (then the final that carries it skips it) */
   if(d.engine==="q"&&String(d.text).trim()[0]==="#"){phraseCheck(String(d.text).trim().slice(1).split(/\s+/).filter(Boolean));return}
@@ -6583,7 +6637,7 @@ natOn("Speech","vowels",d=>{if(!LS.on||!memo.follow)return;const ws=LS.ph.get(d.
 natOn("Speech","error",d=>{if(!LS.on)return;const c=d&&d.code;if(c===9){micStop();toast("اسمح للتطبيق باستعمال الميكروفون من إعدادات الجهاز")}else if(c===-2){micStop();toast("انقطع الاستماع، اضغط الميكروفون لتكمل")}else if(c===-3){LS.q=false;LS.done=0;$("mSub").textContent=micMsg();toast(d.again?"توقف محرّك القرآن لأن الجهاز احتاج إلى الذاكرة، فأكملنا بمحرّك Google. وسيعود للعمل في المرة القادمة":"لم يعمل محرّك القرآن على هذا الجهاز، فأكملنا بمحرّك Google"+(d.why?" ("+String(d.why).slice(0,80)+")":""))}else if(c===100)toast("لا يوجد اتصال بالإنترنت، وسأواصل الاستماع إليك من الجهاز نفسه");else if(c===12||c===13)toast("للاستماع بدون إنترنت حمّل اللغة العربية من إعدادات Google ← التعرّف على الكلام بلا إنترنت");else if(c===2||c===4)toast("الاستماع يحتاج إنترنت أو حزمة العربية بدون إنترنت من Google")});
 function micStart(){LS.al=false;LS.lit=[];LS.ph.clear();LS.hw=[];LS.hp="";
   /* the Quran word list for telling a slip from a garbled word: built while the reader starts, not at the first slip */
-  if(memo.follow&&!QLX)setTimeout(()=>window.requestIdleCallback?requestIdleCallback(qLex,{timeout:3000}):qLex(),400);
+  if(memo.follow&&!QLX&&!QLB)qSoon(qLexStep,700);
   const SR=PLAT==="electron"?null:window.SpeechRecognition||window.webkitSpeechRecognition;
   const no=m=>{micStop();$("mSub").textContent=m;toast(m)};
   if(PLAT==="android"&&NATIVE){LS.on=true;LS.nat=true;LS.done=0;LS.miss=0;$("mMic").classList.add("on");$("mMic").setAttribute("aria-pressed","true");$("mSub").textContent=micMsg();
@@ -7398,13 +7452,13 @@ function azItems(c){return c.list().map((x,ix)=>{const f=x.f||azFadl(c.k,x);
     return {...x,ix,f,w:/إسناده كلام|رفعه خلاف/.test(x.s||"")}}).filter(x=>!(azWeakOff&&x.w))}
 const azDoneN=(x,p)=>((p||{})[x.ix]||0)>=x.n;
 const azSt={get(){let d=jget("mushaf.az",{});const t=today();if(d.d!==t){const keep={st:d.st||{last:0,n:0},fp:d.fp||0,ft:d.ft??33,tot:d.tot||0};d={d:t,p:{},done:{},fc:0,...keep}}return d},save(d){store.set("mushaf.az",JSON.stringify(d))}};
-let azOpen=false,azCat=null,azI=0,azList=[],azCount=0,azPh=0,azAnim=null,azRaf=0,azSkyRaf=0;
+let azOpen=false,azCat=null,azI=0,azList=[],azCount=0,azPh=0,azAnim=null,azRaf=0;
 function azQText(q){const [s,a,b]=q,si=s-1,from=a||1,to=b||SUR[si][1];let h=a?`<span class="bas">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</span><br>`:`<span class="bas">${AZ_BAS}</span><br>`;
   for(let k=from;k<=to;k++){const id=SST[si]+k-1;h+=AW[id].map(w=>escH(qY(w.replace(/[۞۩]/g,"")))).filter(Boolean).join(" ")+` <span class="an">۝${ar(k)}</span> `}return h}
-function azOpenUI(){if(azOpen)return;azOpen=true;showPrefs(false);const z=$("az");z.hidden=false;z.classList.remove("in");void z.offsetWidth;z.classList.add("in");$("app").setAttribute("aria-hidden","true");azHome();clearTimeout(azOpenUI.t);z.classList.remove("out");$("azSky").classList.remove("lit");
+function azOpenUI(){if(azOpen)return;azOpen=true;showPrefs(false);const z=$("az");z.hidden=false;z.classList.add("in");$("app").setAttribute("aria-hidden","true");azHome();clearTimeout(azOpenUI.t);z.classList.remove("out");$("azSky").classList.remove("lit");
   /* the sky is painted after the screen has started to open, then fades in: painting it first held the opening */
-  azOpenUI.t=setTimeout(()=>{if(!azOpen)return;azSky(true);$("azSky").classList.add("lit")},reduce?0:180);try{history.replaceState(null,"","#adhkar")}catch(e){}}
-function azClose(){azOpen=false;try{qbClose()}catch(e){}setTimeout(()=>{try{azMarkDue()}catch(e){}},0);clearTimeout(azOpenUI.t);{const z=$("az");if(reduce||z.hidden)z.hidden=true;else{z.classList.remove("in");z.classList.add("out");azOpenUI.t=setTimeout(()=>{if(!azOpen){z.hidden=true;z.classList.remove("out")}},240)}}$("app").removeAttribute("aria-hidden");clearTimeout(azSkyRaf);cancelAnimationFrame(azRaf);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+  azOpenUI.t=setTimeout(()=>{if(!azOpen)return;azSky();$("azSky").classList.add("lit")},reduce?0:180);try{history.replaceState(null,"","#adhkar")}catch(e){}}
+function azClose(){azOpen=false;try{qbClose()}catch(e){}setTimeout(()=>{try{azMarkDue()}catch(e){}},0);clearTimeout(azOpenUI.t);{const z=$("az");if(reduce||z.hidden)z.hidden=true;else{z.classList.remove("in");z.classList.add("out");azOpenUI.t=setTimeout(()=>{if(!azOpen){z.hidden=true;z.classList.remove("out")}},240)}}$("app").removeAttribute("aria-hidden");azSkyMsg({stop:1});cancelAnimationFrame(azRaf);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 function azNowCat(){const t=ptToday();if(t){const n=Date.now(),M=60000;
     if(["fajr","dhuhr","asr","maghrib","isha"].some(k=>n>=t[k]&&n<t[k]+25*M))return "sal";
     return n>=t.fajr&&n<t.dhuhr?"sab":n>=t.asr&&n<t.isha+60*M?"mas":(n>=t.isha+90*M||new Date().getHours()<3)?"nom":""}
@@ -7622,23 +7676,37 @@ function azDrawBeads(){
 function azBeadStep(){if(reduce){azDrawBeads();return}cancelAnimationFrame(azRaf);const from=azPh,t0=performance.now(),D=260;
   const st=now=>{const t=Math.min(1,(now-t0)/D),e=1-Math.pow(1-t,3);azPh=from+(-1-from)*e;azDrawBeads();if(t<1)azRaf=requestAnimationFrame(st);else{azPh=0;azDrawBeads()}};azRaf=requestAnimationFrame(st)}
 /* ---- the sky: a still night with stars that breathe ---- */
-const AZS={stars:[],neb:null,w:0,h:0,t0:0};
-function azSky(start){
-  const cv=$("azSky"),dpr=Math.min(1.5,devicePixelRatio||1),w=innerWidth,h=innerHeight;if(AZS.w!==w||AZS.h!==h||!AZS.neb){AZS.w=w;AZS.h=h;cv.width=w*dpr;cv.height=h*dpr;
-    AZS.stars=Array.from({length:Math.round(w*h/2600)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.2+.2,p:Math.random()*6.3,s:.5+Math.random()*1.5}));
-    const nb=document.createElement("canvas");nb.width=w;nb.height=h;const n=nb.getContext("2d");n.fillStyle="#06080d";n.fillRect(0,0,w,h);
-    [[.5,.05,.7,"rgba(217,180,108,.10)"],[.15,.6,.7,"rgba(60,70,80,.18)"],[.85,.75,.7,"rgba(70,60,45,.18)"]].forEach(([x,y,r,col])=>{const g=n.createRadialGradient(x*w,y*h,0,x*w,y*h,r*Math.max(w,h));g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");n.fillStyle=g;n.fillRect(0,0,w,h)});
-    AZS.neb=nb}
-  const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
-    const t0=performance.now();
-  /* 15 a second while the screen opens, then 6: the stars breathe over seconds, and a long tasbih never keeps the phone warm */
-  const frame=()=>{if(!azOpen)return;azSkyRaf=document.hidden?setTimeout(frame,1000):setTimeout(frame,performance.now()-t0<10000?66:166);if(document.hidden)return;const t=performance.now()/1000;
-    c.drawImage(AZS.neb,0,0,w,h);
-    for(const s of AZS.stars){const a=.3+.45*Math.abs(Math.sin(t*s.s*.45+s.p));c.globalAlpha=a;c.fillStyle="#f3ead7";c.beginPath();c.arc(s.x,s.y,s.r,0,7);c.fill()}c.globalAlpha=1;
-    /* only the night sky: nothing moves over the words of dhikr but the slow breathing of the stars */
-    if(reduce)clearTimeout(azSkyRaf)};
-  clearTimeout(azSkyRaf);frame();
+/* the sky is drawn in a worker, on the canvas handed to it (OffscreenCanvas): building the nebula and every redraw with
+   its commit of a screen-sized canvas used to run on the main thread in the middle of the opening animation. azSkyK holds
+   no outside names, so its source is the worker's; the page runs the same code where a worker canvas is not available. */
+function azSkyK(){let S=[],N=null,W=0,H=0,cv=null,tm=0,on=false,hid=false;
+  const go=m=>{if(m.cv)cv=m.cv;hid=m.hidden;const {w,h,dpr}=m;if(W!==w||H!==h||!N){W=w;H=h;cv.width=w*dpr;cv.height=h*dpr;
+      S=Array.from({length:Math.round(w*h/2600)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.2+.2,p:Math.random()*6.3,s:.5+Math.random()*1.5}));
+      const nb=typeof OffscreenCanvas==="function"?new OffscreenCanvas(w,h):document.createElement("canvas");nb.width=w;nb.height=h;const n=nb.getContext("2d");n.fillStyle="#06080d";n.fillRect(0,0,w,h);
+      [[.5,.05,.7,"rgba(217,180,108,.10)"],[.15,.6,.7,"rgba(60,70,80,.18)"],[.85,.75,.7,"rgba(70,60,45,.18)"]].forEach(([x,y,r,col])=>{const g=n.createRadialGradient(x*w,y*h,0,x*w,y*h,r*Math.max(w,h));g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");n.fillStyle=g;n.fillRect(0,0,w,h)});
+      N=nb}
+    const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+    const t0=performance.now();on=true;
+    /* 15 a second while the screen opens, then 6: the stars breathe over seconds, and a long tasbih never keeps the phone warm */
+    const frame=()=>{if(!on)return;tm=hid?setTimeout(frame,1000):setTimeout(frame,performance.now()-t0<10000?66:166);if(hid)return;const t=performance.now()/1000;
+      c.drawImage(N,0,0,w,h);
+      for(const s of S){const a=.3+.45*Math.abs(Math.sin(t*s.s*.45+s.p));c.globalAlpha=a;c.fillStyle="#f3ead7";c.beginPath();c.arc(s.x,s.y,s.r,0,7);c.fill()}c.globalAlpha=1;
+      /* only the night sky: nothing moves over the words of dhikr but the slow breathing of the stars */
+      if(m.reduce)clearTimeout(tm)};
+    clearTimeout(tm);frame()};
+  return {go,stop(){on=false;clearTimeout(tm)},vis(h){hid=h}}}
+const AZS={k:null,wk:null};
+const azSkyMsg=m=>{if(AZS.wk)AZS.wk.postMessage(m);else if(AZS.k)m.stop?AZS.k.stop():"vis" in m?AZS.k.vis(m.vis):AZS.k.go(m)};
+function azSky(){
+  const cv=$("azSky"),m={w:innerWidth,h:innerHeight,dpr:Math.min(1.5,devicePixelRatio||1),hidden:document.hidden,reduce};
+  if(!AZS.wk&&!AZS.k){
+    try{if(cv.transferControlToOffscreen&&typeof OffscreenCanvas==="function"&&window.Worker){
+      const wk=new Worker(URL.createObjectURL(new Blob([`const K=(${azSkyK})();onmessage=e=>{const m=e.data;if(m.stop)K.stop();else if("vis" in m)K.vis(m.vis);else K.go(m)}`],{type:"text/javascript"})));
+      const oc=cv.transferControlToOffscreen();AZS.wk=wk;m.cv=oc;wk.postMessage(m,[oc]);return}}catch(e){AZS.wk=null}
+    AZS.k=azSkyK();m.cv=cv}
+  azSkyMsg(m);
 }
+document.addEventListener("visibilitychange",()=>azSkyMsg({vis:document.hidden}));
 /* ---- wiring ---- */
 $("azBook").onclick=azClose;$("azBack").onclick=()=>azHome();
 $("azDHome").onclick=()=>azHome();$("azDBook").onclick=azClose;
@@ -7722,7 +7790,7 @@ $("azFree").addEventListener("click",e=>{const b=e.target.closest(".az-chip");if
 document.addEventListener("keydown",e=>{if(!azOpen)return;e.stopPropagation();
   if(e.key==="Escape"){if(!$("azQb").hidden){qbClose();return}if(!$("azCity").hidden){ptCityClose();return}if(!$("azPS").hidden){softHide($("azPS"));ptCard();return}if(!$("azList").hidden){softHide($("azList"));return}azCat?azHome():azClose();return}
   if(!azCat)return;if(e.key===" "||e.key==="Enter"){e.preventDefault();azTap()}else if(e.key==="ArrowLeft")azNext(1);else if(e.key==="ArrowRight")azNext(-1)},true);
-addEventListener("resize",()=>{if(!azOpen)return;azSky(true);if(azCat)azBeadsInit()});
+addEventListener("resize",()=>{if(!azOpen)return;azSky();if(azCat)azBeadsInit()});
 $("bAdhkar").onclick=()=>azOpenUI();
 $("bAz").onclick=()=>azOpenUI();$("fAz").onclick=()=>azOpenUI();
 /* which timely category is still waiting today (morning, evening or sleep), if any */
@@ -7898,7 +7966,7 @@ addEventListener("pointerdown",e=>{if(e.pointerType!=="pen"||store.get("mushaf.p
    Each root always gets the same picture and colour, so a root met again looks familiar. The pictures are drawn
    on one canvas, only while this screen shows a word; light mode draws them at 30 fps and 1x, reduced motion one
    still frame. Nothing here keeps a layer when the screen is closed (display:none). */
-let wbOpen=false,wbA=0,wbI=-1,wbN=0,wbGen=0,wbRaf=0,wbFT=0,wbKickT=0,wbStopAt=0,wbIntroT=0,wbAutoT=0,wbSwap=0,wbLast=0,wbCur=null,wbPrev=null,wbCx=null,wbDpr=1,wbW=0,wbH=0;
+let wbOpen=false,wbA=0,wbI=-1,wbN=0,wbGen=0,wbRaf=0,wbFT=0,wbKickT=0,wbStopAt=0,wbIntroT=0,wbAutoT=0,wbSwap=0,wbLast=0,wbCur=null,wbPrev=null,wbCx=null,wbDpr=1,wbW=0,wbH=0,wbSzD=0;
 let WB_UZ=1,wbRep=false,wbSlow=store.get("mushaf.wbSlow")==="1",wbSwiped=0,wbAuto=false,wbPlay=false,wbSyncT=0,wbTm=null,WB_QF="serif";
 const WB_UF='"IBM Plex Sans Arabic",Tahoma,sans-serif';
 const WB_COL=[[236,196,118],[104,208,194],[238,146,170],[124,170,255],[184,160,255],[255,170,92]];
@@ -8047,8 +8115,8 @@ function wbCardHTML(o){
   if(o.sg.length)h+=`<p class="wb-s">${o.sg.map(([t,d])=>`<span><q>${escH(t)}</q>${escH(d)}</span>`).join("<i>+</i>")}</p>`;
   if(o.mean&&o.lem)h+=`<p class="wb-c">أصل الكلمة: ${escH(o.lem)}</p>`;
   return h+"</div>"}
-function wbSize(){const cv=$("wbCv"),r=cv.getBoundingClientRect();wbDpr=LITE.on?1:Math.min(1.75,devicePixelRatio||1);wbW=r.width;wbH=r.height;
-  cv.width=Math.max(1,Math.round(r.width*wbDpr));cv.height=Math.max(1,Math.round(r.height*wbDpr));wbCx=cv.getContext("2d");wbDraw(wbStopAt||performance.now())}
+function wbSize(){const cv=$("wbCv"),r=cv.getBoundingClientRect();wbSzD=0;wbDpr=LITE.on?1:Math.min(1.75,devicePixelRatio||1);wbW=r.width;wbH=r.height;
+  const cw=Math.max(1,Math.round(r.width*wbDpr)),ch=Math.max(1,Math.round(r.height*wbDpr));if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}wbCx=cv.getContext("2d");wbDraw(wbStopAt||performance.now())}
 function wbDraw(now){const X=wbCx;if(!X)return;X.setTransform(wbDpr,0,0,wbDpr,0,0);X.clearRect(0,0,wbW,wbH);if(!wbCur||wbW<2||wbH<2)return;
   const e=now-wbSwap,fo=reduce?1:Math.min(1,e/320),f=reduce?1:Math.max(0,Math.min(1,(e-200)/600));
   try{if(wbPrev&&fo<1){X.globalAlpha=1-fo;WB_DRAW[wbPrev.o.k](X,wbW,wbH,(now-wbPrev.t0)/1000,wbPrev.o,false)}
@@ -8067,13 +8135,18 @@ function wbKick(){const now=performance.now();wbKickT=now;
 function wbHalt(){cancelAnimationFrame(wbRaf);clearTimeout(wbFT);wbRaf=wbFT=0}
 function wbProg(){const i=Math.max(0,Math.min(wbN,wbI+1));$("wbBar").style.transform=`scaleX(${wbN?(i/wbN).toFixed(4):0})`;$("wbCnt").textContent=wbI<0?"":`${ar(i)} / ${ar(wbN)}`;
   $("wbPrev").disabled=wbI<=0}
-function wbOpenUI(id){id=+id||1;if(id<1||id>NA)id=1;WB_UZ=Math.min(1.4,Math.max(1,parseFloat(getComputedStyle(root).getPropertyValue("--uz"))||1));WB_QF=getComputedStyle(root).getPropertyValue("--f-quran").trim()||"serif";
-  if(!wbOpen){wbOpen=true;try{showPrefs(false)}catch(e){}const z=$("wb");clearTimeout(wbClose.t);z.classList.remove("out","in");z.hidden=false;void z.offsetWidth;z.classList.add("in");$("app").setAttribute("aria-hidden","true")}
-  wdData().catch(()=>{});wbStart(id)}
-function wbStart(id,cont){if(wbPlay&&!cont)wbListenStop(true);wbPlayUI();const g=++wbGen,z=$("wb"),hd=$("wbHd");wbA=id;wbI=-1;wbN=AW[id].length;clearTimeout(wbAutoT);clearTimeout(wbIntroT);wbHalt();if(!cont)wbCur=wbPrev=null;
+function wbOpenUI(id){id=+id||1;if(id<1||id>NA)id=1;const cs=getComputedStyle(root);WB_UZ=Math.min(1.4,Math.max(1,parseFloat(cs.getPropertyValue("--uz"))||1));WB_QF=cs.getPropertyValue("--f-quran").trim()||"serif";
+  /* no forced layout here: the screen is shown (or turned from its way out) by the class alone, azOut to azIn restarts by name */
+  const fresh=!wbOpen;if(!wbOpen){wbOpen=true;try{showPrefs(false)}catch(e){}const z=$("wb");clearTimeout(wbClose.t);z.classList.remove("out");z.hidden=false;z.classList.add("in");$("app").setAttribute("aria-hidden","true")}
+  /* the word data loads once the screen has come in (the intro gives it seconds before the first word needs it; wbReady asks for it sooner when needed) */
+  clearTimeout(wbOpenUI.t);if(WD||reduce)wdData().catch(()=>{});else wbOpenUI.t=setTimeout(()=>{if(wbOpen)wdData().catch(()=>{})},560);wbStart(id,false,fresh)}
+function wbStart(id,cont,fresh){if(wbPlay&&!cont)wbListenStop(true);wbPlayUI();const g=++wbGen,z=$("wb"),hd=$("wbHd");wbA=id;wbI=-1;wbN=AW[id].length;clearTimeout(wbAutoT);clearTimeout(wbIntroT);wbHalt();if(!cont)wbCur=wbPrev=null;
   const s=SUR[sOf(id)][0];$("wbTitle").textContent="سورة "+s;$("wbSub").textContent=`الآية ${ar(aOf(id))} │ ${numW(wbN,"كلمة واحدة","كلمتان","كلمات","كلمة")}`;$("wbRef").textContent=`${s} │ ${ar(aOf(id))}`;
-  $("wbAy").innerHTML=AW[id].map((w,j)=>`<span class="wbw" data-j="${j}" style="--j:${Math.min(j,22)}"><q>${escH(qY(w))}</q><i><u></u></i><small>${wbNum(j)}</small></span>`).join("")+`<span class="wb-an" aria-hidden="true">${ar(aOf(id))}</span>`;
-  z.classList.remove("sumOn","fill");$("wbTint").style.backgroundColor="";$("wbSum").hidden=true;$("wbSum").innerHTML="";$("wbCard").innerHTML="";$("wbStep").textContent="";$("wbAy").scrollTop=0;wbProg();
+  /* coming in from outside, the screen's first frame (at opacity 0) is drawn without the ayah's words: they are put in and
+     laid out in the next frame, so the frame that shows the screen and the one that lays out the words are not one long frame */
+  const ayH=AW[id].map((w,j)=>`<span class="wbw" data-j="${j}" style="--j:${Math.min(j,22)}"><q>${escH(qY(w))}</q><i><u></u></i><small>${wbNum(j)}</small></span>`).join("")+`<span class="wb-an" aria-hidden="true">${ar(aOf(id))}</span>`,late=fresh&&!cont&&!reduce;
+  $("wbAy").innerHTML=late?"":ayH;
+  z.classList.remove("sumOn","fill");$("wbTint").style.backgroundColor="";$("wbSum").hidden=true;$("wbSum").innerHTML="";$("wbCard").innerHTML="";$("wbStep").textContent="";if(cont||reduce)$("wbAy").scrollTop=0;wbProg();
   if(wbCx&&!cont)wbDraw(0);
   hd.style.transition="none";hd.style.transform="";
   /* reading on: the next ayah comes in quickly, no centred intro, and the words follow the voice at once */
@@ -8082,9 +8155,11 @@ function wbStart(id,cont){if(wbPlay&&!cont)wbListenStop(true);wbPlayUI();const g
     if(wbPlay&&!wbAuto)$("wbSub").textContent=wbSubL();return}
   if(reduce){z.classList.remove("intro");wbReady(g);return}
   z.classList.add("intro");
-  requestAnimationFrame(()=>{if(g!==wbGen)return;const r=hd.getBoundingClientRect(),dy=innerHeight*.42-(r.top+r.height/2);
+  /* the ayah box goes back to its top in the intro's first frame, read with the layout that frame does anyway (not forced in the tap) */
+  const go=()=>{if(g!==wbGen)return;const ay=$("wbAy");if(late)ay.innerHTML=ayH;ay.scrollTop=0;if(!z.classList.contains("intro"))return;const r=hd.getBoundingClientRect(),dy=innerHeight*.42-(r.top+r.height/2);
     hd.style.transform=`translateY(${dy.toFixed(1)}px) scale(${Math.min(innerWidth<600?1.06:1.12,(innerWidth-32)/Math.max(1,hd.offsetWidth))})`;void hd.offsetWidth;hd.style.transition="";
-    const n=Math.min(wbN,22);wbIntroT=setTimeout(()=>{if(g!==wbGen)return;z.classList.add("fill");wbIntroT=setTimeout(()=>wbIntroEnd(g),n*110+950)},n*85+550)})}
+    const n=Math.min(wbN,22);wbIntroT=setTimeout(()=>{if(g!==wbGen)return;z.classList.add("fill");wbIntroT=setTimeout(()=>wbIntroEnd(g),n*110+950)},n*85+550)};
+  requestAnimationFrame(late?()=>requestAnimationFrame(go):go)}
 function wbIntroEnd(g){const z=$("wb");if(g!==wbGen||!z.classList.contains("intro"))return;clearTimeout(wbIntroT);z.classList.remove("intro","fill");$("wbHd").style.transform="";
   wbIntroT=setTimeout(()=>wbReady(g),reduce?0:620)}
 function wbReady(g){wdData().then(()=>{if(g===wbGen&&wbOpen&&wbI<0)wbGo(0,true,true)},()=>{if(g===wbGen&&wbOpen)toast("تعذّر تحميل معاني الكلمات")})}
@@ -8109,7 +8184,7 @@ function wbGo(i,fromAudio,still){if(!wbOpen)return;const z=$("wb");if(z.classLis
   {const lt=root.dataset.theme==="light",bg=[247,243,234];$("wbTint").style.backgroundColor=`rgb(${o.c.map((v,i)=>Math.round(lt?bg[i]*.93+v*.07:6+v*.05)).join(",")})`}
   /* the same picture (same root, or a word of the same family and seed) carries on instead of starting again */
   const now=performance.now();if(wbCur&&!reduce&&wbCur.o.k===o.k&&wbCur.o.seed===o.seed&&String(wbCur.o.c)===String(o.c))wbCur={o,t0:wbCur.t0};else{wbPrev=wbCur&&!reduce?wbCur:null;wbCur={o,t0:now+(wbPrev?200:0)};wbSwap=wbPrev?now:now-200}
-  if(!wbCx||!wbW)requestAnimationFrame(wbSize);wbKick();wbProg();
+  if(!wbCx||!wbW||wbSzD)requestAnimationFrame(wbSize);wbKick();wbProg();
   ay.classList.toggle("scr",ay.scrollHeight>ay.clientHeight+2);
   const w=ay.children[i];if(w&&ay.scrollHeight>ay.clientHeight+2)ay.scrollTo({top:w.offsetTop-ay.clientHeight/2+w.offsetHeight/2,behavior:reduce?"auto":"smooth"});
   wbAutoNext()}
@@ -8240,7 +8315,8 @@ document.addEventListener("keydown",e=>{if(!wbOpen)return;e.stopPropagation();
   if(e.key==="Escape"){wbClose();return}
   if(e.key===" "||e.key==="Enter"){if(e.target.closest&&e.target.closest("button"))return;e.preventDefault();wbGo(wbI+1)}
   else if(e.key==="ArrowLeft")wbGo(wbI+1);else if(e.key==="ArrowRight")wbGo(wbI-1)},true);
-try{new ResizeObserver(()=>{if(wbOpen)wbSize()}).observe($("wbVis"))}catch(e){addEventListener("resize",()=>{if(wbOpen)wbSize()})}
+/* with no word on it yet (the intro) the picture is only marked to be sized: its canvas is made when the first word comes */
+try{new ResizeObserver(()=>{if(wbOpen){if(wbCur)wbSize();else wbSzD=1}}).observe($("wbVis"))}catch(e){addEventListener("resize",()=>{if(wbOpen)wbSize()})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wbOpen)wbKick()});
 /* ---------- start screen ----------
    The switch is the reader's explicit act: a card tap saves the start only after the switch was touched on that showing,
@@ -8265,7 +8341,9 @@ function sxFill(){const id=pStart(Math.max(1,Math.min(NP,cur))),h=new Date().get
   $("sxSw").setAttribute("aria-checked",String(sxMode()!=="ask"))}
 function sxShow(){if(sxOn)return;sxOn=true;sxGo.touched=false;showPrefs(false);contHide();try{azNudgeHide()}catch(e){}sxFill();const z=$("sx");clearTimeout(sxHide.t);z.classList.remove("out","in");z.hidden=false;
   if(!reduce){void z.offsetWidth;z.classList.add("in")}store.set("mushaf.sxSeen","1")}
-function sxHide(){if(!sxOn)return;sxOn=false;const z=$("sx");z.classList.remove("in");if(reduce){z.hidden=true;return}z.classList.add("out");sxHide.t=setTimeout(()=>{if(!sxOn){z.hidden=true;z.classList.remove("out")}},230)}
+/* «in» stays on while the screen fades out (#sx.out stops its own fade-in), so the cards under it are not restyled and laid out
+   again in the very frame the chosen section comes in; it goes once the screen is hidden */
+function sxHide(){if(!sxOn)return;sxOn=false;const z=$("sx");if(reduce){z.classList.remove("in");z.hidden=true;return}z.classList.add("out");sxHide.t=setTimeout(()=>{if(!sxOn){z.hidden=true;z.classList.remove("out","in")}},230)}
 function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").getAttribute("aria-checked")==="true"?k:"ask");sxMark()}sxHide();
   if(k==="az"){azOpenUI();const dc=azDue();if(dc)azStart(dc.k)}
   else if(k==="wb")wbOpenUI(sxWbId());
