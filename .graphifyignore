@@ -1,0 +1,10 @@
+data/
+src/data.js
+src/k.js
+*.css
+node_modules/
+www/
+android/app/src/main/assets/
+store/
+licenses/
+docs/
