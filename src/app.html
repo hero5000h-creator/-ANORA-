@@ -437,6 +437,22 @@ html[data-theme="dark"][data-cover="green"]{--cover:#1d2622}html[data-theme="dar
   box-shadow:0 10px 30px var(--shadow),0 2px 6px var(--shadow);opacity:0;transform:translateY(var(--dy,6px)) scale(.94);
   transform-origin:var(--ox,50%) var(--oy,100%);transition:opacity .14s,transform .22s var(--ease)}
 #lpBar.on{opacity:1;transform:none}
+/* hold a word, then slide across the line: each word is swept gold from the right and its meaning shows (Mn 2026-12-10) */
+#book [data-w].gsel{background:linear-gradient(to left,var(--gsw,rgba(201,162,39,.34)) 0 100%) right/0% 100% no-repeat;border-radius:.18em;transition:background-size .18s var(--ease)}
+#book [data-w].gsel.on{background-size:100% 100%}
+#gsCard{position:fixed;z-index:28;left:10px;right:10px;margin:auto;width:min(560px,calc(100vw - 20px));box-sizing:border-box;max-height:42vh;overflow-y:auto;padding:10px 12px 8px;
+  background:var(--bar);color:var(--bar-ink);border:1px solid var(--rule);border-radius:20px;box-shadow:0 12px 34px var(--shadow);font-family:var(--f-ui);
+  opacity:0;transform:translateY(8px);transition:opacity .16s,transform .24s var(--ease)}
+#gsCard[hidden]{display:none}
+#gsCard.on{opacity:1;transform:none}
+#gsCard .gsW{display:flex;flex-wrap:wrap;gap:6px 8px;direction:rtl}
+#gsCard .gsW span{display:grid;justify-items:center;gap:2px;padding:4px 8px 5px;border-radius:12px;background:var(--sel);min-width:44px;max-width:46%;animation:gsIn .22s var(--ease) both}
+#gsCard .gsW b{font-family:"QMH Old Madina","Scheherazade New",serif;font-weight:400;font-size:22px;line-height:1.5;color:var(--ink)}
+#gsCard .gsW small{font-size:12px;line-height:1.45;color:var(--muted);text-align:center}
+#gsCard .gsB{display:flex;gap:8px;margin-top:8px}
+#gsCard .gsB button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:13px;color:var(--bar-ink);background:transparent}
+@keyframes gsIn{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){#gsCard .gsW span{animation:none}#book [data-w].gsel{transition:none}}
 #lpBar .lpRow{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
 #lpBar .lpRow button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:50px;min-height:54px;padding:6px 2px 5px;border-radius:16px;font-size:11.5px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #lpBar .lpRow button:active,#lpBar .lpRow button:focus-visible{background:var(--sel)}
@@ -2758,9 +2774,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
       </div></div>
       <div><h3>تقليب الصفحة</h3><div class="seg" id="turnSeg">
         <button class="sw" data-turn="slide">انزلاق</button>
-        <button class="sw" data-turn="book">كتاب</button>
-        <button class="sw" data-turn="curl">ورقة</button>
-        <button class="sw" data-turn="none">بدون حركة</button>
+        <button class="sw" data-turn="curl">تقليب الورقة</button>
       </div></div>
       <div><h3>الأداء (خفيف للأجهزة الأقدم)</h3><div class="seg" id="liteSeg">
         <button class="sw" data-lite="auto">تلقائي</button>
@@ -2903,6 +2917,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
 </div>
 <div id="ascrim" hidden></div>
 <div id="lpScr" hidden></div>
+<div id="gsCard" role="dialog" aria-label="معاني الكلمات" dir="rtl" hidden><div class="gsW" id="gsW"></div><div class="gsB"><button id="gsCopy">نسخ الكلمات</button><button id="gsWb">كلمة بكلمة</button><button id="gsX">إغلاق</button></div></div>
 <div id="lpBar" role="menu" aria-label="خيارات الآية" dir="rtl" hidden><span class="lpRef" id="lpRef"></span><div class="lpRow"><button role="menuitem" data-k="play" class="pri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>استماع</button><button role="menuitem" data-k="tf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/></svg>تفسير</button><button role="menuitem" data-k="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>نسخ</button><button role="menuitem" data-k="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5.5"/></svg>مشاركة</button><button role="menuitem" data-k="mark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>علامة</button><span class="lpSep" aria-hidden="true"></span><button role="menuitem" data-k="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg>المزيد</button></div><div class="lpDots" id="lpDots" role="group" aria-label="تظليل"></div><span class="lpTail" aria-hidden="true"></span></div>
 <div id="keysBox" role="dialog" aria-modal="true" aria-label="اختصارات لوحة المفاتيح" hidden>
   <div class="gcard">
@@ -3731,7 +3746,10 @@ if(!store.get("mushaf.turn2")){if(store.get("mushaf.turn")==="curl")store.set("m
 /* the glide is the default again (Mn, 2026-11-14): those moved to the book turn by the earlier default go back
    once; a reader who picks «كتاب» after this keeps it */
 if(!store.get("mushaf.turn4")){if(store.get("mushaf.turn")==="book")store.set("mushaf.turn","slide");store.set("mushaf.turn3","1");store.set("mushaf.turn4","1")}
-const turnPick=()=>{const t=store.get("mushaf.turn");return t==="curl"||t==="none"||t==="book"?t:"slide"};
+/* two ways only since 2026-12-13 (Mn): the glide and the rolled leaf; «كتاب» and «بدون حركة» readers move to the glide
+   (the system's reduced-motion setting still changes the page at once) */
+if(!store.get("mushaf.turn5")){if(["book","none"].includes(store.get("mushaf.turn")))store.set("mushaf.turn","slide");store.set("mushaf.turn5","1")}
+const turnPick=()=>store.get("mushaf.turn")==="curl"?"curl":"slide";
 const turnSt=()=>reduce?"none":turnPick();
 function setupSlide(kind,target){
   park();
@@ -3802,7 +3820,7 @@ stage.addEventListener("pointerdown",e=>{
   lastPT=e.pointerType;
   if(e.button!==0||busy) return;
   const b=bookPt(e);down={x:b[0],y:b[1],t:performance.now(),hist:[],peek:flip&&flip.peek?flip:null};
-  const cx=e.clientX,cy=e.clientY,me=down;
+  const cx=e.clientX,cy=e.clientY,me=down;me.cx0=cx;me.cy0=cy;
   me.prT=setTimeout(()=>{if(down!==me||me.drag||memo.on)return;const a=ayahAt(cx,cy);if(a&&a!==selA)pressBands(a)},140);
   me.lpT=setTimeout(()=>{if(down!==me||me.drag)return;const a=ayahAt(cx,cy);if(!a)return;me.lp=true;me.drag="none";lpAt=performance.now();try{navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive)&&navigator.vibrate(8)}catch(e){}ayahPop(a,cx,cy)},480);
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
@@ -3827,6 +3845,7 @@ stage.addEventListener("pointermove",e=>{
     if(!f.slide&&!f.jump){f.peek=false;down.drag=f;down.base=f.P.slice();down.x=b[0];down.y=b[1];hideHint()}
     else if(f.slide&&down.drag!==f){f.P=[0,0];down.drag=f;down.x=b[0];down.y=b[1];hideHint()}
   }
+  if(down.lp){glossMove(e);return}
   if(down.drag==="none") return;
   if(down.drag==="tpan"){let o=down.o0+(e.clientY-down.y0);o=o>0?o*.3:o<-tPan.max?-tPan.max+(o+tPan.max)*.3:o;tPan.off=o;tPanApply(false);return}
   if(down.drag.slide||down.drag.jump){const f=down.drag,lim=f.dir*f.vw;let x=b[0]-down.x;
@@ -3860,7 +3879,7 @@ function follow(f){
 function release(e){
   if(!down) return;const d=down;down=null;clearTimeout(d.lpT);clearTimeout(d.prT);if(!d.lp)pressOff();
   if(d.drag==="tpan"){tPan.off=Math.max(-tPan.max,Math.min(0,tPan.off));tPanApply(true);return}
-  if(d.lp) return; // a long press opened the ayah sheet
+  if(d.lp){glossEnd();return} // a long press opened the ayah bar (or, dragged on, the words' meanings)
   if(!d.drag){ // tap
     if(d.peek){endPeek();return}
     const x=d.x;
@@ -4610,7 +4629,7 @@ $("prefs").addEventListener("click",e=>{e.stopPropagation();const t=e.target.clo
   if(b.dataset.view)vt(()=>{store.set("mushaf.view",b.dataset.view);markView();resize()},1);
   if(b.dataset.lite){LITE.mode=b.dataset.lite;store.set("mushaf.lite",LITE.mode);if(LITE.mode==="auto"){store.set("mushaf.liteAuto","0");LITE.F=[];LITE.turns=0}liteSet();
     toast(LITE.mode==="1"?"وضع خفيف: حركة أنعم على الأجهزة الأقدم":LITE.mode==="0"?"الحركة كاملة":"يختار التطبيق حسب سرعة جهازك")}
-  if(b.dataset.turn){store.set("mushaf.turn",b.dataset.turn);markView();if(b.dataset.turn==="curl")rasterSoon();else RS.img.clear();toast(b.dataset.turn==="book"?"الصفحة تنقلب حول كعب المصحف":b.dataset.turn==="curl"?"الصفحة تنقلب مثل ورقة المصحف":b.dataset.turn==="slide"?"الصفحات تنزلق جنباً إلى جنب":"تتبدّل الصفحة فوراً بلا حركة")}
+  if(b.dataset.turn){store.set("mushaf.turn",b.dataset.turn);markView();if(b.dataset.turn==="curl")rasterSoon();else RS.img.clear();toast(b.dataset.turn==="curl"?"الورقة تلتفّ وتنقلب كورقة المصحف":"الصفحات تنزلق جنباً إلى جنب")}
 });
 $("bFull").onclick=e=>{e.stopPropagation();toggleFull()};
 document.addEventListener("pointerdown",e=>{if(!$("prefs").hidden&&!e.target.closest("#prefs,#bPrefs,#fPrefs"))showPrefs(false)});
@@ -4790,6 +4809,43 @@ function ayahPop(id,cx,cy){
 }
 function popClose(keep){const bar=$("lpBar");if(bar.hidden)return;$("lpScr").hidden=true;bar.classList.remove("on");lpId=0;
   if(!keep){selA=0;paintHL()}setTimeout(()=>{if(!bar.classList.contains("on"))bar.hidden=true},reduce?0:160)}
+/* ---- the words' meanings by sliding: after the long press opens the ayah bar, moving the same finger across the
+   page sweeps the words from the first one held to the one under the finger, and a card lists each with its meaning
+   (الميسّر في غريب القرآن where it explains the word, else its dictionary form) ---- */
+let GS=null;
+function glossWords(){const ps=deckPages();const ws=[];ps.forEach(p=>{const pg=book.querySelector(`.pg[data-p="${p}"]`);if(pg)pg.querySelectorAll("[data-w]").forEach(w=>ws.push(w))});
+  return ws.map(el=>({el,r:el.getBoundingClientRect(),a:+el.dataset.a,j:+el.dataset.w})).filter(o=>o.r.width>0)}
+function glossHit(x,y){if(!GS)return -1;const sl=6;for(let i=0;i<GS.ws.length;i++){const r=GS.ws[i].r;if(x>=r.left-sl&&x<=r.right+sl&&y>=r.top-sl&&y<=r.bottom+sl)return i}return -1}
+function glossMove(e){
+  if(!GS){if(!down||Math.hypot(e.clientX-down.cx0,e.clientY-down.cy0)<14)return;
+    const ws=glossWords();GS={ws,a:-1,h:-1};const i=glossHit(down.cx0,down.cy0);if(i<0){GS=null;return}GS.a=GS.h=i;
+    popClose();wdData().catch(()=>{});gharib().catch(()=>{})}
+  const h=glossHit(e.clientX,e.clientY);if(h<0||h===GS.h&&GS.on)return;GS.h=h;GS.on=true;
+  const lo=Math.min(GS.a,h),hi=Math.max(GS.a,h);
+  GS.ws.forEach((o,i)=>{const inR=i>=lo&&i<=hi;if(inR&&!o.el.classList.contains("gsel")){o.el.classList.add("gsel");requestAnimationFrame(()=>o.el.classList.add("on"))}else if(!inR&&o.el.classList.contains("gsel"))o.el.classList.remove("gsel","on")});
+  try{navigator.vibrate&&navigator.vibrate(3)}catch(_){}
+  glossCard()}
+function glossSel(){if(!GS)return [];const lo=Math.min(GS.a,GS.h),hi=Math.max(GS.a,GS.h);return GS.ws.slice(lo,hi+1)}
+function glossCard(){const sel=glossSel();if(!sel.length)return;const c=$("gsCard");
+  /* a meaning given for a whole phrase (مُصَدِّقًا لِّمَا بَيْنَ يَدَيْهِ) is shown once, under the phrase's words together */
+  const mean=o=>{const t=AW[o.a]&&AW[o.a][o.j];if(!t)return ["",""];const g=GH?wbMean(o.a,t):null;if(g)return [g.ph?"p"+o.a+g.tx:"",g.tx.length>90?g.tx.slice(0,88)+"…":g.tx];
+    let m="";try{if(WD&&WD.W[o.a-1])m=wbWord(o.a,o.j).short}catch(_){}return ["",m||"…"]};
+  const G=[];sel.slice(0,30).forEach(o=>{const [k,m]=mean(o),w=qY(AW[o.a][o.j]||""),L=G[G.length-1];if(k&&L&&L.k===k)L.w.push(w);else G.push({k,m,w:[w]})});
+  $("gsW").innerHTML=G.map(g=>`<span><b>${escH(g.w.join(" "))}</b><small>${escH(g.m)}</small></span>`).join("")+(sel.length>30?`<span><small>و${ar(sel.length-30)} كلمة أخرى</small></span>`:"");
+  if(c.hidden){c.hidden=false;requestAnimationFrame(()=>c.classList.add("on"))}
+  /* the card sits on the half of the screen away from the words */
+  const top=Math.min(...sel.map(o=>o.r.top)),bot=Math.max(...sel.map(o=>o.r.bottom)),H0=innerHeight;
+  if(top>H0-bot){c.style.top="calc(var(--cutT,0px) + 64px)";c.style.bottom="auto"}else{c.style.top="auto";c.style.bottom="calc(var(--cutB,0px) + 84px)"}
+  if(!WD||!GH)Promise.all([wdData(),gharib()]).then(()=>{if(GS)glossCard()},()=>{})}
+function glossEnd(){if(!GS)return;GS.done=true}
+function glossClose(){const c=$("gsCard");c.classList.remove("on");setTimeout(()=>{if(!c.classList.contains("on"))c.hidden=true},reduce?0:180);
+  book.querySelectorAll(".gsel").forEach(w=>w.classList.remove("gsel","on"));GS=null;selA=0;paintHL()}
+$("gsX").onclick=glossClose;
+$("gsCopy").onclick=()=>{const sel=glossSel();if(!sel.length)return;const a0=sel[0].a,a1=sel[sel.length-1].a;
+  copyStr(`${sel.map(o=>AW[o.a][o.j]).join(" ")} [${SUR[sOf(a0)][0]}: ${ar(aOf(a0))}${a1!==a0?"–"+ar(aOf(a1)):""}]`,"نُسخت الكلمات")};
+$("gsWb").onclick=()=>{const sel=glossSel();if(!sel.length)return;const a=sel[0].a;glossClose();wbOpenUI(a)};
+document.addEventListener("pointerdown",e=>{if(GS&&GS.done&&!e.target.closest("#gsCard"))glossClose()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GS){e.stopImmediatePropagation();glossClose()}},true);
 /* the finger that long-pressed may lift seconds later, over the scrim: only a press that starts after the bar is up closes it */
 let lpDown=false;$("lpScr").addEventListener("pointerdown",()=>{lpDown=true});
 $("lpScr").addEventListener("click",e=>{if(!lpDown)return;lpDown=false;popClose()});
@@ -8675,7 +8731,7 @@ try{new MutationObserver(()=>{if(suOn)suRender()}).observe($("recSelN"),{childLi
 document.addEventListener("keydown",e=>{if(!suOn||!$("recPick").hidden)return;if(e.key==="Tab"||e.key==="Enter"||e.key===" "||(e.target.closest&&e.target.closest("select,input")&&e.key!=="Escape"))return;
   e.stopPropagation();e.preventDefault();if(e.key==="Escape"&&suI)suGo(suI-1)},true);
 const backSig=()=>[azOpen,azCat,indexOpen,memo.on,RC.on,inkOn,$("sheet").classList.contains("on"),$("app").classList.contains("imm"),
-  $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","noteBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azCity","azQb","azList","repBox","easyBox","quiz","wb"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
+  $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","gsCard","noteBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azCity","azQb","azList","repBox","easyBox","quiz","wb"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
 /* Android back, one step at a time:
    1 a panel opened from another one (sources or the guide from settings, the quiz or a reflection from the index)
      closes and the one it came from comes back
