@@ -26,8 +26,8 @@ import com.getcapacitor.annotation.CapacitorPlugin
  *  - "halt"   {reason}        the system paused it (headphones unplugged, another app took the audio)
  *  - "error"  {msg}
  *
- * ExoPlayer keeps the audio focus itself: it pauses for a call and resumes after it, ducks for short
- * sounds, and pauses when headphones are unplugged. The web view no longer plays sound, so nothing fights
+ * ExoPlayer keeps the audio focus itself: it pauses for a call and resumes after it, lowers the volume for
+ * notification sounds (not a pause), and pauses when headphones are unplugged. The web view no longer plays sound, so nothing fights
  * over the focus any more.
  */
 @CapacitorPlugin(name = "Audio")
@@ -67,8 +67,11 @@ class AudioPlugin : Plugin() {
     private fun get(): ExoPlayer {
         player?.let { return it }
         val p = ExoPlayer.Builder(context).build()
+        /* CONTENT_TYPE_MUSIC, not SPEECH: for speech ExoPlayer pauses when a notification sound asks for the
+           audio ("may duck"), so the recitation went silent under every message tone (Mn 2026-12-11). With MUSIC
+           it only lowers the volume for the tone and brings it back after; calls still pause it. */
         p.setAudioAttributes(
-            AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(),
+            AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
             true
         )
         p.setHandleAudioBecomingNoisy(true)

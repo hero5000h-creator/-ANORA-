@@ -172,6 +172,15 @@ html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!
 
 /* desk + book */
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--desk);background-image:radial-gradient(120% 90% at 50% 42%,color-mix(in srgb,var(--desk) 55%,var(--paper)),var(--desk));transition:background-color .3s}
+/* the pinch zoom, the half-open pan and the leaves' thickness are set on #bookwrap, around every word of the book: as
+   ordinary (inherited) variables each pinch frame and each page turn restyled the whole book, a thousand elements.
+   Registered as not inherited, only #bookwrap (and its ::after, which takes them explicitly) is restyled */
+@property --zs{syntax:"<number>";inherits:false;initial-value:1}
+@property --zx{syntax:"<length>";inherits:false;initial-value:0px}
+@property --zy{syntax:"<length>";inherits:false;initial-value:0px}
+@property --ty{syntax:"<length>";inherits:false;initial-value:0px}
+@property --el{syntax:"<length>";inherits:false;initial-value:5px}
+@property --er{syntax:"<length>";inherits:false;initial-value:5px}
 #bookwrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translate(var(--zx,0px),calc(var(--zy,0px) + var(--ty,0px))) scale(var(--zs,1))}
 #bookwrap.tglide{transition:transform .32s var(--ease)}
 /* half open on a phone: a soft shade at the edge says more of the page lies that way */
@@ -194,9 +203,11 @@ html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!
 .pg[data-side="l"]{border-radius:3px 0 0 3px}
 .frame{position:absolute;display:flex;flex-direction:column}
 /* like a mushaf app page: the text runs edge to edge with slim margins and no frame */
-.pg[data-side="r"] .frame{inset:2.6% 3.2% 1.8% 4%}
-.pg[data-side="l"] .frame{inset:2.6% 4% 1.8% 3.2%}
+/* the juz line sits close under the page's top edge (Mn 2026-12-11: the band above it on the Fold was wasted); the text gets the room */
+.pg[data-side="r"] .frame{inset:1.1% 3.2% 1.2% 4%}
+.pg[data-side="l"] .frame{inset:1.1% 4% 1.2% 3.2%}
 .ph{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-display);font-weight:700;font-size:calc(var(--pw) * .044 * var(--tk,1));color:var(--ink);padding:0 .1em .15em}
+html:not(.phoneM) .ph{padding-bottom:.08em;line-height:1.25}
 .ph>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph>span.j{flex:none}
 .box{flex:1;min-height:0;position:relative;padding:.6% 0}
 /* mushaf ornament: a gilded band around the text block, drawn per paper colour (see ornaments()) */
@@ -236,8 +247,8 @@ html.phoneM #bookwrap::after{display:none}
 .sh-n[data-sn]{display:flex;direction:ltr;align-items:center}
 .sh-n[data-sn]::before,.sh-n[data-sn]::after{font-family:"SuraNames";font-weight:400;font-size:calc(var(--lh,2em) * .62);line-height:1;color:var(--ink);font-feature-settings:"liga" 1;position:relative;top:.06em}
 /* the number and "surah" only draw the calligraphy; "/ \"\"" keeps screen readers from reading «003 surah», the hidden span gives the name */
-.sh-n[data-sn]::before{content:attr(data-sn) / ""}
-.sh-n[data-sn]::after{content:"surah" / "";margin-left:.1em}
+/* Mn 2026-12-11: the title drawn in thuluth like Quran for Android, «سورة …» as one glyph (QuranTitles) */
+.sh-n[data-sn]::before{content:attr(data-qt) / "";font-family:"QuranTitles";font-size:calc(var(--lh,2em) * .54);top:.02em}
 .sh-n{font-family:var(--f-display);font-weight:700;color:var(--ink);font-size:min(.78em,calc(var(--lh,2em) * .48));line-height:1;white-space:nowrap;position:relative;top:.1em}
 .sh-i{font-family:var(--f-ui);font-size:.42em;color:var(--muted);white-space:nowrap}
 .pf{text-align:center;padding-top:0;line-height:1;font-family:var(--f-display);font-weight:700;font-size:calc(var(--pw) * .04 * var(--tk,1));color:var(--ink);font-variant-numeric:tabular-nums}
@@ -282,7 +293,7 @@ html.phoneM #bookwrap::after{display:none}
 .edge.l{border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,.03) 45%,rgba(0,0,0,0) 80%,rgba(0,0,0,.08)),repeating-linear-gradient(90deg,var(--paper) 0 1px,var(--paper-edge) 1px 1.6px,var(--paper) 1.6px 2.4px)}
 .edge.r{border-radius:0 3px 3px 0;background:linear-gradient(270deg,rgba(0,0,0,.16),rgba(0,0,0,.03) 45%,rgba(0,0,0,0) 80%,rgba(0,0,0,.08)),repeating-linear-gradient(90deg,var(--paper) 0 1px,var(--paper-edge) 1px 1.6px,var(--paper) 1.6px 2.4px)}
 .edge::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.08)}
-#bookwrap::after{left:calc(-6px - var(--el,5px));right:calc(-6px - var(--er,5px));transition:background-color .4s}
+#bookwrap::after{--el:inherit;--er:inherit;left:calc(-6px - var(--el,5px));right:calc(-6px - var(--er,5px));transition:background-color .4s}
 /* hizb, quarter and sajda medallions in the outer margin, as the Madinah print sets them */
 .hm{position:absolute;z-index:2;display:grid;place-items:center;pointer-events:none;width:calc(var(--pw) * .088);height:calc(var(--pw) * .088);transform:translateY(-50%);
   background:var(--o-hizb) center/contain no-repeat;font-family:var(--f-display);font-weight:700;color:var(--orn);font-size:calc(var(--pw) * .03 * var(--tk,1));line-height:1;padding-top:.1em;box-sizing:border-box;font-variant-numeric:tabular-nums}
@@ -428,6 +439,22 @@ html[data-theme="dark"][data-cover="green"]{--cover:#1d2622}html[data-theme="dar
   box-shadow:0 10px 30px var(--shadow),0 2px 6px var(--shadow);opacity:0;transform:translateY(var(--dy,6px)) scale(.94);
   transform-origin:var(--ox,50%) var(--oy,100%);transition:opacity .14s,transform .22s var(--ease)}
 #lpBar.on{opacity:1;transform:none}
+/* hold a word, then slide across the line: each word is swept gold from the right and its meaning shows (Mn 2026-12-10) */
+#book [data-w].gsel{background:linear-gradient(to left,var(--gsw,rgba(201,162,39,.34)) 0 100%) right/0% 100% no-repeat;border-radius:.18em;transition:background-size .18s var(--ease)}
+#book [data-w].gsel.on{background-size:100% 100%}
+#gsCard{position:fixed;z-index:28;left:10px;right:10px;margin:auto;width:min(560px,calc(100vw - 20px));box-sizing:border-box;max-height:42vh;overflow-y:auto;padding:10px 12px 8px;
+  background:var(--bar);color:var(--bar-ink);border:1px solid var(--rule);border-radius:20px;box-shadow:0 12px 34px var(--shadow);font-family:var(--f-ui);
+  opacity:0;transform:translateY(8px);transition:opacity .16s,transform .24s var(--ease)}
+#gsCard[hidden]{display:none}
+#gsCard.on{opacity:1;transform:none}
+#gsCard .gsW{display:flex;flex-wrap:wrap;gap:6px 8px;direction:rtl}
+#gsCard .gsW span{display:grid;justify-items:center;gap:2px;padding:4px 8px 5px;border-radius:12px;background:var(--sel);min-width:44px;max-width:46%;animation:gsIn .22s var(--ease) both}
+#gsCard .gsW b{font-family:"QMH Old Madina","Scheherazade New",serif;font-weight:400;font-size:22px;line-height:1.5;color:var(--ink)}
+#gsCard .gsW small{font-size:12px;line-height:1.45;color:var(--muted);text-align:center}
+#gsCard .gsB{display:flex;gap:8px;margin-top:8px}
+#gsCard .gsB button{flex:1;min-height:40px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:13px;color:var(--bar-ink);background:transparent}
+@keyframes gsIn{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){#gsCard .gsW span{animation:none}#book [data-w].gsel{transition:none}}
 #lpBar .lpRow{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
 #lpBar .lpRow button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:50px;min-height:54px;padding:6px 2px 5px;border-radius:16px;font-size:11.5px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #lpBar .lpRow button:active,#lpBar .lpRow button:focus-visible{background:var(--sel)}
@@ -456,11 +483,12 @@ html[data-theme="dark"][data-cover="green"]{--cover:#1d2622}html[data-theme="dar
 /* panels arrive with a long soft deceleration and leave quicker, gathering speed, as if pushed away */
 #sheet:not(.on),#quiz:not(.on),#drawer:not(.on){transition-duration:.24s;transition-timing-function:cubic-bezier(.5,0,.75,.4)}
 #sheet.drag{transition:none}
-#sheet.on .acard{animation:rise .42s var(--ease) .06s both}
-#sheet.on .acts>*{animation:rise .38s var(--ease) both}
-#sheet.on .acts>:nth-child(1){animation-delay:.12s}#sheet.on .acts>:nth-child(2){animation-delay:.15s}#sheet.on .acts>:nth-child(3){animation-delay:.18s}#sheet.on .acts>:nth-child(4){animation-delay:.21s}
-#sheet.on .shtabs{animation:rise .38s var(--ease) .24s both}
-#sheet.on .amed{animation:pop .5s var(--ease) .18s both}
+/* its contents rise with the sheet and have all landed by about .4s (they used to trail on to .7s) */
+#sheet.on .acard{animation:rise .3s var(--ease) .04s both}
+#sheet.on .acts>*{animation:rise .26s var(--ease) .1s both}
+#sheet.on .acts>:nth-child(1){animation-delay:.05s}#sheet.on .acts>:nth-child(2){animation-delay:.065s}#sheet.on .acts>:nth-child(3){animation-delay:.08s}#sheet.on .acts>:nth-child(4){animation-delay:.095s}
+#sheet.on .shtabs{animation:rise .26s var(--ease) .1s both}
+#sheet.on .amed{animation:pop .28s var(--ease) .08s both}
 #sheet .shh,#sheet .grab{touch-action:none;cursor:grab}
 #sheet .shbody{touch-action:pan-y}
 #sheet .shbody.sw{transition:transform .25s var(--ease),opacity .25s}
@@ -686,7 +714,7 @@ html.pOpn #pScrim{opacity:1;pointer-events:auto}
 #pRep[aria-pressed="true"]{color:var(--orn);background:color-mix(in srgb,var(--orn) 14%,transparent)}
 /* v61 range repeat: from ayah to ayah, each ayah n times, the passage m times (∞ = until stopped) */
 #repBox{position:fixed;z-index:27;align-content:start;left:50%;bottom:calc(var(--fh,56px) + 12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(360px,calc(100% - 24px));box-sizing:border-box;
-  padding:12px 14px 14px;border-radius:18px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);box-shadow:0 18px 40px -16px var(--shadow);display:grid;gap:10px;animation:nudgeIn .4s var(--spring)}
+  padding:12px 14px 14px;border-radius:18px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);box-shadow:0 18px 40px -16px var(--shadow);display:grid;gap:10px;animation:nudgeIn .32s var(--spring)}
 #repBox[hidden]{display:none}
 /* never taller than the room above the player (the box is zoomed by the app text size, so its own px are divided by it) */
 #repBox:not(.side){max-height:calc((100dvh - var(--fh,56px) - 24px - env(safe-area-inset-bottom,0px) - var(--cutT,0px)) / var(--uz,1));overflow-y:auto;overscroll-behavior:contain}
@@ -763,6 +791,11 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #tjTip{position:fixed;z-index:60;padding:10px 14px;border-radius:16px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);box-shadow:0 12px 30px -12px var(--shadow);
   font:14px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;direction:rtl;box-sizing:border-box;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .2s ease,transform .24s var(--ease);pointer-events:none}
 #tjTip.on{opacity:1;transform:none}#tjTip[hidden]{display:none}
+#hvTip{position:fixed;z-index:61;display:grid;width:max-content;box-sizing:border-box;gap:2px;justify-items:center;padding:7px 12px;border-radius:14px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);
+  box-shadow:0 10px 26px -10px var(--shadow);font-family:var(--f-ui);font-size:13px;line-height:1.5;text-align:center;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .2s var(--ease)}
+#hvTip.on{opacity:1;transform:none}#hvTip[hidden]{display:none}
+#hvTip b{font-family:"QMH Old Madina","Scheherazade New",serif;font-weight:400;font-size:21px;line-height:1.5;color:var(--ink)}
+#hvTip span{color:var(--muted)}#hvTip b+span{font-size:12.5px}
 #tjTip p{margin:0;padding-inline-start:12px;border-inline-start:3px solid var(--c)}#tjTip p+p{margin-top:8px}
 #tjTip b{display:block;color:var(--c);font-size:15px}
 .tjx{margin:2px 0 6px}.tjx summary{cursor:pointer;font-weight:600;padding:6px 0;color:var(--gold);list-style:none}.tjx summary::-webkit-details-marker{display:none}
@@ -880,13 +913,13 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #app.memo.follow #book .lb [data-a].err.hid{background:color-mix(in srgb,var(--tj-md) 14%,transparent);border-radius:4px}
 /* a word in doubt (.sus) or shown though not heard clearly (.uns) carries no mark: on a right reading it is no mistake, and an orange line read as one */
 #app.memo.follow #book .lb [data-a].fx:not(.err){background:linear-gradient(color-mix(in srgb,var(--tj-md) 70%,transparent),color-mix(in srgb,var(--tj-md) 70%,transparent)) left 82%/100% 1.5px no-repeat}
-#flPill{position:absolute;left:0;top:0;border-radius:999px;background:var(--flp);pointer-events:none;z-index:2;transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease}
-#flPill.jump{transition:none}
+/* the pills below glide by transform alone (glideBox): the box takes its new size at once and a scale carries it from the old one */
+#flPill{position:absolute;left:0;top:0;border-radius:999px;background:var(--flp);pointer-events:none;z-index:2;transform-origin:0 0}
 /* the word being recited: a soft bubble that glides from word to word with the reciter */
 /* the same pill as follow-along (#flPill), and the ayah's band is not drawn while it shows */
 #wlB{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;z-index:2;background:color-mix(in srgb,#2f63d8 15%,transparent);
-  transition:transform .26s cubic-bezier(.25,.8,.25,1),width .26s cubic-bezier(.25,.8,.25,1),height .2s ease,opacity .25s ease}
-#wlB.jump{transition:opacity .25s ease}#wlB.off{opacity:0}
+  transform-origin:0 0;transition:opacity .25s ease}
+#wlB.off{opacity:0}
 :root:is([data-paper="night"],[data-paper="black"]) #wlB,[data-theme="dark"] #wlB{background:color-mix(in srgb,#5b8cff 30%,transparent)}
 #flPill[hidden],#app:not(.follow) #flPill{display:none}
 #flHear{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:2px;padding:4px;border-radius:24px;background:var(--bar);color:var(--ink);border:1px solid color-mix(in srgb,#c0392b 40%,transparent);box-shadow:0 8px 22px var(--shadow);max-width:calc(100vw - 32px)}
@@ -900,7 +933,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #flHear.on{border-color:color-mix(in srgb,var(--orn) 55%,transparent)}#flHear.on .fh-go svg{color:var(--orn)}
 /* the ayah being heard shows on the page, its hidden words too, on the recitation colour */
 #app.memo.follow #book .lb [data-a].hear{transition:color .25s,opacity .25s;color:var(--ink)!important;opacity:1!important;-webkit-text-fill-color:currentColor}
-@media (prefers-reduced-motion:reduce){#flPill,#wlB{transition:none}}
+@media (prefers-reduced-motion:reduce){#wlB{transition:none}}
 #app.memo.follow #book .lb [data-a].hid.nx *{color:var(--ink)}
 :root:is([data-paper="night"],[data-paper="black"]) #app.memo.follow{--flp:color-mix(in srgb,#5b8cff 30%,transparent)}
 #app.follow #memo .mb.step:not(#mReset),#app.follow #memo .rate{display:none}
@@ -909,8 +942,9 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 /* hide the words to come (follow-along from memory): only the pill shows where you are; a peek shows the word due for a moment */
 #app.memo.follow.flhide #book .lb [data-a].hid,#app.memo.follow.flhide #book .lb [data-a].hid *,#app.memo.follow.flhide #book .lb [data-a].hid.nx,#app.memo.follow.flhide #book .lb [data-a].hid.nx *{color:transparent}
 #app.follow.flhide #rcTx .w.hid{color:transparent}
-#app.memo.follow.flhide #book .lb [data-a].hid.pk,#app.memo.follow.flhide #book .lb [data-a].hid.pk *{color:var(--tj-md);transition:color .2s}
-#app.follow.flhide #rcTx .w.hid.pk{color:var(--tj-md)}
+/* the peeked word is .pkw, not .pk: that is the parked page's class, and a rule ending «.pk *» restyled every word of a page each time it was parked */
+#app.memo.follow.flhide #book .lb [data-a].hid.pkw,#app.memo.follow.flhide #book .lb [data-a].hid.pkw *{color:var(--tj-md);transition:color .2s}
+#app.follow.flhide #rcTx .w.hid.pkw{color:var(--tj-md)}
 /* follow-along in large text: the pages in view flow as one large text; the word due rides in a soft glass lens that
    glides from word to word, recited words take the reading colour, words to come wait faint, and the text rolls up
    so the reading line stays a little above the middle. Pinch out on the page to come in, pinch in to go back. */
@@ -938,8 +972,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #rcTx .rp::before,#rcTx .rp::after{content:"";flex:1;height:1px;background:var(--rule)}
 #rcLens{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;pointer-events:none;background:color-mix(in srgb,#fff 72%,var(--paper));
   box-shadow:0 .16em .5em -.22em rgba(40,30,10,.42),0 0 0 1px rgba(255,255,255,.75) inset,0 -.05em .1em rgba(255,255,255,.9) inset,0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent);
-  transition:transform .44s cubic-bezier(.22,1,.36,1),width .44s cubic-bezier(.22,1,.36,1),height .3s ease,opacity .25s ease}
-#rcLens.jump{transition:none}
+  transform-origin:0 0;transition:opacity .25s ease}
 #rcLens.off{opacity:0}
 :root:is([data-paper="night"],[data-paper="black"]) #rcLens{background:color-mix(in srgb,#fff 11%,var(--paper));box-shadow:0 .16em .5em -.2em rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.14) inset,0 -.05em .1em rgba(255,255,255,.1) inset}
 html.lite #rcTx .w{transition:color .3s ease}
@@ -1048,12 +1081,12 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 .gnav .solid{background:var(--orn);color:var(--bar);font-weight:600;min-width:120px}
 @keyframes gsw{0%,15%{transform:translateX(-34px);opacity:0}25%{opacity:1}70%{transform:translateX(34px);opacity:1}85%,100%{transform:translateX(34px);opacity:0}}
 @keyframes gpr{0%,20%{transform:scale(1);opacity:0}30%{opacity:1}45%,75%{transform:scale(.86);opacity:1}100%{opacity:0}}
-@keyframes grg{0%,40%{r:0;opacity:0}50%{opacity:.5}80%,100%{r:22;opacity:0}}
+@keyframes grg{0%,40%{transform:scale(0);opacity:0}50%{opacity:.5}80%,100%{transform:scale(1);opacity:0}}
 @keyframes gbar{0%,30%{transform:translateY(0)}45%,80%{transform:translateY(-26px)}95%,100%{transform:translateY(0)}}
 @keyframes gbarb{0%,30%{transform:translateY(0)}45%,80%{transform:translateY(26px)}95%,100%{transform:translateY(0)}}
 .gart .hand{animation:gsw 2.4s ease-in-out infinite}
 .gart .press{animation:gpr 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.gart .ring{animation:grg 2.4s ease-out infinite}
+.gart .ring{opacity:0;transform:scale(0);transform-box:fill-box;transform-origin:center;animation:grg 2.4s ease-out infinite}/* the tap ring grows by transform (its radius was animated, a repaint on every frame) */
 .gart .bt{animation:gbar 3s ease-in-out infinite}.gart .bb{animation:gbarb 3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gart *{animation:none!important}}
 /* ---------- motion across the interface: calm, short, never in the way ---------- */
@@ -1064,7 +1097,7 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 @keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
 @keyframes hlPress{from{transform:scaleX(0);opacity:.35}to{transform:scaleX(1);opacity:1}}
 /* bars fade away while reading and return with a tap; the page keeps its size */
-.bar,.foot{transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.bar,.foot{transition:opacity .28s var(--ease),transform .28s var(--ease)}
 #app.calm .bar{opacity:0;transform:translateY(-10px);pointer-events:none}
 #app.calm .foot{opacity:0;transform:translateY(10px);pointer-events:none}
 #app.calm .foot.memo-on,#app.calm .foot.playing,#app.table.calm .bar,#app.table.calm .foot{opacity:1;transform:none;pointer-events:auto}
@@ -1093,11 +1126,13 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 #app.ovl.calm #zoomR{bottom:14px}#app.ovl.calm .hint{bottom:6px}
 #app.ovl:not(.calm) #azNudge{opacity:0;pointer-events:none}
 #app.ovl.calm #azNudge{display:none;bottom:6px;left:8px;transform:none;padding:3px 12px 3px 3px;gap:7px;font-size:12.5px;max-width:calc(50% - 44px)}
-#app.ovl.calm #azNudge span{overflow:hidden;text-overflow:ellipsis}
+#app.ovl.calm #azNudgeT{overflow:hidden;text-overflow:ellipsis}
 #app.ovl.calm #azNudge.off{transform:translateY(10px)}
-#app.ovl.calm #azNudge b{display:none}
+#app.ovl.calm #azNudge>.azA{display:none}
+/* the calm rules above name ids and classes, never a bare tag or :not(): a toggle of .calm (every tap on the page) then
+   restyles only those elements, not the thousand words of the book (a «span» or «>:not()» at the end matched them all) */
 #app.ovl.calm #autoBar{bottom:6px;left:auto;right:8px;translate:none;padding:2px;gap:0}
-#app.ovl.calm #autoBar>:not(#atPlay){display:none}
+#app.ovl.calm #atMinus,#app.ovl.calm #atSec,#app.ovl.calm #atPlus,#app.ovl.calm #atDim,#app.ovl.calm #atX{display:none}
 #app.ovl.calm #autoBar #atPlay{width:34px;height:34px}
 #app.toasting #azNudge,#app.hPlay #azNudge,#app.table #azNudge,#app.memo #azNudge{opacity:0;pointer-events:none}
 /* where you are in the juz: a hairline under the top bar */
@@ -1112,12 +1147,14 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 #prefs:not([hidden]){animation:menuIn .3s var(--spring);transform-origin:top left}
 .qa>.qt{animation:rise .4s var(--spring) both}
 .qa>:nth-child(1){animation-delay:40ms}.qa>:nth-child(2){animation-delay:75ms}.qa>:nth-child(3){animation-delay:110ms}.qa>:nth-child(4){animation-delay:145ms}.qa>:nth-child(5){animation-delay:180ms}.qa>:nth-child(6){animation-delay:215ms}
+/* the docked menu on the open Fold slides in whole: its tiles do not rise on top of that */
+html.thumb body #prefs .qa>.qt,html.thumb body #prefs #dlBox{animation:none}
 #bmMark:not([hidden]){animation:pop .4s var(--ease)}
 .qt[aria-pressed="true"] svg{animation:pop .35s var(--ease)}
 #shTafsir.in,#gArt.in,#gT.in,#gP.in{animation:fadeUp .3s var(--ease) both}
 #gT.in{animation-delay:.04s}#gP.in{animation-delay:.08s}
-.list.anim>*{animation:rise .34s var(--ease) both}
-.list.anim>:nth-child(1){animation-delay:0ms}.list.anim>:nth-child(2){animation-delay:22ms}.list.anim>:nth-child(3){animation-delay:44ms}.list.anim>:nth-child(4){animation-delay:66ms}.list.anim>:nth-child(5){animation-delay:88ms}.list.anim>:nth-child(6){animation-delay:110ms}.list.anim>:nth-child(7){animation-delay:132ms}.list.anim>:nth-child(8){animation-delay:154ms}.list.anim>:nth-child(9){animation-delay:176ms}.list.anim>:nth-child(10){animation-delay:198ms}.list.anim>:nth-child(11){animation-delay:220ms}.list.anim>:nth-child(12){animation-delay:242ms}.list.anim>:nth-child(13){animation-delay:264ms}.list.anim>:nth-child(14){animation-delay:286ms}.list.anim>:nth-child(n+15){animation-delay:308ms}.list.anim>:nth-child(n+25){animation:none}
+.list.anim>*{animation:rise .24s var(--ease) both}
+.list.anim>:nth-child(1){animation-delay:0ms}.list.anim>:nth-child(2){animation-delay:10ms}.list.anim>:nth-child(3){animation-delay:20ms}.list.anim>:nth-child(4){animation-delay:30ms}.list.anim>:nth-child(5){animation-delay:40ms}.list.anim>:nth-child(6){animation-delay:50ms}.list.anim>:nth-child(7){animation-delay:60ms}.list.anim>:nth-child(8){animation-delay:70ms}.list.anim>:nth-child(9){animation-delay:80ms}.list.anim>:nth-child(10){animation-delay:90ms}.list.anim>:nth-child(11){animation-delay:100ms}.list.anim>:nth-child(12){animation-delay:110ms}.list.anim>:nth-child(13){animation-delay:120ms}.list.anim>:nth-child(14){animation-delay:130ms}.list.anim>:nth-child(n+15){animation-delay:140ms}.list.anim>:nth-child(n+25){animation:none}
 /* tab groups: a pill slides under the chosen tab */
 .tabs{position:relative}.shtabs{position:sticky}
 .shtabs button,.tabs button{position:relative;z-index:1}
@@ -1130,7 +1167,7 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 /* continue card */
 #cont{box-sizing:border-box;position:fixed;z-index:26;left:50%;bottom:calc((var(--fh,56px) + 14px + env(safe-area-inset-bottom,0px)) / var(--czf,1));width:min(380px,calc(100% - 28px));transform:translate(-50%,0);
   background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -16px var(--shadow);padding:14px 16px;display:grid;gap:10px;
-  transition:opacity .35s var(--ease),transform .35s var(--ease)}
+  transition:opacity .2s cubic-bezier(.4,0,.6,1),transform .2s cubic-bezier(.4,0,.6,1)}
 html.spreadM:not(.study) #cont{left:25%;width:min(400px,calc(50% - 28px))}
 /* the lines it covers fade out above it, so no line of the page is seen cut in half */
 html.spreadM:not(.study) #cont{box-shadow:0 -56px 44px -6px var(--paper),0 10px 30px rgba(0,0,0,.12)}
@@ -1139,7 +1176,7 @@ html.spreadM:not(.study) #cont{box-shadow:0 -56px 44px -6px var(--paper),0 10px 
 #cont{max-height:calc((100dvh - var(--fh,56px) - var(--bh,56px) - var(--cutT,0px) - 28px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px)) / var(--czf,1));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 html.uzL #cont{--czf:var(--uz,1)}
 #cont.off{opacity:0;transform:translate(-50%,16px)}
-#cont:not(.off){animation:contIn .45s var(--ease)}
+#cont:not(.off){animation:contIn .32s var(--ease)}
 @keyframes contIn{from{opacity:0;transform:translate(-50%,20px)}}
 #cont .ch{display:flex;align-items:center;gap:12px}
 #cont .ch i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--sel);display:grid;place-items:center;color:var(--orn)}
@@ -1155,12 +1192,12 @@ html.uzL #cont{--czf:var(--uz,1)}
 .ctb.solid{background:var(--orn);color:var(--bar);border-color:var(--orn);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 #toast{position:fixed;z-index:40;left:50%;top:8px;bottom:auto;transform:translate(-50%,-8px);max-width:calc((100vw - 24px) / var(--uz,1));box-sizing:border-box;text-align:center;opacity:0;pointer-events:none;
-  background:var(--bar);color:var(--bar-ink);font-size:13.5px;padding:8px 14px;border-radius:12px;box-shadow:0 8px 22px -10px rgba(0,0,0,.4),inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent);transition:opacity .2s,transform .2s;white-space:normal}
-#toast.on{opacity:1;transform:translate(-50%,0)}
+  background:var(--bar);color:var(--bar-ink);font-size:13.5px;padding:8px 14px;border-radius:12px;box-shadow:0 8px 22px -10px rgba(0,0,0,.4),inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent);transition:opacity .18s cubic-bezier(.4,0,1,1),transform .18s cubic-bezier(.4,0,1,1);white-space:normal}
+#toast.on{opacity:1;transform:translate(-50%,0);transition:opacity .24s var(--ease),transform .26s var(--ease)}
 /* inside the top bar the toast covers the whole bar for a moment, so nothing peeks out around it */
 #toast.inbar{left:0;right:0;max-width:none;box-sizing:border-box;border-radius:0;display:flex;align-items:center;justify-content:center;padding:0 16px;font-size:15px;font-weight:600;transform:translateY(-4px);box-shadow:inset 0 -1px 0 var(--line)}
 #toast.inbar.on{transform:none}
-@media (prefers-reduced-motion:reduce){#sheet,#quiz,#toast{transition:none}}
+@media (prefers-reduced-motion:reduce){#sheet,#quiz,#toast,#toast.on{transition:none}}
 
 /* v39: settings in three short sections under the quick tiles */
 .ptabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border-radius:11px;background:var(--sel);margin-top:2px}
@@ -1238,11 +1275,11 @@ html.thumb #fPrefs[aria-expanded="true"]{background:var(--orn);color:var(--bar)}
 /* the whole screen's group never moves or changes size, but the browser's own animation for it tweens width and height,
    which cannot run on the compositor: it asked the page for a full frame (style, paint, layers) every frame of the fade */
 ::view-transition-group(root){animation:none}
-.where b.bump{animation:fadeUp .4s var(--ease)}.where b.bump2{animation:fadeUp2 .4s var(--ease)}
+.where b.bump{animation:fadeUp .3s var(--ease)}.where b.bump2{animation:fadeUp2 .3s var(--ease)}
 .pnum.bump b,.pnum.bump2 b{display:inline-block;animation:tick .32s var(--ease)}
 @keyframes tick{from{opacity:.2;transform:translateY(5px)}}
-#kh.bump>*{animation:fadeUp .32s var(--ease) both}#kh.bump2>*{animation:fadeUp2 .32s var(--ease) both}
-:is(#kh.bump,#kh.bump2)>:nth-child(2){animation-delay:.04s}:is(#kh.bump,#kh.bump2)>:nth-child(3){animation-delay:.08s}:is(#kh.bump,#kh.bump2)>:nth-child(4){animation-delay:.12s}:is(#kh.bump,#kh.bump2)>:nth-child(5){animation-delay:.16s}
+#kh.bump>*{animation:fadeUp .28s var(--ease) both}#kh.bump2>*{animation:fadeUp2 .28s var(--ease) both}
+:is(#kh.bump,#kh.bump2)>:nth-child(2){animation-delay:.025s}:is(#kh.bump,#kh.bump2)>:nth-child(3){animation-delay:.05s}:is(#kh.bump,#kh.bump2)>:nth-child(4){animation-delay:.07s}:is(#kh.bump,#kh.bump2)>:nth-child(5){animation-delay:.09s}
 .kh-bar i{transition:transform .7s var(--ease)}
 /* memorisation: a revealed word fades in like ink, not a blink */
 #app.memo #book .lb [data-a]:not(.hid){transition:color .35s ease,background-size .3s ease}
@@ -1320,7 +1357,7 @@ html[data-paper="sky"] .pnum{color:var(--gold)}
 .cay>span{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 .cay:active{transform:scale(.985)}
 /* v48 pinch zoom: a chip to get back to the whole page */
-#zoomR{position:absolute;z-index:7;bottom:14px;left:14px;height:34px;padding:0 12px;border-radius:17px;display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--bar) 90%,transparent);color:var(--bar-ink);border:1px solid var(--line);font-size:13px;box-shadow:0 8px 20px -10px var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fadeUp .3s var(--ease)}
+#zoomR{position:absolute;z-index:7;bottom:14px;left:14px;height:34px;padding:0 12px;border-radius:17px;display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--bar) 94%,transparent);color:var(--bar-ink);border:1px solid var(--line);font-size:13px;box-shadow:0 8px 20px -10px var(--shadow);animation:fadeUp .3s var(--ease)}/* no glass blur: the zoomed page pans right under it, and the blur was drawn again every frame of the pan */
 #zoomR[hidden]{display:none}
 #zoomR svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 /* v48 coloured mark groups */
@@ -1502,6 +1539,11 @@ html[data-theme="dark"] .dnb .dn-m{transform:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.si.man{scroll-behavior:auto}.mn.play *{animation:none!important}.a-w,.a-ink,.a-res,.a-fix{opacity:1}.a-ring,.a-bad{opacity:0}}
 #srcBox{position:fixed;inset:0;z-index:58;display:grid;place-items:center;padding:16px;background:var(--scrim);opacity:0;transition:opacity .25s}
 #srcBox[hidden]{display:none}#srcBox.on{opacity:1}#srcBox.on .si{transform:none}
+/* the three windows opened from the menu (sources, manual, colours): the card settles in .32s and leaves in .2s,
+   gathering speed, instead of sinking back on the entrance's spring and being cut off before it ended */
+#colEd.on .si,#manBox.on .si,#srcBox.on .si{transition-duration:.32s}
+#colEd:not(.on),#manBox:not(.on),#srcBox:not(.on){transition:opacity .2s cubic-bezier(.4,0,1,1)}
+#colEd:not(.on) .si,#manBox:not(.on) .si,#srcBox:not(.on) .si{transition:transform .2s cubic-bezier(.5,0,.75,.4)}
 .src-h{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-14px;margin:-14px -16px 0;padding:12px 16px 8px;background:var(--bar);z-index:1}
 .src-h b{font-family:var(--f-display);font-size:21px;font-weight:700}
 .src .si-t p{font-size:14.5px}
@@ -1568,15 +1610,16 @@ html.dimmed #autoBar{z-index:9}
 
 /* v49 motion */
 /* today card: its rows arrive one after another, the ayah of the day is written in from the right like ink */
-#cont:not(.off)>*{animation:fadeUp .42s var(--ease) both}
-#cont:not(.off)>:nth-child(2){animation-delay:.07s}#cont:not(.off)>:nth-child(3){animation-delay:.14s}#cont:not(.off)>:nth-child(4){animation-delay:.21s}#cont:not(.off)>:nth-child(5){animation-delay:.28s}#cont:not(.off)>:nth-child(6){animation-delay:.35s}
+/* capped: the last row lands with the card, about a third of a second in (it took three quarters) */
+#cont:not(.off)>*{animation:fadeUp .26s var(--ease) both}
+#cont:not(.off)>:nth-child(2){animation-delay:.025s}#cont:not(.off)>:nth-child(3){animation-delay:.05s}#cont:not(.off)>:nth-child(4){animation-delay:.07s}#cont:not(.off)>:nth-child(n+5){animation-delay:.09s}
 #cont:not(.off) .cay q{-webkit-mask-image:linear-gradient(270deg,#000 40%,transparent 60%);mask-image:linear-gradient(270deg,#000 40%,transparent 60%);-webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;animation:inkIn 1.5s var(--ease) .45s both}
 @keyframes inkIn{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:100% 0;mask-position:100% 0}}
 #cont:not(.off) .cay>small{background:linear-gradient(100deg,var(--gold) 40%,color-mix(in srgb,var(--gold) 30%,#fff) 50%,var(--gold) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldSweep 2.4s ease-in-out .9s both}
 @keyframes goldSweep{from{background-position:100% 0}to{background-position:-50% 0}}
 #cont .ch i svg{animation:pageFlap 1.1s var(--ease) .2s both;transform-origin:50% 50%}
 @keyframes pageFlap{0%{transform:rotateY(80deg);opacity:0}60%{transform:rotateY(-12deg);opacity:1}100%{transform:none}}
-#cont .ch .cd em{animation:fadeUp .5s var(--ease) .3s both}
+#cont .ch .cd em{animation:fadeUp .26s var(--ease) .06s both}
 /* marking an ayah: the ribbon icon drops in, the group chips follow */
 .acts #aMark[aria-pressed="true"] i{animation:markDrop .5s var(--spring)}
 @keyframes markDrop{0%{transform:translateY(-8px) scale(.8)}60%{transform:translateY(2px) scale(1.08)}100%{transform:none}}
@@ -1615,6 +1658,16 @@ html[data-paper="sky"] .spl svg{color:var(--gold);filter:drop-shadow(0 0 14px rg
 .sbp.wd img{max-width:420px;aspect-ratio:1600/1000}
 .sbp img.busy{opacity:.4;transform:scale(.98)}
 .sbb{display:flex;gap:8px;flex-wrap:wrap}
+/* a range of ayat: from / to inside the surah */
+.sbr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbr label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.sbr select{box-sizing:border-box;width:100%;min-height:44px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg,transparent);color:var(--bar-ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums}
+.sbo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sbo .sbtf[hidden]{display:none}
+.sbo .sbtf:only-of-type,.sbo .sbtf.solo{grid-column:1/-1}
+.sbn{margin:0;padding:8px 10px;border-radius:10px;background:var(--sel);font-size:13px;line-height:1.6;text-align:center}
+.sbn[hidden]{display:none}
+.sbp[hidden]{display:none}
 .sbb .ctb{flex:1;white-space:nowrap}
 .sbb .solid{flex:2}
 /* progress map */
@@ -2150,7 +2203,14 @@ html.thumb body #prefs.pOut{animation:dockOut .22s cubic-bezier(.5,0,.75,.4) for
 @keyframes menuOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
 @keyframes dockOut{to{opacity:0;transform:translateX(-30px)}}
 /* the bars' shadow fades with them instead of snapping off */
-#app.ovl>.bar,#app.ovl>.foot{transition:opacity .4s var(--ease),transform .4s var(--ease)}
+#app.ovl>.bar,#app.ovl>.foot{transition:opacity .28s var(--ease),transform .28s var(--ease)}
+/* leaving is quicker than coming, on the same path back: the bars going calm, and going away for the full-screen reading
+   (.imq: they slide off first and only then leave the layout, and come back the same way, instead of blinking) */
+#app.calm>.bar,#app.calm>.foot,#app.imq>.bar,#app.imq>.foot{transition-duration:.2s;transition-timing-function:cubic-bezier(.4,0,.6,1)}
+#app.imq>.bar{opacity:0;transform:translateY(calc(-100% - 6px));pointer-events:none}
+#app.imq>.foot{opacity:0;transform:translateY(calc(100% + 6px));pointer-events:none}
+#app.imq>.foot.memo-on,#app.imq>.foot.playing{opacity:1;transform:none;pointer-events:auto}
+#app.calm>.foot.memo-on,#app.calm>.foot.playing,#app.imq>.foot.memo-on,#app.imq>.foot.playing{transition-duration:.28s;transition-timing-function:var(--ease)}
 /* memorising on a phone: the five step buttons share one row (no lone "أخفِ" on a second line); the hint stays one line so the bar never changes height mid-test */
 /* a phone: the five tools in two rows (microphone and two, then three), each label whole */
 @media (max-width:560px){#memo .mb.step{flex:1 1 calc(33% - 8px);min-width:0;padding:0 4px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}}
@@ -2180,7 +2240,7 @@ html.thumb body #prefs.pOut{animation:dockOut .22s cubic-bezier(.5,0,.75,.4) for
 /* a common word lists hundreds of ayat: only the rows on screen are laid out, the rest wait until scrolled to */
 .sres>.row{content-visibility:auto;contain-intrinsic-size:auto 64px}
 .sres .grp{background:var(--bar)}
-.sres.anim>*{animation:sdRow .3s var(--ease) both;animation-delay:calc(min(var(--i,0),10) * 26ms)}
+.sres.anim>*{animation:sdRow .26s var(--ease) both;animation-delay:calc(min(var(--i,0),8) * 14ms)}
 .sres.anim>:nth-child(n+16){animation:none}
 .sdTips{display:grid;gap:8px;padding:12px 6px 8px}
 .sdTips small+.sdChips{margin-bottom:6px}
@@ -2215,6 +2275,8 @@ html.thumb #srcBox .si.src{transform:translateX(-100%);transition:transform .24s
    view. html.dockR is set as a window opens when the person reads the left page (readLeft) */
 html.thumb.dockR body #prefs{left:auto;right:0;border-inline-start:0;border-inline-end:1px solid var(--line);box-shadow:-14px 0 40px -18px var(--shadow);animation-name:sideInR}
 html.thumb.dockR body #prefs.pOut{animation-name:sideOutR!important}
+html.thumb body #prefs.pOut.pStay{animation:none!important}
+#prefs.pBack,#prefs.pBack .qa>.qt{animation:none!important}
 html.thumb.dockR #srcBox{place-items:stretch start}
 html.thumb.dockR #srcBox .si.src{transform:translateX(100%);box-shadow:-14px 0 40px -18px var(--shadow);border-inline-start:0;border-inline-end:1px solid var(--line)}
 html.thumb.dockR #srcBox.on .si.src{transform:none}
@@ -2719,9 +2781,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
       </div></div>
       <div><h3>تقليب الصفحة</h3><div class="seg" id="turnSeg">
         <button class="sw" data-turn="slide">انزلاق</button>
-        <button class="sw" data-turn="book">كتاب</button>
-        <button class="sw" data-turn="curl">ورقة</button>
-        <button class="sw" data-turn="none">بدون حركة</button>
+        <button class="sw" data-turn="curl">تقليب الورقة</button>
       </div></div>
       <div><h3>الأداء (خفيف للأجهزة الأقدم)</h3><div class="seg" id="liteSeg">
         <button class="sw" data-lite="auto">تلقائي</button>
@@ -2793,7 +2853,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
       <b>أنورا</b><small>مصحف المدينة │ برواية حفص عن عاصم</small><i></i></div></div>
     <section id="flow" hidden aria-label="قراءة بخط كبير"><div class="flbar"><button class="ib" id="flBack" aria-label="العودة إلى صفحة المصحف"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg></button><span id="flInfo"></span><button class="ib fz" id="flMinus" aria-label="تصغير الخط"><span class="aa">أ</span><sub>−</sub><span class="fzw">تصغير</span></button><button class="ib fz" id="flPlus" aria-label="تكبير الخط"><span class="aa">أ</span><sub>+</sub><span class="fzw">تكبير</span></button></div><div id="flBody"></div></section>
     <section id="rcBig" hidden aria-label="تتبّع التلاوة بخط كبير"><div id="rcBg"></div><div id="rcSc"><div id="rcIn"><div id="rcTx"></div></div></div></section>
-    <button id="azNudge" hidden><i><svg viewBox="0 0 24 24"><circle cx="12.0" cy="14.5" r="1.25"/><circle cx="8.5" cy="13.4" r="1.25"/><circle cx="6.4" cy="10.4" r="1.25"/><circle cx="6.4" cy="6.8" r="1.25"/><circle cx="8.5" cy="3.8" r="1.25"/><circle cx="12.0" cy="2.7" r="1.25"/><circle cx="15.5" cy="3.8" r="1.25"/><circle cx="17.6" cy="6.8" r="1.25"/><circle cx="17.6" cy="10.4" r="1.25"/><circle cx="15.5" cy="13.4" r="1.25"/><path d="M12 15.8v1.4M12 19.6l-1.8 2.4M12 19.6v2.6M12 19.6l1.8 2.4"/><circle cx="12" cy="18.4" r="1.1"/></svg></i><span id="azNudgeT"></span><b aria-hidden="true">‹</b></button>
+    <button id="azNudge" hidden><i><svg viewBox="0 0 24 24"><circle cx="12.0" cy="14.5" r="1.25"/><circle cx="8.5" cy="13.4" r="1.25"/><circle cx="6.4" cy="10.4" r="1.25"/><circle cx="6.4" cy="6.8" r="1.25"/><circle cx="8.5" cy="3.8" r="1.25"/><circle cx="12.0" cy="2.7" r="1.25"/><circle cx="15.5" cy="3.8" r="1.25"/><circle cx="17.6" cy="6.8" r="1.25"/><circle cx="17.6" cy="10.4" r="1.25"/><circle cx="15.5" cy="13.4" r="1.25"/><path d="M12 15.8v1.4M12 19.6l-1.8 2.4M12 19.6v2.6M12 19.6l1.8 2.4"/><circle cx="12" cy="18.4" r="1.1"/></svg></i><span id="azNudgeT"></span><b class="azA" aria-hidden="true">‹</b></button>
     <div id="scrubBig" aria-hidden="true" hidden><small id="sbgS"></small><b id="sbgJ"></b><span id="sbgH"></span></div>
     <div id="autoBar" hidden role="group" aria-label="التقليب التلقائي">
       <button id="atPlay" aria-label="إيقاف مؤقت"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle id="atRing" cx="20" cy="20" r="17"/></svg><svg class="ic pa" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="ic pl" viewBox="0 0 24 24"><path d="M8.5 6v12l9.5-6z"/></svg></button>
@@ -2864,6 +2924,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
 </div>
 <div id="ascrim" hidden></div>
 <div id="lpScr" hidden></div>
+<div id="gsCard" role="dialog" aria-label="معاني الكلمات" dir="rtl" hidden><div class="gsW" id="gsW"></div><div class="gsB"><button id="gsCopy">نسخ الكلمات</button><button id="gsWb">كلمة بكلمة</button><button id="gsX">إغلاق</button></div></div>
 <div id="lpBar" role="menu" aria-label="خيارات الآية" dir="rtl" hidden><span class="lpRef" id="lpRef"></span><div class="lpRow"><button role="menuitem" data-k="play" class="pri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>استماع</button><button role="menuitem" data-k="tf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/></svg>تفسير</button><button role="menuitem" data-k="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg>نسخ</button><button role="menuitem" data-k="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5.5"/></svg>مشاركة</button><button role="menuitem" data-k="mark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>علامة</button><span class="lpSep" aria-hidden="true"></span><button role="menuitem" data-k="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg>المزيد</button></div><div class="lpDots" id="lpDots" role="group" aria-label="تظليل"></div><span class="lpTail" aria-hidden="true"></span></div>
 <div id="keysBox" role="dialog" aria-modal="true" aria-label="اختصارات لوحة المفاتيح" hidden>
   <div class="gcard">
@@ -2903,7 +2964,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
 <button class="ceres" id="ceReset">استرجاع الألوان الأصلية</button></div></div>
 <div id="recPick" role="dialog" aria-modal="true" aria-labelledby="rpT" hidden><div class="rp"><div class="rp-h"><b id="rpT">القارئ</b><button class="ib" id="rpX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><label class="rp-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="rpQ" type="search" placeholder="ابحث عن قارئ" aria-label="ابحث عن قارئ" autocomplete="off" enterkeyhint="search"></label><div class="rp-l" id="rpL" role="radiogroup" aria-labelledby="rpT"></div><p class="rp-n" id="rpN" hidden>لم نجد قارئاً بهذا الاسم</p></div></div>
 <div id="manBox" role="dialog" aria-modal="true" aria-label="دليل الاستخدام" hidden><div class="si src man" id="manSi"><div class="src-h"><b>دليل الاستخدام</b><button class="ib" id="manX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><nav class="mchips" id="manChips" aria-label="أقسام الدليل"><button data-mn="start">البداية</button><button data-mn="read">القراءة</button><button data-mn="listen">الاستماع</button><button data-mn="ayah">الآية والتفسير</button><button data-mn="memo">الحفظ والتسميع</button><button data-mn="find">البحث والعلامات</button><button data-mn="adhkar">الأذكار</button><button data-mn="pen">الكتابة بالقلم</button><button data-mn="prefs">الإعدادات</button></nav></div><section class="mn" id="mn-start" aria-labelledby="mnh-start"><div class="mart mart-start" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="44" y="6" width="72" height="108" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/><g stroke="var(--rule)" stroke-width="3" stroke-linecap="round"><path d="M54 36H106"/><path d="M54 48H106"/><path d="M54 60H106"/><path d="M54 72H106"/><path d="M54 84H106"/></g><rect class="a-bt" x="44" y="6" width="72" height="16" rx="8" fill="var(--sel)" stroke="var(--line)"/><rect class="a-bb" x="44" y="98" width="72" height="16" rx="8" fill="var(--sel)" stroke="var(--line)"/><g class="a-bt" fill="var(--orn)"><circle cx="56" cy="14" r="2.2"/><circle cx="68" cy="14" r="2.2"/><circle cx="92" cy="14" r="2.2"/><circle cx="104" cy="14" r="2.2"/></g><g class="a-bb"><path d="M77 102.5l7 3.5-7 3.5z" fill="var(--orn)"/></g><g class="fg a-tap"><circle cx="80" cy="62" r="11" fill="var(--orn)" opacity=".16"/><circle cx="80" cy="62" r="6" fill="var(--orn)"/></g></svg></div><h3 id="mnh-start">أهلاً بك في أنورا</h3><p class="mlead">مصحف المدينة برواية حفص في ٦٠٤ صفحات، مع التلاوة والتفسير والحفظ والأذكار. يعمل أغلبه بدون إنترنت، ولا يجمع أي بيانات.</p><ol><li>المس الصفحة مرة لتظهر الأشرطة، ومرة أخرى لتختفي وتبقى الصفحة وحدها.</li><li>في الأعلى: الفهرس، ليل/نهار، البحث، الأذكار، وزر «المزيد» للأدوات والإعدادات.</li><li>في الأسفل: رقم الصفحة، زر «استمع»، و«تفسير الصفحة».</li></ol><button class="mtry" data-try="more">جرّبها الآن</button></section><section class="mn" id="mn-read" aria-labelledby="mnh-read"><div class="mart mart-read" aria-hidden="true"><svg viewBox="0 0 160 120"><g class="a-pgB"><rect x="44" y="6" width="72" height="108" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/><g stroke="var(--rule)" stroke-width="3" stroke-linecap="round"><path d="M54 30H106"/><path d="M54 42H106"/><path d="M54 54H106"/><path d="M54 66H106"/><path d="M54 78H106"/><path d="M54 90H106"/></g></g><g class="a-pg"><rect x="44" y="6" width="72" height="108" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/><g stroke="var(--rule)" stroke-width="3" stroke-linecap="round"><path d="M54 30H106"/><path d="M54 42H106"/><path d="M54 54H106"/><path d="M54 66H106"/><path d="M54 78H106"/><path d="M54 90H106"/></g></g><g class="fg a-swipe"><circle cx="96" cy="60" r="11" fill="var(--orn)" opacity=".16"/><circle cx="96" cy="60" r="6" fill="var(--orn)"/></g></svg></div><h3 id="mnh-read">اقرأ وتنقّل</h3><p class="mlead">تقلب الصفحة بالسحب كالمصحف الورقي، واللمسة وحدها لا تقلبها حتى لا تنقلب خطأً.</p><ol><li>اسحب الصفحة يميناً أو يساراً لتقلبها.</li><li>افتح الفهرس واختر سورة أو جزءاً، أو مكاناً من «آخر الأماكن».</li><li>باعد إصبعيك لتكبّر الصفحة، أو اختر «خط كبير» من المزيد.</li><li>«علامة الصفحة» تحفظ مكانك، و«تقليب تلقائي» يقلب وحده، و«قراءة هادئة» تخفي كل شيء.</li><li>على الأجهزة القابلة للطي تظهر صفحتان متقابلتان كالمصحف.</li></ol><button class="mtry" data-try="index">جرّبها الآن</button></section><section class="mn" id="mn-listen" aria-labelledby="mnh-listen"><div class="mart mart-listen" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="44" y="6" width="72" height="108" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/><rect class="a-hl" x="50" y="25" width="60" height="10" rx="4" fill="var(--sel)"/><g stroke="var(--rule)" stroke-width="3" stroke-linecap="round"><path d="M54 30H106"/><path d="M54 44H106"/><path d="M54 58H106"/><path d="M54 72H106"/><path d="M54 86H106"/></g><g class="a-play"><circle cx="80" cy="104" r="9" fill="var(--orn)"/><path d="M77 99.5l7 4.5-7 4.5z" fill="var(--bar)"/></g><g class="a-rep" fill="none" stroke="var(--orn)" stroke-width="2" stroke-linecap="round"><path d="M140 52a12 12 0 1 1-4-9"/><path d="M136 37v6h6"/></g></svg></div><h3 id="mnh-listen">استمع وكرّر</h3><p class="mlead">اضغط «استمع» فتبدأ التلاوة من صفحتك، وتتلوّن الآية المقروءة، وتنقلب الصفحة وحدها.</p><ol><li>اضغط اسم القارئ لتغيّره: الحصري أو العفاسي أو غيرهما.</li><li>«تكرار»: اختر من آية إلى آية، وكم مرة تتكرر كل آية والمقطع، وسرعة التلاوة، ومهلة لترديدك.</li><li>«تحميل»: حمّل السورة أو كل القرآن لتسمع بدون إنترنت.</li><li>تستمر التلاوة والشاشة مطفأة، وتتحكم بها من الإشعار أو سماعة البلوتوث.</li></ol><button class="mtry" data-try="listen">جرّبها الآن</button></section><section class="mn" id="mn-ayah" aria-labelledby="mnh-ayah"><div class="mart mart-ayah" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="44" y="6" width="72" height="108" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/><g stroke="var(--rule)" stroke-width="3" stroke-linecap="round"><path d="M54 26H106"/><path d="M54 38H106"/><path d="M54 50H106"/><path d="M54 62H106"/></g><rect x="50" y="44" width="60" height="12" rx="4" fill="var(--sel)"/><circle class="a-ring" cx="80" cy="50" r="12" fill="none" stroke="var(--orn)" stroke-width="2"/><g class="fg a-press"><circle cx="80" cy="50" r="11" fill="var(--orn)" opacity=".16"/><circle cx="80" cy="50" r="6" fill="var(--orn)"/></g><g class="a-sh"><rect x="44" y="70" width="72" height="44" rx="10" fill="var(--bar)" stroke="var(--line)"/><path d="M74 75h12" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/><g stroke="var(--rule)" stroke-width="2.4" stroke-linecap="round"><path d="M52 86h56M52 95h56M52 104h38"/></g><g fill="var(--orn)"><rect x="52" y="78" width="14" height="4" rx="2"/></g></g></svg></div><h3 id="mnh-ayah">افهم الآية</h3><p class="mlead">اضغط مطوّلاً على أي آية فتظهر لوحتها. اسحب اللوحة يميناً أو يساراً للآية التالية، وإلى الأسفل لإغلاقها.</p><ol><li>«التفسير»: ستة تفاسير، الميسّر والمختصر والسعدي والجلالين وابن كثير والبغوي.</li><li>«الكلمة»: معنى كل كلمة وجذرها وصرفها.</li><li>«المزيد»: معاني الغريب، والمتشابهات، و«تأمّلي» لتكتب خاطرتك.</li><li>وفي اللوحة: استماع، نسخ، مشاركة كصورة جميلة، علامة، ملاحظة، تظليل.</li></ol></section><section class="mn" id="mn-memo" aria-labelledby="mnh-memo"><div class="mart mart-memo" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="44" y="6" width="72" height="108" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/><g stroke="var(--rule)" stroke-width="3" stroke-linecap="round" opacity=".35"><path d="M54 30H106M54 44H106M54 58H106"/></g><g stroke="var(--fl,#2f63d8)" stroke-width="3.4" stroke-linecap="round"><path class="a-w a-w1" d="M90 30H106"/><path class="a-w a-w2" d="M70 30H86"/><path class="a-w a-w3" d="M54 30H66"/><path class="a-w a-w4" d="M86 44H106"/></g><path class="a-bad" d="M58 44H82" stroke="#c4453a" stroke-width="3.6" stroke-linecap="round"/><path class="a-fix" d="M58 47.5H82" stroke="#c4453a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/><g transform="translate(80 92)"><rect x="-6" y="-12" width="12" height="18" rx="6" fill="var(--orn)"/><path d="M-10 0a10 10 0 0 0 20 0M0 10v5" fill="none" stroke="var(--orn)" stroke-width="2" stroke-linecap="round"/><circle class="a-wave" r="16" fill="none" stroke="var(--orn)" stroke-width="1.5"/><circle class="a-wave a-wave2" r="16" fill="none" stroke="var(--orn)" stroke-width="1.5"/></g></svg></div><h3 id="mnh-memo">احفظ وسمّع</h3><p class="mlead">في «وضع الحفظ» تختفي الكلمات وتظهر كلمة كلمة. وفي «تتبّع التلاوة» تقرأ بصوتك والتطبيق يتبعك.</p><ol><li>وضع الحفظ: المس الصفحة لتظهر الكلمة التالية، و«أول حرف» للتلميح، و«أتقنتها» أو «راجعها غداً».</li><li>تتبّع التلاوة: اقرأ بصوت مسموع فتصير الكلمات زرقاء وأنت تقرأ، بدون إنترنت.</li><li>إذا أخطأت تصير الكلمة حمراء وينتظرك. أعدها صحيحة فيزول الأحمر ويبقى تحتها خط رفيع يذكّرك.</li><li>وإذا أخطأت بحركة (فتحة أو ضمة أو كسرة) تصير حمراء بعد الوقفة.</li><li>المس أي كلمة ليبدأ التتبّع منها. و«اختبرني» يسألك عشرة أسئلة من حفظك.</li></ol><button class="mtry" data-try="follow">جرّبها الآن</button></section><section class="mn" id="mn-find" aria-labelledby="mnh-find"><div class="mart mart-find" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="44" y="6" width="72" height="108" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/><rect x="50" y="14" width="60" height="16" rx="8" fill="var(--bar)" stroke="var(--line)"/><g fill="none" stroke="var(--orn)" stroke-width="1.8" stroke-linecap="round"><circle cx="100" cy="21.5" r="4"/><path d="M97 24.5l-3 3"/></g><path class="a-type" d="M58 22H84" stroke="var(--ink,#333)" stroke-width="2.4" stroke-linecap="round" opacity=".6"/><g class="a-res a-r1"><rect x="50" y="38" width="60" height="14" rx="5" fill="var(--sel)"/><path d="M56 45h40" stroke="var(--rule)" stroke-width="2.4" stroke-linecap="round"/></g><g class="a-res a-r2"><rect x="50" y="56" width="60" height="14" rx="5" fill="var(--sel)"/><path d="M56 63h32" stroke="var(--rule)" stroke-width="2.4" stroke-linecap="round"/></g><g class="a-res a-r3"><rect x="50" y="74" width="60" height="14" rx="5" fill="var(--sel)"/><path d="M56 81h44" stroke="var(--rule)" stroke-width="2.4" stroke-linecap="round"/></g><path class="a-mk" d="M122 34h14v24l-7-5-7 5z" fill="var(--orn)"/></svg></div><h3 id="mnh-find">ابحث واحفظ مكانك</h3><p class="mlead">اكتب الكلمة بدون تشكيل، فتظهر الآيات التي فيها وأنت تكتب.</p><ol><li>المس أي نتيجة لتذهب لآيتها.</li><li>ظلّل الآيات وعلّمها بألوانك، وسمّ كل لون (مثلاً: للمراجعة).</li><li>«سجلّي» في الفهرس: صفحاتك ودقائقك اليوم، أيام المداومة، علاماتك وملاحظاتك.</li><li>«ختمة جديدة» لك وحدك، أو «ختمة جماعية» تشارك رابطها وكل واحد يأخذ جزءه. و«ورد اليوم» يخبرك كم بقي.</li></ol><button class="mtry" data-try="search">جرّبها الآن</button></section><section class="mn" id="mn-adhkar" aria-labelledby="mnh-adhkar"><div class="mart mart-adhkar" aria-hidden="true"><svg viewBox="0 0 160 120"><circle cx="80" cy="56" r="34" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 5"/><g class="a-beads"><circle cx="114.0" cy="56.0" r="5.5" fill="var(--orn)" opacity="0.35"/><circle cx="109.4" cy="73.0" r="5.5" fill="var(--orn)" opacity="0.40"/><circle cx="97.0" cy="85.4" r="5.5" fill="var(--orn)" opacity="0.45"/><circle cx="80.0" cy="90.0" r="5.5" fill="var(--orn)" opacity="0.50"/><circle cx="63.0" cy="85.4" r="5.5" fill="var(--orn)" opacity="0.55"/><circle cx="50.6" cy="73.0" r="5.5" fill="var(--orn)" opacity="0.60"/><circle cx="46.0" cy="56.0" r="5.5" fill="var(--orn)" opacity="0.65"/><circle cx="50.6" cy="39.0" r="5.5" fill="var(--orn)" opacity="0.70"/><circle cx="63.0" cy="26.6" r="5.5" fill="var(--orn)" opacity="0.75"/><circle cx="80.0" cy="22.0" r="5.5" fill="var(--orn)" opacity="0.80"/><circle cx="97.0" cy="26.6" r="5.5" fill="var(--orn)" opacity="0.85"/><circle cx="109.4" cy="39.0" r="5.5" fill="var(--orn)" opacity="0.90"/></g><circle class="a-bead" cx="80" cy="22" r="7" fill="var(--orn)"/><text x="80" y="62" text-anchor="middle" font-size="18" font-weight="700" fill="var(--orn)" style="font-family:var(--f-ui)">٣٣</text><g class="a-bell" transform="translate(132 98)"><path d="M-7 3v-6a7 7 0 0 1 14 0v6l2 3h-18z" fill="var(--sel)" stroke="var(--orn)" stroke-width="1.5"/><circle cy="9" r="2" fill="var(--orn)"/></g></svg></div><h3 id="mnh-adhkar">الأذكار والمسبحة</h3><p class="mlead">أذكار الصباح والمساء والنوم وغيرها من «حصن المسلم»، مع تخريج كل ذكر.</p><ol><li>المس الذكر ليعدّ لك، وينتقل للتالي حين يكتمل.</li><li>المسبحة: المس الشاشة للتسبيح، أو اسحب الخرز.</li><li>فعّل تذكير أذكار الصباح والمساء، وتنبيه دخول وقت الصلاة. المواقيت تُحسب على جهازك.</li><li>ضع أداة أنورا على الشاشة الرئيسية للمواقيت أو الذكر أو المسبحة.</li></ol><button class="mtry" data-try="adhkar">جرّبها الآن</button></section><section class="mn" id="mn-pen" aria-labelledby="mnh-pen"><div class="mart mart-pen" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="44" y="6" width="72" height="108" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/><g stroke="var(--rule)" stroke-width="3" stroke-linecap="round" opacity=".3"><path d="M54 40H106M54 58H106M54 76H106"/></g><g stroke="var(--orn)" stroke-width="3.2" stroke-linecap="round"><path class="a-ink a-i1" d="M92 40H106"/><path class="a-ink a-i2" d="M74 40H88"/><path class="a-ink a-i3" d="M54 40H70"/><path class="a-ink a-i4" d="M86 58H106"/></g><g class="a-pen"><path d="M0 0l-4-14 8 0z" fill="var(--orn)" transform="translate(106 40) rotate(35)"/><rect x="-4" y="-44" width="8" height="30" rx="2" fill="var(--bar-ink,#444)" opacity=".75" transform="translate(106 40) rotate(35)"/></g></svg></div><h3 id="mnh-pen">اكتب بيدك</h3><p class="mlead">للأجهزة التي معها قلم: اكتب القرآن بيدك فوق الصفحة الباهتة، والكلمات تتلوّن وأنت تكتب.</p><ol><li>يظهر مربع «الكتابة بالقلم» في المزيد بعد أول لمسة بالقلم.</li><li>في الشريط: الحجم واللون والممحاة والتراجع وإخفاء النص.</li><li>راحة يدك على الشاشة لا تكتب، القلم وحده يكتب.</li></ol></section><section class="mn" id="mn-prefs" aria-labelledby="mnh-prefs"><div class="mart mart-prefs" aria-hidden="true"><svg viewBox="0 0 160 120"><rect x="30" y="16" width="100" height="88" rx="12" fill="var(--bar)" stroke="var(--line)" stroke-width="1.5"/><g stroke="var(--rule)" stroke-width="3" stroke-linecap="round"><path d="M42 36h40M42 60h40M42 84h30"/></g><rect x="96" y="29" width="24" height="14" rx="7" fill="var(--sel)" stroke="var(--line)"/><circle class="a-knob" cx="103" cy="36" r="5" fill="var(--orn)"/><g><circle cx="98" cy="60" r="6" fill="#fbf7ee" stroke="var(--line)"/><circle cx="112" cy="60" r="6" fill="#20232b" stroke="var(--line)"/></g><circle class="a-sel" cx="98" cy="60" r="9" fill="none" stroke="var(--orn)" stroke-width="2"/><rect x="92" y="78" width="28" height="12" rx="6" fill="var(--sel)"/><g class="a-dl"><path d="M106 70v10m-4-4 4 4 4-4" fill="none" stroke="var(--orn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><h3 id="mnh-prefs">اجعله على ذوقك</h3><p class="mlead">من المزيد ← الإعدادات، في ثلاثة أقسام: المظهر، القراءة، الشاشة والصوت.</p><ol><li>لون الورق، شكل الصفحة، سماكة الخط، وحجم خط الواجهة.</li><li>حركة التقليب، ألوان التجويد، المتشابهات، وتنبيه الحركات.</li><li>إذا كان الجهاز بطيئاً فاختر الأداء «خفيف».</li><li>«حفظ نسخة» يجمع علاماتك وحفظك وختمتك في ملف تنقله لأي جهاز.</li></ol><button class="mtry" data-try="prefs">جرّبها الآن</button></section><div class="mend"><button id="manTour">الجولة السريعة</button><button class="solid" id="manDone">ابدأ القراءة</button></div></div></div>
-<div id="srcBox" role="dialog" aria-modal="true" aria-label="المصادر والتراخيص" hidden><div class="si src"><div class="src-h"><b>المصادر والتراخيص</b><button class="ib" id="srcX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="si-t mcard"><h4>المصحف</h4><p>مصحف المدينة النبوية، طبعة مجمع الملك فهد لطباعة المصحف الشريف سنة ١٤٠٥هـ، برواية حفص عن عاصم، وعدّ الآي الكوفي (٦٢٣٦ آية)، في ٦٠٤ صفحات بخط «QMH Old Madina».</p><p>أسماء السور في الصفحة بخط مصحف المدينة (sura_names) من مجمع الملك فهد لطباعة المصحف الشريف، مستعمل بإذن مكتوب من وحدة التراخيص وحقوق النشر في المجمع (٢٠٢٦/١١/٤)، في تطبيق مجاني غير تجاري، ودون تعديل الخط أو توزيعه منفصلاً. والإطار حولها من رسم أنورا.</p></div><div class="si-t"><h4>نص المصحف وترتيب صفحاته</h4><p>ترتيب الأسطر والصفحات وخط «QMH Old Madina» على طبعة المدينة النبوية ١٤٠٥هـ، من مشروع <bdi dir="ltr" style="white-space:nowrap">quran-madina-html</bdi> (أجوبة Ojuba) برخصة Waqf GPL 2.0. وقُوبل النص آيةً آية بنص المصحف من موسوعة القرآن الكريم QuranEnc (حزمة <bdi dir="ltr" style="white-space:nowrap">quran-json</bdi>، رخصة CC BY 4.0).</p></div><div class="si-t"><h4>بيانات المصحف</h4><p>أرقام الصفحات والأجزاء والأحزاب وأسماء السور: حزمة quran-meta (رخصة MIT).</p></div><div class="si-t"><h4>مواقيت الصلاة</h4><p>تُحسب على جهازك بمكتبة adhan-js من Batoul Apps (رخصة MIT)، دون إنترنت. موقعك لا يخرج من هاتفك. واتجاه القبلة يُحسب من الموقع نفسه على جهازك.</p><p>تسجيل الأذان في تنبيه «الأذان كاملاً»: «The Adhan - Muslim Call to Prayer» بصوت Aaqib Azeez، رفعه Atcovi إلى ويكيميديا كومنز، برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. عدّلنا ارتفاع صوته وجعلناه بقناة واحدة.</p></div><div class="si-t"><h4>الاستماع للتلاوة</h4><p>نموذج quran-fastconformer-ctc-ar للتعرّف على التلاوة وحركاتها (من mrmuminov، برخصة CC BY 4.0، مبنيّ على نموذج NVIDIA للعربية stt_ar_fastconformer_hybrid_large_pcd_v1.0 برخصة CC BY 4.0، وقد خُزّنت بعض أوزانه بدقّة أقلّ وقُسّم ملفّه جزأين) يعمل بمكتبة ONNX Runtime من Microsoft (رخصة MIT) على جهازك، دون إنترنت. صوتك لا يخرج من هاتفك.</p></div><div class="si-t"><h4>التفاسير</h4><p>التفسير الميسّر: مجمع الملك فهد لطباعة المصحف الشريف. المختصر في التفسير: مركز تفسير للدراسات القرآنية. تفسير السعدي، وتفسير الجلالين، وتفسير ابن كثير، وتفسير البغوي. النصوص الرقمية من مستودع tafsir_api (spa5k)، والحقوق محفوظة لأصحابها.</p></div><div class="si-t"><h4>معاني الكلمات</h4><p>«الميسّر في غريب القرآن»، عن مستودع tafsir_api (spa5k).</p></div><div class="si-t"><h4>صرف الكلمات وجذورها</h4><p>مدونة القرآن العربية (Quranic Arabic Corpus) عبر مشروع quran-morphology، برخصة GNU GPL.</p></div><div class="si-t"><h4>التلاوة</h4><p>تلاوات المشايخ: <span id="srcRecs">محمود خليل الحصري، ومشاري العفاسي، وغيرهم</span> (رواية حفص عن عاصم، مرتّلة ومجوّدة) وتوقيت الآيات من موقع <a href="https://mp3quran.net" target="_blank" rel="noopener">MP3Quran.net</a>، تُشغَّل من خوادمهم مباشرة، بإذن مكتوب من فريق MP3Quran بتاريخ ٣ نوفمبر ٢٠٢٦ للاستخدام غير التجاري. جزاهم الله خيراً.</p></div><div class="si-t"><h4>المتشابهات</h4><p>قائمة الآيات المتشابهة التي يلتبس فيها الحفّاظ من مشروع Quran_Mutashabihat_Data للأخ وقار أحمد، المبني على عمل القارئ إدريس العاصم رحمه الله، برخصة CC0 (ملك عام). أما الكلمات الملوّنة فيستخرجها التطبيق من نص المصحف نفسه.</p></div><div class="si-t"><h4>الأذكار</h4><p>من «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله، مع تخريج كل ذكر.</p></div><div class="si-t"><h4>خطوط الواجهة</h4><p>Amiri وAmiri Quran وScheherazade New وIBM Plex Sans Arabic وAlexandria، كلها برخصة SIL Open Font License.</p></div><div class="si-t"><p style="font-size:13px;color:var(--muted)">جزى الله كل من أتاح هذه الأعمال خيراً. وكل عمل منها يبقى على رخصته وحقوق أصحابه.</p></div><div class="si-t"><h4>الخصوصية</h4><p>لا يجمع أنورا أي بيانات ولا يرسل شيئاً إلينا، وليس فيه إعلانات ولا تتبّع. كل علاماتك وملاحظاتك على جهازك فقط. والميكروفون يُستعمل فقط في وضع الحفظ وتتبّع التلاوة و«استمع ثم ردّد» حين تشغّله، ويُتعرَّف على صوتك داخل هاتفك؛ فإن لم يعمل محرّك أنورا على جهازك فقد تُستعمل خدمة التعرّف في هاتفك (مثل Google) وفق سياستها. <a href="https://github.com/hero5000h-creator/-ANORA-/blob/main/PRIVACY.md" target="_blank" rel="noopener">سياسة الخصوصية كاملة</a></p></div><div class="si-t" id="qLockNote"><h4>سلامة نص المصحف</h4><p id="qLockMsg">جارٍ التحقق من النص…</p></div><section class="src-dev" id="srcDev" aria-labelledby="devH"><h4 id="devH">عن المطوّر</h4><div class="src-by"><small>تم التطوير من قبل</small><b>مصطفى نصير عبد العكيدي</b><span class="dev-ln">طوّرته بجهد فردي ليكون مصحفاً هادئاً للجميع: مجاني، بلا إعلانات ولا تتبّع، ويعمل أغلبه بدون إنترنت.</span><span class="dev-ver">أنورا │ النسخة <bdi id="devVer"></bdi></span></div><div class="coffee" id="coffee" hidden><div class="cf-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 11h1.3a2.3 2.3 0 0 1 0 4.6h-1.6"/><path d="M8.5 3.5c-.8 1 .8 2-.1 3M12 3.5c-.8 1 .8 2-.1 3"/><path d="M4 21h14"/></svg><b>اشترِ لي قهوة</b></div><p>أنورا مجاني وسيبقى مجانياً بلا إعلانات. وإذا أحببت أن تعين على استمراره فهذا رقم الحساب:</p><div class="cf-acc"><span class="cf-via" id="cfVia" hidden></span><bdi class="cf-num" id="cfNum" dir="ltr"></bdi><button class="ctb" id="cfCopy" aria-label="نسخ رقم الحساب">نسخ الرقم</button></div><small>الدعم اختياري تماماً ولا يفتح أي ميزة، فكل ما في أنورا لك. ودعاؤك أحبّ إلينا.</small></div><span class="src-du">لا تنسونا من صالح دعائكم</span></section></div></div>
+<div id="srcBox" role="dialog" aria-modal="true" aria-label="المصادر والتراخيص" hidden><div class="si src"><div class="src-h"><b>المصادر والتراخيص</b><button class="ib" id="srcX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="si-t mcard"><h4>المصحف</h4><p>مصحف المدينة النبوية، طبعة مجمع الملك فهد لطباعة المصحف الشريف سنة ١٤٠٥هـ، برواية حفص عن عاصم، وعدّ الآي الكوفي (٦٢٣٦ آية)، في ٦٠٤ صفحات بخط «QMH Old Madina».</p><p>أسماء السور في الصفحة بخط مصحف المدينة (sura_names) من مجمع الملك فهد لطباعة المصحف الشريف، مستعمل بإذن مكتوب من وحدة التراخيص وحقوق النشر في المجمع (٢٠٢٦/١١/٤)، في تطبيق مجاني غير تجاري، ودون تعديل الخط أو توزيعه منفصلاً. والإطار حولها من رسم أنورا.</p><p>عناوين السور بخط الثلث («سورة …») من خط QuranTitles في تطبيق Quran for Android (مشروع <bdi dir="ltr" style="white-space:nowrap">quran/quran_android</bdi>، رخصة GPL-3.0)، مقتطعاً على العناوين الـ١١٤.</p></div><div class="si-t"><h4>نص المصحف وترتيب صفحاته</h4><p>ترتيب الأسطر والصفحات وخط «QMH Old Madina» على طبعة المدينة النبوية ١٤٠٥هـ، من مشروع <bdi dir="ltr" style="white-space:nowrap">quran-madina-html</bdi> (أجوبة Ojuba) برخصة Waqf GPL 2.0. وقُوبل النص آيةً آية بنص المصحف من موسوعة القرآن الكريم QuranEnc (حزمة <bdi dir="ltr" style="white-space:nowrap">quran-json</bdi>، رخصة CC BY 4.0).</p></div><div class="si-t"><h4>بيانات المصحف</h4><p>أرقام الصفحات والأجزاء والأحزاب وأسماء السور: حزمة quran-meta (رخصة MIT).</p></div><div class="si-t"><h4>مواقيت الصلاة</h4><p>تُحسب على جهازك بمكتبة adhan-js من Batoul Apps (رخصة MIT)، دون إنترنت. موقعك لا يخرج من هاتفك. واتجاه القبلة يُحسب من الموقع نفسه على جهازك.</p><p>تسجيل الأذان في تنبيه «الأذان كاملاً»: «The Adhan - Muslim Call to Prayer» بصوت Aaqib Azeez، رفعه Atcovi إلى ويكيميديا كومنز، برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. عدّلنا ارتفاع صوته وجعلناه بقناة واحدة.</p></div><div class="si-t"><h4>الاستماع للتلاوة</h4><p>نموذج quran-fastconformer-ctc-ar للتعرّف على التلاوة وحركاتها (من mrmuminov، برخصة CC BY 4.0، مبنيّ على نموذج NVIDIA للعربية stt_ar_fastconformer_hybrid_large_pcd_v1.0 برخصة CC BY 4.0، وقد خُزّنت بعض أوزانه بدقّة أقلّ وقُسّم ملفّه جزأين) يعمل بمكتبة ONNX Runtime من Microsoft (رخصة MIT) على جهازك، دون إنترنت. صوتك لا يخرج من هاتفك.</p></div><div class="si-t"><h4>التفاسير</h4><p>التفسير الميسّر: مجمع الملك فهد لطباعة المصحف الشريف. المختصر في التفسير: مركز تفسير للدراسات القرآنية. تفسير السعدي، وتفسير الجلالين، وتفسير ابن كثير، وتفسير البغوي. النصوص الرقمية من مستودع tafsir_api (spa5k)، والحقوق محفوظة لأصحابها.</p></div><div class="si-t"><h4>معاني الكلمات</h4><p>«الميسّر في غريب القرآن»، عن مستودع tafsir_api (spa5k).</p></div><div class="si-t"><h4>صرف الكلمات وجذورها</h4><p>مدونة القرآن العربية (Quranic Arabic Corpus) عبر مشروع quran-morphology، برخصة GNU GPL.</p></div><div class="si-t"><h4>التلاوة</h4><p>تلاوات المشايخ: <span id="srcRecs">محمود خليل الحصري، ومشاري العفاسي، وغيرهم</span> (رواية حفص عن عاصم، مرتّلة ومجوّدة) وتوقيت الآيات من موقع <a href="https://mp3quran.net" target="_blank" rel="noopener">MP3Quran.net</a>، تُشغَّل من خوادمهم مباشرة، بإذن مكتوب من فريق MP3Quran بتاريخ ٣ نوفمبر ٢٠٢٦ للاستخدام غير التجاري. جزاهم الله خيراً.</p></div><div class="si-t"><h4>المتشابهات</h4><p>قائمة الآيات المتشابهة التي يلتبس فيها الحفّاظ من مشروع Quran_Mutashabihat_Data للأخ وقار أحمد، المبني على عمل القارئ إدريس العاصم رحمه الله، برخصة CC0 (ملك عام). أما الكلمات الملوّنة فيستخرجها التطبيق من نص المصحف نفسه.</p></div><div class="si-t"><h4>الأذكار</h4><p>من «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله، مع تخريج كل ذكر.</p></div><div class="si-t"><h4>خطوط الواجهة</h4><p>Amiri وAmiri Quran وScheherazade New وIBM Plex Sans Arabic وAlexandria، كلها برخصة SIL Open Font License.</p></div><div class="si-t"><p style="font-size:13px;color:var(--muted)">جزى الله كل من أتاح هذه الأعمال خيراً. وكل عمل منها يبقى على رخصته وحقوق أصحابه.</p></div><div class="si-t"><h4>الخصوصية</h4><p>لا يجمع أنورا أي بيانات ولا يرسل شيئاً إلينا، وليس فيه إعلانات ولا تتبّع. كل علاماتك وملاحظاتك على جهازك فقط. والميكروفون يُستعمل فقط في وضع الحفظ وتتبّع التلاوة و«استمع ثم ردّد» حين تشغّله، ويُتعرَّف على صوتك داخل هاتفك؛ فإن لم يعمل محرّك أنورا على جهازك فقد تُستعمل خدمة التعرّف في هاتفك (مثل Google) وفق سياستها. <a href="https://github.com/hero5000h-creator/-ANORA-/blob/main/PRIVACY.md" target="_blank" rel="noopener">سياسة الخصوصية كاملة</a></p></div><div class="si-t" id="qLockNote"><h4>سلامة نص المصحف</h4><p id="qLockMsg">جارٍ التحقق من النص…</p></div><section class="src-dev" id="srcDev" aria-labelledby="devH"><h4 id="devH">عن المطوّر</h4><div class="src-by"><small>تم التطوير من قبل</small><b>مصطفى نصير عبد العكيدي</b><span class="dev-ln">طوّرته بجهد فردي ليكون مصحفاً هادئاً للجميع: مجاني، بلا إعلانات ولا تتبّع، ويعمل أغلبه بدون إنترنت.</span><span class="dev-ver">أنورا │ النسخة <bdi id="devVer"></bdi></span></div><div class="coffee" id="coffee" hidden><div class="cf-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 11h1.3a2.3 2.3 0 0 1 0 4.6h-1.6"/><path d="M8.5 3.5c-.8 1 .8 2-.1 3M12 3.5c-.8 1 .8 2-.1 3"/><path d="M4 21h14"/></svg><b>اشترِ لي قهوة</b></div><p>أنورا مجاني وسيبقى مجانياً بلا إعلانات. وإذا أحببت أن تعين على استمراره فهذا رقم الحساب:</p><div class="cf-acc"><span class="cf-via" id="cfVia" hidden></span><bdi class="cf-num" id="cfNum" dir="ltr"></bdi><button class="ctb" id="cfCopy" aria-label="نسخ رقم الحساب">نسخ الرقم</button></div><small>الدعم اختياري تماماً ولا يفتح أي ميزة، فكل ما في أنورا لك. ودعاؤك أحبّ إلينا.</small></div><span class="src-du">لا تنسونا من صالح دعائكم</span></section></div></div>
 <div id="sInfo" role="dialog" aria-modal="true" aria-label="عن السورة" hidden><div class="si">
   <div class="si-h"><span class="si-n" id="siNum"></span><b id="siName"></b><button class="ib" id="siX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="si-g" id="siGrid"></div>
@@ -2980,12 +3041,15 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
   <div class="shbody" id="qzBody"></div>
 </section>
 <div id="shareBox" hidden><div class="sbx" role="dialog" aria-modal="true" aria-label="مشاركة الآية صورة">
-  <div class="sbh"><b>مشاركة الآية</b><button class="ib" id="sbClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sbh"><b id="sbTitle">مشاركة الآية</b><button class="ib" id="sbClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sbr"><label>من الآية<select id="sbFrom"></select></label><label>إلى الآية<select id="sbTo"></select></label></div>
   <div class="sbp"><img id="sbImg" alt="معاينة صورة الآية"></div>
+  <p class="sbn" id="sbNote" hidden>الآيات أطول من أن تتسع لها صورة واحدة؛ اختر «قصة (طولي)» أو قلّل الآيات، أو شاركها نصاً.</p>
   <div class="seg" id="sbFmt"><button class="sw" data-fmt="wd">عريض</button><button class="sw" data-fmt="sq">مربّع</button><button class="sw" data-fmt="st">قصة (طولي)</button></div>
   <div class="seg" id="sbSty"><button class="sw" data-sty="light"><i style="background:#faf7f0;color:#2b2824">بسم</i>فاتح</button><button class="sw" data-sty="sepia"><i style="background:#f3e9d4;color:#3a3026">بسم</i>دافئ</button><button class="sw" data-sty="night"><i style="background:#1c1d1f;color:#cfc9bc">بسم</i>ليلي</button></div>
-  <button class="sbtf" id="sbTf" aria-pressed="true"><i></i>مع التفسير الميسّر</button>
-  <div class="sbb"><button class="ctb solid" id="sbShare">مشاركة الصورة</button><button class="ctb" id="sbSave">حفظ</button><button class="ctb" id="sbText">نص فقط</button></div>
+  <div class="sbo"><button class="sbtf" id="sbTf" aria-pressed="true"><i></i>مع التفسير الميسّر</button><button class="sbtf" id="sbBare" aria-pressed="false"><i></i>النص دون تشكيل</button></div>
+  <div class="sbb"><button class="ctb solid" id="sbShare">مشاركة الصورة</button><button class="ctb" id="sbSave">حفظ</button></div>
+  <div class="sbb"><button class="ctb" id="sbText">مشاركة النص</button><button class="ctb" id="sbCopy">نسخ النص</button></div>
 </div></div>
 
 <section id="az" hidden role="dialog" aria-modal="true" aria-label="الأذكار" dir="rtl">
@@ -3114,6 +3178,8 @@ const pOf=id=>bs(PAGES,id)+1;
 const jOf=id=>bs(JUZ,id)+1;
 const qOf=id=>bs(QTR,id);                 // 0..239
 const txt=id=>Q[sOf(id)][aOf(id)-1];
+/* the thuluth surah title glyph: U+FB8D for al-Fatiha on, with a jump of 0x21 from as-Saffat (38) */
+const qtGlyph=n=>String.fromCodePoint(0xFB8D+n-1+(n>=38?0x21:0));
 const words=(id,k)=>{const w=txt(id).replace(/[۞۩]/g,"").trim().split(/\s+/);return w.slice(0,k).join(" ")+(w.length>k?" …":"")};
 const pStart=p=>PAGES[p-1], pEnd=p=>p<NP?PAGES[p]-1:NA;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}if(WG_KEYS.has(k))wgPush()}};
@@ -3152,7 +3218,7 @@ function pageHTML(p){
       if(c&&tx.indexOf("\u06DD")<0)st+=`display:inline-block;transform:scaleX(${c});transform-origin:${i===0?"right":i===n-1?"left":"center"};`;
       return `<span${a?` data-a="${a}"`:""}${wi>=0?` data-w="${wi}"`:""}${st?` style='${st}'`:""}>${esc(tx)}</span>`};
     if(k!=="t"){const inner=ws.map((t,i)=>word(t,i,ws.length)).join(" ");
-      return k==="s"?`<div class="ln sh"><span class="sh-n" data-sn="${String(sOf(id)+1).padStart(3,"0")}">${inner}</span></div>`:`<div class="ln"><div class="lb mid">${inner}</div></div>`}
+      return k==="s"?`<div class="ln sh"><span class="sh-n" data-sn="${String(sOf(id)+1).padStart(3,"0")}" data-qt="${qtGlyph(sOf(id)+1)}">${inner}</span></div>`:`<div class="ln"><div class="lb mid">${inner}</div></div>`}
     let h="",open=false;ws.forEach((t,i)=>{const end=(typeof t==="string"?t:t[0]).indexOf("\u06DD")>=0;
       if(i){const g=s[i-1],a=open?` data-a="${id}"`:"";h+=g>=0?`<span class="sp"${a} style="width:${g}em"> </span>`:`<span class="sp"${a} style="width:0;margin-left:${g}em"> </span>`}
       {const tx=typeof t==="string"?t:t[0];if(tx.trim()==="۞")HZW.add(id+":"+wn)}h+=word(t,i,ws.length,id,end?-1:wn++);if(end){id++;wn=0}open=!end});
@@ -3260,6 +3326,33 @@ function msTip(w,id,h){let el=$("msTip");
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")))}
 function msTipHide(){const el=$("msTip");if(!el||el.hidden)return;el.classList.remove("on");el.classList.add("off");clearTimeout(msTip.t);msTip.t=setTimeout(()=>{if(!el.classList.contains("on")){el.hidden=true;el.classList.remove("off")}},reduce?0:200)}
 function tjTipHide(){const el=$("tjTip");if(!el||el.hidden)return;el.classList.remove("on");clearTimeout(tjTip.t);setTimeout(()=>{if(!el.classList.contains("on"))el.hidden=true},reduce?0:200)}
+/* ---- S Pen hover (Mn 2026-12-11): the pen held just above the screen shows what a tap would, without touching:
+   a coloured tajweed letter its rule, a similar-verse word its twins, any other word of the page its meaning,
+   and an icon button its name. Only a hovering pen (no contact, no finger, no mouse) does this. ---- */
+let hvT=0,hvKey="";
+function hvShow(el,html){let t=$("hvTip");if(!t){t=document.createElement("div");t.id="hvTip";t.setAttribute("role","tooltip");document.body.appendChild(t)}
+  t.innerHTML=html;t.hidden=false;t.classList.remove("on");const q=el.getBoundingClientRect(),bw=Math.min(innerWidth-24,300);t.style.maxWidth=bw+"px";
+  const w=t.offsetWidth,h=t.offsetHeight,up=q.top-h-10>40;t.style.left=Math.max(12,Math.min(innerWidth-w-12,(q.left+q.right)/2-w/2))+"px";t.style.top=(up?q.top-h-8:q.bottom+8)+"px";
+  void t.offsetWidth;t.classList.add("on")}
+function hvHide(){const t=$("hvTip");if(!t||t.hidden)return;t.classList.remove("on");setTimeout(()=>{if(!t.classList.contains("on"))t.hidden=true},reduce?0:150)}
+function penHover(x,y){const t=document.elementFromPoint(x,y);if(!t||!t.closest)return;
+  if(t.closest("#msTip,#tjTip,#hvTip"))return;
+  const w=t.closest("#book .lb > span[data-a]");
+  if(w&&!flip&&!memo.on){const key="w"+w.dataset.a+":"+w.dataset.w;if(key===hvKey)return;hvKey=key;
+    if(tjTipAt(x,y)){hvHide();msTipHide();return}
+    if(msTipAt(x,y)){hvHide();tjTipHide();return}
+    tjTipHide();msTipHide();const a=+w.dataset.a,j=w.dataset.w==null?-1:+w.dataset.w;if(!(j>=0)||!AW[a]||!AW[a][j]){hvHide();return}
+    const show=()=>{if(hvKey!==key)return;let m="";const g=GH?wbMean(a,AW[a][j]):null;if(g)m=g.tx.length>90?g.tx.slice(0,88)+"…":g.tx;else{try{if(WD&&WD.W[a-1])m=wbWord(a,j).short}catch(_){}}
+      hvShow(w,`<b>${escH(qY(AW[a][j]))}</b>${m?`<span>${escH(m)}</span>`:""}`)};
+    show();if(!WD||!GH)Promise.all([wdData(),gharib()]).then(show,()=>{});return}
+  const b=t.closest("button,[role=button],[role=tab],[role=switch],a");
+  const lb=b&&(b.getAttribute("aria-label")||b.getAttribute("title")||"").trim();
+  if(b&&lb&&lb!==b.textContent.trim()){const key="b"+lb;if(key===hvKey)return;hvKey=key;tjTipHide();msTipHide();hvShow(b,`<span>${escH(lb)}</span>`);return}
+  if(hvKey){hvKey="";hvHide();tjTipHide();msTipHide()}}
+addEventListener("pointermove",e=>{if(e.pointerType!=="pen"||e.buttons)return;clearTimeout(hvT);const x=e.clientX,y=e.clientY;hvT=setTimeout(()=>penHover(x,y),160)},{passive:true});
+/* the pen lifted away from the screen (out of hover range) or touching it: the hover card goes */
+addEventListener("pointerout",e=>{if(e.pointerType==="pen"&&!e.relatedTarget){clearTimeout(hvT);hvKey="";hvHide()}},{passive:true});
+addEventListener("pointerdown",()=>{clearTimeout(hvT);if(hvKey){hvKey="";hvHide()}},true);
 /* the full list, under the colours key in the settings */
 function tjList(){const grp={md:"الأحمر: المدود",gh:"الأخضر: الغنّة وأحكام النون والميم",qa:"الأزرق: القلقلة",s:"الرمادي: ما يُكتب ولا يُنطق"};
   return Object.keys(grp).map(c=>`<div class="tg2" style="--c:var(--tj-${c})"><dt>${grp[c]}</dt>`+Object.values(TJ_RULES).filter(r=>r[0]===c).map(r=>`<dd><b>${r[1]}</b>: ${r[2]}<q>${r[3]}</q></dd>`).join("")+`</div>`).join("")}
@@ -3396,7 +3489,11 @@ function tPanApply(glide){const w=$("bookwrap");if(!w)return;stage.classList.tog
   if(glide)setTimeout(()=>w.classList.remove("tglide"),360)}
 function segments(){try{const v=window.viewport&&window.viewport.segments;return v&&v.length===2?v:null}catch(e){return null}}
 function resize(){if(!started)return;
-  posture();applyStudy();$("app").classList.toggle("ovl",!inTable&&!inStudy);root.style.setProperty("--fh",document.querySelector(".foot").offsetHeight+"px");root.style.setProperty("--bh",document.querySelector(".bar").offsetHeight+"px");
+  posture();applyStudy();$("app").classList.toggle("ovl",!inTable&&!inStudy);
+  /* the bars' heights are measured now but given to the root only once the old pages have left the book (or nothing
+     else changes): a variable moved on the root restyles every element below it, and with the pages of the old size
+     still in place that was a thousand words restyled for nothing, a fifth of the memo bar's re-layout on a slow phone */
+  const bars=(fh=>{const bh=document.querySelector(".bar").offsetHeight+"px";return()=>{root.style.setProperty("--fh",fh);root.style.setProperty("--bh",bh)}})(document.querySelector(".foot").offsetHeight+"px");
   /* the tab pills of the index and the ayah sheet, only when they are open (each is set again as it opens): measuring a
      closed index forced a whole layout of it at start, about a sixth of the first second on a slow phone */
   requestAnimationFrame(()=>{if(!$("drawer").classList.contains("shut"))pillTo(document.querySelector(".tabs"));if(!$("sheet").hidden)pillTo(document.querySelector(".shtabs"))});
@@ -3439,7 +3536,7 @@ function resize(){if(!started)return;
   edges.room=(Math.min(cx,SW-cx+(sg?0:0))-(m==="spread"?w:w/2));
   wrap.style.left=cx+"px";wrap.style.top=cy+"px";
   $("app").classList.toggle("full",full);
-  if(w===W&&h===H&&m===mode&&book.childElementCount) return;
+  if(w===W&&h===H&&m===mode&&book.childElementCount){bars();return}
   /* the same screen giving the book a little more or less room (the player or the bars arriving): the book glides to
      its new size instead of jumping. A new screen (unfolding, rotating) or another layout just appears */
   const r0=book.childElementCount&&m===mode&&!reduce&&zoom.s===1&&resize.vw===innerWidth&&resize.vh===innerHeight?book.getBoundingClientRect():null;
@@ -3453,9 +3550,11 @@ function resize(){if(!started)return;
   if(cache.size&&cache.ck&&cache.ck!==ck){cache.forEach(e=>{e.classList.add("pk");e.classList.remove("t3","sld","nb");e.style.transform="";e.style.opacity="";e.remove()});
     pgStash.delete(cache.ck);pgStash.set(cache.ck,cache);while(pgStash.size>2)pgStash.delete(pgStash.keys().next().value)}
   else cache.forEach(e=>e.remove());
+  bars();
   cache=pgStash.get(ck)||new Map();pgStash.delete(ck);cache.ck=ck;
   cache.forEach(e=>book.appendChild(e));
-  document.documentElement.style.setProperty("--pw",W+"px");
+  /* the page width lives on the book, the only place that reads it: set on the root it restyled every element of the app */
+  book.style.setProperty("--pw",W+"px");
   book.style.width=(mode==="spread"?2*W:W)+"px";book.style.overflow=mode==="single"?"hidden":"visible";book.style.height=H+"px";
   if(mode==="spread"&&cur%2===0)cur--;
   layoutIdle();
@@ -3681,7 +3780,10 @@ if(!store.get("mushaf.turn2")){if(store.get("mushaf.turn")==="curl")store.set("m
 /* the glide is the default again (Mn, 2026-11-14): those moved to the book turn by the earlier default go back
    once; a reader who picks «كتاب» after this keeps it */
 if(!store.get("mushaf.turn4")){if(store.get("mushaf.turn")==="book")store.set("mushaf.turn","slide");store.set("mushaf.turn3","1");store.set("mushaf.turn4","1")}
-const turnPick=()=>{const t=store.get("mushaf.turn");return t==="curl"||t==="none"||t==="book"?t:"slide"};
+/* two ways only since 2026-12-13 (Mn): the glide and the rolled leaf; «كتاب» and «بدون حركة» readers move to the glide
+   (the system's reduced-motion setting still changes the page at once) */
+if(!store.get("mushaf.turn5")){if(["book","none"].includes(store.get("mushaf.turn")))store.set("mushaf.turn","slide");store.set("mushaf.turn5","1")}
+const turnPick=()=>store.get("mushaf.turn")==="curl"?"curl":"slide";
 const turnSt=()=>reduce?"none":turnPick();
 function setupSlide(kind,target){
   park();
@@ -3752,7 +3854,7 @@ stage.addEventListener("pointerdown",e=>{
   lastPT=e.pointerType;
   if(e.button!==0||busy) return;
   const b=bookPt(e);down={x:b[0],y:b[1],t:performance.now(),hist:[],peek:flip&&flip.peek?flip:null};
-  const cx=e.clientX,cy=e.clientY,me=down;
+  const cx=e.clientX,cy=e.clientY,me=down;me.cx0=cx;me.cy0=cy;
   me.prT=setTimeout(()=>{if(down!==me||me.drag||memo.on)return;const a=ayahAt(cx,cy);if(a&&a!==selA)pressBands(a)},140);
   me.lpT=setTimeout(()=>{if(down!==me||me.drag)return;const a=ayahAt(cx,cy);if(!a)return;me.lp=true;me.drag="none";lpAt=performance.now();try{navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive)&&navigator.vibrate(8)}catch(e){}ayahPop(a,cx,cy)},480);
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
@@ -3777,6 +3879,7 @@ stage.addEventListener("pointermove",e=>{
     if(!f.slide&&!f.jump){f.peek=false;down.drag=f;down.base=f.P.slice();down.x=b[0];down.y=b[1];hideHint()}
     else if(f.slide&&down.drag!==f){f.P=[0,0];down.drag=f;down.x=b[0];down.y=b[1];hideHint()}
   }
+  if(down.lp){glossMove(e);return}
   if(down.drag==="none") return;
   if(down.drag==="tpan"){let o=down.o0+(e.clientY-down.y0);o=o>0?o*.3:o<-tPan.max?-tPan.max+(o+tPan.max)*.3:o;tPan.off=o;tPanApply(false);return}
   if(down.drag.slide||down.drag.jump){const f=down.drag,lim=f.dir*f.vw;let x=b[0]-down.x;
@@ -3810,7 +3913,7 @@ function follow(f){
 function release(e){
   if(!down) return;const d=down;down=null;clearTimeout(d.lpT);clearTimeout(d.prT);if(!d.lp)pressOff();
   if(d.drag==="tpan"){tPan.off=Math.max(-tPan.max,Math.min(0,tPan.off));tPanApply(true);return}
-  if(d.lp) return; // a long press opened the ayah sheet
+  if(d.lp){glossEnd();return} // a long press opened the ayah bar (or, dragged on, the words' meanings)
   if(!d.drag){ // tap
     if(d.peek){endPeek();return}
     const x=d.x;
@@ -4028,7 +4131,8 @@ function renderFlow(){
   const b=$("flBody");b.innerHTML=h;b.style.setProperty("--flz",FLZ);
   const id=pStart(cur);$("flInfo").textContent=`سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))} │ ${last>cur?`الصفحتان ${ar(cur)}–${ar(last)}`:`صفحة ${ar(cur)}`}`;
   /* set only when the reader had scrolled: writing it lays the whole page out at once, inside the frozen frame of the switch */
-  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");void b.offsetWidth;b.classList.add(dir>0?"in":"inr")}}
+  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");/* restarted without reading the layout back: the forced restyle of the whole new text sat inside the swipe */
+    try{if(renderFlow.an)renderFlow.an.cancel();renderFlow.an=b.animate([{opacity:0,transform:`translateX(${dir>0?-40:40}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}}
 }
 /* a soft cross-fade for changes that repaint the whole screen (paper, cover, layout, large print) */
 /* light mode for slower phones (a Note 20 and its age): the screen held at 60 Hz, no paper grain, no glass blur,
@@ -4188,7 +4292,7 @@ function rasterPage(p){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["'
   const wrap=document.createElement("div");
   RS.vars.forEach(v=>{const val=cs.getPropertyValue(v);if(val)wrap.style.setProperty(v,val)});
   wrap.id="app";wrap.className=$("app").className;wrap.setAttribute("dir","rtl");wrap.style.height=H+"px";wrap.style.padding="0";/* the camera-cutout padding of the real #app would push the page image down */
-  const bk=document.createElement("div");bk.id="book";bk.style.cssText=`position:relative;direction:ltr;width:${W}px;height:${H}px`;
+  const bk=document.createElement("div");bk.id="book";bk.style.cssText=`position:relative;direction:ltr;width:${W}px;height:${H}px;--pw:${W}px`;
   const c=el.cloneNode(true);c.querySelectorAll(".shd,.hlb.m,.hlb.p,.hlb.press").forEach(x=>x.remove());/* passing highlights are left out so the images survive each new ayah */
   c.style.left="0";c.style.top="0";c.style.transform="none";c.style.clipPath="none";c.style.visibility="visible";c.style.opacity="";c.classList.remove("ghost","pk","nb","t3","sld","bld");
   bk.appendChild(c);wrap.appendChild(bk);
@@ -4432,21 +4536,28 @@ function rebuild(){cancelFlip();cache.forEach(e=>e.remove());cache.clear();pgSta
     const dk=!Sh.hidden&&Sh.classList.contains("dock"),dr=Sh.classList.contains("dR");R.classList.toggle("hDockL",dk&&!dr);R.classList.toggle("hDockR",dk&&dr)};
   const mo=new MutationObserver(sync);for(const e of [F,Pf,Sb,Sh])mo.observe(e,{attributes:true,attributeFilter:["class","hidden"]});sync();
   document.querySelectorAll(".posture").forEach(e=>{if(e.querySelector(":scope>.tg"))e.classList.add("ptg")})})();
-function prefsOut(){const p=$("prefs");if(reduce||p.hidden)return;const g=p.cloneNode(true);g.classList.add("pOut");g.setAttribute("aria-hidden","true");g.inert=true;
-  g.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));p.after(g);g.scrollTop=p.scrollTop;const rm=()=>g.remove();g.addEventListener("animationend",rm);setTimeout(rm,450)}
-function showPrefs(on){if(on){contHide();dockSide()}if(on)try{dlUI()}catch(e){}$("fPrefs").setAttribute("aria-expanded",String(on));if(on){clearTimeout(calmT);$("app").classList.remove("calm");try{azNudgeHide()}catch(e){}requestAnimationFrame(()=>pillTo(document.querySelector(".ptabs")))}if(!on)prefsOut();root.classList.toggle("pOpn",on&&!inTable&&!root.classList.contains("thumb"));$("prefs").hidden=!on;$("bPrefs").setAttribute("aria-expanded",String(on));if(on)prefsFit()}
+/* the menu's scroll, kept as it scrolls (it survives closing): reading it as the menu closed forced a layout in the tap */
+let prefsST=0;$("prefs").addEventListener("scroll",e=>{prefsST=e.currentTarget.scrollTop},{passive:true});
+/* stay: on the open Fold a side window (sources) slides in over the menu from the same edge; the menu waits under it
+   instead of sliding out across it, and goes once covered */
+function prefsOut(stay){const p=$("prefs");if(reduce||p.hidden)return;const g=p.cloneNode(true);stay=stay&&root.classList.contains("thumb");g.classList.add("pOut");if(stay)g.classList.add("pStay");g.setAttribute("aria-hidden","true");g.inert=true;
+  g.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));p.after(g);{const st=prefsST;if(st)afterLayout(g,()=>{g.scrollTop=st})}const rm=()=>g.remove();if(!stay)g.addEventListener("animationend",rm);setTimeout(rm,stay?360:450)}
+function showPrefs(on,sub){if(!on)prefsOut(sub);if(!on||$("prefs").hidden)$("prefs").classList.remove("pBack");if(on){contHide();dockSide()}if(on)try{dlUI()}catch(e){}$("fPrefs").setAttribute("aria-expanded",String(on));if(on){clearTimeout(calmT);$("app").classList.remove("calm");try{azNudgeHide()}catch(e){}}root.classList.toggle("pOpn",on&&!inTable&&!root.classList.contains("thumb"));$("prefs").hidden=!on;$("bPrefs").setAttribute("aria-expanded",String(on));
+  /* fitted (tile pairs, height, tab pill) once laid out for its first frame, before it is painted: measuring it in the
+     tap forced a layout of the whole menu there (≈65 ms on a mid phone) */
+  if(on)afterLayout($("prefs"),()=>{if(!$("prefs").hidden){prefsFit(true);pillTo(document.querySelector(".ptabs"))}})}
 /* half open, the menu drops from a bar half way down: measure where it really starts (status bar, cut-outs and the
    fold's hinge all move it) and end it a little above the screen bottom so its close button is always in view */
-function prefsFit(){const x=$("prefs");x.style.maxHeight="";qaPairs();if(root.classList.contains("thumb")&&!inTable)return;const uz=root.classList.contains("uzL")?(parseFloat(root.style.getPropertyValue("--uz"))||1):1,
+function prefsFit(soft){const x=$("prefs");if(!soft)x.style.maxHeight="";qaPairs();if(root.classList.contains("thumb")&&!inTable){if(x.style.maxHeight)x.style.maxHeight="";return}const uz=root.classList.contains("uzL")?(parseFloat(root.style.getPropertyValue("--uz"))||1):1,
   cb=parseFloat(getComputedStyle($("app")).getPropertyValue("--cutB"))||0,top=x.getBoundingClientRect().top;let end=innerHeight-cb;
   /* the menu ends above the screen edge (the bottom bar steps aside while it is open; half open it ends above the bar) */
   const f=root.classList.contains("pOpn")?null:document.querySelector(".foot"),fr=f&&f.getBoundingClientRect();if(fr&&fr.height&&getComputedStyle(f).visibility!=="hidden"&&fr.top>top+200)end=Math.min(end,fr.top);
-  const room=end-top-10;if(room>120)x.style.maxHeight=(room/uz)+"px"}
+  const room=end-top-10,mh=room>120?(room/uz)+"px":"";if(x.style.maxHeight!==mh)x.style.maxHeight=mh}
 /* the slim tool pills sit two to a row; an odd last one takes the whole row so no row is left half empty */
 function qaPairs(){const q=document.querySelector("#prefs .qa.q4");if(!q)return;const v=[...q.children].filter(b=>!b.hidden&&getComputedStyle(b).display!=="none");
   const pills=v.filter(b=>b.classList.contains("qp"));
   const narrow=q.clientWidth<290;q.classList.toggle("qn",narrow);/* big text on a small phone: four tiles would break words; every tool becomes a pill */
-  const all=narrow?v:pills;v.forEach(b=>b.classList.remove("qw"));all.forEach((b,i)=>b.classList.toggle("qw",i===all.length-1&&all.length%2===1))}
+  const all=narrow?v:pills,last=all.length%2===1?all[all.length-1]:null;v.forEach(b=>b.classList.toggle("qw",b===last))}
 let study=store.get("mushaf.study")==="1",inStudy=false;
 function applyStudy(){
   const ok=innerWidth>=600&&!inTable,on=study&&ok,b=$("bStudy");b.hidden=!ok;b.setAttribute("aria-pressed",String(on));
@@ -4529,12 +4640,19 @@ function wdShow(x){const sh=$("quiz"),n=wknGet().length;
     <div class="qz-f"><button class="kh-x" id="wdSee" data-a="${x[0]}">افتح الآية</button><button class="kh-go" id="wdKn" data-k="${escH(x[0]+":"+x[1])}"${kn?" disabled":""}>${kn?"عرفتها":"عرفتها، أضفها إلى كلماتي"}</button></div>`;
   if(sh.hidden){sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
 $("cShare").onclick=()=>{contHide();shareOpen(aydId())};
-function contHide(){const c=$("cont");if(c.hidden||c.classList.contains("off"))return;c.classList.add("off");clearTimeout(contShow.t);setTimeout(()=>{if(c.classList.contains("off")){c.hidden=true;setCalm(false)}},reduce?0:360)}
+function contHide(){const c=$("cont");if(c.hidden||c.classList.contains("off"))return;c.classList.add("off");clearTimeout(contShow.t);setTimeout(()=>{if(c.classList.contains("off")){c.hidden=true;setCalm(false)}},reduce?0:220)}
 $("cGo").onclick=contHide;
-function toggleFull(){showPrefs(false);$("app").classList.toggle("imm");hideHint();resize()}
+function toggleFull(){showPrefs(false);hideHint();const a=$("app");clearTimeout(toggleFull.t);
+  /* a second press while the bars are still leaving: they come back, nothing else has changed yet */
+  if(a.classList.contains("imq")&&!a.classList.contains("imm")){a.classList.remove("imq");return}
+  const on=!a.classList.contains("imm");
+  /* the bars slide off (.imq) and only then leave the layout; coming back they are laid out off screen and slide in */
+  if(reduce||(on&&a.classList.contains("calm")&&a.classList.contains("ovl"))){a.classList.remove("imq");a.classList.toggle("imm",on);resize();return}
+  if(on){a.classList.add("imq");toggleFull.t=setTimeout(()=>{a.classList.add("imm");a.classList.remove("imq");resize()},200);return}
+  a.classList.add("imq");a.classList.remove("imm");resize();requestAnimationFrame(()=>a.classList.remove("imq"))}
 $("bPrefs").onclick=e=>{e.stopPropagation();showPrefs($("prefs").hidden)};
 function prefGroup(g,save){document.querySelectorAll(".ptabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.pg===g)));
-  document.querySelectorAll(".pgrp").forEach(x=>x.hidden=x.dataset.pg!==g);if(save)store.set("mushaf.pgrp",g);pillTo(document.querySelector(".ptabs"))}
+  document.querySelectorAll(".pgrp").forEach(x=>x.hidden=x.dataset.pg!==g);if(save)store.set("mushaf.pgrp",g);const t=document.querySelector(".ptabs");afterLayout(t,()=>pillTo(t))}
 prefGroup(["look","read","dev"].includes(store.get("mushaf.pgrp"))?store.get("mushaf.pgrp"):"look");
 $("prefs").addEventListener("click",e=>{e.stopPropagation();const t=e.target.closest(".ptabs button");if(t){prefGroup(t.dataset.pg,true);return}const b=e.target.closest(".sw");if(!b)return;
   if(b.dataset.paper){vt(()=>setPaper(b.dataset.paper,true));if(b.dataset.paper==="auto")toast("نهاري بالنهار، وليلي من المغرب إلى الفجر")}
@@ -4545,7 +4663,7 @@ $("prefs").addEventListener("click",e=>{e.stopPropagation();const t=e.target.clo
   if(b.dataset.view)vt(()=>{store.set("mushaf.view",b.dataset.view);markView();resize()},1);
   if(b.dataset.lite){LITE.mode=b.dataset.lite;store.set("mushaf.lite",LITE.mode);if(LITE.mode==="auto"){store.set("mushaf.liteAuto","0");LITE.F=[];LITE.turns=0}liteSet();
     toast(LITE.mode==="1"?"وضع خفيف: حركة أنعم على الأجهزة الأقدم":LITE.mode==="0"?"الحركة كاملة":"يختار التطبيق حسب سرعة جهازك")}
-  if(b.dataset.turn){store.set("mushaf.turn",b.dataset.turn);markView();if(b.dataset.turn==="curl")rasterSoon();else RS.img.clear();toast(b.dataset.turn==="book"?"الصفحة تنقلب حول كعب المصحف":b.dataset.turn==="curl"?"الصفحة تنقلب مثل ورقة المصحف":b.dataset.turn==="slide"?"الصفحات تنزلق جنباً إلى جنب":"تتبدّل الصفحة فوراً بلا حركة")}
+  if(b.dataset.turn){store.set("mushaf.turn",b.dataset.turn);markView();if(b.dataset.turn==="curl")rasterSoon();else RS.img.clear();toast(b.dataset.turn==="curl"?"الورقة تلتفّ وتنقلب كورقة المصحف":"الصفحات تنزلق جنباً إلى جنب")}
 });
 $("bFull").onclick=e=>{e.stopPropagation();toggleFull()};
 document.addEventListener("pointerdown",e=>{if(!$("prefs").hidden&&!e.target.closest("#prefs,#bPrefs,#fPrefs"))showPrefs(false)});
@@ -4590,7 +4708,7 @@ let lastW=0,lpAt=0;
 let lastMs=0;
 function ayahAt(x,y){const el=document.elementFromPoint(x,y);const s=el&&el.closest&&el.closest("#book [data-a]");lastW=s&&s.dataset.w?+s.dataset.w:0;lastMs=s&&mutOn&&(s.classList.contains("ms")||s.classList.contains("md"))?performance.now():0;return s?+s.dataset.a:0}
 const ref=id=>`سورة ${SUR[sOf(id)][0]} │ الآية ${ar(aOf(id))}`;
-let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelector("#app>.foot");t.textContent=m;t.style.pointerEvents="";
+let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelector("#app>.foot"),was=t.classList.contains("on");t.textContent=m;t.style.pointerEvents="";
   /* toasts never sit on the mushaf text: they take the top bar's place for a moment (or the very top edge in calm reading) */
   {const bar=document.querySelector("#app>.bar"),ph=root.classList.contains("phoneM"),calmO=a.classList.contains("ovl")&&a.classList.contains("calm")&&!ph;
     /* a phone in calm reading: the bar is slid away, the toast takes its usual band (over the page's own header, never the text) */
@@ -4599,6 +4717,8 @@ let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelec
     const ik=a.classList.contains("ink")&&$("inkBar").getBoundingClientRect();/* writing: under the pen bar, never over its tools */
     const inBar=!ik&&!calmO&&br&&br.height>8;t.classList.toggle("inbar",!!inBar);t.classList.toggle("ikt",!!ik);if(ik){t.style.top=(ik.bottom+8)/z+"px";t.style.height="";t.style.minHeight=""}else
     if(inBar){t.style.top=br.top/z+"px";t.style.height="";t.style.minHeight=br.height/z+"px"}else{t.style.top="calc(6px + env(safe-area-inset-top,0px) + var(--cutT,0px))";t.style.height="";t.style.minHeight=""}}
+  /* a hidden toast takes its new place (in the bar or centred) at once: with a transition it swept in sideways from translate(-50%) */
+  if(!was){t.style.transition="none";getComputedStyle(t).opacity;t.style.transition=""}
   t.classList.add("on");$("app").classList.add("toasting");clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove("on");$("app").classList.remove("toasting")},Math.min(4500,1800+Math.max(0,m.length-40)*45))}
 const colRd=(key,def)=>{try{const v=JSON.parse(store.get(key)||"null");if(Array.isArray(v)&&v.length&&v.every(x=>x&&/^[\w-]{1,16}$/.test(x.k)&&typeof x.n==="string"&&/^#[0-9a-f]{6}$/i.test(x.c)))return v}catch(e){}return def.map(x=>({...x}))};
 const HLC0=[{k:"y",c:"#e2b93b",n:"رحمة وبشارة"},{k:"g",c:"#5fae7d",n:"دعاء"},{k:"b",c:"#4f8fd0",n:"قصص"},{k:"v",c:"#9a72c9",n:"تدبّر"},{k:"o",c:"#e0874a",n:"أوامر"},{k:"r",c:"#d0596b",n:"تحذير"}],HLC=colRd("mushaf.hlSet",HLC0);
@@ -4629,7 +4749,9 @@ let mFilt="";
 const marks={get(){return jget("mushaf.marks",[]).filter(x=>Number.isInteger(x)&&x>=1&&x<=NA)},has(id){return this.get().includes(id)},
   toggle(id){let m=this.get();m=m.includes(id)?m.filter(x=>x!==id):[id,...m];store.set("mushaf.marks",JSON.stringify(m));return m.includes(id)}};
 let TF=null,tfLoad=null;
-function tafsir(){if(!tfLoad)tfLoad=fetch("tafsir.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TF=d).catch(()=>{tfLoad=null;throw 0});return tfLoad}
+/* read and parsed off the main thread (2.8 MB): decoding it there took two long tasks (≈60 and 80 ms on a mid phone) in
+   the middle of the ayah sheet's entrance */
+function tafsir(){if(!tfLoad)tfLoad=jsonOff("tafsir.json").then(d=>TF=d).catch(()=>{tfLoad=null;throw 0});return tfLoad}
 const escH=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function tfHTML(t){
   return t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
@@ -4656,7 +4778,7 @@ function openAyah(id){contHide();
   sh.querySelector(".shbody").scrollTop=0;
   if(inStudy){sh.hidden=false;sh.classList.add("on")}
   else if(sh.hidden){sheetFocus=document.activeElement;{const dk=mode==="spread"&&innerWidth>=640&&!inTable,pg=pOf(selA||id);sh.classList.toggle("dock",dk);if(dk){clearTimeout(calmT);$("app").classList.add("calm")}sh.classList.toggle("dR",dk&&pg!==cur);$("ascrim").hidden=dk}sh.hidden=false;if(!sh.classList.contains("dock"))$("ascrim").hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")));setTimeout(()=>$("shClose").focus({preventScroll:true,focusVisible:false}),60)}
-  requestAnimationFrame(()=>pillTo(sh.querySelector(".shtabs")));
+  afterLayout(sh,()=>pillTo(sh.querySelector(".shtabs")));
 }
 function closeAyah(){
   const sh=$("sheet");if(sh.hidden||inStudy)return;
@@ -4721,6 +4843,43 @@ function ayahPop(id,cx,cy){
 }
 function popClose(keep){const bar=$("lpBar");if(bar.hidden)return;$("lpScr").hidden=true;bar.classList.remove("on");lpId=0;
   if(!keep){selA=0;paintHL()}setTimeout(()=>{if(!bar.classList.contains("on"))bar.hidden=true},reduce?0:160)}
+/* ---- the words' meanings by sliding: after the long press opens the ayah bar, moving the same finger across the
+   page sweeps the words from the first one held to the one under the finger, and a card lists each with its meaning
+   (الميسّر في غريب القرآن where it explains the word, else its dictionary form) ---- */
+let GS=null;
+function glossWords(){const ps=deckPages();const ws=[];ps.forEach(p=>{const pg=book.querySelector(`.pg[data-p="${p}"]`);if(pg)pg.querySelectorAll("[data-w]").forEach(w=>ws.push(w))});
+  return ws.map(el=>({el,r:el.getBoundingClientRect(),a:+el.dataset.a,j:+el.dataset.w})).filter(o=>o.r.width>0)}
+function glossHit(x,y){if(!GS)return -1;const sl=6;for(let i=0;i<GS.ws.length;i++){const r=GS.ws[i].r;if(x>=r.left-sl&&x<=r.right+sl&&y>=r.top-sl&&y<=r.bottom+sl)return i}return -1}
+function glossMove(e){
+  if(!GS){if(!down||Math.hypot(e.clientX-down.cx0,e.clientY-down.cy0)<14)return;
+    const ws=glossWords();GS={ws,a:-1,h:-1};const i=glossHit(down.cx0,down.cy0);if(i<0){GS=null;return}GS.a=GS.h=i;
+    popClose();wdData().catch(()=>{});gharib().catch(()=>{})}
+  const h=glossHit(e.clientX,e.clientY);if(h<0||h===GS.h&&GS.on)return;GS.h=h;GS.on=true;
+  const lo=Math.min(GS.a,h),hi=Math.max(GS.a,h);
+  GS.ws.forEach((o,i)=>{const inR=i>=lo&&i<=hi;if(inR&&!o.el.classList.contains("gsel")){o.el.classList.add("gsel");requestAnimationFrame(()=>o.el.classList.add("on"))}else if(!inR&&o.el.classList.contains("gsel"))o.el.classList.remove("gsel","on")});
+  try{navigator.vibrate&&navigator.vibrate(3)}catch(_){}
+  glossCard()}
+function glossSel(){if(!GS)return [];const lo=Math.min(GS.a,GS.h),hi=Math.max(GS.a,GS.h);return GS.ws.slice(lo,hi+1)}
+function glossCard(){const sel=glossSel();if(!sel.length)return;const c=$("gsCard");
+  /* a meaning given for a whole phrase (مُصَدِّقًا لِّمَا بَيْنَ يَدَيْهِ) is shown once, under the phrase's words together */
+  const mean=o=>{const t=AW[o.a]&&AW[o.a][o.j];if(!t)return ["",""];const g=GH?wbMean(o.a,t):null;if(g)return [g.ph?"p"+o.a+g.tx:"",g.tx.length>90?g.tx.slice(0,88)+"…":g.tx];
+    let m="";try{if(WD&&WD.W[o.a-1])m=wbWord(o.a,o.j).short}catch(_){}return ["",m||"…"]};
+  const G=[];sel.slice(0,30).forEach(o=>{const [k,m]=mean(o),w=qY(AW[o.a][o.j]||""),L=G[G.length-1];if(k&&L&&L.k===k)L.w.push(w);else G.push({k,m,w:[w]})});
+  $("gsW").innerHTML=G.map(g=>`<span><b>${escH(g.w.join(" "))}</b><small>${escH(g.m)}</small></span>`).join("")+(sel.length>30?`<span><small>و${ar(sel.length-30)} كلمة أخرى</small></span>`:"");
+  if(c.hidden){c.hidden=false;requestAnimationFrame(()=>c.classList.add("on"))}
+  /* the card sits on the half of the screen away from the words */
+  const top=Math.min(...sel.map(o=>o.r.top)),bot=Math.max(...sel.map(o=>o.r.bottom)),H0=innerHeight;
+  if(top>H0-bot){c.style.top="calc(var(--cutT,0px) + 64px)";c.style.bottom="auto"}else{c.style.top="auto";c.style.bottom="calc(var(--cutB,0px) + 84px)"}
+  if(!WD||!GH)Promise.all([wdData(),gharib()]).then(()=>{if(GS)glossCard()},()=>{})}
+function glossEnd(){if(!GS)return;GS.done=true}
+function glossClose(){const c=$("gsCard");c.classList.remove("on");setTimeout(()=>{if(!c.classList.contains("on"))c.hidden=true},reduce?0:180);
+  book.querySelectorAll(".gsel").forEach(w=>w.classList.remove("gsel","on"));GS=null;selA=0;paintHL()}
+$("gsX").onclick=glossClose;
+$("gsCopy").onclick=()=>{const sel=glossSel();if(!sel.length)return;const a0=sel[0].a,a1=sel[sel.length-1].a;
+  copyStr(`${sel.map(o=>AW[o.a][o.j]).join(" ")} [${SUR[sOf(a0)][0]}: ${ar(aOf(a0))}${a1!==a0?"–"+ar(aOf(a1)):""}]`,"نُسخت الكلمات")};
+$("gsWb").onclick=()=>{const sel=glossSel();if(!sel.length)return;const a=sel[0].a;glossClose();wbOpenUI(a)};
+document.addEventListener("pointerdown",e=>{if(GS&&GS.done&&!e.target.closest("#gsCard"))glossClose()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GS){e.stopImmediatePropagation();glossClose()}},true);
 /* the finger that long-pressed may lift seconds later, over the scrim: only a press that starts after the bar is up closes it */
 let lpDown=false;$("lpScr").addEventListener("pointerdown",()=>{lpDown=true});
 $("lpScr").addEventListener("click",e=>{if(!lpDown)return;lpDown=false;popClose()});
@@ -4744,12 +4903,13 @@ function stepAyah(n,dir){if(n<1||n>NA)return;openAyah(n);showAyahPage(n);const b
 $("sheet").addEventListener("click",e=>{if(!$("sheet").classList.contains("on")){e.stopPropagation();e.preventDefault()}},true);
 $("shPrev").onclick=()=>{if(selA)stepAyah(selA-1,-1)};
 $("shNext").onclick=()=>{if(selA)stepAyah(selA+1,1)};
-$("aCopy").onclick=()=>{
-  const t=ayahQ(selA);
-  const ok=()=>toast("نُسخت الآية"),fail=()=>{
+$("aCopy").onclick=()=>copyStr(ayahQ(selA),"نُسخت الآية",true);
+/* copy text: the async clipboard, else a hidden text box; from the ayah sheet the ayah is selected for a manual copy */
+function copyStr(t,msg,sheet){
+  const ok=()=>toast(msg),fail=()=>{
     /* older web views without the async clipboard: copy through a hidden text box */
     try{const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0;pointer-events:none";document.body.appendChild(ta);ta.select();const done=document.execCommand("copy");ta.remove();if(done){ok();return}}catch(e){}
-    if($("sheet").hidden){toast("تعذّر النسخ");return}const r=document.createRange();r.selectNodeContents($("shText"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("حدِّد النص وانسخه يدوياً")};
+    if(!sheet||$("sheet").hidden){toast("تعذّر النسخ");return}const r=document.createRange();r.selectNodeContents($("shText"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("حدِّد النص وانسخه يدوياً")};
   try{navigator.clipboard.writeText(t).then(ok,fail)}catch(e){fail()}
 };
 $("aShare").onclick=()=>shareOpen(selA);
@@ -4762,6 +4922,20 @@ $("aReport").onclick=()=>{const id=selA;if(!id)return;const ver=APP_VER,tf=$("sh
   try{window.open(u,"_blank")||(location.href=u)}catch(e){location.href=u}};
 /* the ayah as people quote it: its text between the Quranic brackets, then the surah and ayah number */
 function ayahQ(id){return `﴿${txt(id)}﴾ [${SUR[sOf(id)][0]}: ${ar(aOf(id))}]`}
+/* the text without its vowels and Quranic marks, for people who paste it where the marks break (Mn 2026-12-12) */
+/* the Uthmani small alif becomes a written alif (الطاغين، أزواج) except in the words plain spelling writes without it
+   (هذا، ذلك، لكن، أولئك، الرحمن، إله); صلوٰة → صلاة; a small yā' that is a letter (إبراهيم) is written */
+const bareT=t=>t.replace(/\u0671/g,"\u0627").replace(/أ\u0653/g,"آ").replace(/[\u0610-\u061A\u064B-\u0653\u0655-\u065F\u06D6-\u06E4\u06E8-\u06ED]/g,"")
+  .replace(/\u06E7/g,"ي").replace(/[\u06E5\u06E6]/g,"")
+  .replace(/هـ?ٰذ/g,"هذ").replace(/ذـ?ٰل/g,"ذل").replace(/لـ?ٰكن/g,"لكن").replace(/هـ?ٰؤ/g,"هؤ").replace(/رحمـ?ٰن/g,"رحمن").replace(/لـ?ٰه/g,"له")
+  .replace(/لـ?ٰئ/g,"لئ").replace(/وٰ(?=ة|\s|$)/g,"ا").replace(/ىٰ(?=\S)/g,"ا").replace(/ىٰ/g,"ى").replace(/ـٰ/g,"ا").replace(/\u0670/g,"ا")
+  .replace(/ـٔا/g,"آ").replace(/ـٔو/g,"ؤو").replace(/ـٔ/g,"ء").replace(/ءا/g,"آ").replace(/أا/g,"أ")
+  .replace(/[\u0640\u0654]/g,"").replace(/اا/g,"ا").replace(/\s+/g," ").trim();
+/* several ayat in a row: one pair of Quranic brackets, each ayah followed by its number, then the surah and the range */
+function rangeQ(a,b,bare){const T=i=>bare?bareT(txt(i)):txt(i);
+  if(a===b)return `﴿${T(a)}﴾ [${SUR[sOf(a)][0]}: ${ar(aOf(a))}]`;
+  const ids=[];for(let i=a;i<=b;i++)ids.push(i);
+  return `﴿${ids.map(i=>`${T(i)} (${ar(aOf(i))})`).join(" ")}﴾ [${SUR[sOf(a)][0]}: ${ar(aOf(a))}–${ar(aOf(b))}]`}
 /* every share carries the app's name, so whoever receives it knows where it came from */
 const APP_CR="— من تطبيق أنورا │ مصحف المدينة";
 function shareStr(t,what){t+=`\n\n${APP_CR}`;
@@ -4769,8 +4943,8 @@ function shareStr(t,what){t+=`\n\n${APP_CR}`;
   if(navigator.share)navigator.share({text:t}).catch(()=>{});
   else{try{navigator.clipboard.writeText(t).then(()=>toast(`نُسخ ${what} لتشاركه`),()=>toast("المشاركة غير متاحة هنا"))}catch(e){toast("المشاركة غير متاحة هنا")}}}
 function shareText(){
-  const id=$("shareBox").hidden?selA:sbId;let t=ayahQ(id);
-  if(sbTf&&TF&&TF[id-1])t+=`\n\nالتفسير الميسّر: ${TF[id-1]}`;
+  const box=!$("shareBox").hidden,id=box?sbId:selA,to=box?sbTo:id;let t=box?rangeQ(id,to,sbBare):ayahQ(id);
+  if(id===to&&sbTf&&TF&&TF[id-1])t+=`\n\nالتفسير الميسّر: ${TF[id-1]}`;
   shareStr(t,"النص")
 }
 /* share the tafsir that is open in the sheet: the ayah, the tafsir's name, then its text as shown */
@@ -4783,7 +4957,7 @@ function shareTafsir(){const id=selA,b=$("shTafsir");if(!id||!b)return;const T=T
 const SB_STY={light:{bg:"#faf0e4",ink:"#1f1b16",gold:"#a8834f",orn:"#55705f",tint:"#f6e8d4",cov:"#3e5a4b",mut:"#8a7a62",anf:"#ecd6a6",anc:"#6e4f24"},
   sepia:{bg:"#f3e9d4",ink:"#3a3026",gold:"#97794a",orn:"#6b6243",tint:"#e7dabf",cov:"#6b4c2e",mut:"#7f705c",anf:"#e2c995",anc:"#5e4320"},
   night:{bg:"#1c1d1f",ink:"#d9d3c6",gold:"#ad9a72",orn:"#8fab9b",tint:"#25262a",cov:"#111213",mut:"#8d887f",anf:"#4a4029",anc:"#e3c88e"}};
-let sbId=0,sbFmt=["st","sq"].includes(store.get("mushaf.sbfmt"))?store.get("mushaf.sbfmt"):"wd",sbSty=SB_STY[store.get("mushaf.sbsty")]?store.get("mushaf.sbsty"):(root.dataset.paper==="sepia"?"sepia":root.dataset.theme==="dark"?"night":"light"),sbBlob=null,sbUrl="";
+let sbId=0,sbTo=0,sbFit=true,sbBare=store.get("mushaf.sbbare")==="1",sbFmt=["st","sq"].includes(store.get("mushaf.sbfmt"))?store.get("mushaf.sbfmt"):"wd",sbSty=SB_STY[store.get("mushaf.sbsty")]?store.get("mushaf.sbsty"):(root.dataset.paper==="sepia"?"sepia":root.dataset.theme==="dark"?"night":"light"),sbBlob=null,sbUrl="";
 /* the shared picture is laid out like a mushaf app's ayah card (Mn 2026-11-11, from a reference he sent): plain paper,
    a wide gilded surah band with rosettes, a faint basmala, the ayah in the mushaf's own font with its numbered ornament,
    lines set full width like the printed page; the tafsir (optional) and the reference sit quietly below */
@@ -4804,14 +4978,16 @@ function sbBand(c,x0,y0,w,h,id,S){const r=h*.12;c.save();c.strokeStyle=S.gold;
     c.beginPath();c.arc(ax-sd*span*.04,cy,h*.06,0,7);c.stroke()});
   /* the name in the mushaf's own surah-title font (as on the page); a plain title when that font is missing */
   const sn=String(sOf(id)+1).padStart(3,"0");c.fillStyle=S.ink;c.textBaseline="middle";c.direction="ltr";
-  if(document.fonts.check(`10px "SuraNames"`)){const fz=ch*.95;c.font=`${fz}px "SuraNames"`;const a=c.measureText(sn).width,b=c.measureText("surah").width,g=fz*.1,tw=a+g+b;
+  if(document.fonts.check(`10px "QuranTitles"`,qtGlyph(1))){c.direction="ltr";c.textAlign="center";c.textBaseline="alphabetic";let fz=ch*.62;c.font=`${fz}px "QuranTitles"`;
+    const tw=c.measureText(qtGlyph(sOf(id)+1)).width;if(tw>cw*.92){fz*=cw*.92/tw;c.font=`${fz}px "QuranTitles"`}c.fillText(qtGlyph(sOf(id)+1),cx,cy+fz*.27)}
+  else if(document.fonts.check(`10px "SuraNames"`)){const fz=ch*.95;c.font=`${fz}px "SuraNames"`;const a=c.measureText(sn).width,b=c.measureText("surah").width,g=fz*.1,tw=a+g+b;
     c.textAlign="left";c.fillText(sn,cx-tw/2,cy+fz*.06);c.fillText("surah",cx-tw/2+a+g,cy+fz*.06)}
   else{c.direction="rtl";c.textAlign="center";c.font=`700 ${ch*.5}px "Amiri",serif`;c.fillText("سورة "+SUR[sOf(id)][0],cx,cy)}
   c.restore()}
 async function sbDraw(){
   const id=sbId,S=SB_STY[sbSty],W=sbFmt==="wd"?1600:1080,H=sbFmt==="st"?1920:sbFmt==="wd"?1000:1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
   const QF='"QMH Old Madina","Scheherazade New",serif';
-  try{await Promise.all(['60px "QMH Old Madina"','60px "SuraNames"','700 40px "Amiri"','40px "Scheherazade New"'].map(f=>document.fonts.load(f,f.includes("Sura")?"surah":"بسم")))}catch(e){}
+  try{await Promise.all(['60px "QMH Old Madina"','60px "SuraNames"','60px "QuranTitles"','700 40px "Amiri"','40px "Scheherazade New"'].map(f=>document.fonts.load(f,f.includes("Sura")?"surah":f.includes("Titles")?qtGlyph(1):"بسم")))}catch(e){}
   c.fillStyle=S.bg;c.fillRect(0,0,W,H);
   const mx=Math.round(W*.05),bandH=Math.round(Math.min(W*.13,150)),by=Math.round(H*.045);
   sbBand(c,mx,by,W-2*mx,bandH,id,S);
@@ -4821,15 +4997,15 @@ async function sbDraw(){
   if(bas){const bz=Math.round(W*.034);c.font=`${bz}px ${QF}`;c.fillStyle=S.gold;c.globalAlpha=.7;c.fillText("بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",W/2,top+bz*.9);c.globalAlpha=1;top+=bz*2.3}
   const L=mx+W*.02,R=W-mx-W*.02,aw=R-L,foot=H*.085,bot=H-foot-H*.03;let ah=bot-top;
   /* tafsir below a gold rule, when chosen */
-  let tfL=[],ts=32;const tft=sbTf&&TF?String(TF[id-1]||"").replace(/\s+/g," ").trim():"";
+  let tfL=[],ts=32;const tft=sbTf&&TF&&sbTo===id?String(TF[id-1]||"").replace(/\s+/g," ").trim():"";
   if(tft){const wr=sz=>{c.font=`${sz}px "Amiri",serif`;const out=[];let ln="";for(const w of tft.split(" ")){const t=ln?ln+" "+w:w;if(c.measureText(t).width>aw&&ln){out.push(ln);ln=w}else ln=t}if(ln)out.push(ln);return out};
     const room=ah*.42-90;for(ts=H>1500?40:34;ts>=24;ts-=2){tfL=wr(ts);if(tfL.length*ts*1.7<=room)break}
     const maxL=Math.max(1,Math.floor(room/(ts*1.7)));if(tfL.length>maxL){tfL=tfL.slice(0,maxL);tfL[maxL-1]=tfL[maxL-1].replace(/\s*\S+$/,"")+" …"}
     ah-=tfL.length*ts*1.7+90}
   /* the ayah: as large as fits, each full line set edge to edge like the page, the last line from the right */
-  const words=[...AW[id].map(w=>qY(w.replace(/[۞۩]/g,"").trim())).filter(Boolean),"۝"+ar(aOf(id))];
-  let size=Math.round(W*.075),lines=[],sp=0;
-  for(;size>=26;size-=2){c.font=`${size}px ${QF}`;sp=c.measureText(" ").width;lines=[];let ln=[],lw=0;
+  const words=[];for(let i=id;i<=Math.max(id,sbTo);i++)words.push(...AW[i].map(w=>qY(w.replace(/[۞۩]/g,"").trim())).filter(Boolean),"۝"+ar(aOf(i)));
+  let size=Math.round(W*.075),lines=[],sp=0;sbFit=true;
+  for(;;size-=2){if(size<(sbTo>id?Math.round(W*.03):26)){sbFit=false;return null}c.font=`${size}px ${QF}`;sp=c.measureText(" ").width;lines=[];let ln=[],lw=0;
     for(const w of words){const ww=c.measureText(w).width;if(ln.length&&lw+sp+ww>aw){lines.push(ln);ln=[w];lw=ww}else{lw+=(ln.length?sp:0)+ww;ln.push(w)}}if(ln.length)lines.push(ln);
     if(lines.length*size*1.85<=ah)break}
   c.fillStyle=S.ink;c.textAlign="right";const lh=size*1.85,y0=top+Math.max(0,(ah-lines.length*lh)/2)+lh/2;
@@ -4844,24 +5020,37 @@ async function sbDraw(){
     c.fillStyle=S.gold;c.font='700 26px "Amiri",serif';c.fillText("التفسير الميسّر",W/2,ty+30);
     c.fillStyle=S.ink;c.globalAlpha=.86;c.font=`${ts}px "Amiri",serif`;tfL.forEach((l,i)=>c.fillText(l,W/2,ty+66+i*ts*1.7+ts*.4));c.globalAlpha=1}
   /* reference, quiet */
-  c.fillStyle=S.mut;c.font=`700 ${Math.round(W*.024)}px "Amiri",serif`;c.fillText(`سورة ${SUR[sOf(id)][0]} │ الآية ${ar(aOf(id))} │ تطبيق أنورا`,W/2,H-foot);
+  c.fillStyle=S.mut;c.font=`700 ${Math.round(W*.024)}px "Amiri",serif`;c.fillText(`سورة ${SUR[sOf(id)][0]} │ ${sbTo>id?`الآيات ${ar(aOf(id))}–${ar(aOf(sbTo))}`:`الآية ${ar(aOf(id))}`} │ تطبيق أنورا`,W/2,H-foot);
   return new Promise(res=>cv.toBlob(b=>res(b),"image/png"));
 }
 async function sbRender(){
   document.querySelectorAll("#sbFmt .sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fmt===sbFmt)));
   document.querySelectorAll("#sbSty .sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sty===sbSty)));
-  const im=$("sbImg");im.classList.add("busy");const b=await sbDraw();if(!b){toast("تعذّر إنشاء الصورة");return}
+  const im=$("sbImg"),k=`${sbId}-${sbTo}-${sbFmt}-${sbSty}`;sbRender.k=k;im.classList.add("busy");const b=await sbDraw();if(sbRender.k!==k)return;
+  $("sbNote").hidden=sbFit;$("sbShare").disabled=$("sbSave").disabled=!sbFit;im.parentNode.hidden=!sbFit;
+  if(!sbFit){sbBlob=null;return}if(!b){toast("تعذّر إنشاء الصورة");return}
   sbBlob=b;if(sbUrl)URL.revokeObjectURL(sbUrl);sbUrl=URL.createObjectURL(b);im.onload=()=>im.classList.remove("busy");im.src=sbUrl;im.parentNode.classList.toggle("st",sbFmt==="st");im.parentNode.classList.toggle("wd",sbFmt==="wd");
 }
 let sbTf=store.get("mushaf.sbtf")!=="0";
-function shareOpen(id){if(!id)return;sbId=id;const x=$("shareBox");x.hidden=false;void x.offsetWidth;x.classList.add("on");$("sbTf").setAttribute("aria-pressed",String(sbTf));
+/* from / to: any ayat of the same surah; the end never falls before the start */
+function sbRange(){const s=sOf(sbId),a0=sbId-aOf(sbId)+1,n=SUR[s][1],opt=(i)=>`<option value="${i}">${ar(aOf(i))}</option>`;
+  let h="";for(let i=a0;i<a0+n;i++)h+=opt(i);$("sbFrom").innerHTML=h;$("sbFrom").value=String(sbId);
+  h="";for(let i=sbId;i<a0+n;i++)h+=opt(i);$("sbTo").innerHTML=h;$("sbTo").value=String(sbTo);
+  const many=sbTo>sbId;$("sbTitle").textContent=many?`مشاركة الآيات (${ar(sbTo-sbId+1)})`:"مشاركة الآية";$("shareBox").querySelector(".sbx").setAttribute("aria-label",many?"مشاركة الآيات":"مشاركة الآية");
+  $("sbTf").hidden=many;$("sbBare").classList.toggle("solo",many);$("sbBare").setAttribute("aria-pressed",String(sbBare))}
+$("sbFrom").onchange=()=>{sbId=+$("sbFrom").value;if(sbTo<sbId)sbTo=sbId;sbRange();sbRender()};
+$("sbTo").onchange=()=>{sbTo=+$("sbTo").value;sbRange();sbRender()};
+$("sbBare").onclick=e=>{e.stopPropagation();sbBare=!sbBare;store.set("mushaf.sbbare",sbBare?"1":"0");$("sbBare").setAttribute("aria-pressed",String(sbBare))};
+$("sbCopy").onclick=()=>copyStr(rangeQ(sbId,sbTo,sbBare)+`\n\n${APP_CR}`,sbTo>sbId?`نُسخت ${ar(sbTo-sbId+1)} آيات`:"نُسخت الآية");
+function shareOpen(id,to){if(!id)return;sbId=id;sbTo=Math.max(id,Math.min(to||id,id-aOf(id)+SUR[sOf(id)][1]));sbRange();const x=$("shareBox");x.hidden=false;void x.offsetWidth;x.classList.add("on");$("sbTf").setAttribute("aria-pressed",String(sbTf));
   /* the picture is drawn once the box has opened: drawing it in the same moment held the opening for a fifth of a second */
   $("sbImg").classList.add("busy");clearTimeout(shareOpen.t);shareOpen.t=setTimeout(()=>{if(sbId!==id||$("shareBox").hidden)return;if(sbTf&&!TF)tafsir().then(()=>{if(sbId===id)sbRender()},()=>{});sbRender()},reduce?0:240)}
 $("sbTf").onclick=e=>{e.stopPropagation();sbTf=!sbTf;store.set("mushaf.sbtf",sbTf?"1":"0");$("sbTf").setAttribute("aria-pressed",String(sbTf));if(sbTf&&!TF)tafsir().then(sbRender,()=>{});sbRender()};
 function shareClose(){const x=$("shareBox");x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
 $("sbClose").onclick=shareClose;$("shareBox").addEventListener("click",e=>{if(e.target.id==="shareBox"){shareClose();return}
   const b=e.target.closest(".sw");if(!b)return;if(b.dataset.fmt){sbFmt=b.dataset.fmt;store.set("mushaf.sbfmt",sbFmt)}if(b.dataset.sty){sbSty=b.dataset.sty;store.set("mushaf.sbsty",sbSty)}sbRender()});
-const sbName=()=>`آية-${SUR[sOf(sbId)][0]}-${aOf(sbId)}.png`;
+const sbName=()=>`آية-${SUR[sOf(sbId)][0]}-${aOf(sbId)}${sbTo>sbId?"-"+aOf(sbTo):""}.png`,
+  sbRef=()=>`[${SUR[sOf(sbId)][0]}: ${ar(aOf(sbId))}${sbTo>sbId?"–"+ar(aOf(sbTo)):""}]\n${APP_CR}`;
 /* the artifact viewer hands files over only through its downloads capability, with the viewer's confirmation */
 /* backup: every mushaf.* key (marks, highlights, notes, memorisation, khatma, stats, settings) in one JSON file */
 /* In the Android / iOS app a web download goes nowhere (the web view has no download handler), so a backup
@@ -4893,13 +5082,13 @@ $("bkFile").onchange=async()=>{const f=$("bkFile").files[0];if(!f)return;
     if(j.ink&&typeof j.ink==="object")for(const k in j.ink){const p=+k,v=j.ink[k];if(Number.isInteger(p)&&p>=1&&p<=NP&&v&&Array.isArray(v.s)&&Array.isArray(v.w))await inkDB.put(p,{s:v.s.filter(st=>st&&Array.isArray(st.pts)),w:v.w})}
     toast(`استُرجعت ${ar(ks.length)} عنصر │ يُعاد التحميل`);setTimeout(()=>location.reload(),1200)}
   catch(x){toast("هذا الملف ليس نسخة احتياطية من المصحف")}};
-$("sbSave").onclick=async()=>{if(!sbBlob)return;if(natShareOK()){await natShare({text:`[${SUR[sOf(sbId)][0]}: ${ar(aOf(sbId))}]\n${APP_CR}`},sbName(),sbBlob);return}let dl=null;try{dl=window.claude&&claude.use?await claude.use("downloads"):null}catch(e){}
+$("sbSave").onclick=async()=>{if(!sbBlob)return;if(natShareOK()){await natShare({text:sbRef()},sbName(),sbBlob);return}let dl=null;try{dl=window.claude&&claude.use?await claude.use("downloads"):null}catch(e){}
   if(dl){try{await dl.save({filename:sbName(),data:sbBlob});toast("حُفظت الصورة")}catch(e){if(e&&e.code==="declined")return;toast(e&&e.code==="rate_limited"?"لحظة وحاول مرة أخرى":"الحفظ غير متاح هنا")}return}
   try{const a=document.createElement("a");a.href=sbUrl;a.download=sbName();document.body.appendChild(a);a.click();a.remove()}catch(e){toast("الحفظ غير متاح هنا")}};
 $("sbShare").onclick=async()=>{if(!sbBlob)return;try{const fl=new File([sbBlob],sbName(),{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:`[${SUR[sOf(sbId)][0]}: ${ar(aOf(sbId))}]\n${APP_CR}`});return}}catch(e){if(e&&e.name==="AbortError")return}
+  if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:sbRef()});return}}catch(e){if(e&&e.name==="AbortError")return}
   $("sbSave").onclick()};
-$("sbText").onclick=()=>{shareClose();shareText()};
+$("sbText").onclick=()=>{shareText();shareClose()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("shareBox").hidden){e.stopPropagation();shareClose()}},true);
 
 $("bMkShow").setAttribute("aria-checked",String(markShow));
@@ -4940,7 +5129,7 @@ function ceSave(){const L=ceList();if(CE.w==="hl"){let n=jget("mushaf.hlNames",{
 function ceUsed(k){if(CE.w==="hl"){const d=hl.get();return Object.keys(d).filter(id=>d[id].k===k).length}
   const g=mgrp.get(),m=marks.get();return k===MG[0].k?0:m.filter(id=>g[id]===k).length}
 function ceUI(){const L=ceList(),nm=CE.w==="hl"?hl.names():null,sk=CE.w==="hl"?"mushaf.hlStr":"mushaf.mkStr",s=+store.get(sk)||2;
-  $("ceTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.w===CE.w)));requestAnimationFrame(()=>pillTo($("ceTabs")));
+  $("ceTabs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.w===CE.w)));afterLayout($("ceTabs"),()=>pillTo($("ceTabs")));
   $("ceList").innerHTML=L.map((c,i)=>`<div class="cer${CE.pick===i?" open":""}" style="--c:${c.c}"><button class="cesw" data-ci="${i}" aria-label="غيّر لون «${escH(nm?nm[c.k]:c.n)}»" aria-expanded="${CE.pick===i}"><i></i></button>
       <input class="cen" data-ci="${i}" value="${escH(nm?nm[c.k]:c.n)}" maxlength="24" aria-label="اسم اللون">
       ${L.length>1&&!(CE.w==="mg"&&i===0)?`<button class="cex" data-cx="${i}" aria-label="احذف «${escH(nm?nm[c.k]:c.n)}»"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`:'<span class="cex"></span>'}
@@ -4949,8 +5138,8 @@ function ceUI(){const L=ceList(),nm=CE.w==="hl"?hl.names():null,sk=CE.w==="hl"?"
   $("ceStr").innerHTML=(CE.w==="hl"?STR.hk:STR.mk).map((x,i)=>`<button class="sw" data-cs="${i+1}" aria-pressed="${s===i+1}">${x[0]}</button>`).join("");
   $("ceStrL").textContent=CE.w==="hl"?"قوة التظليل على الصفحة":"قوة العلامة على الصفحة";
   const c0=L[0].c;$("cePv").innerHTML=`<span class="${CE.w==="hl"?"pvh":"pvm"}" style="--c:${c0}">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</span>`}
-function ceOpen(w){CE.w=w||CE.w;CE.pick=-1;const x=$("colEd");x.hidden=false;ceUI();void x.offsetWidth;x.classList.add("on")}
-function ceClose(){const x=$("colEd");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
+function ceOpen(w){CE.w=w||CE.w;CE.pick=-1;const x=$("colEd");x.hidden=false;ceUI();getComputedStyle(x).opacity;x.classList.add("on")}
+function ceClose(){const x=$("colEd");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{if(!x.classList.contains("on"))x.hidden=true},reduce?0:210)}
 $("colEd").addEventListener("click",e=>{const t=e.target;if(t.id==="colEd"||t.closest("#ceX")){ceClose();return}
   const L=ceList(),b=t.closest("button");if(!b)return;
   if(b.dataset.w){CE.w=b.dataset.w;CE.pick=-1;ceUI();return}
@@ -4976,6 +5165,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("colEd").hidden)
 colStrApply();
 /* ---------- tadabbur: tafsir, word meanings and similar ayat in the ayah sheet ---------- */
 /* a pill slides under the chosen tab of a tab group */
+/* fn runs once the next frame has been laid out, before it is painted: measuring there costs nothing, where measuring in
+   a tap or in requestAnimationFrame forced the newly shown panel's layout ahead of the frame's own */
+function afterLayout(el,fn){if(!el||!window.ResizeObserver){requestAnimationFrame(fn);return}const ro=new ResizeObserver(()=>{ro.disconnect();fn()});ro.observe(el)}
 function pillTo(g){if(!g||!g.offsetWidth)return;let p=g.querySelector(".tpill");const fresh=!p;if(fresh){p=document.createElement("i");p.className="tpill";g.prepend(p)}
   const b=g.querySelector('[aria-selected="true"]');if(!b)return;const gr=g.getBoundingClientRect(),br=b.getBoundingClientRect();
   /* screen sizes are zoomed with large text (--uz) but the pill's own sizes are not: divide the zoom back out */
@@ -5012,7 +5204,7 @@ function tfGrp(get,id){const v=get(id);if(!v)return"";const s=sOf(id);let a=id,b
 function shBody(id){
   const inMore=MORE.includes(shK);if(inMore)moreK=shK;
   document.querySelectorAll(".shtabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.k===shK||(b.dataset.k==="more"&&inMore))));
-  pillTo($("sheet").querySelector(".shtabs"));const st=$("shTafsir");st.classList.remove("in");void st.offsetWidth;st.classList.add("in");
+  {const t=$("sheet").querySelector(".shtabs");afterLayout(t,()=>pillTo(t))}const st=$("shTafsir");st.classList.remove("in");getComputedStyle(st).animationName;st.classList.add("in");
   $("moreSel").hidden=!inMore;$("moreSel").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.m===shK)));
   const tf=$("shTafsir"),src=$("shSrc");
   const load=(have,get,html,what)=>{
@@ -5511,7 +5703,9 @@ function repUI(){try{paintHL()}catch(e){}$("pRepCap").textContent=rep.on?"يكر
   $("pRep").setAttribute("aria-pressed",String(rep.on))}
 function repOpen(){const id=player.id||selA||pStart(cur);
   if(!rep.on||rep.from>id||rep.to<id){rep.from=id;const pe=pStart(cur+(mode==="spread"?2:1))-1;rep.to=Math.min(NA,Math.max(id,Math.min(id+4,pe>id?pe:id+4)))}
-  repUI();const b=$("repBox");b.classList.remove("out","top");b.hidden=false;paintHL();repPlace()}
+  /* the range bands and the box's place are measured once it is laid out, before its first frame is painted: measuring
+     them in the tap forced the layout there (≈20 ms on a mid phone) */
+  repUI();const b=$("repBox");b.classList.remove("out","top");b.hidden=false;afterLayout(b,()=>{if(b.hidden)return;paintHL();repPlace()})}
 function repPlace(){const b=$("repBox");if(b.hidden)return;b.classList.remove("top");b.style.left="";b.style.minHeight="";
   /* docked at the side it stays put: taking the class off and back on (after every ayah) slid it in again each time */
   const unSide=()=>b.classList.remove("side","sR");
@@ -5592,7 +5786,7 @@ if(window.ResizeObserver){let rq=0;const bb=document.querySelector("#app>.bar")|
        page out again for it cost a quarter of a second on a slow phone right as the recitation started */
     if(Math.abs(parseFloat(cs.getPropertyValue("--bh"))-parseFloat(bh))<=2&&Math.abs(parseFloat(cs.getPropertyValue("--fh"))-parseFloat(fh))<=2){root.style.setProperty("--bh",bh);root.style.setProperty("--fh",fh);return}
     /* the memo bar arriving: setMemo lays the page out itself once the bar has risen */
-    cancelAnimationFrame(rq);if(setMemo.fin)return;rq=requestAnimationFrame(()=>{if(!setMemo.fin)resize()})});
+    cancelAnimationFrame(rq);if(setMemo.fin)return;rq=requestAnimationFrame(()=>{if(!setMemo.fin&&!(performance.now()<resize.hold))resize()})});
   ro.observe(bb);ro.observe(ff)}
 /* ---------- Quran text lock: the text shown must match the reviewed release (checked at build time and here) ---------- */
 const QLOCK=/*QLOCK*/null;
@@ -5707,7 +5901,7 @@ function ayahDone(){if(ECHO.on&&ECHO.ph==="listen"&&player.id===ECHO.a){echoSay(
     player.gapT=setTimeout(()=>{if(!player.on||player.id!==id)return;player.id=n;startAyah(false,false)},d/(AU.playbackRate||1));return}
   player.id=n;startAyah(false,n===id+1)}
 function playFrom(id){
-  closeAyah();contHide();player.id=id;player.left=ayahDur(id);$("player").hidden=false;document.querySelector(".foot").classList.add("playing");requestAnimationFrame(()=>setTimeout(resize));hideHint();
+  closeAyah();contHide();player.id=id;player.left=ayahDur(id);$("player").hidden=false;document.querySelector(".foot").classList.add("playing");if(reduce)requestAnimationFrame(()=>setTimeout(resize));else barResize(340);hideHint();
   if(aud)setPlaying(true);else audData(reciter).then(d=>{aud=d;if(!$("player").hidden&&player.id===id)setPlaying(true)});
 }
 function startAyah(resume,flow){
@@ -5752,7 +5946,7 @@ function wtReal(id){const d=WTD[reciter];if(!d)return null;const s=sOf(id)+1,v=d
 function wlTimes(id){if(!aud)return null;const rows=aud.surahs[sOf(id)+1],r=rows&&rows.find(x=>x[0]===aOf(id));if(!r)return null;
   const real=wtReal(id);if(real)return real.map(x=>r[1]+x);
   const t=wbTimes(id);return t?t.cum.slice(0,-1).map(c=>t.s+c*(t.e-t.s)):null}
-function wlEl(){let el=$("wlB");if(!el){el=document.createElement("i");el.id="wlB";el.setAttribute("aria-hidden","true");el.className="off jump"}return el}
+function wlEl(){let el=$("wlB");if(!el){el=document.createElement("i");el.id="wlB";el.setAttribute("aria-hidden","true");el.className="off"}return el}
 function wlHide(){clearTimeout(wlTick.t);const el=$("wlB");if(el)el.classList.add("off")}
 function wlShow(id,i){const el=wlEl();let w=null;
   for(const x of book.querySelectorAll(`:scope>.pg:not(.pk) [data-a="${id}"][data-w="${i}"]`)){const q=x.getBoundingClientRect();if(q.width&&q.right>0&&q.left<innerWidth){w=x;break}}
@@ -5760,9 +5954,7 @@ function wlShow(id,i){const el=wlEl();let w=null;
   const pg=w.closest(".pg"),jump=el.parentNode!==pg||el.classList.contains("off");if(el.parentNode!==pg)pg.appendChild(el);
   const pr=pg.getBoundingClientRect(),r=w.getBoundingClientRect(),k=pr.width/(pg.offsetWidth||pr.width)||1,ln=w.closest(".ln"),lr=ln?ln.getBoundingClientRect():r;
   const h=Math.min(r.height,lr.height)*.8/k,x=(r.left-pr.left)/k-4,y=(lr.top+lr.height/2-pr.top)/k-h/2,wd=r.width/k+8;
-  if(jump){el.classList.add("jump");void el.offsetWidth}
-  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.width=wd.toFixed(1)+"px";el.style.height=h.toFixed(1)+"px";el.classList.remove("off");
-  if(jump){void el.offsetWidth;el.classList.remove("jump")}}
+  glideBox(el,x,y,wd,h,jump,260,"cubic-bezier(.25,.8,.25,1)");el.classList.remove("off")}
 function wlTick(){clearTimeout(wlTick.t);const g=player.seg,id=player.id;
   /* paused, the bubble stays on the word where the reciter stopped (the ayah band is not drawn any more) */
   if(!wlOn||!g||$("player").hidden||memo.on){wlHide();return}
@@ -5830,7 +6022,14 @@ function footOut(el){if(reduce||el.hidden||!el.offsetWidth||!started)return;cons
   Object.assign(g.style,{left:(r.left-fr.left)+"px",width:r.width+"px",bottom:(fr.bottom-r.bottom)+"px",height:r.height+"px"});el.after(g);
   const rm=()=>g.remove();g.addEventListener("animationend",rm);setTimeout(rm,400);
   f.classList.add("back");clearTimeout(footOut.t);footOut.t=setTimeout(()=>f.classList.remove("back"),450)}
-function stopPlay(){const fIn=$("player").contains(document.activeElement);if(ECHO.ph==="listen")echoStop();ltfHide();wlHide();{const b=$("repBox");if(!b.hidden)softHide(b)}rep.on=false;repUI();player.on=false;pStop();AU.pause();if(PLAT==="android")nat("Playback","stop").catch(()=>{});mediaSync();playA=0;footOut($("player"));$("player").hidden=true;document.querySelector(".foot").classList.remove("playing");resize();paintHL();if(fIn)$("fListen").focus({preventScroll:true})}
+/* the player arriving or leaving gives the book another size: it is laid out again once the bar has risen (or the
+   leaving one has sunk), as the memorising bar does, so the page's rebuild (a sixth of a second on a slow phone) never
+   lands among the frames of that motion, nor inside the press that stops the recitation; the book then glides */
+function barResize(ms){clearTimeout(barResize.t);if(reduce||!started){resize.hold=0;resize();return}
+  /* a page turning to the ayah just started (playing from another page) finishes first: a new size cancels a turn */
+  let n=0;const go=()=>{if((flip||busy)&&n++<12){resize.hold=performance.now()+300;barResize.t=setTimeout(go,120);return}resize.hold=0;if(!setMemo.fin)resize()};
+  resize.hold=performance.now()+ms+200;barResize.t=setTimeout(go,ms)}
+function stopPlay(){const fIn=$("player").contains(document.activeElement);if(ECHO.ph==="listen")echoStop();ltfHide();wlHide();{const b=$("repBox");if(!b.hidden)softHide(b)}rep.on=false;repUI();player.on=false;pStop();AU.pause();if(PLAT==="android")nat("Playback","stop").catch(()=>{});mediaSync();playA=0;const pl=document.querySelector(".foot").classList.contains("playing");footOut($("player"));$("player").hidden=true;document.querySelector(".foot").classList.remove("playing");if(pl)barResize(320);else resize();paintHL();if(fIn)$("fListen").focus({preventScroll:true})}
 function setReciter(r){if(!RECS[r]||r===reciter)return;const was=player.on;
   reciter=r;store.set("mushaf.reciter",reciter);recUI();AU.pause();auSrc="";
   {const r=reciter;audData(r).then(d=>{if(r!==reciter)return;aud=d;if(!d){toast("تعذّر تحميل توقيت هذا القارئ. تحقق من الاتصال");return}if(was&&player.on)startAyah(false)});}toast(`القارئ: ${RECS[reciter]}`)}
@@ -6130,9 +6329,16 @@ function flPill(){let el=$("flPill");const act=memoAct(),pg=cache.get(act),w=mem
   const jump=el.parentNode!==pg||el.hidden;if(el.parentNode!==pg)pg.appendChild(el);el.hidden=false;
   const pr=pg.getBoundingClientRect(),r=w.getBoundingClientRect(),k=pr.width/(pg.offsetWidth||pr.width)||1,ln=w.closest(".ln"),lr=ln?ln.getBoundingClientRect():r;
   const h=Math.min(r.height,lr.height)*.78/k,x=(r.left-pr.left)/k-3,y=(lr.top+lr.height/2-pr.top)/k-h/2,wd=r.width/k+6;
-  if(jump){el.classList.add("jump");void el.offsetWidth}
-  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.width=wd.toFixed(1)+"px";el.style.height=h.toFixed(1)+"px";
-  if(jump){void el.offsetWidth;el.classList.remove("jump")}}
+  glideBox(el,x,y,wd,h,jump,260,"cubic-bezier(.25,.8,.25,1)")}
+/* a pill gliding to a new box by transform alone: it takes the new size at once and a scale, from the box it shows now
+   (mid-glide too), eases back to 1. Animating its width laid the page out again every frame of every word */
+function glideBox(el,x,y,w,h,jump,ms,ez){let from=null;const b=el._bx;
+  if(!jump&&!reduce&&b&&w>0&&h>0){let m={a:1,d:1,e:b.x,f:b.y};if(el._an&&el._an.playState==="running")try{m=new DOMMatrix(getComputedStyle(el).transform)}catch(e){}
+    from={x:m.e,y:m.f,sx:m.a*b.w/w,sy:m.d*b.h/h}}
+  if(el._an){el._an.cancel();el._an=null}
+  el.style.width=w.toFixed(1)+"px";el.style.height=h.toFixed(1)+"px";const to=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.transform=to;el._bx={x,y,w,h};
+  if(from&&(Math.abs(from.x-x)>.5||Math.abs(from.y-y)>.5||Math.abs(from.sx-1)>.01||Math.abs(from.sy-1)>.01))
+    try{el._an=el.animate([{transform:`translate(${from.x.toFixed(1)}px,${from.y.toFixed(1)}px) scale(${from.sx.toFixed(4)},${from.sy.toFixed(4)})`},{transform:to}],{duration:ms,easing:ez})}catch(e){}}
 addEventListener("resize",()=>{if(memo.follow)setTimeout(flPill,120)});
 /* a tap on a word: start (again) from that word */
 function followFrom(x,y){const el=document.elementFromPoint(x,y),w=el&&el.closest&&el.closest(".lb [data-a]");if(w)followFromW(w)}
@@ -6174,9 +6380,7 @@ function rcSync(){let cur=null;
   RC.cur=cur}
 function rcLens(jump){const L=$("rcLens"),w=RC.cur;if(!L)return;if(!w){L.classList.add("off");return}
   const fs=rcSize(),h=fs*1.32,pad=fs*.2,x=w.offsetLeft-pad,y=w.offsetTop+w.offsetHeight*.5-h/2+fs*.05,wd=w.offsetWidth+pad*2;
-  jump=jump||L.classList.contains("off");if(jump){L.classList.add("jump");void L.offsetWidth}
-  L.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;L.style.width=wd.toFixed(1)+"px";L.style.height=h.toFixed(1)+"px";L.classList.remove("off");
-  if(jump){void L.offsetWidth;L.classList.remove("jump")}
+  jump=jump||L.classList.contains("off");glideBox(L,x,y,wd,h,jump,440,"cubic-bezier(.22,1,.36,1)");L.classList.remove("off");
   if(w.offsetTop!==RC.lineY){RC.lineY=w.offsetTop;rcScroll(jump)}}
 /* the reading line sits at 40% of the height; a reader who scrolled by hand is left alone for a few seconds */
 function rcScroll(now){const w=RC.cur,sc=$("rcSc");if(!w)return;if(!now&&performance.now()-RC.uy<3500)return;
@@ -6232,8 +6436,8 @@ flHidePaint();
 $("mHide").onclick=()=>{store.set("mushaf.flHide",flHideOn()?"0":"1");flHidePaint();rasterDirtyLazy();toast(flHideOn()?"الكلمات القادمة مخفية، و«لمحة» تكشف الكلمة وتُحسب خطأً":"الكلمات القادمة باهتة")};
 function peekDue(){const w=deckPages().map(p=>cache.has(p)&&pageWords(p)[memo.rev.get(p)||0]).find(Boolean);if(!w){toast("لم تبقَ كلمة مخفية في الصفحة");return null}
   errLogAdd(w);paintMemo();
-  const twins=[w,...RC.pairs.filter(x=>x[0]===w).map(x=>x[1])];twins.forEach(x=>x.classList.add("pk"));
-  clearTimeout(peekDue.t);peekDue.t=setTimeout(()=>twins.forEach(x=>x.classList.remove("pk")),2000);
+  const twins=[w,...RC.pairs.filter(x=>x[0]===w).map(x=>x[1])];twins.forEach(x=>x.classList.add("pkw"));
+  clearTimeout(peekDue.t);peekDue.t=setTimeout(()=>twins.forEach(x=>x.classList.remove("pkw")),2000);
   toast("حُسبت خطأً، وستعود إليك الصفحة غداً");return w}
 $("mPeek").onclick=peekDue;
 {const sc=$("rcSc"),In=$("rcIn");let P=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -6730,7 +6934,8 @@ document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;
   const openD=x=>!x.hidden&&(x.id==="drawer"?x.classList.contains("on"):x.id==="sheet"?x.classList.contains("on")&&!x.classList.contains("dock"):!x.classList.contains("out"));
   ["drawer","sDrop","sx","wb","recPick","colEd","easyBox","manBox","srcBox","az","prefs","sheet"].forEach(id=>{const x=$(id);if(!x)return;let was=openD(x),from=null;
     new MutationObserver(()=>{const o=openD(x);if(o===was)return;was=o;
-      if(o){from=opener&&!x.contains(opener)?opener:null;requestAnimationFrame(()=>{if(!openD(x)||x.contains(document.activeElement))return;if(!x.hasAttribute("tabindex"))x.setAttribute("tabindex","-1");try{x.focus({preventScroll:true})}catch(e){}})}
+      /* in the frame after the first one: focus() needs layout, and in the first frame it forced the new panel's layout ahead of time */
+      if(o){from=opener&&!x.contains(opener)?opener:null;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!openD(x)||x.contains(document.activeElement))return;if(!x.hasAttribute("tabindex"))x.setAttribute("tabindex","-1");try{x.focus({preventScroll:true})}catch(e){}}))}
       else{const b=from,a=document.activeElement;from=null;if(b&&b.isConnected&&b.getClientRects().length&&(!a||a===document.body||x.contains(a)))try{b.focus({preventScroll:true})}catch(e){}}}).observe(x,{attributes:true,attributeFilter:["hidden","class"]})})}
 /* the app went to the background: the microphone stops (battery, and the mic light stays off), and comes back on
    by itself when the reader returns to the same page */
@@ -6950,8 +7155,11 @@ function readLeft(){if(mode!=="spread")return false;const v=p=>p===cur||p===cur+
 function dockSide(){root.classList.toggle("dockR",readLeft())}
 book.addEventListener("pointerdown",e=>{const pg=e.target.closest&&e.target.closest(".pg");if(pg&&pg.dataset.p)rdTap.p=+pg.dataset.p},{passive:true});
 function openIndex(){contHide();
-  indexOpen=true;recentRender();khOpen=false;$("scrim").hidden=false;$("drawer").classList.remove("shut");void $("scrim").offsetWidth;requestAnimationFrame(()=>{$("scrim").classList.add("on");$("drawer").classList.add("on")});
-  if(khMode==="g")gkStart();khCard();renderList(true);setTimeout(()=>pillTo(document.querySelector(".tabs")),30);setTimeout(()=>{const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"})},60);
+  indexOpen=true;recentRender();khOpen=false;$("scrim").hidden=false;$("drawer").classList.remove("shut");getComputedStyle($("scrim")).opacity;requestAnimationFrame(()=>{$("scrim").classList.add("on");$("drawer").classList.add("on")});
+  if(khMode==="g")gkStart();khCard();renderList(true);
+  /* the tab pill and the current row are placed in the drawer's first frame, before it is painted: at 30 and 60 ms they
+     forced layouts while it slid, and the list jumped to the current row mid-slide */
+  afterLayout($("drawer"),()=>{if(!indexOpen)return;pillTo(document.querySelector(".tabs"));const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"})});
 }
 function closeIndex(){indexOpen=false;$("scrim").classList.remove("on");$("drawer").classList.remove("on");setTimeout(()=>{if(!indexOpen){$("scrim").hidden=true;$("drawer").classList.add("shut")}},340);$("bIndex").focus()}
 $("bIndex").onclick=openIndex;
@@ -6997,8 +7205,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sdOpen){e.stopImmed
 $("bSrch").onclick=e=>{e.stopPropagation();openSearch()};$("fSrch").onclick=e=>{e.stopPropagation();openSearch()};$("fIndex").onclick=openIndex;$("fPrefs").onclick=e=>{e.stopPropagation();showPrefs($("prefs").hidden)};$("bClose").onclick=closeIndex;$("scrim").onclick=closeIndex;
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   tab=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
-  $("q").value="";pillTo(document.querySelector(".tabs"));
-  renderList(true);$("list").scrollTop=0;const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"});
+  $("q").value="";
+  renderList(true);afterLayout($("list"),()=>{pillTo(document.querySelector(".tabs"));$("list").scrollTop=0;const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"})});
 });
 $("q").addEventListener("focus",()=>setTimeout(wIndex,60),{once:true}); // the word index is ready by the first letter
 let qT;$("q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(()=>{renderList();$("list").scrollTop=0},180)});
@@ -7030,7 +7238,8 @@ function hlRows(){const d=hl.get(),nm=hl.names(),q=strip(hlQ.trim());
   return h}
 function renderList(anim){
   const raw=$("q").value.trim(),L=$("list");$("drawer").classList.toggle("searching",!!raw);
-  L.classList.remove("anim");if(anim===true){void L.offsetWidth;L.classList.add("anim");clearTimeout(renderList.t);renderList.t=setTimeout(()=>L.classList.remove("anim"),900)}
+  /* the rows are new elements each time, so their rise plays without forcing a layout of the old list first */
+  L.classList.remove("anim");if(anim===true){L.classList.add("anim");clearTimeout(renderList.t);renderList.t=setTimeout(()=>L.classList.remove("anim"),900)}
   if(raw){L.innerHTML=findHTML(raw);return}
   const q="",num=NaN;
   /* on a spread, a surah that opens on the facing page is the one being read */
@@ -7301,8 +7510,8 @@ $("devVer").textContent=APP_VER.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
     const r=document.createRange();r.selectNodeContents($("cfNum"));const g=getSelection();g.removeAllRanges();g.addRange(r);toast("حدِّد الرقم وانسخه يدوياً")};
    try{navigator.clipboard.writeText(num).then(ok,fail)}catch(e){fail()}}}}
 function devOpen(){srcOpen();setTimeout(()=>{const si=$("srcBox").querySelector(".si"),d=$("srcDev");si.scrollTo({top:si.scrollTop+d.getBoundingClientRect().top-si.getBoundingClientRect().top-56,behavior:reduce?"auto":"smooth"})},reduce?0:120)}
-function srcOpen(){showPrefs(false);dockSide();const x=$("srcBox");x.hidden=false;x.querySelector(".si").scrollTop=0;void x.offsetWidth;x.classList.add("on");setTimeout(()=>$("srcX").focus({preventScroll:true,focusVisible:false}),60)}
-function srcClose(){const x=$("srcBox");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
+function srcOpen(){showPrefs(false,"src");dockSide();const x=$("srcBox");x.hidden=false;getComputedStyle(x).opacity;x.classList.add("on");setTimeout(()=>$("srcX").focus({preventScroll:true,focusVisible:false}),60)}
+function srcClose(){const x=$("srcBox");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{if(!x.classList.contains("on")){x.querySelector(".si").scrollTo({top:0,behavior:"instant"});x.hidden=true}},reduce?0:root.classList.contains("thumb")?250:210)}
 $("bSrc").onclick=srcOpen;$("bDev").onclick=devOpen;$("prefsX").onclick=e=>{e.stopPropagation();showPrefs(false)};$("srcX").onclick=srcClose;$("srcBox").addEventListener("click",e=>{if(e.target.id==="srcBox")srcClose()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("srcBox").hidden){e.stopImmediatePropagation();srcClose()}},true);$("sInfo").addEventListener("click",e=>{if(e.target.id==="sInfo")sInfoClose()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sInfo").hidden){e.stopImmediatePropagation();sInfoClose()}},true);
@@ -7386,12 +7595,13 @@ let started=false;
 const GUIDE=[["اقلب الصفحة بالسحب","اسحب الصفحة بإصبعك كما تقلب ورق المصحف. اللمس وحده لا يقلبها، حتى لا تنقلب خطأً.",
   `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 34h62M44 48h62M44 62h62M44 76h62M44 90h48" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><path d="M30 118 Q24 70 30 12" fill="none" stroke="var(--line)" stroke-width="2"/><g class="hand"><circle cx="75" cy="72" r="13" fill="var(--orn)" opacity=".18"/><circle cx="75" cy="72" r="7" fill="var(--orn)"/><path d="M58 72h-10m5-5-5 5 5 5" stroke="var(--orn)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></g></svg>`],
  ["اضغط مطوّلاً على أي آية","تظهر لوحة فيها تفسيرها ومعنى كل كلمة وجذرها. اسحب اللوحة يميناً أو يساراً لتنتقل بين الآيات، وإلى الأسفل لإغلاقها.",
-  `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 34h62M44 48h62M44 90h62M44 104h40" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><rect x="40" y="56" width="70" height="26" rx="6" fill="var(--sel)"/><path d="M48 69h54" stroke="var(--orn)" stroke-width="3" stroke-linecap="round"/><circle class="ring" cx="80" cy="69" r="0" fill="none" stroke="var(--orn)" stroke-width="2"/><circle class="press" cx="80" cy="69" r="8" fill="var(--orn)"/></svg>`],
+  `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 34h62M44 48h62M44 90h62M44 104h40" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><rect x="40" y="56" width="70" height="26" rx="6" fill="var(--sel)"/><path d="M48 69h54" stroke="var(--orn)" stroke-width="3" stroke-linecap="round"/><circle class="ring" cx="80" cy="69" r="22" fill="none" stroke="var(--orn)" stroke-width="2"/><circle class="press" cx="80" cy="69" r="8" fill="var(--orn)"/></svg>`],
  ["لمسة واحدة لقراءة هادئة","تختفي الأشرطة وتبقى الصفحة وحدها، ولمسة أخرى تعيدها. ومن زر «المزيد» تجد العلامة والحفظ والإعدادات.",
   `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 46h62M44 60h62M44 74h62M44 88h48" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><rect class="bt" x="30" y="12" width="90" height="16" rx="4" fill="var(--sel)" stroke="var(--line)"/><rect class="bb" x="30" y="102" width="90" height="16" rx="4" fill="var(--sel)" stroke="var(--line)"/><circle cx="75" cy="67" r="7" fill="var(--orn)" opacity=".85"/></svg>`]];
 let gI=0,gFocus=null;
 function guideShow(i){gI=i;const [t,d,art]=GUIDE[i];$("gT").textContent=t;$("gP").textContent=d;$("gArt").innerHTML=art;
-  ["gArt","gT","gP"].forEach(k=>{const e=$(k);e.classList.remove("in");void e.offsetWidth;e.classList.add("in")});
+  /* the three restart their entrance after one style pass (a layout for each of them before) */
+  {const E=["gArt","gT","gP"].map($);E.forEach(e=>e.classList.remove("in"));getComputedStyle(E[0]).animationName;E.forEach(e=>e.classList.add("in"))}
   $("gDots").querySelectorAll("i").forEach((e,j)=>e.classList.toggle("on",j===i));$("gNext").textContent=i<GUIDE.length-1?"التالي":"ابدأ القراءة";$("gSkip").style.visibility=i<GUIDE.length-1?"visible":"hidden"}
 function guide(on){const g=$("guide");if(on){gFocus=document.activeElement;showPrefs(false);guideShow(0);g.classList.remove("out");g.hidden=false;hideHint();setTimeout(()=>$("gNext").focus({preventScroll:true}),50)}
   else{softHide(g);store.set("mushaf.intro","1");setCalm(false);if(gFocus&&gFocus.focus)gFocus.focus({preventScroll:true})}}
@@ -7400,14 +7610,15 @@ $("gSkip").onclick=()=>guide(false);
 $("bGuide").onclick=()=>manOpen();
 /* ---------- in-app manual ---------- */
 let manIO=null,manFocus=null;
+/* it opens at the top: the scroll is put back there as it closes (setting it as it opened forced its whole layout in the tap) */
 function manOpen(k){showPrefs(false);const x=$("manBox"),si=$("manSi");manFocus=document.activeElement;x.hidden=false;
-  si.scrollTop=0;if(k)manGo(k,false);void x.offsetWidth;x.classList.add("on");hideHint();
+  if(k)manGo(k,false);getComputedStyle(x).opacity;x.classList.add("on");hideHint();
   if(!manIO&&"IntersectionObserver" in window)manIO=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle("play",e.isIntersecting)},{root:si,threshold:.35});
   if(manIO)si.querySelectorAll(".mn").forEach(e=>manIO.observe(e));else si.querySelectorAll(".mn").forEach(e=>e.classList.add("play"));
-  manTry();si.dispatchEvent(new Event("scroll"));setTimeout(()=>$("manX").focus({preventScroll:true,focusVisible:false}),60)}
+  manTry();afterLayout(si,()=>si.dispatchEvent(new Event("scroll")));setTimeout(()=>$("manX").focus({preventScroll:true,focusVisible:false}),60)}
 function manClose(then){const x=$("manBox");if(x.hidden)return;x.classList.remove("on");
-  setTimeout(()=>{x.hidden=true;if(manIO)manIO.disconnect();x.querySelectorAll(".mn.play").forEach(e=>e.classList.remove("play"));
-    if(then)try{then()}catch(e){}else if(manFocus&&manFocus.focus)manFocus.focus({preventScroll:true})},reduce?0:260)}
+  setTimeout(()=>{$("manSi").scrollTo({top:0,behavior:"instant"});x.hidden=true;if(manIO)manIO.disconnect();x.querySelectorAll(".mn.play").forEach(e=>e.classList.remove("play"));
+    if(then)try{then()}catch(e){}else if(manFocus&&manFocus.focus)manFocus.focus({preventScroll:true})},reduce?0:210)}
 /* «جرّبها»: close the manual and open the feature itself; hidden where that feature is not on this device */
 const MAN_TRY={more:()=>showPrefs(true),index:()=>$("bIndex").click(),listen:()=>$("fListen").click(),follow:()=>$("bFollow").click(),
   search:()=>$("bSrch").click(),adhkar:()=>$("bAz").click(),prefs:()=>{showPrefs(true);const t=document.querySelector(".ptabs [role=tab]");if(t)t.click()}};
@@ -8554,7 +8765,7 @@ try{new MutationObserver(()=>{if(suOn)suRender()}).observe($("recSelN"),{childLi
 document.addEventListener("keydown",e=>{if(!suOn||!$("recPick").hidden)return;if(e.key==="Tab"||e.key==="Enter"||e.key===" "||(e.target.closest&&e.target.closest("select,input")&&e.key!=="Escape"))return;
   e.stopPropagation();e.preventDefault();if(e.key==="Escape"&&suI)suGo(suI-1)},true);
 const backSig=()=>[azOpen,azCat,indexOpen,memo.on,RC.on,inkOn,$("sheet").classList.contains("on"),$("app").classList.contains("imm"),
-  $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","noteBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azCity","azQb","azList","repBox","easyBox","quiz","wb"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
+  $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","gsCard","noteBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azCity","azQb","azList","repBox","easyBox","quiz","wb"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
 /* Android back, one step at a time:
    1 a panel opened from another one (sources or the guide from settings, the quiz or a reflection from the index)
      closes and the one it came from comes back
@@ -8562,12 +8773,15 @@ const backSig=()=>[azOpen,azCat,indexOpen,memo.on,RC.on,inkOn,$("sheet").classLi
      animating closed)
    3 on the bare page, the first press only says so; a second press within two seconds leaves the app */
 const backFrom={};let backQuitAt=0,backLast="";
+/* back from a window opened from the menu: the menu is already there under it, as it was left (no second entrance),
+   and the window leaves over it; before, the window left and then the menu played its entrance again (≈0.6 s) */
+const menuUnder=Object.assign(()=>{showPrefs(true);if(!reduce)$("prefs").classList.add("pBack")},{under:true});
 const backOpen=s=>s.split(",").some(x=>x==="true");
 const vis=id=>{const e=$(id);return !!e&&!e.hidden&&!e.classList.contains("out")&&!e.classList.contains("off")};
 /* remember where a sub-panel was opened from (capture phase: before the button's own handler closes the parent) */
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#bSrc,#bDev,#bGuide,#qzOpen,#list [data-note]");if(!t)return;
-  if((t.id==="bSrc"||t.id==="bDev")&&vis("prefs"))backFrom.srcBox=()=>showPrefs(true);
-  else if(t.id==="bGuide"&&vis("prefs"))backFrom.manBox=()=>showPrefs(true);
+  if((t.id==="bSrc"||t.id==="bDev")&&vis("prefs"))backFrom.srcBox=menuUnder;
+  else if(t.id==="bGuide"&&vis("prefs"))backFrom.manBox=menuUnder;
   else if(t.id==="qzOpen"&&indexOpen)backFrom.quiz=()=>openIndex();
   else if(t.dataset.note&&indexOpen)backFrom.sheet=()=>openIndex()},true);
 window.anoraBack=()=>{try{
@@ -8577,7 +8791,7 @@ window.anoraBack=()=>{try{
   for(const id in backFrom){const open=id==="quiz"||id==="sheet"?$(id).classList.contains("on"):vis(id);
     if(!open){delete backFrom[id];continue}
     const go=backFrom[id];delete backFrom[id];document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
-    setTimeout(()=>{try{go()}catch(e){}},reduce?0:260);backLast="";return true}
+    if(go.under)try{go()}catch(e){}else setTimeout(()=>{try{go()}catch(e){}},reduce?0:260);backLast="";return true}
   if(vis("repBox")){softHide($("repBox"));backLast="";return true}
   const a=backSig();
   if(backOpen(a)||memo.on){document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
@@ -8610,7 +8824,7 @@ Promise.race([Promise.all([document.fonts.load('40px "QMH Old Madina"',"بِسْ
    half a second at random moments (the index's Amiri, the menu's IBM Plex weights, the Scheherazade of the juz
    list), and the next turns had to lay their pages out again too. Now only a face the page lines are set in
    counts, and the pages are rebuilt only when the page on screen really measures differently with it */
-const FIT_FONTS=/QMH Old Madina|Scheherazade New|SuraNames/;
+const FIT_FONTS=/QMH Old Madina|Scheherazade New|SuraNames|QuranTitles/;
 let ft;document.fonts.addEventListener("loadingdone",e=>{if(!(e.fontfaces||[]).some(f=>FIT_FONTS.test(f.family)))return;clearTimeout(ft);ft=setTimeout(()=>{if(!started||busy||flip)return;
   let moved=false;book.querySelectorAll(":scope>.pg:not(.pk):not(.blank)").forEach(el=>{const o=el._sig;fit(el);if(o!==el._sig)moved=true});if(moved)rebuild()},250)});
 let rt;const onResize=()=>{clearTimeout(rt);rt=setTimeout(resize,120)};addEventListener("resize",onResize);
