@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.Display;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.view.View;
 import android.webkit.RenderProcessGoneDetail;
@@ -49,6 +50,7 @@ public class MainActivity extends BridgeActivity {
         watchCutout();
         survivePageLoss();
         backClosesPanels();
+        watchPenHover();
     }
 
     /**
@@ -143,6 +145,33 @@ public class MainActivity extends BridgeActivity {
                     + n[2] + "px');s.setProperty('--cutL','" + n[3] + "px');window.dispatchEvent(new Event('resize'))})(document.documentElement.style)";
             if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
         } catch (Exception ignored) { }
+    }
+
+    private long penAt = 0;
+
+    /**
+     * S Pen hover: the web view does not always pass a hovering pen on to the page (on some Galaxy phones the page
+     * never sees it), so the pen's position is handed over here, at most every 60 ms, and the page shows what is
+     * under the pen tip: the word's meaning, the tajweed rule, a similar verse, or what a button does.
+     */
+    private void watchPenHover() {
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        WebView w = getBridge().getWebView();
+        w.setOnHoverListener((v, e) -> {
+            if (e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return false;
+            int a = e.getActionMasked();
+            float k = getResources().getDisplayMetrics().density;
+            if (a == MotionEvent.ACTION_HOVER_EXIT) {
+                w.evaluateJavascript("window.__penHover&&window.__penHover(-1,-1)", null);
+            } else if (a == MotionEvent.ACTION_HOVER_MOVE || a == MotionEvent.ACTION_HOVER_ENTER) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - penAt >= 60) {
+                    penAt = now;
+                    w.evaluateJavascript(String.format(java.util.Locale.US, "window.__penHover&&window.__penHover(%.1f,%.1f)", e.getX() / k, e.getY() / k), null);
+                }
+            }
+            return false;
+        });
     }
 
     /** Set by the page (Playback.volKeys): the volume keys turn pages instead of changing the volume. */
