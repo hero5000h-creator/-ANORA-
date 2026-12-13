@@ -6,3 +6,7 @@ android/build/
 android/app/build/
 android/local.properties
 *.keystore
+
+# Graphify code map (local, rebuilt by tools/graph.sh)
+graphify-out/
+.graphify-src/
