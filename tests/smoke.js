@@ -4,7 +4,7 @@ const {chromium}=require("playwright");const fs=require("fs"),path=require("path
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
 const src=fs.readFileSync(path.join(WWW,"index.html"),"utf8"),hook='recUI();audData(reciter).then(d=>{if(!aud)aud=d});';
 if(!src.includes(hook))throw new Error("test hook point not found in www/index.html");
-fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id)};"));
+fs.writeFileSync(path.join(WWW,"smoke.html"),src.replace(hook,hook+"window.__smk={shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id)};"));
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -42,6 +42,12 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     /* the tafsir shown while listening is the ayah's own: a surah's first ayah does not open on the surah introduction */
     {const t=await p.evaluate(async()=>{__smk.ltf(8);await new Promise(r=>setTimeout(r,1500));const B=document.getElementById("ltfB").textContent;document.getElementById("ltf").hidden=true;return B});
       ok(t.includes("إعجاز القرآن")&&!t.includes("تسمية السورة"),`${name}: tafsir while listening on al-Baqarah 1 is the ayah's tafsir, not the surah introduction`)}
+    /* several ayat shared at once (Mn 2026-12-12): from / to inside the surah, one quote, text without marks on request */
+    {const r=await p.evaluate(async()=>{__smk.shareOpen(4025,4028);await new Promise(z=>setTimeout(z,1500));const $=i=>document.getElementById(i);
+       const o={t:$("sbTitle").textContent,tf:$("sbTf").hidden,to:$("sbTo").value,nTo:$("sbTo").options.length,img:!!$("sbImg").src&&!$("sbNote").hidden===false,
+         q:__smk.rangeQ(4025,4028,false),b:__smk.rangeQ(4025,4028,true)};
+       $("sbFrom").value="4030";$("sbFrom").dispatchEvent(new Event("change"));o.up=$("sbTo").value;document.getElementById("sbClose").click();await new Promise(z=>setTimeout(z,400));return o});
+     ok(r.t.includes("٤")&&r.tf&&r.to==="4028"&&r.nTo===34&&r.img&&/^﴿.*\(٥٥\).*\(٥٨\)﴾ \[ص: ٥٥–٥٨\]$/.test(r.q)&&r.b.startsWith("﴿هذا وإن للطاغين لشر مآب (٥٥)")&&r.b.includes("أزواج (٥٨)")&&r.up==="4030",`${name}: share several ayat: range, one quote, plain text (${JSON.stringify(r)})`)}
     /* page turn: the page images for the curl must render (an invalid SVG once made every turn a flat fold),
        the curl / 3D spread must be the one used, and every turn style must move exactly one page (spread: two) */
     {const dflt=await p.evaluate(()=>__smk.turn.pick()+(document.querySelector("#book canvas")?" canvas":""));
