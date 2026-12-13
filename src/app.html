@@ -206,7 +206,8 @@ html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!
 /* the juz line sits close under the page's top edge (Mn 2026-12-11: the band above it on the Fold was wasted); the text gets the room */
 .pg[data-side="r"] .frame{inset:1.1% 3.2% 1.2% 4%}
 .pg[data-side="l"] .frame{inset:1.1% 4% 1.2% 3.2%}
-.ph{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-display);font-weight:700;font-size:calc(var(--pw) * .044 * var(--tk,1));color:var(--ink);padding:0 .1em .08em;line-height:1.25}
+.ph{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-display);font-weight:700;font-size:calc(var(--pw) * .044 * var(--tk,1));color:var(--ink);padding:0 .1em .15em}
+html:not(.phoneM) .ph{padding-bottom:.08em;line-height:1.25}
 .ph>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph>span.j{flex:none}
 .box{flex:1;min-height:0;position:relative;padding:.6% 0}
 /* mushaf ornament: a gilded band around the text block, drawn per paper colour (see ornaments()) */
