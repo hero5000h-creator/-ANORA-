@@ -1,10 +1,16 @@
 name: Ayah timings
 
-# For a reciter MP3Quran serves without ayah timings: tools/wtime/ayat.py finds each ayah in the surah files with the
+# For a reciter MP3Quran serves without ayah timings: tools/atime/ayat.py finds each ayah in the surah files with the
 # alignment model, then tools/wtime/run.py adds the word timings. Both files are left as an artifact
 # (ayah-times-<key>) to be committed with the app. A check job first measures the method against a reciter that has
 # MP3Quran's own timings.
 on:
+  # a push of the tool runs it for the reciter added last (Mustafa Raad Al-Azzawi, 2026-12-14); a merge does not
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'tools/atime/ayat.py'
+      - '.github/workflows/ayah-times.yml'
   workflow_dispatch:
     inputs:
       key:
@@ -21,12 +27,18 @@ on:
         required: false
         default: 'kurdi'
 
+env:
+  KEY: ${{ github.event.inputs.key || 'azzawi' }}
+  FOLDER: ${{ github.event.inputs.folder || 'https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/' }}
+  NAME: ${{ github.event.inputs.name || 'مصطفى رعد العزاوي' }}
+  CHK: ${{ github.event_name == 'push' && 'kurdi' || github.event.inputs.check }}
+
 permissions:
   contents: read
 
 jobs:
   check:
-    if: ${{ github.event.inputs.check != '' }}
+    if: ${{ github.event_name == 'push' || github.event.inputs.check != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -37,9 +49,9 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: pip install -q numpy==2.2.6 onnxruntime==1.22.0
       - run: mkdir -p ~/.cache/anora && curl -fsSL --retry 4 -o ~/.cache/anora/quran-asr-small.onnx https://huggingface.co/Abdou/quran-asr-small/resolve/main/model.onnx
-      - run: python3 tools/wtime/ayat.py
+      - run: python3 tools/atime/ayat.py
         env:
-          CHECK: ${{ github.event.inputs.check }}
+          CHECK: ${{ env.CHK }}
           SURAHS: '1,2,18,36,55,67,78,112'
 
   times:
@@ -53,12 +65,12 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: pip install -q numpy==2.2.6 onnxruntime==1.22.0
       - run: mkdir -p ~/.cache/anora && curl -fsSL --retry 4 -o ~/.cache/anora/quran-asr-small.onnx https://huggingface.co/Abdou/quran-asr-small/resolve/main/model.onnx
-      - run: python3 tools/wtime/ayat.py "${{ github.event.inputs.key }}" "${{ github.event.inputs.folder }}" "${{ github.event.inputs.name }}"
-      - run: python3 tools/wtime/run.py "${{ github.event.inputs.key }}"
+      - run: python3 tools/atime/ayat.py "$KEY" "$FOLDER" "$NAME"
+      - run: python3 tools/wtime/run.py "$KEY"
       - uses: actions/upload-artifact@v4
         with:
-          name: ayah-times-${{ github.event.inputs.key }}
+          name: ayah-times-${{ env.KEY }}
           path: |
-            data/audio/${{ github.event.inputs.key }}.json
-            data/audio/w/${{ github.event.inputs.key }}.json
+            data/audio/${{ env.KEY }}.json
+            data/audio/w/${{ env.KEY }}.json
           retention-days: 14

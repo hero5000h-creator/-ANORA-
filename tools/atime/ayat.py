@@ -1,4 +1,4 @@
-"""Ayah timings for a recitation that MP3Quran serves without them: python3 tools/wtime/ayat.py <key> <folder-url> <name>
+"""Ayah timings for a recitation that MP3Quran serves without them: python3 tools/atime/ayat.py <key> <folder-url> <name>
 Each surah file is scored by the alignment model (quran-asr-small, walign.default_model()) in overlapping windows, then
 the ayat are found one after another: each ayah's letters are forced through the frames that follow the previous ayah
 (CTC Viterbi with a free start, so the isti'adha, the basmala or a pause before it are passed over, and a free end).
@@ -9,7 +9,7 @@ CHECK=<key> instead compares the method with a reciter that has MP3Quran timings
 Runs on CI (the dev sandbox cannot reach the audio host)."""
 import json, os, sys, tempfile, urllib.request, time
 import numpy as np
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'wtime'))
 from walign import Model, spoken, RATE, LET, default_model
 from words import ayat, mk, ROOT
 from run import fetch, pcm
