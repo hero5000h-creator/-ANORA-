@@ -17,6 +17,7 @@ from run import fetch, pcm
 WIN, CTX = 30.0, 2.0      # seconds scored at once, and context kept on each side (dropped when stitching)
 FR = 0.04                 # one frame of the model's output
 LEAD = 0.25               # seconds before an ayah's first letter where its row starts
+GARB = 1.0                # cost per frame of speech passed over before an ayah's first letter
 
 def scores(model, w):
     """log-probs of the whole file, scored in windows with context so each frame sees speech on both sides"""
@@ -51,6 +52,9 @@ def find(lp, lab):
     st = np.zeros(S, np.int32)            # frame where the path's first letter is emitted
     fst = np.zeros(S, np.int32)           # frame of the path's last letter so far
     best, bt = NEG, None
+    # what comes before the ayah is passed over at a price: silence almost free, speech about GARB a frame, so the
+    # earliest place where the letters fit wins over a later look-alike (a repeated phrase, the next ayah)
+    pre = np.concatenate(([0.0], np.cumsum(np.maximum(blank, -GARB))))
     for t in range(1, T):
         a = dp; b = np.concatenate(([NEG], dp[:-1])); c = np.concatenate(([NEG, NEG], dp[:-2])); c = np.where(skip, c, NEG)
         sb = np.concatenate(([0], st[:-1])); sc = np.concatenate(([0, 0], st[:-2])); sb[1] = t   # the first letter starts now
@@ -60,7 +64,7 @@ def find(lp, lab):
         st = np.where(pick_c, sc, np.where(pick_b, sb, st)); fst = np.where(pick_c, fc, np.where(pick_b, fb, fst))
         dp = m + em[t]
         # free start: the ayah may begin at any frame (what came before costs nothing); its first letter comes after a blank
-        if em[t, 0] > dp[0]: dp[0] = em[t, 0]; st[0] = t
+        if pre[t] + em[t, 0] > dp[0]: dp[0] = pre[t] + em[t, 0]; st[0] = t
         fst[1::2] = t * (dp[1::2] > NEG / 2) + fst[1::2] * (dp[1::2] <= NEG / 2)
         # free end: the best place to have finished all the letters (the silence after them costs almost nothing)
         e = max(dp[S - 1], dp[S - 2])
@@ -68,7 +72,7 @@ def find(lp, lab):
             best = e; k = S - 1 if dp[S - 1] >= dp[S - 2] else S - 2; bt = (int(st[k]), int(fst[k]), t)
     if bt is None: return None
     s0, s1, te = bt
-    return s0, s1, float(best) / max(1, s1 - s0 + 1)
+    return s0, s1, float(best - pre[s0]) / max(1, s1 - s0 + 1)
 
 def surah_rows(lp, A, s):
     """the ayat of one surah, one after another: [[ayah, start_ms, end_ms], ...] and their scores"""
@@ -127,8 +131,9 @@ if __name__ == '__main__':
         errs = []
         for s, rows in S.items():
             R = {r[0]: r for r in ref['surahs'].get(s, [])}
-            for a, st, en in rows:
-                if a in R and R[a][1] is not None: errs.append(abs(st - R[a][1]))
+            es = [st - R[a][1] for a, st, en in rows if a in R and R[a][1] is not None]
+            errs += [abs(x) for x in es]
+            if es: print('surah', s, 'start error ms: median', int(np.median(es)), 'abs p90', int(np.percentile(np.abs(es), 90)), 'first rows', [(a, st, R[a][1]) for a, st, en in rows[:3] if a in R], flush=True)
         e = np.array(errs)
         print('CHECK', chk, 'ayat', len(e), 'median start error ms', int(np.median(e)), 'p90', int(np.percentile(e, 90)), 'within 0.5 s %.1f%%' % (100 * np.mean(e < 500)), flush=True)
         sys.exit(0)
