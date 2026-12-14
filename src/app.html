@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orn);outline-of
 /* top bar */
 .bar{background:var(--bar);border-bottom:1px solid var(--line);padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;position:relative;z-index:5}
 .where{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.where b{font-family:var(--f-display);font-size:20px;font-weight:700;line-height:1.25;color:var(--bar-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where b{font-family:var(--f-display);font-size:20px;font-weight:700;line-height:1.25;color:var(--bar-ink);white-space:nowrap;overflow-x:clip;overflow-y:visible;text-overflow:ellipsis}/* clipped across only: the madda of «آل» rises above the line */
 .where small{font-size:14.5px;color:color-mix(in srgb,var(--bar-ink) 82%,var(--bar));font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tools{display:flex;gap:2px;align-items:center}
 .ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
@@ -1190,7 +1190,7 @@ html.uzL #cont{--czf:var(--uz,1)}
 #cont .cw{display:grid;gap:5px;font-size:12.5px;color:var(--muted)}
 #cont .cw span{display:block;height:5px;border-radius:3px;background:var(--sel);overflow:hidden}
 #cont .cw span i{display:block;height:100%;background:var(--orn);border-radius:3px;transform:scaleX(0);transform-origin:right;transition:transform .9s var(--ease) .25s}
-#cont .cb{display:flex;gap:8px;justify-content:flex-end}
+#cont .cb{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:-14px;margin:0 -16px -14px;padding:8px 16px 14px;background:var(--bar)}/* the buttons stay in reach when the card scrolls on a small screen with large text */
 .ctb{height:38px;padding:0 16px;border-radius:19px;font-size:14.5px;color:var(--bar-ink);border:1px solid color-mix(in srgb,var(--bar-ink) 22%,transparent)}
 #cRv{border-color:color-mix(in srgb,var(--gold) 70%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);font-weight:600}
 .ctb.solid{background:var(--orn);color:var(--bar);border-color:var(--orn);font-weight:600}
@@ -2318,7 +2318,7 @@ html.thumb #srcBox.on .si.src{transform:none;transition:transform .34s cubic-bez
 /* big interface text on narrow phones */
 html.uzL .bar .ib,html.uzL .bar #bPrefs,html.uzL .bar .btn-index{width:34px;min-width:0;height:34px;padding:0}html.uzL .bar .btn-index span{display:none}
 html.uzL .sht b{padding:0 34px;font-size:16px}
-html.uzL .tabs{display:flex;overflow-x:auto;scrollbar-width:none}html.uzL .tabs::-webkit-scrollbar{display:none}
+html.uzL .tabs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,#000 86%,transparent);mask-image:linear-gradient(to left,#000 86%,transparent)}/* the cut tab fades: more lies that way */html.uzL .tabs::-webkit-scrollbar{display:none}
 html.uzL .tabs [role=tab]{flex:1 1 auto;padding-inline:6px;min-width:0}
 /* index > memorisation: the quiz row's line wraps */
 #qzOpen .rn small{white-space:normal}
@@ -3673,7 +3673,7 @@ function render3DS(f){
   const o=(e,a)=>{e.style.opacity=a>.002?Math.min(1,a).toFixed(3):"0"};
   o(f.shF,.15+.95*s);if(f.shE)o(f.shE,s*(1-s)*2.2);o(f.sU,.95*(1-Math.min(1,th/88)));
 }
-function setupFlip(kind,target){
+function setupFlip(kind,target,peek){
   if(mode==="spread")return setup3D(kind,target);
   if(turnPick()==="book")return setup3DS(kind,target);
   /* the page images for the curl are not drawn yet (just opened, or the page just changed): glide instead of
@@ -3697,15 +3697,18 @@ function setupFlip(kind,target){
   f.back.style.left=f.bo+"px";f.back.style.zIndex="";f.back.style.clipPath="";f.back.style.transform="";bw.appendChild(f.back);book.appendChild(bw);
   f.sU=mkShade(f.under);f.sF=mkShade(f.front);f.sB=mkShade(f.back);
   f.P=[f.reverse?2*W:0,H];
-  /* the bars leave as the leaf lifts, so nothing else moves when it lands */
-  if(!$("app").classList.contains("calm"))setCalm(true);
+  /* the bars leave as the leaf lifts (not for a mouse peeking at a corner), so nothing else moves when it lands */
+  if(!peek&&!$("app").classList.contains("calm"))setCalm(true);
   curlSetup(f);
   if(!f.curl&&!reduce&&mode!=="spread"){f.wait=true;f.back.style.visibility="hidden";
-    const pf=+f.front.dataset.p,pu=+f.under.dataset.p;
-    f.ready=Promise.all([pf,pu].map(p=>rimg(p)||rasterPage(p))).then(cs=>{if(flip!==f)return;f.wait=false;
-      /* the pictures just drawn are used even if a redraw request has since thrown the stored ones away */
-      curlSetup(f,{[pf]:cs[0],[pu]:cs[1]});
-      if(!(f.curl&&f.curl.gl)){f.P=[f.reverse?2*W:0,f.cy];if(down&&down.drag===f){down.base=f.P.slice();down.x=down.lx==null?down.x:down.lx}}
+    /* a page coming back stays out of sight until its leaf can roll in, or it would flash and vanish again */
+    if(f.reverse)f.front.style.visibility="hidden";
+    /* the leaf only needs its own picture (its back is blank paper, the page beneath is the live page) */
+    const pf=+f.front.dataset.p;
+    f.ready=Promise.resolve(rimg(pf)||rasterPage(pf)).then(c=>{if(flip!==f)return;f.wait=false;
+      /* the picture just drawn is used even if a redraw request has since thrown the stored ones away */
+      curlSetup(f,{[pf]:c});
+      if(!(f.curl&&f.curl.gl)){f.front.style.visibility="";f.P=[f.reverse?2*W:0,f.cy];if(down&&down.drag===f){down.base=f.P.slice();down.x=down.lx==null?down.x:down.lx}}
       render(f)}).catch(()=>{f.wait=false});}
   flip=f;return f;
 }
@@ -3777,19 +3780,19 @@ const eTurn3=bez(.3,0,.2,1);
 /* release curve that starts at the speed the leaf already had under the finger, so letting go never jerks */
 /* slide: leaves briskly and settles softly, like a page pushed along a table */
 const eSlide=bez(.3,.1,.12,1);
-const eLumo=bez(.45,.05,.25,1);
+
 /* a button turn: the leaf lifts briskly and lands softly */
 const eRoll=bez(.3,.05,.2,1);
 const eHand=s0=>t=>s0*(t*t*t-2*t*t+t)+(3*t*t-2*t*t*t);
 function finish(f,done){
   cancelAnimationFrame(f.raf);
-  if(f.b3){[f.sU,f.sS,f.shF,f.shB,f.shE].forEach(d=>d&&d.remove());[f.front,f.back].forEach(e=>{if(!e)return;e.classList.remove("t3");e.style.transform="";e.style.transformOrigin="";e.style.opacity=""});if(f.single)book.style.overflow=mode==="single"?"hidden":"visible";flip=null;if(done){cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,60)}layoutIdle();return}
+  if(f.b3){[f.sU,f.sS,f.shF,f.shB,f.shE].forEach(d=>d&&d.remove());[f.front,f.back].forEach(e=>{if(!e)return;e.classList.remove("t3");e.style.transform="";e.style.transformOrigin="";e.style.opacity=""});if(f.single)book.style.overflow=mode==="single"?"hidden":"visible";flip=null;if(done){cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}layoutIdle();return}
   if(f.slide){f.els.forEach(e=>{e.style.transform="";e.style.filter="";e.style.opacity="";e.classList.remove("sld")});book.style.overflow=mode==="single"?"hidden":"visible";
-    flip=null;if(done){cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,60)}layoutIdle();return}
+    flip=null;if(done){cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}layoutIdle();return}
   [f.under,f.front].forEach(e=>{e.querySelectorAll(".shd").forEach(s=>s.remove());e.style.clipPath="";e.style.transform="";e.style.visibility=""});
   if(f.back&&!f.back.classList.contains("ghost")){f.back.querySelectorAll(".shd").forEach(s=>s.remove());f.back.style.transform="";f.back.style.clipPath=""}
   flip=null;
-  if(done){cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,60)}
+  if(done){cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}
   layoutIdle();
 }
 /* how a page turns: "curl" lifts a real sheet, "slide" glides the pages sideways, "none" changes the page at once.
@@ -3878,9 +3881,9 @@ stage.addEventListener("pointerdown",e=>{
   if(e.target.closest("#flow,#rcBig"))return;
   lastPT=e.pointerType;
   /* a finger that comes down while a rolled leaf is still landing lays it down at once and may turn the next one, as with paper */
-  if(busy&&flip&&flip.landing&&e.button===0){const f=flip;cancelAnimationFrame(f.raf);try{LITE.turnEnd()}catch(_){}finish(f,f.landing>0);busy=false;flipNext()}
+  if(busy&&flip&&flip.landing&&e.button===0){const f=flip;cancelAnimationFrame(f.raf);try{LITE.turnEnd()}catch(_){}finish(f,f.landing>0);busy=false;autoFlip.q=null;e._lay=true}/* the finger is the next turn: a queued one is dropped */
   if(e.button!==0||busy) return;
-  const b=bookPt(e);down={x:b[0],y:b[1],t:performance.now(),hist:[],peek:flip&&flip.peek?flip:null};
+  const b=bookPt(e);down={x:b[0],y:b[1],t:performance.now(),hist:[],peek:flip&&flip.peek?flip:null,lay:!!e._lay};
   const cx=e.clientX,cy=e.clientY,me=down;me.cx0=cx;me.cy0=cy;
   me.prT=setTimeout(()=>{if(down!==me||me.drag||memo.on)return;const a=ayahAt(cx,cy);if(a&&a!==selA)pressBands(a)},140);
   me.lpT=setTimeout(()=>{if(down!==me||me.drag)return;const a=ayahAt(cx,cy);if(!a)return;me.lp=true;me.drag="none";lpAt=performance.now();try{navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive)&&navigator.vibrate(8)}catch(e){}ayahPop(a,cx,cy)},480);
@@ -3898,6 +3901,8 @@ stage.addEventListener("pointermove",e=>{
     else if(Math.abs(dy)>Math.abs(dx)*1.2){if(tPan.max&&zoom.s===1){down.drag="tpan";down.o0=tPan.off;down.y0=e.clientY;$("bookwrap").classList.remove("tglide");return}else{down.drag="none";return}}
     else kind=dx>0?"fwd":"back";
     if(!kind||(!down.peek&&!canGo(kind))){down.drag="none";return}
+    /* a turn already under way (keys, the volume buttons, reading aloud) keeps the page: this finger starts none of its own */
+    if(busy||(flip&&!down.peek)){down.drag="none";return}
     let f=down.peek;const st=turnSt();
     if(!f&&st!=="curl"&&st!=="book"){const tg=cur+(kind==="fwd"?1:-1)*(mode==="spread"?2:1);
       f=st==="slide"?setupSlide(kind,tg):{jump:true,kind,target:tg,P:[0,0],dir:kind==="fwd"?1:-1,vw:mode==="spread"?2*W:W};
@@ -3909,6 +3914,7 @@ stage.addEventListener("pointermove",e=>{
   if(down.lp){glossMove(e);return}
   if(down.drag==="none") return;
   if(down.drag==="tpan"){let o=down.o0+(e.clientY-down.y0);o=o>0?o*.3:o<-tPan.max?-tPan.max+(o+tPan.max)*.3:o;tPan.off=o;tPanApply(false);return}
+  if(down.drag.slide&&flip!==down.drag){down.drag="none";return}/* closed by a resize or an unfolding */
   if(down.drag.slide||down.drag.jump){const f=down.drag,lim=f.dir*f.vw;let x=b[0]-down.x;
     /* 1:1 with the finger; pulling the wrong way gives a little, like rubber */
     x=f.dir>0?(x<0?x*.25:Math.min(lim,x)):(x>0?x*.25:Math.max(lim,x));
@@ -3956,6 +3962,7 @@ function release(e){
   if(d.lp){glossEnd();return} // a long press opened the ayah bar (or, dragged on, the words' meanings)
   if(!d.drag){ // tap
     if(d.peek){endPeek();return}
+    if(d.lay)return;/* the touch only laid a landing leaf down */
     const x=d.x;
     if(x>=0&&x<=(mode==="spread"?2*W:W)&&d.y>=0&&d.y<=H){ // a tap never turns the page
       if(memo.on){if(memo.follow){followFrom(e.clientX,e.clientY);return}revealNext(mode==="spread"?memoAct():cur);return}
@@ -3969,22 +3976,22 @@ function release(e){
   const f=d.drag,h=d.hist;let v=0;if(h.length>1){const a=h[0],z=h[h.length-1];v=(z[1]-a[1])/Math.max(1,z[0]-a[0])}
   /* a finger that stopped before lifting has no speed left: without this a short drag held still was read as a flick */
   if(h.length&&(e.timeStamp||performance.now())-h[h.length-1][0]>90)v=0;
+  if(f.slide&&flip!==f)return;
+  if(f.jump&&(f.vw!==(mode==="spread"?2*W:W)))return;/* the screen changed under the finger: its target is stale */
   if(f.slide||f.jump){cancelAnimationFrame(f.raf);
     const x=f.P[0],sv=v*f.dir,done=sv>.25||(sv>-.15&&x*f.dir>f.vw*(f.jump?.12:.3));
     if(f.jump){if(done){try{azNudgeHide()}catch(e){}jumpTurn(f.target);if(typeof atRestart==="function")atRestart()}return}
     const end=done?f.dir*f.vw:0,dist=Math.abs(end-x);
     const dur=Math.max(200,Math.min(420,dist/Math.max(.9,Math.abs(v))*1.4)),ease=eHand(Math.max(0,Math.min(2.4,(done?Math.abs(v):0)*dur/Math.max(1,dist))));
     busy=true;if(done){paperFx();try{azNudgeHide()}catch(e){}if(typeof atRestart==="function")atRestart()}
-    tween(f,dist<1?0:dur,t=>[x+(end-x)*ease(t),0]).then(()=>{finish(f,done);busy=false;flipNext()});return}
+    tween(f,dist<1?0:dur,t=>[x+(end-x)*ease(t),0]).then(()=>{if(flip!==f){busy=false;return}finish(f,done);busy=false;flipNext()});return}
   cancelAnimationFrame(f.fr);f.fr=0;
-  /* GPU roll: completes past 40% or on a flick (0.65 px/ms toward the turn); the rest of the way takes 0.8 s per whole turn,
-     between 180 and 650 ms; completing eases out on a gentle curve, falling back eases out quadratically */
   if(flip!==f)return;
   /* GPU roll: a flick toward the turn completes it, a flick back always cancels; otherwise it completes once the finger has gone
      40% of the page (or half of what was left to it). The leaf leaves the finger at the finger's own speed, so letting go never
      stalls it; a slow release takes 0.9 s per whole turn (cancel 0.7 s), within 220-520 ms (160-380 ms) */
   if(f.wait||(f.curl&&f.curl.gl)){cancelAnimationFrame(f.raf);
-    const x0=f.P[0],vt=f.reverse?-v:v,dist=f.dist||0,need=Math.min(W*.4,(f.reverse?d.x:W-d.x)*.5);
+    const x0=f.P[0],vt=f.reverse?-v:v,dist=f.dist||0,need=Math.min(W*.4,Math.max(W*.15,(f.reverse?d.x:W-d.x)*.5));
     const done=vt>.5||(vt>-.2&&dist>need),x1=done?(f.reverse?0:2*W):(f.reverse?2*W:0),rem=Math.max(1,Math.abs(x1-x0)),sp=Math.abs(v)*(f.reverse?2*W/Math.max(d.x,W*.35):W/Math.max(W-d.x,W*.35));
     const dur=Math.abs(v)>=.5?Math.max(160,Math.min(420,rem/sp*1.3)):done?Math.max(220,Math.min(520,rem/(2*W)*900)):Math.max(160,Math.min(380,rem/(2*W)*700));
     const toward=(x1>x0?1:-1)*Math.sign(v)>0,ease=eHand(toward?Math.max(0,Math.min(2.5,sp*dur/rem)):0);
@@ -4086,7 +4093,7 @@ function peekMove(e,b){
   const corners=mode==="spread"?[[0,H,"fwd"],[0,0,"fwd"],[2*W,H,"back"],[2*W,0,"back"]]:[[0,H,"fwd"],[0,0,"fwd"]];
   for(const [cx,cy,kind] of corners){
     if(Math.hypot(b[0]-cx,b[1]-cy)<R*.8&&canGo(kind)){
-      const f=setupFlip(kind,cur+(kind==="fwd"?1:-1)*(mode==="spread"?2:1));if(f.slide){finish(f,false);return}f.cy=cy;f.peek=true;
+      const f=setupFlip(kind,cur+(kind==="fwd"?1:-1)*(mode==="spread"?2:1),true);if(f.slide){finish(f,false);return}f.cy=cy;f.peek=true;
       const pb=[cx+(b[0]-cx)*.9+(kind==="fwd"?12:-12),cy+(b[1]-cy)*.9+(cy?-12:12)];f.P=[f.a*(pb[0]-f.sx0),pb[1]];render(f);return;
     }
   }
@@ -4338,33 +4345,48 @@ function rasterFonts(){if(RS.fp)return RS.fp;const css=rasterCSS(),U=[...new Set
     .then(L=>{let c=RS.css;for(const [u,d] of L)c=c.split(u).join(d);RS.css=c;RS.img.clear()}).catch(()=>{RS.fp=null})}
 /* page images are kept per book size (the player bar arriving or leaving changes it), so a size seen before needs none drawn again */
 const rk=p=>W+"x"+H+mode+":"+p;
+/* Latin names and licences in the sources list are kept whole and left to right, so «GPL-3.0» never breaks across lines among Arabic */
+(()=>{const box=$("srcBox");if(!box)return;const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),L=[];let n;while((n=tw.nextNode()))if(/[A-Za-z]/.test(n.nodeValue)&&!n.parentElement.closest("bdi,a,button,code"))L.push(n);
+  L.forEach(t=>{const f=document.createDocumentFragment(),v=t.nodeValue,re=/[A-Za-z][\w.\-\/+]*(?: [A-Za-z0-9][\w.\-\/+]*)*/g;let i=0,m;
+    while((m=re.exec(v))){f.append(v.slice(i,m.index));const b=document.createElement("bdi");b.dir="ltr";b.style.whiteSpace="nowrap";b.textContent=m[0];f.append(b);i=m.index+m[0].length}
+    f.append(v.slice(i));t.replaceWith(f)})})();
 function rasterDirty(){RS.ver++;RS.img.clear();clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,350)}
-function rasterPage(p){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["']?fonts\//.test(rasterCSS());return RS.fd?rasterPage(p):null});
-  const el=cache.get(p);if(!el||p<1||p>NP)return Promise.resolve(null);
-  const css=rasterCSS(),cs=getComputedStyle(root),ver=RS.ver,dpr=Math.min(2,window.devicePixelRatio||1);
+function rasterPage(p){return rasterPages([p]).then(a=>a[0])}
+/* Several pages go into one picture: most of the cost of a page image is the browser reading the style and the fonts
+   inside it (about a megabyte), which is paid once per picture, so three pages cost little more than one. */
+function rasterPages(P){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["']?fonts\//.test(rasterCSS());return RS.fd?rasterPages(P):P.map(()=>null)});
+  const els=P.map(p=>p>=1&&p<=NP?cache.get(p):null),idx=P.map((p,i)=>els[i]?i:-1).filter(i=>i>=0);
+  if(!idx.length)return Promise.resolve(P.map(()=>null));
+  const css=rasterCSS(),cs=getComputedStyle(root),ver=RS.ver,dpr=Math.min(2,window.devicePixelRatio||1),n=idx.length,w0=W,h0=H,m0=mode;
   const wrap=document.createElement("div");
   RS.vars.forEach(v=>{const val=cs.getPropertyValue(v);if(val)wrap.style.setProperty(v,val)});
-  wrap.id="app";wrap.className=$("app").className;wrap.setAttribute("dir","rtl");wrap.style.height=H+"px";wrap.style.padding="0";/* the camera-cutout padding of the real #app would push the page image down */
-  const bk=document.createElement("div");bk.id="book";bk.style.cssText=`position:relative;direction:ltr;width:${W}px;height:${H}px;--pw:${W}px`;
-  const c=el.cloneNode(true);c.querySelectorAll(".shd,.hlb.m,.hlb.p,.hlb.press").forEach(x=>x.remove());/* passing highlights are left out so the images survive each new ayah */
-  c.style.left="0";c.style.top="0";c.style.transform="none";c.style.clipPath="none";c.style.visibility="visible";c.style.opacity="";c.classList.remove("ghost","pk","nb","t3","sld","bld");
-  bk.appendChild(c);wrap.appendChild(bk);
+  wrap.id="app";wrap.className=$("app").className;wrap.setAttribute("dir","rtl");wrap.style.height=n*H+"px";wrap.style.padding="0";/* the camera-cutout padding of the real #app would push the page image down */
+  idx.forEach((k,i)=>{
+    const bk=document.createElement("div");bk.id="book";bk.style.cssText=`position:absolute;left:0;top:${i*H}px;direction:ltr;width:${W}px;height:${H}px;--pw:${W}px`;
+    const c=els[k].cloneNode(true);c.querySelectorAll(".shd,.hlb.m,.hlb.p,.hlb.press").forEach(x=>x.remove());/* passing highlights are left out so the images survive each new ayah */
+    c.style.left="0";c.style.top="0";c.style.transform="none";c.style.clipPath="none";c.style.visibility="visible";c.style.opacity="";c.classList.remove("ghost","pk","nb","t3","sld","bld");
+    bk.appendChild(c);wrap.appendChild(bk)});
   const html=new XMLSerializer().serializeToString(wrap);
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W*dpr)}" height="${Math.round(H*dpr)}" viewBox="0 0 ${W} ${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" class="rrt ${root.className}"${[...root.attributes].filter(x=>x.name.startsWith("data-")).map(x=>` ${x.name}="${x.value.replace(/[&"<]/g,"")}"`).join("")}><style><![CDATA[`,tail=`]]></style>${html}</div></foreignObject></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W*dpr)}" height="${Math.round(n*H*dpr)}" viewBox="0 0 ${W} ${n*H}"><foreignObject x="0" y="0" width="${W}" height="${n*H}"><div xmlns="http://www.w3.org/1999/xhtml" class="rrt ${root.className}"${[...root.attributes].filter(x=>x.name.startsWith("data-")).map(x=>` ${x.name}="${x.value.replace(/[&"<]/g,"")}"`).join("")}><style><![CDATA[`,tail=`]]></style>${html}</div></foreignObject></svg>`;
   /* the style (with the fonts in it, about a megabyte) is turned into bytes once and shared by every page image */
   /* a data: URL, not a blob: a picture drawn from a blob SVG with HTML inside marks the canvas as foreign, and the
      GPU page turn may not read it; from a data: URL the canvas stays clean */
   if(RS.cb!==css){RS.cb=css;RS.cbE=encodeURIComponent(css.replace(/\]\]>/g,""))}
   return new Promise(res=>{
-    const img=new Image(),url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)+RS.cbE+encodeURIComponent(tail);
+    const out=P.map(()=>null),img=new Image(),url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)+RS.cbE+encodeURIComponent(tail);
     img.onload=()=>{const ok=()=>{
-        /* drawn once into a bitmap: painting the SVG itself would re-lay out the page for every strip */
-        const cv=document.createElement("canvas");cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-        try{cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height)}catch(e){res(null);return}
-        if(ver===RS.ver){const k=rk(p);RS.img.delete(k);RS.img.set(k,{img:cv,W,H});while(RS.img.size>6)RS.img.delete(RS.img.keys().next().value)}res(cv)};(img.decode?img.decode().then(ok,ok):ok())};
-    img.onerror=()=>res(null);img.src=url;
+        /* each page is drawn once into its own bitmap: painting the SVG itself would re-lay out the pages for every strip */
+        const pw=Math.round(w0*dpr),ph=Math.round(h0*dpr);
+        idx.forEach((k,i)=>{const cv=document.createElement("canvas");cv.width=pw;cv.height=ph;
+          try{cv.getContext("2d").drawImage(img,0,i*ph,pw,ph,0,0,pw,ph)}catch(e){return}
+          out[k]=cv;
+          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>6){const o=RS.img.keys().next().value,r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}}});
+        res(out)};(img.decode?img.decode().then(ok,ok):ok())};
+    img.onerror=()=>res(out);img.src=url;
   });
 }
+/* a page image thrown out lets go of its bitmap at once, unless the turning page is still showing it */
+function rasterFree(r){if(!r||!r.img||(GLC.last&&GLC.last.includes(r.img)))return;if(flip&&flip.curl&&(flip.curl.fi===r.img||flip.curl.bi===r.img))return;r.img.width=0}
 /* after a page turn only pages not yet drawn are added; a change to what pages show redraws them all */
 let rasterKey="";
 function rasterDirtyLazy(){const k=[bmNow(),/* only classes that change how a page looks: passing UI states (calm bars, a toast) must not throw the page images away */["memo","mhint","follow","tajweed","mut","full"].filter(c=>$("app").classList.contains(c)).join(" "),root.dataset.paper,memo.on?JSON.stringify([...memo.rev])+JSON.stringify(memo.range)+(store.get("mushaf.memoErr")||""):""].join("|");
@@ -4374,19 +4396,21 @@ function rasterDirtyLazy(){const k=[bmNow(),/* only classes that change how a pa
 function rasterSoon(){
   /* only the phone's curl uses page images; the spread's 3D leaf moves the pages themselves */
   if(reduce||mode==="spread"||turnPick()!=="curl")return;
+  /* the roll's GPU program is built while the reader rests, not on the first touch (about 0.1 s, more on some phones) */
+  if(GLC.ok===null&&!rasterSoon.w){rasterSoon.w=1;(window.requestIdleCallback||setTimeout)(()=>{if(!flip&&!down)glCurlInit();rasterSoon.w=0},{timeout:3000})}
   const want=mode==="spread"?[cur+1,cur,cur+2,cur-1,cur+3,cur-2]:[cur,cur+1,cur-1];
   RS.queue=want.filter(p=>p>=1&&p<=NP&&!RS.img.has(rk(p)));
   if(RS.busy)return;
   /* drawn only while nothing moves: a page drawn under the finger would stall the drag */
   const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1200}):setTimeout(fn,60);
-  const next=()=>{if(flip||down||document.documentElement.classList.contains("vtN")){RS.busy=false;setTimeout(rasterSoon,400);return}const p=RS.queue.shift();if(!p){RS.busy=false;return}
-    get(p);RS.busy=true;rasterPage(p).then(()=>idle(next))};
+  const next=()=>{if(flip||down||document.documentElement.classList.contains("vtN")){RS.busy=false;setTimeout(rasterSoon,400);return}const ps=RS.queue.splice(0,3);if(!ps.length){RS.busy=false;return}
+    ps.forEach(p=>get(p));RS.busy=true;rasterPages(ps).then(()=>idle(next))};
   RS.busy=true;idle(next);
 }
 const rimg=p=>{const r=RS.img.get(rk(p));return r&&r.W===W&&r.H===H?r.img:null};
 function curlSetup(f,ov){
   f.curl=null;if(reduce)return;
-  const im=p=>(ov&&ov[p])||rimg(p);
+  const im=p=>{const c=(ov&&ov[p])||rimg(p);return c&&c.width?c:null};
   const fi=im(+f.front.dataset.p),ghost=f.back.classList.contains("ghost"),bi=ghost?fi:im(+f.back.dataset.p);
   if(!fi||!bi)return;
   const paper=getComputedStyle(root).getPropertyValue("--paper").trim()||"#faf7f0";
@@ -4422,7 +4446,7 @@ const float PI=3.14159265,AA=.002;
 const vec3 L=vec3(-.12,-.16,.98);
 vec3 img(sampler2D t,vec2 q){vec4 c=texture2D(t,clamp(q,0.,1.));return mix(paper,c.rgb,c.a);}
 vec3 front(vec2 f){return img(fT,vec2(f.x/pa,f.y));}
-vec3 back(vec2 f){return (hasB>.5?img(bT,vec2(1.-f.x/pa,f.y)):mix(paper,img(fT,vec2(1.-f.x/pa,f.y)),ghA))*(1.-.35*ghA);}
+vec3 back(vec2 f){return (hasB>.5?img(bT,vec2(1.-f.x/pa,f.y)):mix(paper,img(fT,vec2(f.x/pa,f.y)),ghA));}/* the print shows through mirrored, as on paper held to the light */
 float inPage(vec2 p){vec2 lo=smoothstep(vec2(-AA),vec2(AA),p),hi=1.-smoothstep(vec2(pa-AA,1.-AA),vec2(pa+AA,1.+AA),p);return lo.x*lo.y*hi.x*hi.y;}
 float edgeD(vec2 p){return min(p.x,min(p.y,1.-p.y));}
 float lit(float t){return amb+(1.-amb)*max((t+.6)/1.6,0.);}
@@ -4432,7 +4456,7 @@ vec4 leaf(vec2 hit,float turn,vec3 l){
   vec3 c=fc>0.?front(hit):back(hit);
   float sh=max(1.-lit(dot(n,l))/lit(l.z),-.05);
   float on=step(b,PI-.01),sb=sin(b);
-  sh-=.06*pow(sb,8.)*on;
+  sh-=.10*pow(sb,4.)*on;
   sh+=edK*(1.-smoothstep(0.,.004,edgeD(hit)));
   float g=glowK*pow(sb,5.)*on;
   return vec4(clamp(c*(1.-sh)+vec3(1.,.93,.78)*g,0.,1.),inPage(hit));}
@@ -4454,9 +4478,9 @@ void main(){
     vec4 pp=leaf(base+s*lift,max(turn,0.),l);float a=pp.a*onR;col=mix(col,vec4(pp.rgb,1.),a);cov=max(cov,a);}
   float fs=hT-seen-2.*lean*r;
   if(fs>=hT&&fs<=left){vec4 pp=leaf(base+fs*lift,fs/r,l);col=mix(col,vec4(pp.rgb,1.),pp.a);cov=max(cov,pp.a);}
-  float thrown=unc?exp(-max(seen,0.)/(.35*r+.012))*smoothstep(0.,.004,r):0.;
+  float thrown=unc?exp(-max(seen,0.)/(.6*r+.01))*smoothstep(0.,.004,r):0.;
   float fe=pose(left,r).x,st=left>hT?2.*r:pose(left,r).y;
-  float ct=(seen<fe&&st>1e-5)?1.-smoothstep(0.,max(.5*st,.004),fe-seen):0.;
+  float ct=(seen<fe&&st>1e-5)?1.-smoothstep(0.,max(.2*st,.003),fe-seen):0.;
   float lost=max(shK*thrown,ctK*ct)*(1.-cov);
   vec3 C=col.rgb*col.a;float A=col.a;
   if(unc){A=A+lost*(1.-A);}else{C*=1.-lost;}
@@ -4472,19 +4496,19 @@ void main(){
     g.uniform1i(g.getUniformLocation(pr,"fT"),0);g.uniform1i(g.getUniformLocation(pr,"bT"),1);
     GLC.u={};["sz","dir","pa","crease","R","lean","prog","glowK","hasB","paper","fy","amb","shK","ctK","edK","ghA"].forEach(k=>GLC.u[k]=g.getUniformLocation(pr,k));
     cv.addEventListener("webglcontextlost",e=>{e.preventDefault();GLC.ok=null;GLC.cv=null;GLC.last=[null,null];
-      if(flip&&flip.curl&&flip.curl.gl){flip.front.style.visibility="";flip.curl=null;flip.wait=true}},false);
+      if(flip&&flip.curl&&flip.curl.gl){if(!flip.reverse)flip.front.style.visibility="";flip.curl=null;flip.wait=true}},false);
     Object.assign(GLC,{cv,g,pr,ok:true,last:[null,null]});
   }catch(e){GLC.ok=false}
   return GLC.ok;
 }
-const cssRGB=c=>{const x=document.createElement("canvas").getContext("2d");x.fillStyle="#faf7f0";x.fillStyle=c;const h=x.fillStyle;
+const cssRGB=c=>{const x=cssRGB.x||(cssRGB.x=document.createElement("canvas").getContext("2d"));x.fillStyle="#faf7f0";x.fillStyle=c;const h=x.fillStyle;
   if(h[0]==="#")return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);const m=h.match(/[\d.]+/g)||[250,247,240];return m.slice(0,3).map(v=>+v/255)};
 function glCurlSetup(f,fi,bi,ghost,paper){
   if(!glCurlInit())return false;
   const g=GLC.g,cv=GLC.cv,dpr=Math.min(2,window.devicePixelRatio||1);
   try{
     const up=(i,img)=>{if(GLC.last[i]===img)return;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,GLC.tx[i]);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,img);GLC.last[i]=img};
-    up(0,fi);up(1,ghost?fi:bi);
+    up(0,fi);if(!ghost)up(1,bi);/* the one-page leaf never reads the second picture: not sent to the GPU twice */
     if(g.getError()!==g.NO_ERROR||g.isContextLost())throw 0;
   }catch(e){GLC.last=[null,null];return false}
   const w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -4495,7 +4519,7 @@ function glCurlSetup(f,fi,bi,ghost,paper){
   /* light cream paper and night paper are lit apart: on light paper the roll stays clean (little grey, a faint crest, a narrow
      soft shadow); on dark paper the fold shows by a narrow warm crest line and a deeper shadow */
   const dk=luma<.5,mx=(a,b)=>a+(b-a)*Math.min(1,Math.max(0,luma));
-  g.uniform1f(U.glowK,dk?.07:.024);g.uniform1f(U.amb,dk?.78:.84);g.uniform1f(U.shK,mx(.45,.26));g.uniform1f(U.ctK,dk?.35:.30);g.uniform1f(U.edK,dk?.12:.18);g.uniform1f(U.ghA,dk?.07:.12);
+  g.uniform1f(U.glowK,.05);g.uniform1f(U.amb,dk?.76:.74);g.uniform1f(U.shK,mx(.5,.4));g.uniform1f(U.ctK,dk?.2:.15);g.uniform1f(U.edK,dk?.12:.18);g.uniform1f(U.ghA,dk?.03:.04);
   f.curl={cv,gl:g,dpr,fi,bi,ghost,paper};
   f.back.style.visibility="hidden";$("backwrap").style.filter="none";
   return true;
@@ -4506,7 +4530,7 @@ function glCurlSetup(f,fi,bi,ghost,paper){
    past the right edge and the leaf leaves the screen there instead of stalling at the spine */
 /* one page (after the designers' review): the roll's size goes with the page's width, it swells early (the finger near the middle
    of the page) and is gone as the fold reaches the spine, where the turn ends; the free edge (about 2pW) stays under the finger */
-const curlGeo=p=>{const pa=W/H,bend=Math.sin(Math.PI*Math.sqrt(Math.max(0,p))),r=.14*pa*Math.pow(bend,.7);return [bend,r,(2*p*pa+Math.PI*r+.6*r)/2]};
+const curlGeo=p=>{const pa=W/H,bend=Math.sin(Math.PI*Math.sqrt(Math.max(0,p))),r=.17*pa*Math.pow(bend,.7);return [bend,r,(2*p*pa+Math.PI*r+.3*r)/2]};
 function drawCurlGL(f){
   const g=GLC.g,U=GLC.u,p=Math.min(1,Math.max(0,f.P[0]/(2*W))),[bend,r,crease]=curlGeo(p);
   const fy=f.fy==null?.5:f.fy,fy0=f.fy0==null?fy:f.fy0,tilt=bend*Math.min(.15,Math.max(-.15,-.04+.25*(fy0-.5)+.6*(fy0-fy))),l=Math.hypot(1,tilt);
