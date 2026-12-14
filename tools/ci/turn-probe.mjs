@@ -25,6 +25,12 @@ const prim = await c.ev(`(async()=>{const o={};const svg='<svg xmlns="http://www
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();const cv=document.createElement('canvas');cv.width=cv.height=40;cv.getContext('2d').drawImage(img,0,0);
   try{cv.getContext('2d').getImageData(0,0,1,1);o.clean=true}catch(e){o.clean=false}
   const g=document.createElement('canvas').getContext('webgl');o.webgl=!!g;if(g){try{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,cv);o.tex=g.getError()===0}catch(e){o.tex='throws: '+e.message}}
+  /* a page picture carries the app's style and fonts, about 1.3 MB: does a data: URL that large still draw here? */
+  {const pad='/*'+'x'.repeat(1400000)+'*/';const big='<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><foreignObject width="40" height="40"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+pad+'</style><b style="display:block;width:40px;height:40px;background:red"></b></div></foreignObject></svg>';
+   const t0=performance.now();const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(big);
+   try{await im.decode();const k=document.createElement('canvas');k.width=k.height=40;const x=k.getContext('2d');x.drawImage(im,0,0);o.big=Array.from(x.getImageData(20,20,1,1).data).join(',');}catch(e){o.big='fails: '+e}
+   o.bigMs=Math.round(performance.now()-t0)}
+  o.fontsOk=await fetch('fonts/mushaf0.woff2').then(r=>r.ok+' '+r.status).catch(e=>'fails: '+e);
   o.vw=innerWidth;o.vh=innerHeight;o.dpr=devicePixelRatio;o.ua=navigator.userAgent.match(/Chrome\\/[\\d.]+/)?.[0];return o})()`, true);
 console.log('turn-probe primitives:', JSON.stringify(prim));
 const vw = prim.vw, vh = prim.vh, y = Math.round(vh * .55);
