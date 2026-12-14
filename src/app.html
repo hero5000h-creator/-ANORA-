@@ -3706,8 +3706,8 @@ function setupFlip(kind,target,peek){
     /* the leaf only needs its own picture (its back is blank paper, the page beneath is the live page) */
     const pf=+f.front.dataset.p,sp=mode==="spread",pb=sp?+f.back.dataset.p:0;
     /* the next two pages in the same direction come in the same picture, nearly free, so quick turns that follow don't wait;
-       two pages: the leaf's two faces (the page turning and the page it lands as) */
-    const nx=(sp?[pb]:[1,2].map(i=>pf+(f.reverse?-i:i))).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
+       two pages: the leaf's two faces (the page turning and the page it lands as) and the two of the next turn the same way */
+    const nx=(sp?[pb,pf+2*f.a,pb+2*f.a]:[1,2].map(i=>pf+(f.reverse?-i:i))).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
     f.ready=Promise.resolve(rimg(pf)&&!nx.length?[rimg(pf)]:rasterPages([pf,...nx])).then(a=>{const c=a[0]||rimg(pf),ov={[pf]:c};nx.forEach((p,i)=>{if(a[i+1])ov[p]=a[i+1]});if(flip!==f)return;f.wait=false;
       /* the picture just drawn is used even if a redraw request has since thrown the stored ones away */
       curlSetup(f,ov);
@@ -3885,10 +3885,11 @@ stage.addEventListener("pointerdown",e=>{
   /* a second finger (a thumb resting on the screen's edge while the other hand turns) neither takes over nor drops the
      turn the first finger holds: before, it replaced the first, whose lifting then reached nothing, and the leaf stayed
      half turned on the page with every later turn refused */
-  if(down&&down.id!==e.pointerId&&performance.now()-(down.mt||down.t)<8000)return;
+  if(down&&down.id!==e.pointerId&&stage.hasPointerCapture(down.id))return;/* the page holds the first finger until it lifts: a held
+     leaf waits however long the reader looks, and a touch whose lifting was lost does not block the next one */
   lastPT=e.pointerType;
   /* a leaf left half turned with no finger on it and nothing moving it (a lost touch) is laid back at the next touch */
-  if(!busy&&flip&&!flip.peek&&!flip.wait&&!(down&&down.drag===flip)){cancelAnimationFrame(flip.raf);finish(flip,false)}
+  if(!busy&&flip&&!flip.peek&&!flip.wait&&!(down&&down.drag===flip)){cancelAnimationFrame(flip.raf);cancelAnimationFrame(flip.fr);try{LITE.turnEnd()}catch(_){}finish(flip,false)}
   /* a finger that comes down while a rolled leaf is still landing lays it down at once and may turn the next one, as with paper */
   if(busy&&flip&&flip.landing&&e.button===0){const f=flip;cancelAnimationFrame(f.raf);try{LITE.turnEnd()}catch(_){}finish(f,f.landing>0);busy=false;autoFlip.q=null;e._lay=true}/* the finger is the next turn: a queued one is dropped */
   if(e.button!==0||busy) return;
@@ -4389,7 +4390,7 @@ function rasterPages(P){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["
         idx.forEach((k,i)=>{const cv=document.createElement("canvas");cv.width=pw;cv.height=ph;
           try{cv.getContext("2d").drawImage(img,0,i*ph,pw,ph,0,0,pw,ph)}catch(e){return}
           out[k]=cv;
-          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>6){const o=RS.img.keys().next().value,r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}}});
+          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>(m0==="spread"?8:6)){const o=RS.img.keys().next().value,r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}}});
         res(out)};(img.decode?img.decode().then(ok,ok):ok())};
     img.onerror=()=>res(out);img.src=url;
   });
@@ -4407,6 +4408,7 @@ function rasterSoon(){
   if(reduce||turnPick()!=="curl")return;
   /* the roll's GPU program is built while the reader rests, not on the first touch (about 0.1 s, more on some phones) */
   if(GLC.ok===null&&!rasterSoon.w){rasterSoon.w=1;(window.requestIdleCallback||setTimeout)(()=>{if(!flip&&!down)glCurlInit();rasterSoon.w=0},{timeout:3000})}
+  if(mode==="spread"&&GLC.ok===false)return;/* without the GPU the spread turns its live pages (setup3D): no pictures to draw */
   const back=rasterSoon.dir<0,want=mode==="spread"?[cur+1,cur,cur+2,cur-1,cur+3,cur-2]:back?[cur-1,cur,cur-2,cur+1]:[cur,cur+1,cur+2,cur-1];/* ahead in the way the reader is going */
   RS.queue=want.filter(p=>p>=1&&p<=NP&&!RS.img.has(rk(p)));
   if(RS.busy)return;
