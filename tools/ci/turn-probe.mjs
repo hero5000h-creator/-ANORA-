@@ -17,8 +17,13 @@ const conn = async () => {
   return { ws, send, ev };
 };
 let c = await conn();
+/* the emulator runs with system animations off, which the web view reports as reduced motion: the app then turns pages without moving them */
+const noReduce = () => c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
 await c.ev(`localStorage.setItem('mushaf.turn','curl');['turn2','turn3','turn4','turn5'].forEach(k=>localStorage.setItem('mushaf.'+k,'1'));localStorage.setItem('mushaf.last','50');['setup','intro'].forEach(k=>localStorage.setItem('mushaf.'+k,'1'));localStorage.setItem('mushaf.hintN','9');localStorage.setItem('mushaf.start','q');localStorage.setItem('mushaf.sxSeen','1');location.reload();1`);
 c.ws.close(); await sleep(12000); c = await conn();
+/* kept on this same connection through a reload: closing it would drop the override before the page reads it */
+await noReduce(); await c.send('Page.reload', {}); await sleep(12000);
+console.log('turn-probe reduced motion:', await c.ev(`matchMedia('(prefers-reduced-motion: reduce)').matches`));
 /* the first-run setup and the continue card would cover the page */
 await c.ev(`(document.querySelector('#cont:not([hidden]) #cGo')||{click(){}}).click();1`); await sleep(1200);
 const prim = await c.ev(`(async()=>{const o={};const svg='<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><foreignObject width="40" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="color:red">x</div></foreignObject></svg>';
