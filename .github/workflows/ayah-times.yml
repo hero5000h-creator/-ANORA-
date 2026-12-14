@@ -34,7 +34,7 @@ env:
   CHK: ${{ github.event_name == 'push' && 'kurdi' || github.event.inputs.check }}
 
 permissions:
-  contents: read
+  contents: read   # the times job alone may write: it commits its files to the branch it ran on (not main)
 
 jobs:
   check:
@@ -57,6 +57,8 @@ jobs:
   times:
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -67,6 +69,18 @@ jobs:
       - run: mkdir -p ~/.cache/anora && curl -fsSL --retry 4 -o ~/.cache/anora/quran-asr-small.onnx https://huggingface.co/Abdou/quran-asr-small/resolve/main/model.onnx
       - run: python3 tools/atime/ayat.py "$KEY" "$FOLDER" "$NAME"
       - run: python3 tools/wtime/run.py "$KEY"
+      # word timings for reciters added with MP3Quran's own ayah timings at the same time (Haitham Al-Dakhin)
+      - run: python3 tools/wtime/run.py dakhin
+        if: ${{ github.event_name == 'push' }}
+      - name: Commit the timing files to this branch
+        if: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/audio/"$KEY".json data/audio/w/"$KEY".json data/audio/w/dakhin.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Ayah and word timings: $NAME (aligned), and word timings for Haitham Al-Dakhin"
+          for i in 1 2 3 4; do git pull --no-rebase --no-edit origin "${GITHUB_REF#refs/heads/}" && git push origin HEAD:"${GITHUB_REF#refs/heads/}" && break; sleep 10; done
       - uses: actions/upload-artifact@v4
         with:
           name: ayah-times-${{ env.KEY }}
