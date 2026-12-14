@@ -17,7 +17,7 @@ const conn = async () => {
   return { ws, send, ev };
 };
 let c = await conn();
-await c.ev(`localStorage.setItem('mushaf.turn','curl');['turn2','turn3','turn4','turn5'].forEach(k=>localStorage.setItem('mushaf.'+k,'1'));localStorage.setItem('mushaf.last','50');['setup','intro'].forEach(k=>localStorage.setItem('mushaf.'+k,'1'));localStorage.setItem('mushaf.hintN','9');localStorage.setItem('mushaf.start','q');location.reload();1`);
+await c.ev(`localStorage.setItem('mushaf.turn','curl');['turn2','turn3','turn4','turn5'].forEach(k=>localStorage.setItem('mushaf.'+k,'1'));localStorage.setItem('mushaf.last','50');['setup','intro'].forEach(k=>localStorage.setItem('mushaf.'+k,'1'));localStorage.setItem('mushaf.hintN','9');localStorage.setItem('mushaf.start','q');localStorage.setItem('mushaf.sxSeen','1');location.reload();1`);
 c.ws.close(); await sleep(12000); c = await conn();
 /* the first-run setup and the continue card would cover the page */
 await c.ev(`try{suHide()}catch(e){};try{contHide()}catch(e){};try{sxHide()}catch(e){};1`); await sleep(800);
