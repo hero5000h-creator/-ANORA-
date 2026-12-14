@@ -3707,7 +3707,9 @@ function setupFlip(kind,target,peek){
     if(f.reverse)f.front.style.visibility="hidden";
     /* the leaf only needs its own picture (its back is blank paper, the page beneath is the live page) */
     const pf=+f.front.dataset.p;
-    f.ready=Promise.resolve(rimg(pf)||rasterPage(pf)).then(c=>{if(flip!==f)return;f.wait=false;
+    /* the next two pages in the same direction come in the same picture, nearly free, so quick turns that follow don't wait */
+    const nx=[1,2].map(i=>pf+(f.reverse?-i:i)).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
+    f.ready=Promise.resolve(rimg(pf)||rasterPages([pf,...nx]).then(a=>a[0])).then(c=>{if(flip!==f)return;f.wait=false;
       /* the picture just drawn is used even if a redraw request has since thrown the stored ones away */
       curlSetup(f,{[pf]:c});
       if(!(f.curl&&f.curl.gl)){f.front.style.visibility="";f.P=[f.reverse?2*W:0,f.cy];if(down&&down.drag===f){down.base=f.P.slice();down.x=down.lx==null?down.x:down.lx}}
@@ -3794,7 +3796,7 @@ function finish(f,done){
   [f.under,f.front].forEach(e=>{e.querySelectorAll(".shd").forEach(s=>s.remove());e.style.clipPath="";e.style.transform="";e.style.visibility=""});
   if(f.back&&!f.back.classList.contains("ghost")){f.back.querySelectorAll(".shd").forEach(s=>s.remove());f.back.style.transform="";f.back.style.clipPath=""}
   flip=null;
-  if(done){cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}
+  if(done){rasterSoon.dir=f.target<cur?-1:1;cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}
   layoutIdle();
 }
 /* how a page turns: "curl" lifts a real sheet, "slide" glides the pages sideways, "none" changes the page at once.
@@ -4400,7 +4402,7 @@ function rasterSoon(){
   if(reduce||mode==="spread"||turnPick()!=="curl")return;
   /* the roll's GPU program is built while the reader rests, not on the first touch (about 0.1 s, more on some phones) */
   if(GLC.ok===null&&!rasterSoon.w){rasterSoon.w=1;(window.requestIdleCallback||setTimeout)(()=>{if(!flip&&!down)glCurlInit();rasterSoon.w=0},{timeout:3000})}
-  const want=mode==="spread"?[cur+1,cur,cur+2,cur-1,cur+3,cur-2]:[cur,cur+1,cur-1];
+  const back=rasterSoon.dir<0,want=mode==="spread"?[cur+1,cur,cur+2,cur-1,cur+3,cur-2]:back?[cur-1,cur,cur-2,cur+1]:[cur,cur+1,cur+2,cur-1];/* ahead in the way the reader is going */
   RS.queue=want.filter(p=>p>=1&&p<=NP&&!RS.img.has(rk(p)));
   if(RS.busy)return;
   /* drawn only while nothing moves: a page drawn under the finger would stall the drag */
