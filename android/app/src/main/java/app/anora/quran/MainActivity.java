@@ -155,6 +155,17 @@ public class MainActivity extends BridgeActivity {
      * 50 ms: the page shows what is under the pen tip (the word's meaning, the tajweed rule, a similar verse, what a
      * button does). Hover from a mouse is left alone.
      */
+    private float penX, penY;
+    private void penSend(WebView w) {
+        penAt = android.os.SystemClock.uptimeMillis();
+        w.evaluateJavascript(String.format(java.util.Locale.US, "window.__penHover&&window.__penHover(%.1f,%.1f)", penX, penY), null);
+    }
+    private final Runnable penTail = () -> {
+        try {
+            if (penIn && getBridge() != null && getBridge().getWebView() != null) penSend(getBridge().getWebView());
+        } catch (Exception ignored) { }
+    };
+
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent e) {
         try {
@@ -166,17 +177,22 @@ public class MainActivity extends BridgeActivity {
                 WebView w = getBridge().getWebView();
                 if (a == MotionEvent.ACTION_HOVER_EXIT) {
                     penIn = false;
+                    w.removeCallbacks(penTail);
                     w.evaluateJavascript("window.__penHover&&window.__penHover(-1,-1)", null);
                 } else if (a == MotionEvent.ACTION_HOVER_MOVE || a == MotionEvent.ACTION_HOVER_ENTER) {
+                    int[] at = new int[2];
+                    w.getLocationInWindow(at);
+                    float k = getResources().getDisplayMetrics().density;
+                    penX = (e.getX() - at[0]) / k;
+                    penY = (e.getY() - at[1]) / k;
                     long now = android.os.SystemClock.uptimeMillis();
+                    w.removeCallbacks(penTail);
                     if (!penIn || now - penAt >= 50) {
                         penIn = true;
-                        penAt = now;
-                        int[] at = new int[2];
-                        w.getLocationInWindow(at);
-                        float k = getResources().getDisplayMetrics().density;
-                        float x = (e.getX() - at[0]) / k, y = (e.getY() - at[1]) / k;
-                        w.evaluateJavascript(String.format(java.util.Locale.US, "window.__penHover&&window.__penHover(%.1f,%.1f)", x, y), null);
+                        penSend(w);
+                    } else {
+                        /* the point where the pen comes to rest is always sent, after the 50 ms gap */
+                        w.postDelayed(penTail, 50 - (now - penAt));
                     }
                 }
             }

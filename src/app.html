@@ -907,6 +907,8 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 /* follow-along recitation: the page stays readable, words still to come are faint, the word due sits in a soft
    pill and the words already recited take the reading colour */
 #app.memo.follow{--fl:color-mix(in srgb,var(--ink) 30%,#2f63d8);--flp:color-mix(in srgb,#2f63d8 15%,transparent)}
+/* at night the words already read stay easy to read: a light blue at more than 4.5:1 on the dark page */
+html[data-theme=dark] #app.memo.follow{--fl:color-mix(in srgb,var(--ink) 70%,#8fb0ff)}
 #app.memo.follow #book .lb [data-a].hid{color:color-mix(in srgb,var(--ink) 34%,transparent);background:none}
 #app.memo.follow #book .lb [data-a].hid *{color:inherit}
 #app.memo.follow #book .lb [data-a]:not(.hid):not(.sp):not(.err):not(.serr),#app.memo.follow #book .lb [data-a]:not(.hid):not(.err):not(.serr) *{color:var(--fl)}
