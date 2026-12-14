@@ -3676,13 +3676,11 @@ function render3DS(f){
   o(f.shF,.15+.95*s);if(f.shE)o(f.shE,s*(1-s)*2.2);o(f.sU,.95*(1-Math.min(1,th/88)));
 }
 function setupFlip(kind,target,peek){
-  if(mode==="spread")return setup3D(kind,target);
+  /* two pages: the leaf rolls on the GPU as in Lumo's book; only a screen without WebGL keeps the swing about the spine */
+  if(mode==="spread"&&(reduce||!glCurlInit()))return setup3D(kind,target);
   if(turnPick()==="book")return setup3DS(kind,target);
-  /* the page images for the curl are not drawn yet (just opened, or the page just changed): glide instead of
-     falling back to the flat fold, which repaints a whole page of text every frame */
-  /* the page pictures for the roll are not ready (just opened, or the page changed): on the phone the leaf waits for them
-     (about a tenth of a second) and then rolls, never the glide in its place; the open Fold's spread keeps the glide */
-  if(!reduce&&mode==="spread"&&(!rimg(cur)||!rimg(target)))return setupSlide(kind,target);
+  /* the page pictures for the roll are not ready (just opened, or the page changed): the leaf waits for them
+     (about a tenth of a second) and then rolls, never the glide in its place */
   park();
   const f={kind,target,spineX:W,cy:H};
   if(mode==="spread"){
@@ -3702,16 +3700,17 @@ function setupFlip(kind,target,peek){
   /* the bars leave as the leaf lifts (not for a mouse peeking at a corner), so nothing else moves when it lands */
   if(!peek&&!$("app").classList.contains("calm"))setCalm(true);
   curlSetup(f);
-  if(!f.curl&&!reduce&&mode!=="spread"){f.wait=true;f.back.style.visibility="hidden";
+  if(!f.curl&&!reduce){f.wait=true;f.back.style.visibility="hidden";
     /* a page coming back stays out of sight until its leaf can roll in, or it would flash and vanish again */
     if(f.reverse)f.front.style.visibility="hidden";
     /* the leaf only needs its own picture (its back is blank paper, the page beneath is the live page) */
-    const pf=+f.front.dataset.p;
-    /* the next two pages in the same direction come in the same picture, nearly free, so quick turns that follow don't wait */
-    const nx=[1,2].map(i=>pf+(f.reverse?-i:i)).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
-    f.ready=Promise.resolve(rimg(pf)||rasterPages([pf,...nx]).then(a=>a[0])).then(c=>{if(flip!==f)return;f.wait=false;
+    const pf=+f.front.dataset.p,sp=mode==="spread",pb=sp?+f.back.dataset.p:0;
+    /* the next two pages in the same direction come in the same picture, nearly free, so quick turns that follow don't wait;
+       two pages: the leaf's two faces (the page turning and the page it lands as) */
+    const nx=(sp?[pb]:[1,2].map(i=>pf+(f.reverse?-i:i))).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
+    f.ready=Promise.resolve(rimg(pf)&&!nx.length?[rimg(pf)]:rasterPages([pf,...nx])).then(a=>{const c=a[0]||rimg(pf),ov={[pf]:c};nx.forEach((p,i)=>{if(a[i+1])ov[p]=a[i+1]});if(flip!==f)return;f.wait=false;
       /* the picture just drawn is used even if a redraw request has since thrown the stored ones away */
-      curlSetup(f,{[pf]:c});
+      curlSetup(f,ov);
       if(!(f.curl&&f.curl.gl)){f.front.style.visibility="";f.P=[f.reverse?2*W:0,f.cy];if(down&&down.drag===f){down.base=f.P.slice();down.x=down.lx==null?down.x:down.lx}}
       render(f)}).catch(()=>{f.wait=false});}
   flip=f;return f;
@@ -3933,8 +3932,9 @@ stage.addEventListener("pointermove",e=>{
      back: the leaf comes in from the spine, its fold under the finger, and is down when the finger reaches the outer edge.
      The fold's height follows the finger, so the leaf tilts the way the hand pulls it */
   if(f.wait||(f.curl&&f.curl.gl)){
-    const x=Math.min(W,Math.max(0,b[0])),t=f.reverse?Math.max(0,down.x-x):Math.max(0,x-down.x);
-    const q=f.reverse?1-t/Math.max(down.x,8):t/Math.max(2*W-down.x,8);/* Lumo: how far the finger has gone of the way left to the far edge of the spread */
+    const sp=mode==="spread",bk=sp&&f.a<0,x=Math.min(sp?2*W:W,Math.max(0,b[0])),t=(f.reverse||bk)?Math.max(0,down.x-x):Math.max(0,x-down.x);
+    /* two pages, turning back: the right-hand leaf, the way left to the spread's far edge */
+    const q=f.reverse?1-t/Math.max(down.x,8):bk?t/Math.max(down.x,8):t/Math.max(2*W-down.x,8);/* Lumo: how far the finger has gone of the way left to the far edge of the spread */
     f.P=[2*W*Math.min(1,Math.max(0,q)),f.cy];f.fy=Math.min(1,Math.max(0,b[1]/H));if(f.fy0==null)f.fy0=Math.min(1,Math.max(0,down.y/H));
     f.dist=t;down.hist.push([e.timeStamp||performance.now(),b[0]]);if(down.hist.length>8)down.hist.shift();
     cancelAnimationFrame(f.raf);f.raf=requestAnimationFrame(()=>render(f));return}
@@ -3994,7 +3994,7 @@ function release(e){
   if(f.wait||(f.curl&&f.curl.gl)){cancelAnimationFrame(f.raf);
     /* Lumo: the turn completes past 40% or on a flick of 650 px/s toward it; the rest takes 0.8 s per whole turn, 180-650 ms,
        completing on a gentle curve, falling back easing out */
-    const x0=f.P[0],vt=f.reverse?-v:v,pr=f.reverse?1-x0/(2*W):x0/(2*W);
+    const x0=f.P[0],vt=(f.reverse||(mode==="spread"&&f.a<0))?-v:v,pr=f.reverse?1-x0/(2*W):x0/(2*W);
     const done=pr>(mode==="spread"?.4:.2)||vt>.65,/* Lumo's 40% is of a two-page spread: on one page the finger crosses half that */x1=done?(f.reverse?0:2*W):(f.reverse?2*W:0);
     const dur=Math.max(180,Math.min(650,(done?1-pr:pr)*800)),ease=done?eLumo:(t=>t*(2-t));
     busy=true;f.landing=done?1:-1;if(done){setTimeout(paperFx,reduce?0:dur*.55);try{azNudgeHide()}catch(e){}if(d.peek===null&&typeof atRestart==="function")atRestart()}
@@ -4420,6 +4420,8 @@ function curlSetup(f,ov){
      printed and readable once it has turned over; until that page's picture is ready, plain paper */
   if(mode!=="spread"){const tg=+(f.reverse?f.front:f.under).dataset.p,bp=tg+(f.reverse?-1:1),bk=bp>=1&&bp<=NP?im(bp):null;
     if(glCurlSetup(f,fi,bk||fi,!bk,paper))return}
+  /* two pages, as in Lumo's book: the leaf's face is the page turning, its back the page it lands as on the other side */
+  else if(glCurlSetup(f,fi,bi,false,paper))return;
   const cv=document.createElement("canvas"),dpr=Math.min(2,window.devicePixelRatio||1),bw=mode==="spread"?2*W:W;
   cv.width=Math.round(bw*dpr);cv.height=Math.round(H*dpr);cv.style.cssText=`position:absolute;left:0;top:0;width:${bw}px;height:${H}px;z-index:4;pointer-events:none;will-change:transform`;
   book.appendChild(cv);
@@ -4445,12 +4447,12 @@ function glCurlInit(){
        crease; paper keeps its length round the roll, the back of the leaf shows the page beneath it mirrored, and the
        light is mostly frontal from the upper left */
     const fs=`precision highp float;varying vec2 v;
-uniform sampler2D fT,bT;uniform vec2 sz,dir;uniform float pa,crease,R,lean,prog,glowK,hasB,fy,amb,shK,ctK,edK,ghA;uniform vec3 paper;
+uniform sampler2D fT,bT;uniform vec2 sz,dir;uniform float pa,crease,R,lean,prog,glowK,hasB,fy,amb,shK,ctK,edK,ghA,flp;uniform vec3 paper;
 const float PI=3.14159265,AA=.002;
 const vec3 L=vec3(-.12,-.16,.98);
 vec3 img(sampler2D t,vec2 q){vec4 c=texture2D(t,clamp(q,0.,1.));return mix(paper,c.rgb,c.a);}
-vec3 front(vec2 f){return img(fT,vec2(f.x/pa,f.y));}
-vec3 back(vec2 f){return (hasB>.5?img(bT,vec2(1.-f.x/pa,f.y)):mix(paper,img(fT,vec2(f.x/pa,f.y)),ghA));}/* the print shows through mirrored, as on paper held to the light */
+vec3 front(vec2 f){return img(fT,vec2(flp>.5?1.-f.x/pa:f.x/pa,f.y));}
+vec3 back(vec2 f){return (hasB>.5?img(bT,vec2(flp>.5?f.x/pa:1.-f.x/pa,f.y)):mix(paper,img(fT,vec2(f.x/pa,f.y)),ghA));}/* the print shows through mirrored, as on paper held to the light */
 float inPage(vec2 p){vec2 lo=smoothstep(vec2(-AA),vec2(AA),p),hi=1.-smoothstep(vec2(pa-AA,1.-AA),vec2(pa+AA,1.+AA),p);return lo.x*lo.y*hi.x*hi.y;}
 float edgeD(vec2 p){return min(p.x,min(p.y,1.-p.y));}
 float lit(float t){return amb+(1.-amb)*max((t+.6)/1.6,0.);}
@@ -4465,8 +4467,9 @@ vec4 leaf(vec2 hit,float turn,vec3 l){
   float g=glowK*pow(sb,3.)*on;
   return vec4(clamp(c*(1.-sh)+vec3(1.,.93,.78)*g,0.,1.),inPage(hit));}
 void main(){
-  vec2 f=vec2(v.x*sz.x,(1.-v.y)*sz.y)/sz.y;
-  if(prog<.001){gl_FragColor=vec4(front(f),1.);return;}
+  vec2 f=vec2(v.x*sz.x,(1.-v.y)*sz.y)/sz.y;if(flp>.5)f.x=2.*pa-f.x;
+  bool off=f.x>pa;/* two pages: the other page of the spread stays the live page under the canvas */
+  if(prog<.001){gl_FragColor=off?vec4(0.):vec4(front(f),1.);return;}
   vec2 cr=vec2(-dir.y,dir.x),lift=-dir,piv=vec2(crease,fy),sp=f-piv;
   float along=dot(sp,cr),seen=dot(sp,lift);vec2 base=piv+along*cr;
   vec3 l=normalize(vec3(dot(L.xy,cr),lean*L.z,L.z));
@@ -4474,7 +4477,7 @@ void main(){
   vec2 w=vec2(abs(lift.x)<1e-5?1e-5:lift.x,abs(lift.y)<1e-5?1e-5:lift.y);
   vec2 t0=-base/w,t1=(vec2(pa,1.)-base)/w;vec2 mx=max(t0,t1);float left=max(min(mx.x,mx.y),0.);
   bool unc=seen>0.&&f.x<pa;
-  vec4 col=unc?vec4(0.):vec4(front(f),1.);float cov=0.;
+  vec4 col=(unc||off)?vec4(0.):vec4(front(f),1.);float cov=0.;
   float crest=r*(.5*PI-atan(lean)),rim=pose(min(left,crest),r).x,onR=1.-smoothstep(rim-AA,rim+AA,seen);
   float spr=sqrt(1.+lean*lean),ph=atan(lean),tt=asin(clamp((seen+lean*r)/(r*spr),-1.,1.));
   for(int i=0;i<2;i++){float turn=i==0?tt-ph:PI-tt-ph;float s=r*turn;
@@ -4487,7 +4490,7 @@ void main(){
   float ct=(seen<fe&&st>1e-5)?1.-smoothstep(0.,max(.5*st,.006),fe-seen):0.;
   float lost=max(shK*thrown,ctK*ct)*(1.-cov);
   vec3 C=col.rgb*col.a;float A=col.a;
-  if(unc){A=A+lost*(1.-A);}else{C*=1.-lost;}
+  if(unc||off){A=A+lost*(1.-A);}else{C*=1.-lost;}
   gl_FragColor=vec4(C,A);
 }`;
     const sh=(t,src)=>{const o=g.createShader(t);g.shaderSource(o,src);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o};
@@ -4498,7 +4501,7 @@ void main(){
     GLC.tx=[0,1].map(i=>{const t=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);
       [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(([k,v])=>g.texParameteri(g.TEXTURE_2D,k,v));return t});
     g.uniform1i(g.getUniformLocation(pr,"fT"),0);g.uniform1i(g.getUniformLocation(pr,"bT"),1);
-    GLC.u={};["sz","dir","pa","crease","R","lean","prog","glowK","hasB","paper","fy","amb","shK","ctK","edK","ghA"].forEach(k=>GLC.u[k]=g.getUniformLocation(pr,k));
+    GLC.u={};["sz","dir","pa","crease","R","lean","prog","glowK","hasB","paper","fy","amb","shK","ctK","edK","ghA","flp"].forEach(k=>GLC.u[k]=g.getUniformLocation(pr,k));
     cv.addEventListener("webglcontextlost",e=>{e.preventDefault();GLC.ok=null;GLC.cv=null;GLC.last=[null,null];
       if(flip&&flip.curl&&flip.curl.gl){if(!flip.reverse)flip.front.style.visibility="";flip.curl=null;flip.wait=true}},false);
     Object.assign(GLC,{cv,g,pr,ok:true,last:[null,null]});
@@ -4515,11 +4518,11 @@ function glCurlSetup(f,fi,bi,ghost,paper){
     up(0,fi);if(!ghost)up(1,bi);/* the one-page leaf never reads the second picture: not sent to the GPU twice */
     if(g.getError()!==g.NO_ERROR||g.isContextLost())throw 0;
   }catch(e){GLC.last=[null,null];return false}
-  const w=Math.round(W*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const bw=mode==="spread"?2*W:W,w=Math.round(bw*dpr),h=Math.round(H*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
-  cv.style.cssText=`position:absolute;left:0;top:0;width:${W}px;height:${H}px;z-index:4;pointer-events:none;will-change:transform`;
+  cv.style.cssText=`position:absolute;left:0;top:0;width:${bw}px;height:${H}px;z-index:4;pointer-events:none;will-change:transform`;
   book.appendChild(cv);
-  const U=GLC.u,pc=cssRGB(paper),luma=.3*pc[0]+.59*pc[1]+.11*pc[2];g.uniform2f(U.sz,W,H);g.uniform1f(U.pa,W/H);g.uniform1f(U.lean,.3);g.uniform1f(U.hasB,ghost?0:1);g.uniform3fv(U.paper,pc);
+  const U=GLC.u,pc=cssRGB(paper),luma=.3*pc[0]+.59*pc[1]+.11*pc[2];g.uniform2f(U.sz,bw,H);g.uniform1f(U.pa,W/H);g.uniform1f(U.flp,mode==="spread"&&f.a<0?1:0);g.uniform1f(U.lean,.3);g.uniform1f(U.hasB,ghost?0:1);g.uniform3fv(U.paper,pc);
   /* light cream paper and night paper are lit apart: on light paper the roll stays clean (little grey, a faint crest, a narrow
      soft shadow); on dark paper the fold shows by a narrow warm crest line and a deeper shadow */
   const dk=luma<.5,mx=(a,b)=>a+(b-a)*Math.min(1,Math.max(0,luma));
@@ -4536,7 +4539,11 @@ function glCurlSetup(f,fi,bi,ghost,paper){
    of the page) and is gone as the fold reaches the spine, where the turn ends; the free edge (about 2pW) stays under the finger */
 /* Lumo's model: the roll is up to a fifth of the page's height across, the crease keeps the free edge at 2p page widths;
    one page has no facing page, so the crease is not held at the spine and the leaf leaves past the right edge */
-const curlGeo=p=>{const pa=W/H,bend=Math.sin(Math.PI*Math.max(0,p)),r=.2*Math.pow(Math.max(bend,0),.7);return [bend,r,(2*p*pa+Math.PI*r+2*.3*r)/2]};
+/* two pages: Lumo's own numbers, the crease held at the spine. One page: the roll keeps the size it has beside Lumo's page
+   (a fifth of the height of a page 1.08 heights wide, so about a sixth of the page's width): on a narrow phone page a fifth of the
+   height was nearly half the page and the leaf read as a tube, not as a page turning over */
+const LUMO_PA=1.083;
+const curlGeo=p=>{const pa=W/H,sp=mode==="spread",bend=Math.sin(Math.PI*Math.max(0,p)),r=.2*(sp?1:Math.min(1,pa/LUMO_PA))*Math.pow(Math.max(bend,0),.7),c=(2*p*pa+Math.PI*r+2*.3*r)/2;return [bend,r,sp?Math.min(c,pa):c]};
 function drawCurlGL(f){
   const g=GLC.g,U=GLC.u,p=Math.min(1,Math.max(0,f.P[0]/(2*W))),[bend,r,crease]=curlGeo(p);
   const fy=.5,tilt=-.04*bend,l=Math.hypot(1,tilt);/* as in Lumo: the crease turns on the page's middle and leans a fixed little */
