@@ -17,9 +17,10 @@ from run import fetch, pcm
 WIN, CTX = 30.0, 2.0      # seconds scored at once, and context kept on each side (dropped when stitching)
 FR = 0.04                 # one frame of the model's output
 LEAD = 0.35               # seconds before an ayah's first letter where its row starts
-GARB = 1.0                # cost per frame of speech passed over before an ayah's first letter
+GARB = 0.6                # cost per frame of speech passed over before an ayah's first letter
 GROUP = 3                 # ayat aligned together (only the first is kept each time)
 BASM = []                 # the basmala's letters, filled in at start
+ISTI = []                 # the isti'adha's letters, filled in at start
 
 def scores(model, w):
     """log-probs of the whole file, scored in windows with context so each frame sees speech on both sides"""
@@ -86,9 +87,13 @@ def surah_rows(lp, A, s):
     L = [labels(spoken([mk(x) for x in raw], raw)) for raw in A[s]]
     # the basmala the reciter reads before the first ayah (not an ayah but in Al-Fatiha, none before At-Tawba) is
     # passed first: Ar-Rahman's first ayah is a word of it
+    # the isti'adha some reciters read at the start of a surah file is passed the same way
+    nxt = BASM if s not in (1, 9) else L[0]
+    r = find(lp[:int(25 / FR)], ISTI + nxt, len(ISTI))
+    if r and r[2] > -0.6: cur = r[1] + 1
     if s not in (1, 9):
-        r = find(lp[:int((len(BASM) * .35 + 60) / FR)], BASM + L[0], len(BASM))
-        if r and r[2] > -0.6: cur = r[1] + 1
+        r = find(lp[cur:cur + int((len(BASM) * .35 + 60) / FR)], BASM + L[0], len(BASM))
+        if r and r[2] > -0.6: cur = cur + r[1] + 1
     for a in range(1, n + 1):
         grp = L[a - 1:a + GROUP - 1]; lab = sum(grp, [])
         # the window: generous for the group's length (a slow reading, a pause, the isti'adha first)
@@ -136,6 +141,7 @@ if __name__ == '__main__':
     M = Model(default_model(), threads=os.cpu_count() or 4)
     A = ayat()
     BASM[:] = labels(spoken([mk(x) for x in A[1][0]], A[1][0]))
+    ISTI[:] = labels([mk(x) for x in 'أعوذ بالله من الشيطان الرجيم'.split()])
     surahs = [int(x) for x in os.environ.get('SURAHS', '').split(',') if x] or list(range(1, 115))
     chk = os.environ.get('CHECK')
     if chk:

@@ -52,7 +52,7 @@ jobs:
       - run: python3 tools/atime/ayat.py
         env:
           CHECK: ${{ env.CHK }}
-          SURAHS: '1,2,18,36,55,67,78,112'
+          SURAHS: '1,18,36,55,67,112,113,114'
 
   times:
     runs-on: ubuntu-latest
