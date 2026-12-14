@@ -6159,7 +6159,7 @@ const RECS={husary:"محمود خليل الحصري",alafasy:"مشاري الع
   banna:"محمود علي البنا │ مجوّد",mismail:"مصطفى إسماعيل │ مجوّد",abdulbasitm:"عبد الباسط عبد الصمد │ مجوّد",husarym:"محمود خليل الحصري │ مجوّد",
   bukhatir:"صلاح بو خاطر",hrifai:"هاني الرفاعي",qasim:"عبد المحسن القاسم",thubaiti:"عبد الباري الثبيتي",haneef:"عبد الودود حنيف",naina:"أحمد نعينع",baleela:"بندر بليلة",akhdar:"إبراهيم الأخضر",nufais:"أحمد النفيس",
   kurdi:"رعد محمد الكردي",shirzad:"شيرزاد عبد الرحمن طاهر",peshawa:"بيشه وا قادر الكردي",
-  dakhin:"هيثم الدخين"};
+  dakhin:"هيثم الدخين",azzawi:"مصطفى رعد العزاوي"};
 {const e=$("srcRecs");if(e)e.textContent=Object.values(RECS).map(n=>n.replace(" │ مجوّد"," (مجوّد)")).filter((n,i,a)=>a.indexOf(n)===i).join("، ")}
 let reciter=RECS[store.get("mushaf.reciter")]?store.get("mushaf.reciter"):"husary",aud=null,auSrc="";
 /* On Android the recitation plays in the app's own player (AudioPlugin.kt, Media3), not in the web view.
@@ -6371,7 +6371,7 @@ function setReciter(r){if(!RECS[r]||r===reciter)return;const was=player.on;
   {const r=reciter;audData(r).then(d=>{if(r!==reciter)return;aud=d;if(!d){toast("تعذّر تحميل توقيت هذا القارئ. تحقق من الاتصال");return}if(was&&player.on)startAyah(false)});}toast(`القارئ: ${RECS[reciter]}`)}
 /* the reciter list: a sheet from the bottom on a phone, a card in the middle on a wide screen */
 /* the picker groups the reciters: murattal, mujawwad, and those from Iraq and Kurdistan */
-const RECG=[["مرتّل",k=>!RECS[k].includes(" │ ")&&!RIRAQ.has(k)],["مجوّد",k=>RECS[k].includes(" │ ")],["من العراق",k=>RIRAQ.has(k)]],RIRAQ=new Set(["kurdi","shirzad","peshawa"]);
+const RECG=[["مرتّل",k=>!RECS[k].includes(" │ ")&&!RIRAQ.has(k)],["مجوّد",k=>RECS[k].includes(" │ ")],["من العراق",k=>RIRAQ.has(k)]],RIRAQ=new Set(["kurdi","shirzad","peshawa","azzawi"]);
 function rpFill(){const row=([k,n])=>`<button type="button" class="rp-o" role="radio" data-rec="${k}" aria-checked="${k===reciter}"><span class="rd" aria-hidden="true"></span><b>${n.split(" │ ")[0]}${n.includes(" │ ")?`<em class="rp-t">${n.split(" │ ")[1]}</em>`:""}</b>${DL[k]&&DL[k].size?`<small>${ar(DL[k].size)} سورة محمّلة</small>`:""}</button>`;
   $("rpL").innerHTML=RECG.map(([g,f],gi)=>{const ks=Object.keys(RECS).filter(f);return ks.length?`<div class="rp-g" role="presentation" data-g="${gi}">${g}<span>${ar(ks.length)}</span></div>`+ks.map(k=>row([k,RECS[k]]).replace('class="rp-o"',`class="rp-o" data-g="${gi}"`)).join(""):""}).join("");if($("rpQ").value)rpFilter()}
 const rpNorm=t=>t.replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ڤپ]/g,"ب").replace(/\s+/g,"");
