@@ -16,8 +16,10 @@ from run import fetch, pcm
 
 WIN, CTX = 30.0, 2.0      # seconds scored at once, and context kept on each side (dropped when stitching)
 FR = 0.04                 # one frame of the model's output
-LEAD = 0.25               # seconds before an ayah's first letter where its row starts
+LEAD = 0.35               # seconds before an ayah's first letter where its row starts
 GARB = 1.0                # cost per frame of speech passed over before an ayah's first letter
+GROUP = 3                 # ayat aligned together (only the first is kept each time)
+BASM = []                 # the basmala's letters, filled in at start
 
 def scores(model, w):
     """log-probs of the whole file, scored in windows with context so each frame sees speech on both sides"""
@@ -38,8 +40,10 @@ def labels(words):
             if k >= 0: lab.append(k + 1)
     return lab
 
-def find(lp, lab):
-    """free-start, free-end CTC Viterbi of one ayah's letters over lp: (first letter frame, last letter frame, score)"""
+def find(lp, lab, n1=None):
+    """free-start, free-end CTC Viterbi of the letters over lp: (first letter frame, last frame of the first n1 letters
+    (all of them when n1 is None), score). A group of ayat is aligned together and only the first is kept: a look-alike
+    of one ayah elsewhere must then also be followed by the right ayat to win."""
     T, L = len(lp), len(lab)
     if L == 0 or T < L: return None
     blank = np.logaddexp(lp[:, 0], lp[:, 30])
@@ -49,6 +53,8 @@ def find(lp, lab):
     skip = np.zeros(S, bool)
     for s in range(3, S, 2): skip[s] = lab[(s - 1) // 2] != lab[(s - 3) // 2]
     dp = np.full(S, NEG, np.float32); dp[0] = em[0, 0]; dp[1] = em[0, 1]
+    n1 = L if n1 is None else n1
+    mine = np.zeros(S, bool); mine[1:2 * n1:2] = True   # the states of the first ayah's letters
     st = np.zeros(S, np.int32)            # frame where the path's first letter is emitted
     fst = np.zeros(S, np.int32)           # frame of the path's last letter so far
     best, bt = NEG, None
@@ -65,7 +71,7 @@ def find(lp, lab):
         dp = m + em[t]
         # free start: the ayah may begin at any frame (what came before costs nothing); its first letter comes after a blank
         if pre[t] + em[t, 0] > dp[0]: dp[0] = pre[t] + em[t, 0]; st[0] = t
-        fst[1::2] = t * (dp[1::2] > NEG / 2) + fst[1::2] * (dp[1::2] <= NEG / 2)
+        fst = np.where(mine & (dp > NEG / 2), t, fst)
         # free end: the best place to have finished all the letters (the silence after them costs almost nothing)
         e = max(dp[S - 1], dp[S - 2])
         if e > best:
@@ -77,11 +83,17 @@ def find(lp, lab):
 def surah_rows(lp, A, s):
     """the ayat of one surah, one after another: [[ayah, start_ms, end_ms], ...] and their scores"""
     n, cur, out, sc = len(A[s]), 0, [], []
+    L = [labels(spoken([mk(x) for x in raw], raw)) for raw in A[s]]
+    # the basmala the reciter reads before the first ayah (not an ayah but in Al-Fatiha, none before At-Tawba) is
+    # passed first: Ar-Rahman's first ayah is a word of it
+    if s not in (1, 9):
+        r = find(lp[:int((len(BASM) * .35 + 60) / FR)], BASM + L[0], len(BASM))
+        if r and r[2] > -0.6: cur = r[1] + 1
     for a in range(1, n + 1):
-        raw = A[s][a - 1]; lab = labels(spoken([mk(x) for x in raw], raw))
-        # the window: generous for the ayah's length (a slow mujawwad reading, a pause, the basmala first)
+        grp = L[a - 1:a + GROUP - 1]; lab = sum(grp, [])
+        # the window: generous for the group's length (a slow reading, a pause, the isti'adha first)
         span = int((len(lab) * 0.35 + 25) / FR) * (2 if a == 1 else 1)
-        r = find(lp[cur:cur + span], lab)
+        r = find(lp[cur:cur + span], lab, len(grp[0]))
         if r is None: out.append([a, None, None]); sc.append(-99); continue
         f0, f1, q = r
         out.append([a, cur + f0, cur + f1]); sc.append(q); cur = cur + f1 + 1
@@ -123,6 +135,7 @@ def run(folder, surahs, model, A):
 if __name__ == '__main__':
     M = Model(default_model(), threads=os.cpu_count() or 4)
     A = ayat()
+    BASM[:] = labels(spoken([mk(x) for x in A[1][0]], A[1][0]))
     surahs = [int(x) for x in os.environ.get('SURAHS', '').split(',') if x] or list(range(1, 115))
     chk = os.environ.get('CHECK')
     if chk:
