@@ -751,6 +751,8 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     await p.click("#skyNext");await p.waitForTimeout(2200);
     const f=await p.evaluate(()=>({foc:document.getElementById("sky").classList.contains("foc"),root:document.querySelector("#skyRoot small").textContent,fam:document.querySelectorAll(".sky-lm").length,ex:!!document.getElementById("skyEx").dataset.a}));
     ok(f.foc&&f.root==="أ ل ه"&&f.fam>=3&&f.ex,`sky: «نجمتك التالية» comes close to the most frequent root with its family and a place it occurs ${JSON.stringify(f)}`);
+    const hit=await p.evaluate(()=>[...document.querySelectorAll(".sky-lm")].map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&e.contains(h)&&r.height>=44?1:0}).join(""));
+    ok(!hit.includes("0"),`sky: every word round the star can be tapped (none under the panel or another word, 44 px or more) ${hit}`);
     await p.click("#skyLearn");await p.waitForTimeout(1800);
     const l=await p.evaluate(()=>({st:JSON.parse(localStorage.getItem("mushaf.sky")||"[]"),n:document.getElementById("skyN").textContent,foc:document.getElementById("sky").classList.contains("foc")}));
     ok(l.st.length===1&&l.st[0]==="أله"&&/٣٫٧/.test(l.n)&&!l.foc,`sky: «تعلّمتها» lights the star, keeps it and the meter counts its words ${JSON.stringify(l)}`);
