@@ -13,6 +13,7 @@ import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
+import androidx.core.view.DisplayCutoutCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -114,8 +115,9 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setTextZoom(100);
     }
 
-    /** Camera hole / notch size in CSS px (top, right, bottom, left); read by the page through Playback.insets. */
-    static volatile int[] cut = { 0, 0, 0, 0 };
+    /** Camera hole / notch size in CSS px (top, right, bottom, left), then where the top camera sits across the
+     *  screen (its left and right edge, 0 and 0 when there is none); read by the page through Playback.insets. */
+    static volatile int[] cut = { 0, 0, 0, 0, 0, 0 };
 
     /**
      * The app runs full screen, so the page reaches the camera hole. The web view does not always report it
@@ -127,8 +129,12 @@ public class MainActivity extends BridgeActivity {
         ViewCompat.setOnApplyWindowInsetsListener(d, (v, in) -> {
             Insets c = in.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout());
             float k = getResources().getDisplayMetrics().density;
-            int[] n = { Math.round(c.top / k), Math.round(c.right / k), Math.round(c.bottom / k), Math.round(c.left / k) };
-            if (n[0] != cut[0] || n[1] != cut[1] || n[2] != cut[2] || n[3] != cut[3]) {
+            int[] n = { Math.round(c.top / k), Math.round(c.right / k), Math.round(c.bottom / k), Math.round(c.left / k), 0, 0 };
+            /* where the camera is across the top: the page lets its header sit beside a camera in the middle */
+            DisplayCutoutCompat dc = in.getDisplayCutout();
+            if (dc != null) for (android.graphics.Rect r : dc.getBoundingRects())
+                if (r.top <= 0 && r.height() > 0) { n[4] = Math.round(r.left / k); n[5] = Math.round(r.right / k); break; }
+            if (!java.util.Arrays.equals(n, cut)) {
                 cut = n;
                 pushCutout();
             }
@@ -141,7 +147,7 @@ public class MainActivity extends BridgeActivity {
         try {
             int[] n = cut;
             String js = "(function(s){s.setProperty('--cutT','" + n[0] + "px');s.setProperty('--cutR','" + n[1] + "px');s.setProperty('--cutB','"
-                    + n[2] + "px');s.setProperty('--cutL','" + n[3] + "px');window.dispatchEvent(new Event('resize'))})(document.documentElement.style)";
+                    + n[2] + "px');s.setProperty('--cutL','" + n[3] + "px');s.setProperty('--camL','" + n[4] + "px');s.setProperty('--camR','" + n[5] + "px');window.dispatchEvent(new Event('resize'))})(document.documentElement.style)";
             if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(js, null));
         } catch (Exception ignored) { }
     }

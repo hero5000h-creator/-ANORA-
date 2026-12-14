@@ -620,6 +620,8 @@ html.ios #app.ovl>.bar{top:env(safe-area-inset-top,0px)}html.ios #app.ovl>.foot{
 html.android #app{box-sizing:border-box;padding-top:var(--cutT,0px);padding-bottom:var(--cutB,0px);padding-left:var(--cutL,0px);padding-right:var(--cutR,0px)}
 html.android #app.ovl>.bar{top:var(--cutT,0px)}html.android #app.ovl>.foot{bottom:var(--cutB,0px)}
 html.android body::before{height:var(--cutT,0px)}
+html.android.camM #app{padding-top:0}html.android.camM body::before{height:0}
+html.android.camM #app.ovl>.bar{top:0;padding-top:calc(var(--cutT,0px) + 5px)}
 .foot.playing .scrub,.foot.playing .pnum{display:none}
 /* Fold with big text: the six thumb buttons beside the player squeezed the surah name and reciter down to «آل …»;
    while it recites, night/day, adhkar and word by word step aside (they stay in the top bar and the menu) */
@@ -2782,6 +2784,14 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
 /* the player row at large UI size on narrow phones: a hidden download button left an empty column and the row overflowed */
 @media (max-width:620px){#player.nodl{grid-template-columns:auto repeat(5,minmax(0,1fr))}}@media (max-width:380px){html.uzL.phoneM #player .pp{width:44px;height:44px;margin-inline-end:2px}html:root.uzL.phoneM #player .cap{font-size:10px}}
 @media (max-width:560px){html.android #manBox{padding-top:0}html.android .si.man{padding-top:calc(14px + var(--cutT,0px) / var(--uz,1))}}
+/* every-screen space pass (Mn 2026-12-14, Fold cover screen): the guide fills a phone screen to the bottom (it stopped
+   69 px short and the page's footer showed under it); the index covers the whole cover screen (it left a 6 px sliver);
+   the start screen on a tall screen grows into its height instead of floating in the middle of empty sky */
+@media (max-width:560px){html.android #manBox .si.man{height:calc(100dvh / var(--uz,1));border-radius:0}#drawer{width:100%}}
+@media (max-width:560px) and (min-height:860px){#sx{--sxz:calc(var(--uz,1) * 1.14)}#sx .sx-cs{gap:16px}#sx .sx-c{padding:24px 18px}#sx .sx-hd{margin-bottom:calc(28px*var(--sxz))}}
+@media (min-width:700px) and (min-height:860px){#sx{--sxz:calc(var(--uz,1) * 1.18)}}
+/* the today card on a landscape phone: the whole height, so the ayah of the day is not a 20 px slot */
+@media (orientation:landscape) and (max-height:500px){#cont{top:calc(var(--cutT,0px) + 8px);bottom:8px;max-height:none;width:min(640px,calc(100% - 28px))}}
 /* the start screen fades in as it fades out, instead of a light page turning black in one frame */
 #sx.in{animation:sdFade .22s ease both}#sx.out{animation:none}
 /* menu tiles land together with the panel (.3s) instead of the last ones arriving at about 0.6s */
@@ -3590,6 +3600,12 @@ function tPanApply(glide){const w=$("bookwrap");if(!w)return;stage.classList.tog
 function segments(){try{const v=window.viewport&&window.viewport.segments;return v&&v.length===2?v:null}catch(e){return null}}
 function resize(){if(!started)return;
   posture();applyStudy();$("app").classList.toggle("ovl",!inTable&&!inStudy);
+  /* a phone whose camera is a hole in the middle of the top edge: the page goes up under the camera band and its header
+     (juz on one side, surah on the other) sits beside the camera, so the band is not a dead strip above the page (Mn,
+     Fold cover screen). The bars, when they come, cover the band in their own colour. A camera in a corner, a notch,
+     the table posture and study keep the page below the band. Set before the stage is measured. */
+  {const cs=root.style,ct=parseFloat(cs.getPropertyValue("--cutT"))||0,cl=parseFloat(cs.getPropertyValue("--camL"))||0,cr=parseFloat(cs.getPropertyValue("--camR"))||0,vw=innerWidth,vh=innerHeight;
+    root.classList.toggle("camM",root.classList.contains("android")&&ct>0&&cr>cl&&cl>vw*.3&&cr<vw*.7&&!inTable&&!inStudy&&matchMedia("(pointer:coarse)").matches&&vw<=520&&vh/vw>1.3)}
   /* the bars' heights are measured now but given to the root only once the old pages have left the book (or nothing
      else changes): a variable moved on the root restyles every element below it, and with the pages of the old size
      still in place that was a thousand words restyled for nothing, a fifth of the memo bar's re-layout on a slow phone */
@@ -3602,7 +3618,9 @@ function resize(){if(!started)return;
   let SW=Math.min(r.width,innerWidth||r.width), SH=Math.min(r.height,innerHeight||r.height), cx=SW/2, cy=SH/2, force=null;
   /* bars that must stay up (memorising, recitation) get their own room so they never cover a line */
   /* tall phones use the whole screen: the bars, when they show, cover only the page's own header and number */
-  const tall=full&&!inTable&&!inStudy&&r.height/r.width>1.75;
+  /* a wide cover screen (the newer Fold's outer screen, about 446x667 once the camera is cleared) is a phone in the
+     hand too: it gets the phone page (no frame, no gutter, full width) instead of a print-shaped page with 37 px sides (Mn) */
+  const tall=full&&!inTable&&!inStudy&&(r.height/r.width>1.75||(r.width<=520&&r.height/r.width>1.3));
   if($("app").classList.contains("ovl")){const f=document.querySelector(".foot"),mo=$("app").classList.contains("memo"),
     t0=mo&&!tall?document.querySelector(".bar").offsetHeight:0, b0=mo||f.classList.contains("playing")?f.offsetHeight:0;/* the player gets its own room: the page never slips under it */
     SH-=t0+b0;cy=t0+SH/2}
@@ -3632,7 +3650,9 @@ function resize(){if(!started)return;
   /* tall phones: the page fills a 20:9 screen; only a taller one (21:9 and up) stops at 1:2.2 so lines do not drift apart,
      the little left over split evenly on paper-coloured ground so it reads as one sheet */
   const phone=tall&&m==="single";root.classList.toggle("phoneM",phone);
-  if(phone&&h/w>2.2)h=Math.floor(w*2.2);
+  /* with the header beside the camera (camM) the page may run a little taller (the Fold cover, 411x960): the sheet then
+     reaches the top and bottom instead of leaving a paper band at each end */
+  {const cap=root.classList.contains("camM")?2.36:2.2;if(phone&&h/w>cap){h=Math.floor(w*cap);/* still taller (21:9 and up): the header stays beside the camera, the rest goes below */if(cap>2.3)cy=Math.min(cy,h/2)}}
   edges.room=(Math.min(cx,SW-cx+(sg?0:0))-(m==="spread"?w:w/2));
   wrap.style.left=cx+"px";wrap.style.top=cy+"px";
   $("app").classList.toggle("full",full);
@@ -6126,7 +6146,7 @@ if(window.__anora&&!window.Capacitor){const B=window.__anora,HAVE=["Filesystem",
 /* the desktop build names its system in messages: ويندوز or لينكس */
 const DESK=window.__anora&&window.__anora.os==="linux"?"لينكس":"ويندوز";
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PLAT=NATIVE&&CAP.getPlatform?CAP.getPlatform():"web";
-if(NATIVE)root.classList.add("native",PLAT);if(PLAT==="android")setTimeout(()=>nat("Playback","insets").then(c=>{if(!c)return;const st=root.style;st.setProperty("--cutT",(c.t|0)+"px");st.setProperty("--cutR",(c.r|0)+"px");st.setProperty("--cutB",(c.b|0)+"px");st.setProperty("--cutL",(c.l|0)+"px");
+if(NATIVE)root.classList.add("native",PLAT);if(PLAT==="android")setTimeout(()=>nat("Playback","insets").then(c=>{if(!c)return;const st=root.style;st.setProperty("--cutT",(c.t|0)+"px");st.setProperty("--cutR",(c.r|0)+"px");st.setProperty("--cutB",(c.b|0)+"px");st.setProperty("--cutL",(c.l|0)+"px");st.setProperty("--camL",(c.cl|0)+"px");st.setProperty("--camR",(c.cr|0)+"px");
   /* a phone set to a larger font: the first run picks the matching app text size (the mushaf page itself always fits its width) */
   if(c.fs>1.08&&!store.get("mushaf.uz")){const v=c.fs>=1.25?"1.3":"1.15";store.set("mushaf.uz",v);uzSet(v)}
   try{resize()}catch(e){}}).catch(()=>{}),0);
