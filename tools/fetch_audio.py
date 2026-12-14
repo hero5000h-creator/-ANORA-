@@ -33,6 +33,7 @@ BYID = {
     'naina': (9, 'نعينع'), 'baleela': (217, 'بليله'), 'akhdar': (1, 'الأخضر'),
     'kurdi': (221, 'رعد'), 'shirzad': (38, 'شيرزاد'), 'peshawa': (268, 'بيشه'),
     'nufais': (259, 'النفيس'),
+    'dakhin': (273, 'الدخين'),   # Mn 2026-12-14
 }
 FIXED = {118: 'husary', 123: 'alafasy'}
 # Mn asked for Mustafa Raad Al-Azzawi (2026-12-14): list his reciter entry and timing read, and take the read if there is one
