@@ -17,6 +17,8 @@ SOCK=$(adb shell cat /proc/net/unix | tr -d '\r' | grep -o 'webview_devtools_rem
 if [ -n "$SOCK" ] && adb forward tcp:9222 "localabstract:$SOCK"; then
   node "$(dirname "$0")/r8-probe.mjs" 9222 > r8-probe.txt 2>&1; rc=$?
   cat r8-probe.txt; [ $rc = 0 ] || ok=0
+  # the rolled page turn in the real web view (reports only: an emulator's GPU is not a phone's)
+  node "$(dirname "$0")/turn-probe.mjs" 9222 > turn-probe.txt 2>&1; cat turn-probe.txt
 else
   echo "::error::the web view's devtools socket is not there, so the plugins could not be probed"; ok=0
 fi
