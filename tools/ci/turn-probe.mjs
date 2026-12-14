@@ -2,6 +2,7 @@
 // picture drawn from a data: SVG keeps the canvas clean and that WebGL accepts it, drags a page with real touch events,
 // and reports whether the leaf on screen was the GPU roll, the canvas roll or the glide. Frames are printed as base64
 // JPEG between markers so they can be read from the job log. Usage: node turn-probe.mjs <devtools port>
+import { execFileSync } from 'node:child_process';
 const port = process.argv[2] || '9222';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const conn = async () => {
@@ -54,6 +55,8 @@ for (const run of [1, 2, 3]) {
     if (i === 5 || i === 10 || i === 20 || i === 29) {
       kinds.push(await c.ev(kind));
       if (i === 10 || i === 20) { const s = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 35 }); if (s.result) frames.push(`run${run}-step${i}`, s.result.data); }
+      /* the devtools screenshot may leave out a GPU canvas: the phone's own screen capture shows what the reader sees */
+      if (run === 3 && (i === 12 || i === 20)) { try { frames.push(`run3-screen${i}`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20 }).toString('base64')); } catch (e) { console.log('turn-probe screencap failed', String(e).slice(0, 120)); } }
     }
   }
   await touch('touchEnd'); await sleep(1500);
