@@ -3786,7 +3786,7 @@ const eTurn3=bez(.3,0,.2,1);
 const eSlide=bez(.3,.1,.12,1);
 
 /* a button turn: the leaf lifts briskly and lands softly */
-const eRoll=bez(.3,.05,.2,1);
+const eRoll=bez(.3,.05,.2,1),eLumo=bez(.45,.05,.25,1);
 const eHand=s0=>t=>s0*(t*t*t-2*t*t+t)+(3*t*t-2*t*t*t);
 function finish(f,done){
   cancelAnimationFrame(f.raf);
@@ -3864,7 +3864,7 @@ async function autoFlip(kind,target){
   const f=setupFlip(kind,target), sx=f.reverse?2*W:0, ex=f.reverse?0:2*W;
   /* the corner rises early and is laid down flat before the leaf arrives, so it lands without a slap */
   if(f.wait){await f.ready;if(flip!==f)return}
-  if(f.curl&&f.curl.gl){const a=f.reverse?2*W:0,z=f.reverse?0:2*W;f.landing=1;await tween(f,reduce?0:560,t=>[a+(z-a)*eRoll(t),f.cy]);if(flip===f){finish(f,true);busy=false;flipNext()}return}
+  if(f.curl&&f.curl.gl){const a=f.reverse?2*W:0,z=f.reverse?0:2*W;f.landing=1;await tween(f,reduce?0:650,t=>[a+(z-a)*eLumo(t),f.cy]);if(flip===f){finish(f,true);busy=false;flipNext()}return}
   const bk=f.single;await tween(f,reduce?0:(mode==="spread"?780:bk?600:820),t=>{const e=(mode==="spread"||bk?eTurn3:eTurn)(t);return [sx+(ex-sx)*e,H-Math.pow(Math.sin(Math.PI*Math.min(1,e*1.06)),1.3)*H*(mode==="spread"?.035:.08)]});
   finish(f,true);busy=false;flipNext();
 }
@@ -3934,7 +3934,7 @@ stage.addEventListener("pointermove",e=>{
      The fold's height follows the finger, so the leaf tilts the way the hand pulls it */
   if(f.wait||(f.curl&&f.curl.gl)){
     const x=Math.min(W,Math.max(0,b[0])),t=f.reverse?Math.max(0,down.x-x):Math.max(0,x-down.x);
-    const q=f.reverse?1-t/Math.max(down.x,W*.35):t/(2*Math.max(W-down.x,W*.35));
+    const q=f.reverse?1-t/Math.max(down.x,8):t/Math.max(2*W-down.x,8);/* Lumo: how far the finger has gone of the way left to the far edge of the spread */
     f.P=[2*W*Math.min(1,Math.max(0,q)),f.cy];f.fy=Math.min(1,Math.max(0,b[1]/H));if(f.fy0==null)f.fy0=Math.min(1,Math.max(0,down.y/H));
     f.dist=t;down.hist.push([e.timeStamp||performance.now(),b[0]]);if(down.hist.length>8)down.hist.shift();
     cancelAnimationFrame(f.raf);f.raf=requestAnimationFrame(()=>render(f));return}
@@ -3991,14 +3991,12 @@ function release(e){
     tween(f,dist<1?0:dur,t=>[x+(end-x)*ease(t),0]).then(()=>{if(flip!==f){busy=false;return}finish(f,done);busy=false;flipNext()});return}
   cancelAnimationFrame(f.fr);f.fr=0;
   if(flip!==f)return;
-  /* GPU roll: a flick toward the turn completes it, a flick back always cancels; otherwise it completes once the finger has gone
-     40% of the page (or half of what was left to it). The leaf leaves the finger at the finger's own speed, so letting go never
-     stalls it; a slow release takes 0.9 s per whole turn (cancel 0.7 s), within 220-520 ms (160-380 ms) */
   if(f.wait||(f.curl&&f.curl.gl)){cancelAnimationFrame(f.raf);
-    const x0=f.P[0],vt=f.reverse?-v:v,dist=f.dist||0,need=Math.min(W*.4,Math.max(W*.15,(f.reverse?d.x:W-d.x)*.5));
-    const done=vt>.5||(vt>-.2&&dist>need),x1=done?(f.reverse?0:2*W):(f.reverse?2*W:0),rem=Math.max(1,Math.abs(x1-x0)),sp=Math.abs(v)*(f.reverse?2*W/Math.max(d.x,W*.35):W/Math.max(W-d.x,W*.35));
-    const dur=Math.abs(v)>=.5?Math.max(160,Math.min(420,rem/sp*1.3)):done?Math.max(220,Math.min(520,rem/(2*W)*900)):Math.max(160,Math.min(380,rem/(2*W)*700));
-    const toward=(x1>x0?1:-1)*Math.sign(v)>0,ease=eHand(toward?Math.max(0,Math.min(2.5,sp*dur/rem)):0);
+    /* Lumo: the turn completes past 40% or on a flick of 650 px/s toward it; the rest takes 0.8 s per whole turn, 180-650 ms,
+       completing on a gentle curve, falling back easing out */
+    const x0=f.P[0],vt=f.reverse?-v:v,pr=f.reverse?1-x0/(2*W):x0/(2*W);
+    const done=pr>(mode==="spread"?.4:.2)||vt>.65,/* Lumo's 40% is of a two-page spread: on one page the finger crosses half that */x1=done?(f.reverse?0:2*W):(f.reverse?2*W:0);
+    const dur=Math.max(180,Math.min(650,(done?1-pr:pr)*800)),ease=done?eLumo:(t=>t*(2-t));
     busy=true;f.landing=done?1:-1;if(done){setTimeout(paperFx,reduce?0:dur*.55);try{azNudgeHide()}catch(e){}if(d.peek===null&&typeof atRestart==="function")atRestart()}
     tween(f,reduce?0:dur,t=>[x0+(x1-x0)*ease(t),f.cy]).then(()=>{if(flip!==f)return;finish(f,done);busy=false;flipNext()});return}
   const P=clampP(f,f.T||f.P);
@@ -4418,8 +4416,10 @@ function curlSetup(f,ov){
   const fi=im(+f.front.dataset.p),ghost=f.back.classList.contains("ghost"),bi=ghost?fi:im(+f.back.dataset.p);
   if(!fi||!bi)return;
   const paper=getComputedStyle(root).getPropertyValue("--paper").trim()||"#faf7f0";
-  /* one page: the back of the leaf is blank paper with its own print faintly through it (the page beneath is already in view) */
-  if(mode!=="spread"&&glCurlSetup(f,fi,fi,true,paper))return;
+  /* one page, as in Lumo's book: the back of the leaf is the page that would face it in a two-page spread (the next one on),
+     printed and readable once it has turned over; until that page's picture is ready, plain paper */
+  if(mode!=="spread"){const tg=+(f.reverse?f.front:f.under).dataset.p,bp=tg+(f.reverse?-1:1),bk=bp>=1&&bp<=NP?im(bp):null;
+    if(glCurlSetup(f,fi,bk||fi,!bk,paper))return}
   const cv=document.createElement("canvas"),dpr=Math.min(2,window.devicePixelRatio||1),bw=mode==="spread"?2*W:W;
   cv.width=Math.round(bw*dpr);cv.height=Math.round(H*dpr);cv.style.cssText=`position:absolute;left:0;top:0;width:${bw}px;height:${H}px;z-index:4;pointer-events:none;will-change:transform`;
   book.appendChild(cv);
@@ -4460,9 +4460,9 @@ vec4 leaf(vec2 hit,float turn,vec3 l){
   vec3 c=fc>0.?front(hit):back(hit);
   float sh=max(1.-lit(dot(n,l))/lit(l.z),-.05);
   float on=step(b,PI-.01),sb=sin(b);
-  sh-=.10*pow(sb,4.)*on;
-  sh+=edK*(1.-smoothstep(0.,.004,edgeD(hit)));
-  float g=glowK*pow(sb,5.)*on;
+  sh-=.10*pow(sb,6.)*on;
+  sh+=edK*(1.-smoothstep(0.,.006,edgeD(hit)));
+  float g=glowK*pow(sb,3.)*on;
   return vec4(clamp(c*(1.-sh)+vec3(1.,.93,.78)*g,0.,1.),inPage(hit));}
 void main(){
   vec2 f=vec2(v.x*sz.x,(1.-v.y)*sz.y)/sz.y;
@@ -4482,9 +4482,9 @@ void main(){
     vec4 pp=leaf(base+s*lift,max(turn,0.),l);float a=pp.a*onR;col=mix(col,vec4(pp.rgb,1.),a);cov=max(cov,a);}
   float fs=hT-seen-2.*lean*r;
   if(fs>=hT&&fs<=left){vec4 pp=leaf(base+fs*lift,fs/r,l);col=mix(col,vec4(pp.rgb,1.),pp.a);cov=max(cov,pp.a);}
-  float thrown=unc?exp(-max(seen,0.)/(.6*r+.01))*smoothstep(0.,.004,r):0.;
+  float thrown=unc?exp(-max(seen,0.)/(.9*r+.004))*smoothstep(0.,.01,r):0.;
   float fe=pose(left,r).x,st=left>hT?2.*r:pose(left,r).y;
-  float ct=(seen<fe&&st>1e-5)?1.-smoothstep(0.,max(.2*st,.003),fe-seen):0.;
+  float ct=(seen<fe&&st>1e-5)?1.-smoothstep(0.,max(.5*st,.006),fe-seen):0.;
   float lost=max(shK*thrown,ctK*ct)*(1.-cov);
   vec3 C=col.rgb*col.a;float A=col.a;
   if(unc){A=A+lost*(1.-A);}else{C*=1.-lost;}
@@ -4523,7 +4523,7 @@ function glCurlSetup(f,fi,bi,ghost,paper){
   /* light cream paper and night paper are lit apart: on light paper the roll stays clean (little grey, a faint crest, a narrow
      soft shadow); on dark paper the fold shows by a narrow warm crest line and a deeper shadow */
   const dk=luma<.5,mx=(a,b)=>a+(b-a)*Math.min(1,Math.max(0,luma));
-  g.uniform1f(U.glowK,.05);g.uniform1f(U.amb,dk?.76:.74);g.uniform1f(U.shK,mx(.5,.4));g.uniform1f(U.ctK,dk?.2:.15);g.uniform1f(U.edK,dk?.12:.18);g.uniform1f(U.ghA,dk?.03:.04);
+  g.uniform1f(U.glowK,.16);g.uniform1f(U.amb,.72);g.uniform1f(U.shK,.55);g.uniform1f(U.ctK,.45);g.uniform1f(U.edK,.35);g.uniform1f(U.ghA,dk?.03:.04);/* Lumo's light and shadows, the same on every paper */
   f.curl={cv,gl:g,dpr,fi,bi,ghost,paper};
   f.back.style.visibility="hidden";$("backwrap").style.filter="none";
   return true;
@@ -4534,10 +4534,12 @@ function glCurlSetup(f,fi,bi,ghost,paper){
    past the right edge and the leaf leaves the screen there instead of stalling at the spine */
 /* one page (after the designers' review): the roll's size goes with the page's width, it swells early (the finger near the middle
    of the page) and is gone as the fold reaches the spine, where the turn ends; the free edge (about 2pW) stays under the finger */
-const curlGeo=p=>{const pa=W/H,bend=Math.sin(Math.PI*Math.sqrt(Math.max(0,p))),r=.17*pa*Math.pow(bend,.7);return [bend,r,(2*p*pa+Math.PI*r+.3*r)/2]};
+/* Lumo's model: the roll is up to a fifth of the page's height across, the crease keeps the free edge at 2p page widths;
+   one page has no facing page, so the crease is not held at the spine and the leaf leaves past the right edge */
+const curlGeo=p=>{const pa=W/H,bend=Math.sin(Math.PI*Math.max(0,p)),r=.2*Math.pow(Math.max(bend,0),.7);return [bend,r,(2*p*pa+Math.PI*r+2*.3*r)/2]};
 function drawCurlGL(f){
   const g=GLC.g,U=GLC.u,p=Math.min(1,Math.max(0,f.P[0]/(2*W))),[bend,r,crease]=curlGeo(p);
-  const fy=f.fy==null?.5:f.fy,fy0=f.fy0==null?fy:f.fy0,tilt=bend*Math.min(.15,Math.max(-.15,-.04+.25*(fy0-.5)+.6*(fy0-fy))),l=Math.hypot(1,tilt);
+  const fy=.5,tilt=-.04*bend,l=Math.hypot(1,tilt);/* as in Lumo: the crease turns on the page's middle and leans a fixed little */
   g.uniform1f(U.prog,p);g.uniform1f(U.R,r);g.uniform1f(U.crease,crease);g.uniform2f(U.dir,1/l,tilt/l);g.uniform1f(U.fy,fy);
   g.drawArrays(g.TRIANGLE_STRIP,0,4);
 }
