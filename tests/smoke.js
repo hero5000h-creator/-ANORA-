@@ -714,7 +714,21 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     ok(await p.evaluate(()=>!document.getElementById("wb").hidden&&localStorage.getItem("mushaf.start")==="ask"),"start screen: switch off + «كلمة بكلمة» opens it and asks at every launch");
     await p.keyboard.press("Escape");await p.waitForTimeout(500);
     ok(await p.evaluate(()=>window.anoraBack()===true&&!document.getElementById("sx").hidden&&window.anoraBack()===false),"start screen: back on the bare page returns to it, and back there leaves");
+    await p.click("#sxSky");await p.waitForTimeout(900);
+    ok(await p.evaluate(()=>!document.getElementById("sky").hidden),"start screen: «سماء القرآن» card opens the sky");
     ok(!errs.length,`start screen: no page errors ${errs.join(" | ")}`);await ctx.close()}
+  /* first-run setup: the city and calculation lists open in the app's own dark sheet (search, groups), not the phone's system list */
+  {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.goto(`http://localhost:${port}/smoke.html?setup`);await p.waitForTimeout(3000);
+    for(let i=0;i<4;i++){await p.click("#suGo");await p.waitForTimeout(350)}
+    ok(await p.evaluate(()=>{const s=document.querySelector("#suBd select");return !!s&&getComputedStyle(s).display==="none"&&!!document.querySelector("#suBd .su-sel")}),"setup: the city list is the app's own button, the system list stays hidden");
+    await p.click("#suBd .su-sel");await p.waitForTimeout(400);await p.fill(".su-pk input","بغد");await p.waitForTimeout(200);
+    const n=await p.evaluate(()=>document.querySelectorAll(".su-pk .su-pko").length);await p.click(".su-pk .su-pko");await p.waitForTimeout(600);
+    const c=await p.evaluate(()=>({city:JSON.parse(localStorage.getItem("mushaf.pt")||"{}").city,pk:!!document.querySelector(".su-pk"),m:document.querySelectorAll("#suBd .su-sel").length}));
+    ok(n===1&&c.city==="بغداد"&&!c.pk&&c.m===2,`setup: searching «بغد» and picking it sets the city and shows the method list ${JSON.stringify({n,...c})}`);
+    await p.click("#suBd .su-sel >> nth=1");await p.waitForTimeout(300);
+    ok(await p.evaluate(()=>window.anoraBack()===true&&!document.querySelector(".su-pk")&&!document.getElementById("su").hidden),"setup: back closes the list first and stays in the setup");
+    ok(!errs.length,`setup: no page errors ${errs.join(" | ")}`);await ctx.close()}
   /* the Fold's wide cover screen (446x704, camera hole in the middle, 37 px band): the phone page fills the width and
      goes up under the camera band with its header beside the camera; a camera in a corner keeps the page below the band */
   {const ctx=await b.newContext({viewport:{width:446,height:704},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
@@ -735,14 +749,19 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     await p.click("#bPrefs");await p.waitForTimeout(500);await p.click("#bSky");await p.waitForTimeout(2500);
     ok(await p.evaluate(()=>!document.getElementById("sky").hidden&&/١٦٥١/.test(document.getElementById("skySub").textContent)),"sky: the menu tile opens the sky of 1651 roots");
     await p.click("#skyNext");await p.waitForTimeout(2200);
-    const f=await p.evaluate(()=>({foc:document.getElementById("sky").classList.contains("foc"),root:document.getElementById("skyRoot").textContent,fam:document.querySelectorAll(".sky-lm").length,ex:!!document.getElementById("skyEx").dataset.a}));
+    const f=await p.evaluate(()=>({foc:document.getElementById("sky").classList.contains("foc"),root:document.querySelector("#skyRoot small").textContent,fam:document.querySelectorAll(".sky-lm").length,ex:!!document.getElementById("skyEx").dataset.a}));
     ok(f.foc&&f.root==="أ ل ه"&&f.fam>=3&&f.ex,`sky: «نجمتك التالية» comes close to the most frequent root with its family and a place it occurs ${JSON.stringify(f)}`);
     await p.click("#skyLearn");await p.waitForTimeout(1800);
     const l=await p.evaluate(()=>({st:JSON.parse(localStorage.getItem("mushaf.sky")||"[]"),n:document.getElementById("skyN").textContent,foc:document.getElementById("sky").classList.contains("foc")}));
     ok(l.st.length===1&&l.st[0]==="أله"&&/٣٫٧/.test(l.n)&&!l.foc,`sky: «تعلّمتها» lights the star, keeps it and the meter counts its words ${JSON.stringify(l)}`);
     await p.click("#skyNext");await p.waitForTimeout(2000);
-    const r2=await p.evaluate(()=>document.getElementById("skyRoot").textContent);
+    const r2=await p.evaluate(()=>document.querySelector("#skyRoot small").textContent);
     ok(r2==="ق و ل",`sky: the next star is the next most frequent root not learned (${r2})`);
+    const wq=await p.evaluate(()=>({w:document.querySelector("#skyRoot b").textContent,q:document.querySelector("#skyEx q").textContent,mk:!!document.querySelector("#skyEx q mark")}));
+    ok(/[\u0621-\u064A]{2,}/.test(wq.w)&&wq.w.replace(/[\u064B-\u0670\u06D6-\u06ED]/g,"")!=="قول"&&wq.q.split(" ").length>3&&wq.mk,`sky: the star shows a whole word of the root and the full ayah with the word marked ${JSON.stringify(wq)}`);
+    await p.click("#skyPl");await p.waitForTimeout(300);const pl1=await p.evaluate(()=>document.querySelector("#skyPl span").textContent);
+    await p.click("#skyPl");await p.waitForTimeout(300);const pl2=await p.evaluate(()=>document.querySelector("#skyPl span").textContent);
+    ok(pl1==="إيقاف"&&pl2==="استمع",`sky: «استمع» plays the ayah inside the sky and stops it (${pl1}/${pl2})`);
     const bk=await p.evaluate(()=>{const a=window.anoraBack(),f=document.getElementById("sky").classList.contains("foc");return {a,f}});await p.waitForTimeout(1400);
     const bk2=await p.evaluate(()=>window.anoraBack());await p.waitForTimeout(500);
     ok(bk.a&&!bk.f&&bk2&&await p.evaluate(()=>document.getElementById("sky").hidden),"sky: back goes from a star to the sky, then closes it");
