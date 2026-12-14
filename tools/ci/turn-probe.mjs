@@ -32,17 +32,17 @@ const kind = `(()=>{const cv=document.querySelector('#book canvas');if(cv){let g
 const touch = (type, x) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
 const frames = [];
 let fails = 0;
-for (const run of [1, 2]) {
+for (const run of [1, 2, 3]) {
+  if (run === 3) await sleep(12000); /* a rested reader: the page pictures have had time to be drawn */
   const before = await c.ev(`localStorage.getItem('mushaf.last')`);
   const x0 = 24, x1 = vw - 30, n = 30, kinds = [], dts = [];
   await c.ev(`window.__pf=[];(function f(t){(window.__pl&&window.__pf.push(t-window.__pl));window.__pl=t;window.__pr=requestAnimationFrame(f)})(performance.now());1`);
   await touch('touchStart', x0);
   for (let i = 1; i <= n; i++) {
     await touch('touchMove', x0 + (x1 - x0) * i / n); await sleep(16);
-    if (i === 10 || i === 20) {
+    if (i === 5 || i === 10 || i === 20 || i === 29) {
       kinds.push(await c.ev(kind));
-      const s = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 35 });
-      if (s.result) frames.push(`run${run}-step${i}`, s.result.data);
+      if (i === 10 || i === 20) { const s = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 35 }); if (s.result) frames.push(`run${run}-step${i}`, s.result.data); }
     }
   }
   await touch('touchEnd'); await sleep(1500);
