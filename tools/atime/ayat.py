@@ -18,6 +18,7 @@ WIN, CTX = 30.0, 2.0      # seconds scored at once, and context kept on each sid
 FR = 0.04                 # one frame of the model's output
 LEAD = 0.35               # seconds before an ayah's first letter where its row starts
 GARB = 0.6                # cost per frame of speech passed over before an ayah's first letter
+OK = -0.6                 # mean log-prob per frame below which an ayah's place is not trusted
 GROUP = 3                 # ayat aligned together (only the first is kept each time)
 BASM = []                 # the basmala's letters, filled in at start
 ISTI = []                 # the isti'adha's letters, filled in at start
@@ -102,15 +103,19 @@ def surah_rows(lp, A, s):
         if r is None: out.append([a, None, None]); sc.append(-99); continue
         f0, f1, q = r
         out.append([a, cur + f0, cur + f1]); sc.append(q); cur = cur + f1 + 1
+    # an ayah the model is not sure of is left out: the app spreads the missing ones between their sure neighbours
+    # by their letters (audFill), which beats a wrong place
     rows, T = [], len(lp)
+    keep = [o[1] is not None and q >= OK for o, q in zip(out, sc)]
     for i, (a, f0, f1) in enumerate(out):
-        if f0 is None: continue
-        prev = rows[-1][2] if rows else 0
-        st = max(prev, int(round((f0 * FR - LEAD) * 1000))) if rows else max(0, int(round((f0 * FR - LEAD) * 1000)))
-        nxt = next((o[1] for o in out[i + 1:] if o[1] is not None), None)
-        en = int(round((nxt * FR - LEAD) * 1000)) if nxt is not None else int(round(T * FR * 1000))
+        if not keep[i]: continue
+        st = int(round((f0 * FR - LEAD) * 1000))
+        if rows: st = max(rows[-1][2] if rows[-1][0] == a - 1 else rows[-1][1] + 1, st)
+        st = max(0, st)
+        if i + 1 < len(out) and keep[i + 1]: en = int(round((out[i + 1][1] * FR - LEAD) * 1000))
+        elif i + 1 < len(out): en = int(round((f1 * FR + 0.4) * 1000))
+        else: en = int(round(T * FR * 1000))
         rows.append([a, st, max(st + 1, en)])
-    for i in range(len(rows) - 1): rows[i][2] = rows[i + 1][1]
     return rows, sc
 
 def size(url):
@@ -161,6 +166,6 @@ if __name__ == '__main__':
     S, Z, low = run(folder, surahs, M, A)
     n = sum(len(v) for v in S.values())
     print('RESULT', key, 'ayat', n, 'low', len(low), low[:40], flush=True)
-    if n < 6000: sys.exit('timings incomplete: %d ayat' % n)
+    if n < 5600: sys.exit('timings incomplete: %d ayat' % n)
     json.dump({'reader': name, 'folder': folder, 'surahs': S, 'sizes': Z},
               open(os.path.join(ROOT, 'data', 'audio', key + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
