@@ -249,7 +249,10 @@ html.phoneM #bookwrap::after{display:none}
 /* the number and "surah" only draw the calligraphy; "/ \"\"" keeps screen readers from reading «003 surah», the hidden span gives the name */
 /* Mn 2026-12-11: the title drawn in thuluth like Quran for Android, «سورة …» as one glyph (QuranTitles) */
 .sh{container-type:inline-size}
-.sh-n[data-sn]::before{content:attr(data-qt) / "";font-family:"QuranTitles";font-size:min(calc(var(--lh,2em) * .66),calc(46cqw / var(--qw,3.94)));line-height:.5;top:.05em}
+.sh-n[data-sn]::before{content:attr(data-qt) / "";font-family:"QuranTitles";font-size:min(calc(var(--lh,2em) * .48),calc(41cqw / var(--qw,3.94)));top:0}
+/* the glyph is sized from its own ink: at most 1.23em tall (ink centred on the line box) and --qw em wide, so the name stays
+   inside the name field at every page size and text size; the band carries no side padding, so 100cqw is the frame's width */
+.sh[data-q]{padding-inline:0}.sh-n[data-sn]{top:0}
 .sh-n{font-family:var(--f-display);font-weight:700;color:var(--ink);font-size:min(.78em,calc(var(--lh,2em) * .48));line-height:1;white-space:nowrap;position:relative;top:.1em}
 .sh-i{font-family:var(--f-ui);font-size:.42em;color:var(--muted);white-space:nowrap}
 .pf{text-align:center;padding-top:0;line-height:1;font-family:var(--f-display);font-weight:700;font-size:calc(var(--pw) * .04 * var(--tk,1));color:var(--ink);font-variant-numeric:tabular-nums}
@@ -3221,7 +3224,7 @@ function pageHTML(p){
       if(c&&tx.indexOf("\u06DD")<0)st+=`display:inline-block;transform:scaleX(${c});transform-origin:${i===0?"right":i===n-1?"left":"center"};`;
       return `<span${a?` data-a="${a}"`:""}${wi>=0?` data-w="${wi}"`:""}${st?` style='${st}'`:""}>${esc(tx)}</span>`};
     if(k!=="t"){const inner=ws.map((t,i)=>word(t,i,ws.length)).join(" ");
-      return k==="s"?`<div class="ln sh"><span class="sh-n" data-sn="${String(sOf(id)+1).padStart(3,"0")}" data-qt="${qtGlyph(sOf(id)+1)}" style="--qw:${QTW[sOf(id)]}">${inner}</span></div>`:`<div class="ln"><div class="lb mid">${inner}</div></div>`}
+      return k==="s"?`<div class="ln sh" data-q><span class="sh-n" data-sn="${String(sOf(id)+1).padStart(3,"0")}" data-qt="${qtGlyph(sOf(id)+1)}" style="--qw:${QTW[sOf(id)]}">${inner}</span></div>`:`<div class="ln"><div class="lb mid">${inner}</div></div>`}
     let h="",open=false;ws.forEach((t,i)=>{const end=(typeof t==="string"?t:t[0]).indexOf("\u06DD")>=0;
       if(i){const g=s[i-1],a=open?` data-a="${id}"`:"";h+=g>=0?`<span class="sp"${a} style="width:${g}em"> </span>`:`<span class="sp"${a} style="width:0;margin-left:${g}em"> </span>`}
       {const tx=typeof t==="string"?t:t[0];if(tx.trim()==="۞")HZW.add(id+":"+wn)}h+=word(t,i,ws.length,id,end?-1:wn++);if(end){id++;wn=0}open=!end});
@@ -3762,6 +3765,7 @@ const eTurn3=bez(.3,0,.2,1);
 /* release curve that starts at the speed the leaf already had under the finger, so letting go never jerks */
 /* slide: leaves briskly and settles softly, like a page pushed along a table */
 const eSlide=bez(.3,.1,.12,1);
+const eLumo=bez(.45,.05,.25,1);
 const eHand=s0=>t=>s0*(t*t*t-2*t*t+t)+(3*t*t-2*t*t*t);
 function finish(f,done){
   cancelAnimationFrame(f.raf);
@@ -3838,6 +3842,7 @@ async function autoFlip(kind,target){
   if(st==="slide"){const f=setupSlide(kind,target);await tween(f,mode==="spread"?460:400,t=>[f.dir*f.vw*eSlide(t),0]);finish(f,true);busy=false;flipNext();return}
   const f=setupFlip(kind,target), sx=f.reverse?2*W:0, ex=f.reverse?0:2*W;
   /* the corner rises early and is laid down flat before the leaf arrives, so it lands without a slap */
+  if(f.curl&&f.curl.gl){await tween(f,reduce?0:650,t=>[sx+(ex-sx)*eLumo(t),f.cy]);finish(f,true);busy=false;flipNext();return}
   const bk=f.single;await tween(f,reduce?0:(mode==="spread"?780:bk?600:820),t=>{const e=(mode==="spread"||bk?eTurn3:eTurn)(t);return [sx+(ex-sx)*e,H-Math.pow(Math.sin(Math.PI*Math.min(1,e*1.06)),1.3)*H*(mode==="spread"?.035:.08)]});
   finish(f,true);busy=false;flipNext();
 }
@@ -3893,6 +3898,10 @@ stage.addEventListener("pointermove",e=>{
     f.P=[x,0];down.hist.push([e.timeStamp||performance.now(),x]);if(down.hist.length>6)down.hist.shift();
     if(f.slide){cancelAnimationFrame(f.raf);f.raf=requestAnimationFrame(()=>render(f))}return}
   const f=down.drag,k=mode==="spread"?1.05:1.5;
+  /* the GPU roll (Lumo's way): the leaf sticks to the finger, no spring, and it is fully over when the finger reaches the far edge */
+  if(f.curl&&f.curl.gl){const tr=f.reverse?down.x-b[0]:b[0]-down.x,reach=Math.max(40,f.reverse?down.x:W-down.x),q=Math.min(1,Math.max(0,tr/reach));
+    f.q=q;f.P=[2*W*(f.reverse?1-q:q),f.cy];down.hist.push([e.timeStamp||performance.now(),b[0]]);if(down.hist.length>6)down.hist.shift();
+    cancelAnimationFrame(f.raf);f.raf=requestAnimationFrame(()=>render(f));return}
   const du=f.a*(b[0]-down.x)*k;
   /* keep the fold close to upright: the corner may rise or drop only a little with the finger */
   const lift=Math.min(H*.07,Math.abs(du)*.06), py=down.base[1]+(b[1]-down.y)*.12-(f.cy?lift:-lift);
@@ -3942,6 +3951,12 @@ function release(e){
     busy=true;if(done){paperFx();try{azNudgeHide()}catch(e){}if(typeof atRestart==="function")atRestart()}
     tween(f,dist<1?0:dur,t=>[x+(end-x)*ease(t),0]).then(()=>{finish(f,done);busy=false;flipNext()});return}
   cancelAnimationFrame(f.fr);f.fr=0;
+  /* GPU roll: completes past 40% or on a flick (0.65 px/ms toward the turn); the rest of the way takes 0.8 s per whole turn,
+     between 180 and 650 ms; completing eases out on a gentle curve, falling back eases out quadratically */
+  if(f.curl&&f.curl.gl){cancelAnimationFrame(f.raf);const q=f.q||0,vt=f.reverse?-v:v,done=q>.4||vt>.65,
+      dur=Math.max(180,Math.min(650,(done?1-q:q)*800)),ease=done?eLumo:(t=>1-(1-t)*(1-t)),x0=f.P[0],x1=done?(f.reverse?0:2*W):(f.reverse?2*W:0);
+    busy=true;if(done){paperFx();try{azNudgeHide()}catch(e){}if(d.peek===null&&typeof atRestart==="function")atRestart()}
+    tween(f,reduce?0:dur,t=>[x0+(x1-x0)*ease(t),f.cy]).then(()=>{finish(f,done);busy=false;flipNext()});return}
   const P=clampP(f,f.T||f.P);
   let done=f.reverse?(P[0]<W*1.4||v<-.22):(P[0]>W*.6||v>.22);
   if(f.reverse&&v>.22)done=false; if(!f.reverse&&v<-.22)done=false;
@@ -4341,7 +4356,7 @@ function curlSetup(f){
   const fi=rimg(+f.front.dataset.p),ghost=f.back.classList.contains("ghost"),bi=ghost?fi:rimg(+f.back.dataset.p);
   if(!fi||!bi)return;
   const paper=getComputedStyle(root).getPropertyValue("--paper").trim()||"#faf7f0";
-  if(mode!=="spread"&&glCurlSetup(f,fi,bi,ghost,paper))return;
+  if(mode!=="spread"){const ui=f.under&&rimg(+f.under.dataset.p);if(glCurlSetup(f,fi,ui||fi,!ui,paper))return}
   const cv=document.createElement("canvas"),dpr=Math.min(2,window.devicePixelRatio||1),bw=mode==="spread"?2*W:W;
   cv.width=Math.round(bw*dpr);cv.height=Math.round(H*dpr);cv.style.cssText=`position:absolute;left:0;top:0;width:${bw}px;height:${H}px;z-index:4;pointer-events:none;will-change:transform`;
   book.appendChild(cv);
@@ -4363,44 +4378,54 @@ function glCurlInit(){
     const cv=document.createElement("canvas"),g=cv.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false,preserveDrawingBuffer:false});
     if(!g)return false;
     const vs=`attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+    /* Lumo-style roll, all lengths in page heights: the leaf (outer edge x=0, spine x=pa) rolls about a nearly upright
+       crease; paper keeps its length round the roll, the back of the leaf shows the page beneath it mirrored, and the
+       light is mostly frontal from the upper left */
     const fs=`precision highp float;varying vec2 v;
-uniform sampler2D fT,bT;uniform vec2 sz;uniform vec2 M,N;uniform float R,K,fo,bo,ghost;uniform vec3 paper;
-const float PI=3.14159265;
-const vec3 L=vec3(-.42,.0,1.);
-vec4 tex(sampler2D t,vec2 q,float o){vec2 uv=vec2((q.x-o)/sz.x,q.y/sz.y);vec4 c=texture2D(t,uv);return vec4(mix(paper,c.rgb,c.a),1.);}
-float inside(vec2 q){vec2 lo=smoothstep(-.6,.6,q),hi=1.-smoothstep(sz-.6,sz+.6,q);return lo.x*lo.y*hi.x*hi.y;}
-float lit(float t,bool back){vec2 nr=back?vec2(sin(t),-cos(t)):vec2(-sin(t),cos(t));vec3 n3=vec3(nr.x,0.,nr.y);vec3 l=normalize(L);
-  float c=.32+.68*max((dot(n3,l)+.25)/1.25,0.),c0=.32+.68*max((l.z+.25)/1.25,0.);return c/c0;}
-vec3 face(vec2 q,float t,bool back){
-  vec3 c=back?(ghost>.5?paper:tex(bT,vec2(q.x,q.y),bo).rgb):tex(fT,q,fo).rgb;
-  float sh=1.-lit(t,back);
-  float s=sin(min(t,PI));sh-=.10*pow(s,6.)*K;
-  float e=min(min(q.x,sz.x-q.x),min(q.y,sz.y-q.y));sh+=.30*(1.-smoothstep(0.,4.,e))*K;
-  vec3 col=c*(1.-sh*K)+vec3(1.,.93,.78)*.06*pow(s,3.)*K;
-  return clamp(col,0.,1.);}
+uniform sampler2D fT,bT;uniform vec2 sz,dir;uniform float pa,crease,R,lean,prog,glowK,hasB;uniform vec3 paper;
+const float PI=3.14159265,AA=.002;
+const vec3 L=vec3(-.12,-.16,.98);
+vec3 img(sampler2D t,vec2 q){vec4 c=texture2D(t,clamp(q,0.,1.));return mix(paper,c.rgb,c.a);}
+vec3 front(vec2 f){return img(fT,vec2(f.x/pa,f.y));}
+vec3 back(vec2 f){return hasB>.5?img(bT,vec2(1.-f.x/pa,f.y)):mix(paper,img(fT,vec2(1.-f.x/pa,f.y)),.1);}
+float inPage(vec2 p){vec2 lo=smoothstep(vec2(-AA),vec2(AA),p),hi=1.-smoothstep(vec2(pa-AA,1.-AA),vec2(pa+AA,1.+AA),p);return lo.x*lo.y*hi.x*hi.y;}
+float edgeD(vec2 p){return min(p.x,min(p.y,1.-p.y));}
+float lit(float t){return .72+.28*max((t+.6)/1.6,0.);}
+vec2 pose(float s,float r){float h=PI*r,t=s/r;float y=s<=h?r*(1.-cos(t)):2.*r;float x=s<=h?r*sin(t):h-s;return vec2(x-lean*y,y);}
+vec4 leaf(vec2 hit,float turn,vec3 l){
+  float b=min(turn,PI);vec3 n=vec3(0.,-sin(b),cos(b));float fc=cos(b)-lean*sin(b);if(fc<=0.)n=-n;
+  vec3 c=fc>0.?front(hit):back(hit);
+  float sh=max(1.-lit(dot(n,l))/lit(l.z),-.05);
+  float on=step(b,PI-.01),sb=sin(b);
+  sh-=.10*pow(sb,6.)*on;
+  sh+=.35*(1.-smoothstep(0.,.006,edgeD(hit)));
+  float g=glowK*.16*pow(sb,3.)*on;
+  return vec4(clamp(c*(1.-sh)+vec3(1.,.93,.78)*g,0.,1.),inPage(hit));}
 void main(){
-  vec2 p=vec2(v.x*sz.x,(1.-v.y)*sz.y);
-  float u=dot(p-M,N);vec2 base=p-u*N;
-  vec4 col=vec4(0.);float cov=0.;
-  if(u<0.)col=tex(fT,p,fo);
-  float r=max(R,.5);
-  if(u<r){float a=asin(clamp(u/r,-1.,1.));
-    if(u>-r*.0001){
-      float t1=a,t2=PI-a;
-      vec2 q1=base+r*t1*N,q2=base+r*t2*N;
-      float i1=inside(q1),i2=inside(q2);
-      if(i1>0.){col=mix(col,vec4(face(q1,t1,false),1.),i1);cov=max(cov,i1);}
-      if(i2>0.){col=mix(col,vec4(face(q2,t2,true),1.),i2);cov=max(cov,i2);}
-    }
-  }
-  float fs=PI*r-u;
-  vec2 qf=base+fs*N;
-  if(fs>=PI*r){float i3=inside(qf);
-    if(i3>0.){col=mix(col,vec4(face(qf,PI,true),1.),i3);cov=max(cov,i3);}
-    else if(u<0.){vec2 o=max(-qf,qf-sz);float gap=max(o.x,o.y);col.rgb*=1.-.28*K*(1.-smoothstep(0.,10.+r*.6,gap));}
-  }
-  if(u>0.&&cov<1.){float th=.5*K*exp(-u/(.9*r+5.));col=mix(vec4(0.,0.,0.,th),col,cov);}
-  gl_FragColor=vec4(col.rgb*col.a,col.a);
+  vec2 f=vec2(v.x*sz.x,(1.-v.y)*sz.y)/sz.y;
+  if(prog<.001){gl_FragColor=vec4(front(f),1.);return;}
+  vec2 cr=vec2(-dir.y,dir.x),lift=-dir,piv=vec2(crease,.5),sp=f-piv;
+  float along=dot(sp,cr),seen=dot(sp,lift);vec2 base=piv+along*cr;
+  vec3 l=normalize(vec3(dot(L.xy,cr),lean*L.z,L.z));
+  float r=max(R,1e-5),hT=PI*r;
+  vec2 w=vec2(abs(lift.x)<1e-5?1e-5:lift.x,abs(lift.y)<1e-5?1e-5:lift.y);
+  vec2 t0=-base/w,t1=(vec2(pa,1.)-base)/w;vec2 mx=max(t0,t1);float left=max(min(mx.x,mx.y),0.);
+  bool unc=seen>0.&&f.x<pa;
+  vec4 col=unc?vec4(0.):vec4(front(f),1.);float cov=0.;
+  float crest=r*(.5*PI-atan(lean)),rim=pose(min(left,crest),r).x,onR=1.-smoothstep(rim-AA,rim+AA,seen);
+  float spr=sqrt(1.+lean*lean),ph=atan(lean),tt=asin(clamp((seen+lean*r)/(r*spr),-1.,1.));
+  for(int i=0;i<2;i++){float turn=i==0?tt-ph:PI-tt-ph;float s=r*turn;
+    if(turn<-AA||turn>PI||s>left)continue;
+    vec4 pp=leaf(base+s*lift,max(turn,0.),l);float a=pp.a*onR;col=mix(col,vec4(pp.rgb,1.),a);cov=max(cov,a);}
+  float fs=hT-seen-2.*lean*r;
+  if(fs>=hT&&fs<=left){vec4 pp=leaf(base+fs*lift,fs/r,l);col=mix(col,vec4(pp.rgb,1.),pp.a);cov=max(cov,pp.a);}
+  float thrown=unc?exp(-max(seen,0.)/(.9*r+.004))*smoothstep(0.,.01,r):0.;
+  float fe=pose(left,r).x,st=left>hT?2.*r:pose(left,r).y;
+  float ct=(seen<fe&&st>1e-5)?1.-smoothstep(0.,max(.5*st,.006),fe-seen):0.;
+  float lost=max(.55*thrown,.45*ct)*(1.-cov);
+  vec3 C=col.rgb*col.a;float A=col.a;
+  if(unc){A=A+lost*(1.-A);}else{C*=1.-lost;}
+  gl_FragColor=vec4(C,A);
 }`;
     const sh=(t,src)=>{const o=g.createShader(t);g.shaderSource(o,src);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o};
     const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,vs));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.linkProgram(pr);
@@ -4410,7 +4435,7 @@ void main(){
     GLC.tx=[0,1].map(i=>{const t=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);
       [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(([k,v])=>g.texParameteri(g.TEXTURE_2D,k,v));return t});
     g.uniform1i(g.getUniformLocation(pr,"fT"),0);g.uniform1i(g.getUniformLocation(pr,"bT"),1);
-    GLC.u={};["sz","M","N","R","K","fo","bo","ghost","paper"].forEach(k=>GLC.u[k]=g.getUniformLocation(pr,k));
+    GLC.u={};["sz","dir","pa","crease","R","lean","prog","glowK","hasB","paper"].forEach(k=>GLC.u[k]=g.getUniformLocation(pr,k));
     cv.addEventListener("webglcontextlost",e=>{e.preventDefault();GLC.ok=false},false);
     Object.assign(GLC,{cv,g,pr,ok:true,last:[null,null]});
   }catch(e){GLC.ok=false}
@@ -4430,21 +4455,28 @@ function glCurlSetup(f,fi,bi,ghost,paper){
   g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
   cv.style.cssText=`position:absolute;left:0;top:0;width:${W}px;height:${H}px;z-index:4;pointer-events:none;will-change:transform`;
   book.appendChild(cv);
-  const U=GLC.u;g.uniform2f(U.sz,W,H);g.uniform1f(U.fo,f.front._o||0);g.uniform1f(U.bo,f.bo||0);g.uniform1f(U.ghost,ghost?1:0);g.uniform3fv(U.paper,cssRGB(paper));
+  const U=GLC.u,pc=cssRGB(paper),luma=.3*pc[0]+.59*pc[1]+.11*pc[2];g.uniform2f(U.sz,W,H);g.uniform1f(U.pa,W/H);g.uniform1f(U.lean,.3);g.uniform1f(U.hasB,ghost?0:1);g.uniform3fv(U.paper,pc);
+  /* the warm glow on the bend is what shows a fold on dark paper; on light paper it would only bleach the crest */
+  g.uniform1f(U.glowK,Math.max(.15,Math.min(1,(1-luma)*1.6)));
   f.curl={cv,gl:g,dpr,fi,bi,ghost,paper};
   f.back.style.visibility="hidden";$("backwrap").style.filter="none";
   return true;
 }
-function drawCurlGL(f,M,n,d,k){
-  const g=GLC.g,U=GLC.u,cl=v=>Math.min(1,Math.max(0,v)),prog=Math.min(1,Math.max(0,f.P[0]/(2*W)));
-  const env=Math.sin(Math.PI*Math.min(1,.12+prog*.88))*cl((.95-prog)/.22);
-  const R=Math.max(.04,Math.min(W*.085,d*.13)*env+2*cl((.97-prog)/.08));
-  g.uniform2f(U.M,M[0],M[1]);g.uniform2f(U.N,n[0],n[1]);g.uniform1f(U.R,R);g.uniform1f(U.K,Math.max(.25,k));
+/* per frame, from how far the leaf has come (0 → 1): the roll swells quickly as the leaf lifts and flattens as it lands,
+   the crease stands where the paper round the roll leaves the free edge exactly under the turn, and tilts a little.
+   One page has no facing page for the leaf to land on, so the crease is not held at the spine: the roll carries on
+   past the right edge and the leaf leaves the screen there instead of stalling at the spine */
+function drawCurlGL(f){
+  const g=GLC.g,U=GLC.u,pa=W/H,geo=p=>{const bend=Math.sin(Math.PI*p),r=.2*Math.pow(bend,.7);return [bend,r,(2*p*pa+Math.PI*r+.6*r)/2]};
+  /* the whole gesture is spent on what can be seen: the turn ends where the roll has left past the edge */
+  if(!f.pEnd){f.pEnd=1;for(let q=.2;q<1;q+=.005){const [,r,c]=geo(q);if(c-r>=pa*1.01){f.pEnd=q;break}}}
+  const p=Math.min(1,Math.max(0,f.P[0]/(2*W)))*f.pEnd,[bend,r,crease]=geo(p),tilt=-.04*bend,l=Math.hypot(1,tilt);
+  g.uniform1f(U.prog,p);g.uniform1f(U.R,r);g.uniform1f(U.crease,crease);g.uniform2f(U.dir,1/l,tilt/l);
   g.drawArrays(g.TRIANGLE_STRIP,0,4);
 }
 /* draws the rolled and the flat-lying parts of the sheet; M,n = fold point and normal toward the free corner (sheet space) */
 function drawCurl(f,M,n,d,k){
-  if(f.curl.gl){drawCurlGL(f,M,n,d,k);return}
+  if(f.curl.gl){drawCurlGL(f);return}
   const c=f.curl,x=c.ctx,dpr=c.dpr,a=f.a,sx=f.sx0;
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.cv.width,c.cv.height);
   const prog=Math.min(1,Math.max(0,f.P[0]/(2*W)));
@@ -4588,7 +4620,7 @@ function ornaments(){
         L.push(leaf(x0+sd*len*.27,34,sd*-2,-9),leaf(x0+sd*len*.27,46,sd*-2,9),leaf(x0+sd*len*.76,33,sd*3,-8),leaf(x0+sd*len*.76,47,sd*3,8))});
       return `<g stroke-width="1.6">${L.join("")}</g>`};
     /* the name field ends in a rounded lobe with a small curl above and below, as a printed mushaf draws it */
-    const cap=(o)=>{const x0=176+o,x1=544-o,y0=12+o,y1=68-o,h=y1-y0,r=h/6,e=h/2.2;
+    const cap=(o)=>{const x0=176+o,x1=544-o,y0=6+o,y1=74-o,h=y1-y0,r=h/6,e=h/2.2;
       /* straight top and bottom, each end a curve of three small lobes */
       let d=`M${x0+e} ${y0}H${x1-e}`;
       d+=`Q${x1-e*.25} ${y0} ${x1-r*.6} ${y0+h/3}A${r} ${r} 0 0 1 ${x1-r*.6} ${y0+2*h/3}Q${x1-e*.25} ${y1} ${x1-e} ${y1}`;
@@ -4600,7 +4632,7 @@ function ornaments(){
       <g stroke="${k}" stroke-width="1.2"><path d="M166 9V71M558 9V71M162 9V71M554 9V71"/></g>
       <path d="${cap(0)}" fill="${p}" stroke="${k}" stroke-width="2.6"/>
       <path d="${cap(4.5)}" fill="none" stroke="${k}" stroke-width="1"/>
-      <g fill="none" stroke="${k}" stroke-width="1.3" stroke-linecap="round">${spiral(178,14,6,1,Math.PI)}${spiral(178,66,6,-1,Math.PI)}${spiral(542,14,6,-1,0)}${spiral(542,66,6,1,0)}</g></svg>`;
+      <g fill="none" stroke="${k}" stroke-width="1.3" stroke-linecap="round"></g></svg>`;
     root.style.setProperty("--o-sura",svg(sura))}
   /* page-number medallion */
   let petals="";for(let i=0;i<8;i++){const a=i*45;petals+=`<ellipse cx="20" cy="7.5" rx="4.2" ry="6.5" transform="rotate(${a} 20 20)"/>`}
