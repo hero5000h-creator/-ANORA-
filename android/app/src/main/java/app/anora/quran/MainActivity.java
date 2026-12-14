@@ -50,7 +50,6 @@ public class MainActivity extends BridgeActivity {
         watchCutout();
         survivePageLoss();
         backClosesPanels();
-        watchPenHover();
     }
 
     /**
@@ -148,30 +147,41 @@ public class MainActivity extends BridgeActivity {
     }
 
     private long penAt = 0;
+    private boolean penIn = false;
 
     /**
-     * S Pen hover: the web view does not always pass a hovering pen on to the page (on some Galaxy phones the page
-     * never sees it), so the pen's position is handed over here, at most every 60 ms, and the page shows what is
-     * under the pen tip: the word's meaning, the tajweed rule, a similar verse, or what a button does.
+     * S Pen hover: the web view keeps a hovering pen to itself on Galaxy phones (the page never sees it), so the
+     * activity reads every hover event before any view does and hands the pen's position to the page, at most every
+     * 50 ms: the page shows what is under the pen tip (the word's meaning, the tajweed rule, a similar verse, what a
+     * button does). Hover from a mouse is left alone.
      */
-    private void watchPenHover() {
-        if (getBridge() == null || getBridge().getWebView() == null) return;
-        WebView w = getBridge().getWebView();
-        w.setOnHoverListener((v, e) -> {
-            if (e.getToolType(0) != MotionEvent.TOOL_TYPE_STYLUS) return false;
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        try {
+            int tool = e.getPointerCount() > 0 ? e.getToolType(0) : MotionEvent.TOOL_TYPE_UNKNOWN;
+            boolean pen = tool == MotionEvent.TOOL_TYPE_STYLUS || tool == MotionEvent.TOOL_TYPE_ERASER
+                    || (e.getSource() & android.view.InputDevice.SOURCE_STYLUS) == android.view.InputDevice.SOURCE_STYLUS;
             int a = e.getActionMasked();
-            float k = getResources().getDisplayMetrics().density;
-            if (a == MotionEvent.ACTION_HOVER_EXIT) {
-                w.evaluateJavascript("window.__penHover&&window.__penHover(-1,-1)", null);
-            } else if (a == MotionEvent.ACTION_HOVER_MOVE || a == MotionEvent.ACTION_HOVER_ENTER) {
-                long now = android.os.SystemClock.uptimeMillis();
-                if (now - penAt >= 60) {
-                    penAt = now;
-                    w.evaluateJavascript(String.format(java.util.Locale.US, "window.__penHover&&window.__penHover(%.1f,%.1f)", e.getX() / k, e.getY() / k), null);
+            if (pen && getBridge() != null && getBridge().getWebView() != null) {
+                WebView w = getBridge().getWebView();
+                if (a == MotionEvent.ACTION_HOVER_EXIT) {
+                    penIn = false;
+                    w.evaluateJavascript("window.__penHover&&window.__penHover(-1,-1)", null);
+                } else if (a == MotionEvent.ACTION_HOVER_MOVE || a == MotionEvent.ACTION_HOVER_ENTER) {
+                    long now = android.os.SystemClock.uptimeMillis();
+                    if (!penIn || now - penAt >= 50) {
+                        penIn = true;
+                        penAt = now;
+                        int[] at = new int[2];
+                        w.getLocationInWindow(at);
+                        float k = getResources().getDisplayMetrics().density;
+                        float x = (e.getX() - at[0]) / k, y = (e.getY() - at[1]) / k;
+                        w.evaluateJavascript(String.format(java.util.Locale.US, "window.__penHover&&window.__penHover(%.1f,%.1f)", x, y), null);
+                    }
                 }
             }
-            return false;
-        });
+        } catch (Exception ignored) { }
+        return super.dispatchGenericMotionEvent(e);
     }
 
     /** Set by the page (Playback.volKeys): the volume keys turn pages instead of changing the volume. */
