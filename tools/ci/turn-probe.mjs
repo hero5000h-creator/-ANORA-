@@ -20,7 +20,7 @@ let c = await conn();
 await c.ev(`localStorage.setItem('mushaf.turn','curl');['turn2','turn3','turn4','turn5'].forEach(k=>localStorage.setItem('mushaf.'+k,'1'));localStorage.setItem('mushaf.last','50');['setup','intro'].forEach(k=>localStorage.setItem('mushaf.'+k,'1'));localStorage.setItem('mushaf.hintN','9');localStorage.setItem('mushaf.start','q');localStorage.setItem('mushaf.sxSeen','1');location.reload();1`);
 c.ws.close(); await sleep(12000); c = await conn();
 /* the first-run setup and the continue card would cover the page */
-await c.ev(`try{suHide()}catch(e){};try{contHide()}catch(e){};try{sxHide()}catch(e){};1`); await sleep(800);
+await c.ev(`(document.querySelector('#cont:not([hidden]) #cGo')||{click(){}}).click();1`); await sleep(1200);
 const prim = await c.ev(`(async()=>{const o={};const svg='<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><foreignObject width="40" height="40"><div xmlns="http://www.w3.org/1999/xhtml" style="color:red">x</div></foreignObject></svg>';
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();const cv=document.createElement('canvas');cv.width=cv.height=40;cv.getContext('2d').drawImage(img,0,0);
   try{cv.getContext('2d').getImageData(0,0,1,1);o.clean=true}catch(e){o.clean=false}

@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orn);outline-of
 /* top bar */
 .bar{background:var(--bar);border-bottom:1px solid var(--line);padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;position:relative;z-index:5}
 .where{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.where b{font-family:var(--f-display);font-size:20px;font-weight:700;line-height:1.25;color:var(--bar-ink);white-space:nowrap;overflow-x:clip;overflow-y:visible;text-overflow:ellipsis}/* clipped across only: the madda of «آل» rises above the line */
+.where b{font-family:var(--f-display);font-size:20px;font-weight:700;line-height:1.25;color:var(--bar-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.22em;margin-top:-.22em}/* room above the line inside the clip: the madda of «آل» rises above it (overflow-x:clip alone was not enough on older web views) */
 .where small{font-size:14.5px;color:color-mix(in srgb,var(--bar-ink) 82%,var(--bar));font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tools{display:flex;gap:2px;align-items:center}
 .ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
