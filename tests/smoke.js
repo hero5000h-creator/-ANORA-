@@ -715,5 +715,25 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     await p.keyboard.press("Escape");await p.waitForTimeout(500);
     ok(await p.evaluate(()=>window.anoraBack()===true&&!document.getElementById("sx").hidden&&window.anoraBack()===false),"start screen: back on the bare page returns to it, and back there leaves");
     ok(!errs.length,`start screen: no page errors ${errs.join(" | ")}`);await ctx.close()}
+  /* سماء القرآن: the menu tile opens the sky, «نجمتك التالية» comes close to the most frequent root not yet learned,
+     «تعلّمتها» lights it and the meter counts it, Android back goes back to the sky and then closes it */
+  {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.addInitScript(()=>{for(const [k,v] of Object.entries({"mushaf.setup":"1","mushaf.intro":"1","mushaf.hintN":"9","mushaf.start":"q"}))localStorage.setItem(k,v)});
+    await p.goto(`http://localhost:${port}/smoke.html`);await p.waitForTimeout(3000);
+    await p.click("#bPrefs");await p.waitForTimeout(500);await p.click("#bSky");await p.waitForTimeout(2500);
+    ok(await p.evaluate(()=>!document.getElementById("sky").hidden&&/١٦٥١/.test(document.getElementById("skySub").textContent)),"sky: the menu tile opens the sky of 1651 roots");
+    await p.click("#skyNext");await p.waitForTimeout(2200);
+    const f=await p.evaluate(()=>({foc:document.getElementById("sky").classList.contains("foc"),root:document.getElementById("skyRoot").textContent,fam:document.querySelectorAll(".sky-lm").length,ex:!!document.getElementById("skyEx").dataset.a}));
+    ok(f.foc&&f.root==="أ ل ه"&&f.fam>=3&&f.ex,`sky: «نجمتك التالية» comes close to the most frequent root with its family and a place it occurs ${JSON.stringify(f)}`);
+    await p.click("#skyLearn");await p.waitForTimeout(1800);
+    const l=await p.evaluate(()=>({st:JSON.parse(localStorage.getItem("mushaf.sky")||"[]"),n:document.getElementById("skyN").textContent,foc:document.getElementById("sky").classList.contains("foc")}));
+    ok(l.st.length===1&&l.st[0]==="أله"&&/٣٫٧/.test(l.n)&&!l.foc,`sky: «تعلّمتها» lights the star, keeps it and the meter counts its words ${JSON.stringify(l)}`);
+    await p.click("#skyNext");await p.waitForTimeout(2000);
+    const r2=await p.evaluate(()=>document.getElementById("skyRoot").textContent);
+    ok(r2==="ق و ل",`sky: the next star is the next most frequent root not learned (${r2})`);
+    const bk=await p.evaluate(()=>{const a=window.anoraBack(),f=document.getElementById("sky").classList.contains("foc");return {a,f}});await p.waitForTimeout(1400);
+    const bk2=await p.evaluate(()=>window.anoraBack());await p.waitForTimeout(500);
+    ok(bk.a&&!bk.f&&bk2&&await p.evaluate(()=>document.getElementById("sky").hidden),"sky: back goes from a star to the sky, then closes it");
+    ok(!errs.length,`sky: no page errors ${errs.join(" | ")}`);await ctx.close()}
   await b.close();srv.close();fs.unlinkSync(path.join(WWW,"smoke.html"));
   if(fails.length){console.log(`\n${fails.length} check(s) failed`);process.exit(1)}console.log("\nall checks passed")})().catch(e=>{console.error(e);srv.close();process.exit(1)});
