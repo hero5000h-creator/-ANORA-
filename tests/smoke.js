@@ -66,6 +66,17 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       /* a short drag held still before lifting is not a flick: the page settles back */
       {const c0=await p.evaluate(()=>__smk.turn.cur());await p.mouse.move(bb.x+bb.width*.3,y);await p.mouse.down();for(let k=1;k<=4;k++){await p.mouse.move(bb.x+bb.width*(.3+k*.03),y);await p.waitForTimeout(30)}
         await p.waitForTimeout(300);await p.mouse.up();await p.waitForTimeout(900);const c1=await p.evaluate(()=>__smk.turn.cur());ok(c1===c0,`${name}: a short drag held still settles back (${c0}→${c1})`)}
+      /* a thumb resting on the screen while the other hand turns the page: the leaf follows the first finger, turns when it
+         lifts, and the next turn works (a second finger once took the turn over and left the leaf stuck half turned) */
+      {await p.evaluate(()=>localStorage.setItem("mushaf.turn","curl"));const c0=await p.evaluate(()=>__smk.turn.cur()),cdp=await ctx.newCDPSession(p),T=(type,pts)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:pts});
+        const x0=bb.x+bb.width*.06,dx=bb.width*.07,t2={x:bb.x+bb.width-10,y:bb.y+bb.height-10,id:2};
+        await T("touchStart",[{x:x0,y,id:1}]);for(let k=1;k<=5;k++){await T("touchMove",[{x:x0+k*dx,y,id:1}]);await p.waitForTimeout(30)}
+        await T("touchStart",[{x:x0+5*dx,y,id:1},t2]);for(let k=6;k<=10;k++){await T("touchMove",[{x:x0+k*dx,y,id:1},t2]);await p.waitForTimeout(30)}
+        await T("touchEnd",[t2]);await p.waitForTimeout(80);await T("touchEnd",[]);await p.waitForTimeout(1300);
+        const c1=await p.evaluate(()=>__smk.turn.cur()),left=await p.evaluate(()=>document.querySelectorAll("#book canvas").length);
+        await T("touchStart",[{x:x0,y,id:3}]);for(let k=1;k<=10;k++){await T("touchMove",[{x:x0+k*dx,y,id:3}]);await p.waitForTimeout(30)}await T("touchEnd",[]);await p.waitForTimeout(1300);
+        const c2=await p.evaluate(()=>__smk.turn.cur());await p.evaluate(()=>localStorage.setItem("mushaf.turn","slide"));
+        ok(c1===c0+r.step&&!left&&c2===c1+r.step,`${name}: a second finger on the screen does not take the turn over or leave the leaf stuck (${c0}→${c1}→${c2}, canvas ${left})`)}
       /* fast presses are not lost: the one that comes while the page moves turns it right after */
       {const c0=await p.evaluate(()=>__smk.turn.cur());for(let k=0;k<2;k++){await p.evaluate(()=>document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft"})));await p.waitForTimeout(120)}
         await p.waitForTimeout(1500);const c1=await p.evaluate(()=>__smk.turn.cur());ok(c1===c0+2*r.step,`${name}: two quick presses turn two ${r.step>1?"spreads":"pages"} (${c0}→${c1})`)}
@@ -515,6 +526,8 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       const inOrder=a=>a.every((x,i)=>!i||x>a[i-1]);
       ok(inOrder(r.m)&&r.m[0]>="04:45"&&r.m[0]<="05:15"&&r.m[4]>="16:55"&&r.m[4]<="17:20",`${name}: prayer times for Baghdad look right ${JSON.stringify(r)}`)}
     {/* المتشابهات: the switch colours the twin phrases on the open page (page 51, built next to the open page 50, holds 3:10 and 3:11 from the huffaz' list) and takes them off again */
+      /* the tests before may leave the reader on another page (the recitation tests turn pages as they go): back to page 50 first */
+      await p.evaluate(()=>__smk.goTo(50));await p.waitForTimeout(1200);
       await p.evaluate(()=>document.getElementById("bMut").click());await p.waitForTimeout(1800);
       const on=await p.evaluate(()=>[...new Set([...document.querySelectorAll('.pg[data-p="51"] .ms')].map(w=>+w.dataset.a))]);
       await p.evaluate(()=>document.getElementById("bMut").click());await p.waitForTimeout(800);
