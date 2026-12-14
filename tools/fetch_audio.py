@@ -40,6 +40,12 @@ _AZ = _re_az = __import__('re').compile('العزاوي|العزاوى|Azzawi|Az
 for r in (rec or {}).get('reciters', []):
     if _AZ.search(r.get('name', '')):
         print('AZZAWI reciter', r.get('id'), r.get('name'), [(m.get('id'), m.get('name'), m.get('server'), m.get('surah_total')) for m in r.get('moshaf', [])])
+# and Haitham Al-Dakhin (2026-12-14)
+_DK = __import__('re').compile('الدخين|Dakhin|Dukhain|Dakheen', __import__('re').I)
+for r in (rec or {}).get('reciters', []):
+    if _DK.search(r.get('name', '')):
+        print('DAKHIN reciter', r.get('id'), r.get('name'), [(m.get('id'), m.get('name'), m.get('server'), m.get('surah_total')) for m in r.get('moshaf', [])])
+print('DAKHIN timing reads:', [(r.get('id'), r.get('name'), r.get('folder_url')) for r in (reads or []) if _DK.search(json.dumps(r, ensure_ascii=False))])
 _azr = [r for r in (reads or []) if _AZ.search(json.dumps(r, ensure_ascii=False))]
 print('AZZAWI timing reads:', [(r.get('id'), r.get('name'), r.get('folder_url')) for r in _azr])
 if _azr: BYID['azzawi'] = (_azr[0].get('id') or _azr[0].get('read_id'), 'العزاوي' if 'العزاوي' in json.dumps(_azr[0], ensure_ascii=False) else _AZ.search(json.dumps(_azr[0], ensure_ascii=False)).group(0))
