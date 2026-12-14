@@ -762,9 +762,18 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     await p.click("#skyPl");await p.waitForTimeout(300);const pl1=await p.evaluate(()=>document.querySelector("#skyPl span").textContent);
     await p.click("#skyPl");await p.waitForTimeout(300);const pl2=await p.evaluate(()=>document.querySelector("#skyPl span").textContent);
     ok(pl1==="إيقاف"&&pl2==="استمع",`sky: «استمع» plays the ayah inside the sky and stops it (${pl1}/${pl2})`);
+    await p.click("#skyAllB");await p.waitForTimeout(700);
+    const al=await p.evaluate(()=>{const u=document.getElementById("skyAyL");return {open:!document.getElementById("skyAy").hidden,n:u.children.length,mk:!!u.querySelector("li mark"),w:document.getElementById("skyAyW").textContent}});
+    await p.click("#skyAyAll");await p.waitForTimeout(300);const al2=await p.evaluate(()=>({b:document.querySelector("#skyAyAll span").textContent,on:document.querySelectorAll(".sky-ay.on").length}));
+    await p.keyboard.press("Escape");await p.waitForTimeout(500);const al3=await p.evaluate(()=>({hid:document.getElementById("skyAy").hidden,foc:document.getElementById("sky").classList.contains("foc"),b:document.querySelector("#skyPl span").textContent}));
+    ok(al.open&&al.n===40&&al.mk&&al.w&&al2.b==="إيقاف"&&al2.on===1&&al3.hid&&al3.foc&&al3.b==="استمع",`sky: «كل المواضع» lists the word's ayat, «استمع للكل» plays them, back closes the list and stops ${JSON.stringify({al,al2,al3})}`);
     const bk=await p.evaluate(()=>{const a=window.anoraBack(),f=document.getElementById("sky").classList.contains("foc");return {a,f}});await p.waitForTimeout(1400);
     const bk2=await p.evaluate(()=>window.anoraBack());await p.waitForTimeout(500);
     ok(bk.a&&!bk.f&&bk2&&await p.evaluate(()=>document.getElementById("sky").hidden),"sky: back goes from a star to the sky, then closes it");
+    await p.evaluate(()=>document.getElementById("bSky").click());await p.waitForTimeout(2500);await p.click("#skyNext");await p.waitForTimeout(2200);await p.click("#skyAllB");await p.waitForTimeout(600);
+    await p.click("#skyAyL li:nth-child(2) .sky-ayg");await p.waitForTimeout(1500);
+    const fl=await p.evaluate(()=>({n:document.querySelectorAll(".wfl").length,sky:document.getElementById("sky").hidden}));
+    ok(fl.n>=1&&fl.sky,`sky: «في المصحف» from the list opens the page with the word glowing on it ${JSON.stringify(fl)}`);
     ok(!errs.length,`sky: no page errors ${errs.join(" | ")}`);await ctx.close()}
   await b.close();srv.close();fs.unlinkSync(path.join(WWW,"smoke.html"));
   if(fails.length){console.log(`\n${fails.length} check(s) failed`);process.exit(1)}console.log("\nall checks passed")})().catch(e=>{console.error(e);srv.close();process.exit(1)});
