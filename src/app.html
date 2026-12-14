@@ -3882,11 +3882,17 @@ const bookPt=e=>{const r=book.getBoundingClientRect();return [e.clientX-r.left,e
 let lastPT="mouse";
 stage.addEventListener("pointerdown",e=>{
   if(e.target.closest("#flow,#rcBig"))return;
+  /* a second finger (a thumb resting on the screen's edge while the other hand turns) neither takes over nor drops the
+     turn the first finger holds: before, it replaced the first, whose lifting then reached nothing, and the leaf stayed
+     half turned on the page with every later turn refused */
+  if(down&&down.id!==e.pointerId&&performance.now()-(down.mt||down.t)<8000)return;
   lastPT=e.pointerType;
+  /* a leaf left half turned with no finger on it and nothing moving it (a lost touch) is laid back at the next touch */
+  if(!busy&&flip&&!flip.peek&&!flip.wait&&!(down&&down.drag===flip)){cancelAnimationFrame(flip.raf);finish(flip,false)}
   /* a finger that comes down while a rolled leaf is still landing lays it down at once and may turn the next one, as with paper */
   if(busy&&flip&&flip.landing&&e.button===0){const f=flip;cancelAnimationFrame(f.raf);try{LITE.turnEnd()}catch(_){}finish(f,f.landing>0);busy=false;autoFlip.q=null;e._lay=true}/* the finger is the next turn: a queued one is dropped */
   if(e.button!==0||busy) return;
-  const b=bookPt(e);down={x:b[0],y:b[1],t:performance.now(),hist:[],peek:flip&&flip.peek?flip:null,lay:!!e._lay};
+  const b=bookPt(e);down={id:e.pointerId,x:b[0],y:b[1],t:performance.now(),hist:[],peek:flip&&flip.peek?flip:null,lay:!!e._lay};
   const cx=e.clientX,cy=e.clientY,me=down;me.cx0=cx;me.cy0=cy;
   me.prT=setTimeout(()=>{if(down!==me||me.drag||memo.on)return;const a=ayahAt(cx,cy);if(a&&a!==selA)pressBands(a)},140);
   me.lpT=setTimeout(()=>{if(down!==me||me.drag)return;const a=ayahAt(cx,cy);if(!a)return;me.lp=true;me.drag="none";lpAt=performance.now();try{navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive)&&navigator.vibrate(8)}catch(e){}ayahPop(a,cx,cy)},480);
@@ -3895,6 +3901,7 @@ stage.addEventListener("pointerdown",e=>{
 stage.addEventListener("pointermove",e=>{
   const b=bookPt(e);
   if(!down){peekMove(e,b);return}
+  if(e.pointerId!==down.id)return;down.mt=performance.now();
   const dx=b[0]-down.x,dy=b[1]-down.y;
   if(!down.drag){
     if(Math.hypot(dx,dy)<7) return;
@@ -3961,7 +3968,7 @@ function follow(f){
   f.fr=requestAnimationFrame(step);
 }
 function release(e){
-  if(!down) return;const d=down;down=null;clearTimeout(d.lpT);clearTimeout(d.prT);if(!d.lp)pressOff();
+  if(!down||e.pointerId!==down.id) return;const d=down;down=null;clearTimeout(d.lpT);clearTimeout(d.prT);if(!d.lp)pressOff();
   if(d.drag==="tpan"){tPan.off=Math.max(-tPan.max,Math.min(0,tPan.off));tPanApply(true);return}
   if(d.lp){glossEnd();return} // a long press opened the ayah bar (or, dragged on, the words' meanings)
   if(!d.drag){ // tap
@@ -4396,8 +4403,8 @@ function rasterDirtyLazy(){const k=[bmNow(),/* only classes that change how a pa
   const dl=memo.on&&memo.follow&&LS.on?2500:350;
   if(k!==rasterKey){rasterKey=k;RS.ver++;RS.img.clear();clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}else{clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}}
 function rasterSoon(){
-  /* only the phone's curl uses page images; the spread's 3D leaf moves the pages themselves */
-  if(reduce||mode==="spread"||turnPick()!=="curl")return;
+  /* the rolled leaf (one page and two) turns pictures of the pages: drawn ahead while the reader rests, so a turn never waits */
+  if(reduce||turnPick()!=="curl")return;
   /* the roll's GPU program is built while the reader rests, not on the first touch (about 0.1 s, more on some phones) */
   if(GLC.ok===null&&!rasterSoon.w){rasterSoon.w=1;(window.requestIdleCallback||setTimeout)(()=>{if(!flip&&!down)glCurlInit();rasterSoon.w=0},{timeout:3000})}
   const back=rasterSoon.dir<0,want=mode==="spread"?[cur+1,cur,cur+2,cur-1,cur+3,cur-2]:back?[cur-1,cur,cur-2,cur+1]:[cur,cur+1,cur+2,cur-1];/* ahead in the way the reader is going */
