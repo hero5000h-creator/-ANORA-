@@ -615,7 +615,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     ok(one&&two&&one.a>=1&&two.a>=1&&(two.a>one.a||two.w>one.w)&&!errs.length,`listening: the word bubble sits on the word recited and moves on (${JSON.stringify({one,two,errs})})`);
     await ctx.close()}
   /* pen writing: each of the four pens leaves ink that shows on the page's paper (the arch's paper once hid every
-     stroke) and lies under the words; the highlighter has its own layer and does not count as writing a word */
+     stroke) and lies over the faint words; the highlighter has its own layer and does not count as writing a word */
   {const ctx=await b.newContext({viewport:{width:884,height:1104},hasTouch:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
     await p.addInitScript(()=>{const S=(k,v)=>localStorage.setItem(k,v);S("mushaf.last","1");S("mushaf.hintN","9");S("mushaf.easyQ","1");S("mushaf.inkTip","1");S("mushaf.pen","1")});
     await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000);
@@ -630,9 +630,10 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let n=0;for(let k=3;k<d.length;k+=4)if(d[k])n++;
         const inBox=!!c.closest(".box"),r=c.getBoundingClientRect(),q=el.getBoundingClientRect();return {n,inBox,fits:Math.abs(r.left-q.left)<2&&Math.abs(r.width-q.width)<2&&Math.abs(r.top-q.top)<2}},[box.p,br]);
       if(br!=="hl")await p.evaluate(()=>document.getElementById("inkUndo").click())}
-    const words=await p.evaluate(()=>document.querySelectorAll("#book .inkd").length);
-    const ok1=["pen","fp","cal","hl"].every(k=>out[k]&&out[k].n>200&&out[k].inBox&&out[k].fits);
-    ok(ok1&&!errs.length,`pen writing: four pens draw visible ink over the page paper, under the words (${JSON.stringify({out,words,errs})})`);
+    /* the hand's ink lies over the words, and a written word keeps its faint shadow (it is not recoloured) */
+    const words=await p.evaluate(()=>{const d=document.querySelector("#book .inkd")||document.querySelector("#book .inkw"),c=document.querySelector("#book .inkc");return {n:document.querySelectorAll("#book .inkd").length,op:d?+getComputedStyle(d).opacity:null,z:c?getComputedStyle(c).zIndex:null}});
+    const ok1=["pen","fp","cal","hl"].every(k=>out[k]&&out[k].n>200&&out[k].inBox&&out[k].fits)&&words.op<.5&&words.z==="3";
+    ok(ok1&&!errs.length,`pen writing: four pens draw visible ink on the page, the hand's ink over the faint words, written words keep their shadow (${JSON.stringify({out,words,errs})})`);
     await ctx.close()}
   /* page look on launch: gold ayah numbers must not stop a big-text reader getting the medium stroke */
   {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();

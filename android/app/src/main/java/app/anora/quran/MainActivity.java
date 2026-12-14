@@ -148,6 +148,8 @@ public class MainActivity extends BridgeActivity {
 
     private long penAt = 0;
     private boolean penIn = false;
+    /** hover moves seen: from the pen, and from anything (the pen check in the settings tells the two apart) */
+    volatile int penCount = 0, hoverAny = 0;
 
     /**
      * S Pen hover: the web view keeps a hovering pen to itself on Galaxy phones (the page never sees it), so the
@@ -173,6 +175,7 @@ public class MainActivity extends BridgeActivity {
             boolean pen = tool == MotionEvent.TOOL_TYPE_STYLUS || tool == MotionEvent.TOOL_TYPE_ERASER
                     || (e.getSource() & android.view.InputDevice.SOURCE_STYLUS) == android.view.InputDevice.SOURCE_STYLUS;
             int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_HOVER_MOVE) { hoverAny++; if (pen) penCount++; }
             if (pen && getBridge() != null && getBridge().getWebView() != null) {
                 WebView w = getBridge().getWebView();
                 if (a == MotionEvent.ACTION_HOVER_EXIT) {
