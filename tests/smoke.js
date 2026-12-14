@@ -715,6 +715,18 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     await p.keyboard.press("Escape");await p.waitForTimeout(500);
     ok(await p.evaluate(()=>window.anoraBack()===true&&!document.getElementById("sx").hidden&&window.anoraBack()===false),"start screen: back on the bare page returns to it, and back there leaves");
     ok(!errs.length,`start screen: no page errors ${errs.join(" | ")}`);await ctx.close()}
+  /* the Fold's wide cover screen (446x704, camera hole in the middle, 37 px band): the phone page fills the width and
+     goes up under the camera band with its header beside the camera; a camera in a corner keeps the page below the band */
+  {const ctx=await b.newContext({viewport:{width:446,height:704},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.addInitScript(()=>{for(const [k,v] of Object.entries({"mushaf.setup":"1","mushaf.intro":"1","mushaf.hintN":"9","mushaf.start":"q","mushaf.last":"255"}))localStorage.setItem(k,v)});
+    await p.goto(`http://localhost:${port}/smoke.html`);await p.waitForTimeout(3000);
+    const at=(l,r)=>p.evaluate(([l,r])=>{const s=document.documentElement.style;document.documentElement.classList.add("android");s.setProperty("--cutT","37px");s.setProperty("--camL",l+"px");s.setProperty("--camR",r+"px");dispatchEvent(new Event("resize"));
+      return new Promise(res=>setTimeout(()=>{const pg=[...document.querySelectorAll("#book .pg")].find(e=>e.getBoundingClientRect().width>0),q=pg.getBoundingClientRect(),ln=pg.querySelector(".lines").getBoundingClientRect(),ph=pg.querySelector(".ph").getBoundingClientRect();
+        res({cam:document.documentElement.classList.contains("camM"),phone:document.documentElement.classList.contains("phoneM"),top:Math.round(q.top),side:Math.round(ln.left),phB:Math.round(ph.bottom)})},1200))},[l,r]);
+    const m=await at(214,232),c=await at(8,26);
+    ok(m.cam&&m.phone&&m.top===0&&m.side<=20&&m.phB<70,`cover screen: the page fills the width and reaches under a middle camera ${JSON.stringify(m)}`);
+    ok(!c.cam&&c.phone&&c.top>=37,`cover screen: a corner camera keeps the page below the band ${JSON.stringify(c)}`);
+    ok(!errs.length,`cover screen: no page errors ${errs.join(" | ")}`);await ctx.close()}
   /* سماء القرآن: the menu tile opens the sky, «نجمتك التالية» comes close to the most frequent root not yet learned,
      «تعلّمتها» lights it and the meter counts it, Android back goes back to the sky and then closes it */
   {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
