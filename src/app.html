@@ -3678,7 +3678,9 @@ function setupFlip(kind,target){
   if(turnPick()==="book")return setup3DS(kind,target);
   /* the page images for the curl are not drawn yet (just opened, or the page just changed): glide instead of
      falling back to the flat fold, which repaints a whole page of text every frame */
-  if(!reduce&&(!rimg(cur)||!rimg(target)))return setupSlide(kind,target);
+  /* the page pictures for the roll are not ready (just opened, or the page changed): on the phone the leaf waits for them
+     (about a tenth of a second) and then rolls, never the glide in its place; the open Fold's spread keeps the glide */
+  if(!reduce&&mode==="spread"&&(!rimg(cur)||!rimg(target)))return setupSlide(kind,target);
   park();
   const f={kind,target,spineX:W,cy:H};
   if(mode==="spread"){
@@ -3696,6 +3698,8 @@ function setupFlip(kind,target){
   f.sU=mkShade(f.under);f.sF=mkShade(f.front);f.sB=mkShade(f.back);
   f.P=[f.reverse?2*W:0,H];
   curlSetup(f);
+  if(!f.curl&&!reduce&&mode!=="spread"){f.wait=true;f.back.style.visibility="hidden";
+    f.ready=Promise.all([+f.front.dataset.p,+f.under.dataset.p].map(p=>rimg(p)||rasterPage(p))).then(()=>{if(flip!==f)return;f.wait=false;curlSetup(f);render(f)});}
   flip=f;return f;
 }
 function clampP(f,P){
@@ -3707,6 +3711,7 @@ function clampP(f,P){
 function render(f){
   if(f.slide){renderSlide(f);return}
   if(f.b3){(f.single?render3DS:render3D)(f);return}
+  if(f.wait)return;
   const P=clampP(f,f.P),C=[0,f.cy],d=Math.hypot(P[0]-C[0],P[1]-C[1]);
   const toB=q=>[f.sx0+f.a*q[0],q[1]], toN=b=>[f.a*(b[0]-f.sx0),b[1]], mir=q=>[2*W-q[0],q[1]];
   const loc=(b,o)=>[b[0]-o,b[1]];
@@ -3842,7 +3847,8 @@ async function autoFlip(kind,target){
   if(st==="slide"){const f=setupSlide(kind,target);await tween(f,mode==="spread"?460:400,t=>[f.dir*f.vw*eSlide(t),0]);finish(f,true);busy=false;flipNext();return}
   const f=setupFlip(kind,target), sx=f.reverse?2*W:0, ex=f.reverse?0:2*W;
   /* the corner rises early and is laid down flat before the leaf arrives, so it lands without a slap */
-  if(f.curl&&f.curl.gl){await tween(f,reduce?0:650,t=>[sx+(ex-sx)*eLumo(t),f.cy]);finish(f,true);busy=false;flipNext();return}
+  if(f.wait)await f.ready;
+  if(f.curl&&f.curl.gl){const pe=2*W*curlEnd(),a=f.reverse?pe:0,z=f.reverse?0:pe;await tween(f,reduce?0:650,t=>[a+(z-a)*eLumo(t),f.cy]);finish(f,true);busy=false;flipNext();return}
   const bk=f.single;await tween(f,reduce?0:(mode==="spread"?780:bk?600:820),t=>{const e=(mode==="spread"||bk?eTurn3:eTurn)(t);return [sx+(ex-sx)*e,H-Math.pow(Math.sin(Math.PI*Math.min(1,e*1.06)),1.3)*H*(mode==="spread"?.035:.08)]});
   finish(f,true);busy=false;flipNext();
 }
@@ -3862,6 +3868,8 @@ let lastPT="mouse";
 stage.addEventListener("pointerdown",e=>{
   if(e.target.closest("#flow,#rcBig"))return;
   lastPT=e.pointerType;
+  /* a finger that comes down while a rolled leaf is still landing lays it down at once and may turn the next one, as with paper */
+  if(busy&&flip&&flip.landing&&e.button===0){const f=flip;cancelAnimationFrame(f.raf);finish(f,f.landing>0);busy=false}
   if(e.button!==0||busy) return;
   const b=bookPt(e);down={x:b[0],y:b[1],t:performance.now(),hist:[],peek:flip&&flip.peek?flip:null};
   const cx=e.clientX,cy=e.clientY,me=down;me.cx0=cx;me.cy0=cy;
@@ -3899,8 +3907,10 @@ stage.addEventListener("pointermove",e=>{
     if(f.slide){cancelAnimationFrame(f.raf);f.raf=requestAnimationFrame(()=>render(f))}return}
   const f=down.drag,k=mode==="spread"?1.05:1.5;
   /* the GPU roll (Lumo's way): the leaf sticks to the finger, no spring, and it is fully over when the finger reaches the far edge */
-  if(f.curl&&f.curl.gl){const tr=f.reverse?down.x-b[0]:b[0]-down.x,reach=Math.max(40,f.reverse?down.x:W-down.x),q=Math.min(1,Math.max(0,tr/reach));
-    f.q=q;f.P=[2*W*(f.reverse?1-q:q),f.cy];down.hist.push([e.timeStamp||performance.now(),b[0]]);if(down.hist.length>6)down.hist.shift();
+  if(f.wait||(f.curl&&f.curl.gl)){
+    /* forward: the leaf's free edge starts at the outer edge and moves exactly as far as the finger has;
+       back: the leaf's edge comes in under the finger from the right and follows it */
+    const x=Math.min(W,Math.max(0,b[0]));f.P=[f.reverse?x:Math.max(0,x-down.x),f.cy];down.hist.push([e.timeStamp||performance.now(),b[0]]);if(down.hist.length>6)down.hist.shift();
     cancelAnimationFrame(f.raf);f.raf=requestAnimationFrame(()=>render(f));return}
   const du=f.a*(b[0]-down.x)*k;
   /* keep the fold close to upright: the corner may rise or drop only a little with the finger */
@@ -3953,9 +3963,10 @@ function release(e){
   cancelAnimationFrame(f.fr);f.fr=0;
   /* GPU roll: completes past 40% or on a flick (0.65 px/ms toward the turn); the rest of the way takes 0.8 s per whole turn,
      between 180 and 650 ms; completing eases out on a gentle curve, falling back eases out quadratically */
-  if(f.curl&&f.curl.gl){cancelAnimationFrame(f.raf);const q=f.q||0,vt=f.reverse?-v:v,done=q>.4||vt>.65,
-      dur=Math.max(180,Math.min(650,(done?1-q:q)*800)),ease=done?eLumo:(t=>1-(1-t)*(1-t)),x0=f.P[0],x1=done?(f.reverse?0:2*W):(f.reverse?2*W:0);
-    busy=true;if(done){paperFx();try{azNudgeHide()}catch(e){}if(d.peek===null&&typeof atRestart==="function")atRestart()}
+  if(f.wait||(f.curl&&f.curl.gl)){cancelAnimationFrame(f.raf);const pe=2*W*curlEnd(),x0=Math.min(pe,f.P[0]),q=f.reverse?1-x0/pe:x0/pe,vt=f.reverse?-v:v,
+      done=(f.reverse?d.x-e.clientX+book.getBoundingClientRect().left:x0)>W*.4||vt>.65,
+      dur=Math.max(180,Math.min(650,(done?1-q:q)*800)),ease=done?eLumo:(t=>1-(1-t)*(1-t)),x1=done?(f.reverse?0:pe):(f.reverse?pe:0);
+    busy=true;f.landing=done?1:-1;if(done){paperFx();try{azNudgeHide()}catch(e){}if(d.peek===null&&typeof atRestart==="function")atRestart()}
     tween(f,reduce?0:dur,t=>[x0+(x1-x0)*ease(t),f.cy]).then(()=>{finish(f,done);busy=false;flipNext()});return}
   const P=clampP(f,f.T||f.P);
   let done=f.reverse?(P[0]<W*1.4||v<-.22):(P[0]>W*.6||v>.22);
@@ -4466,11 +4477,13 @@ function glCurlSetup(f,fi,bi,ghost,paper){
    the crease stands where the paper round the roll leaves the free edge exactly under the turn, and tilts a little.
    One page has no facing page for the leaf to land on, so the crease is not held at the spine: the roll carries on
    past the right edge and the leaf leaves the screen there instead of stalling at the spine */
+const curlGeo=p=>{const pa=W/H,bend=Math.sin(Math.PI*p),r=.2*Math.pow(bend,.7);return [bend,r,(2*p*pa+Math.PI*r+.6*r)/2]};
+/* the progress at which the roll has left past the right edge: the turn is over there on one page */
+function curlEnd(){const k=W+"x"+H;if(curlEnd.k!==k){curlEnd.k=k;curlEnd.v=1;for(let q=.2;q<1;q+=.005){const [,r,c]=curlGeo(q);if(c-r>=W/H*1.01){curlEnd.v=q;break}}}return curlEnd.v}
+/* progress p = P[0]/2W: the leaf's free edge stands at 2pW, so with p taken from the finger the edge of the paper stays
+   under the finger the whole way, as with a real sheet */
 function drawCurlGL(f){
-  const g=GLC.g,U=GLC.u,pa=W/H,geo=p=>{const bend=Math.sin(Math.PI*p),r=.2*Math.pow(bend,.7);return [bend,r,(2*p*pa+Math.PI*r+.6*r)/2]};
-  /* the whole gesture is spent on what can be seen: the turn ends where the roll has left past the edge */
-  if(!f.pEnd){f.pEnd=1;for(let q=.2;q<1;q+=.005){const [,r,c]=geo(q);if(c-r>=pa*1.01){f.pEnd=q;break}}}
-  const p=Math.min(1,Math.max(0,f.P[0]/(2*W)))*f.pEnd,[bend,r,crease]=geo(p),tilt=-.04*bend,l=Math.hypot(1,tilt);
+  const g=GLC.g,U=GLC.u,p=Math.min(1,Math.max(0,f.P[0]/(2*W))),[bend,r,crease]=curlGeo(p),tilt=-.04*bend,l=Math.hypot(1,tilt);
   g.uniform1f(U.prog,p);g.uniform1f(U.R,r);g.uniform1f(U.crease,crease);g.uniform2f(U.dir,1/l,tilt/l);
   g.drawArrays(g.TRIANGLE_STRIP,0,4);
 }
