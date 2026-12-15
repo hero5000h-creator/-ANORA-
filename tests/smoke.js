@@ -777,5 +777,25 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     const fl=await p.evaluate(()=>({n:document.querySelectorAll(".wfl").length,sky:document.getElementById("sky").hidden}));
     ok(fl.n>=1&&fl.sky,`sky: «في المصحف» from the list opens the page with the word glowing on it ${JSON.stringify(fl)}`);
     ok(!errs.length,`sky: no page errors ${errs.join(" | ")}`);await ctx.close()}
+  /* the sky's search: a word, a root's letters or a word as written in the Quran finds its star and picks the word;
+     on a small phone and a landscape phone the ayah's buttons and the two big buttons are whole and on top (council r49) */
+  for(const [vw,vh] of [[360,740],[915,412]]){const ctx=await b.newContext({viewport:{width:vw,height:vh},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.addInitScript(()=>{for(const [k,v] of Object.entries({"mushaf.setup":"1","mushaf.intro":"1","mushaf.hintN":"9","mushaf.start":"q"}))localStorage.setItem(k,v)});
+    await p.goto(`http://localhost:${port}/smoke.html`);await p.waitForTimeout(3000);
+    await p.evaluate(()=>document.getElementById("bSky").click());await p.waitForTimeout(2500);
+    await p.click("#skySrB");await p.waitForTimeout(300);await p.keyboard.type("رحمة");await p.waitForTimeout(500);
+    const s1=await p.evaluate(()=>[...document.querySelectorAll("#skySrL q")].map(q=>q.textContent));
+    await p.click("#skySrL button");await p.waitForTimeout(2600);
+    const s2=await p.evaluate(()=>({hid:document.getElementById("skySr").hidden,foc:document.getElementById("sky").classList.contains("foc"),root:document.querySelector("#skyRoot small").textContent,mk:(document.querySelector("#skyEx mark")||{}).textContent||""}));
+    ok(s1[0]==="رَحْمَة"&&s2.hid&&s2.foc&&s2.root==="ر ح م"&&/رَحْمَ/.test(s2.mk),`sky search ${vw}: «رحمة» finds its star and marks the word in its ayah ${JSON.stringify({s1,s2})}`);
+    const cov=await p.evaluate(()=>["skyPl","skyGo","skyAllB","skyLearn","skyOn"].filter(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !(h&&e.contains(h)&&r.height>=44&&r.bottom<=innerHeight)}));
+    ok(!cov.length,`sky ${vw}x${vh}: the ayah's buttons and the big buttons are whole, on top and 44 px tall ${cov.join(",")}`);
+    await p.click("#skySrB");await p.fill("#skySrI","ع ل م");await p.waitForTimeout(400);
+    const s3=await p.evaluate(()=>document.querySelector("#skySrL li i")?.textContent);
+    await p.fill("#skySrI","يعلمون");await p.waitForTimeout(400);const s4=await p.evaluate(()=>[...document.querySelectorAll("#skySrL q")].slice(0,3).map(q=>q.textContent));
+    await p.fill("#skySrI","إن");await p.waitForTimeout(400);const s5=await p.evaluate(()=>document.getElementById("skySrN").textContent);
+    await p.evaluate(()=>window.anoraBack());await p.waitForTimeout(400);const s6=await p.evaluate(()=>({sr:document.getElementById("skySr").hidden,sky:document.getElementById("sky").hidden}));
+    ok(s3==="النجمة"&&s4.includes("عَلِمَ")&&/ليس لها جذر/.test(s5)&&s6.sr&&!s6.sky,`sky search ${vw}: root letters find the star, a Quran spelling finds its word, a particle has none, back closes the search only ${JSON.stringify({s3,s4,s5,s6})}`);
+    ok(!errs.length,`sky search ${vw}: no page errors ${errs.join(" | ")}`);await ctx.close()}
   await b.close();srv.close();fs.unlinkSync(path.join(WWW,"smoke.html"));
   if(fails.length){console.log(`\n${fails.length} check(s) failed`);process.exit(1)}console.log("\nall checks passed")})().catch(e=>{console.error(e);srv.close();process.exit(1)});

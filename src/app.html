@@ -2727,13 +2727,12 @@ html.lite .wbw.on q{text-shadow:none}
 #skyCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sky-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(max(env(safe-area-inset-top,0px),var(--cutT,0px)) + 10px) 14px 0;pointer-events:none}
 .sky-top>*{pointer-events:auto}
-.sky-ib{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#e9e2cc}
+.sky-ib{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:#e9e2cc}
 .sky-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sky-ib:active{transform:scale(.94)}
 .sky-tt{flex:1;min-width:0;text-align:center;pointer-events:none}
 .sky-tt b{display:block;font-family:"Amiri",serif;font-size:calc(24px * var(--uz,1));font-weight:700;line-height:1.25;color:#efe6cc}
 .sky-tt small{display:block;font-size:calc(12px * var(--uz,1));color:#9fb5ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sky-sp{width:42px;flex:none}
 .sky-cap{position:absolute;left:16px;right:16px;z-index:2;text-align:center;font-size:calc(13.5px * var(--uz,1));color:#cdd9d2;opacity:0;transition:opacity .6s;pointer-events:none;top:calc(max(env(safe-area-inset-top,0px),var(--cutT,0px)) + 66px)}
 .sky-cap.on{opacity:1}
 .sky-bot{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 16px calc(max(env(safe-area-inset-bottom,0px),var(--cutB,0px)) + 16px);max-width:560px;margin:0 auto;transition:opacity .35s,transform .35s var(--ease)}
@@ -2749,7 +2748,7 @@ html.lite .wbw.on q{text-shadow:none}
 #sky.foc .sky-bot{opacity:0;transform:translateY(24px);pointer-events:none}
 .sky-root{position:absolute;left:0;top:0;z-index:2;color:#3a2c0e;white-space:nowrap;pointer-events:none;opacity:0;will-change:transform,opacity;text-align:center;line-height:1.25}
 .sky-root b{display:block;font-family:var(--f-quran);font-weight:400}
-.sky-root small{display:block;font:700 .34em "Amiri",serif;letter-spacing:.02em;opacity:.8;margin-top:-.1em}
+.sky-root small{display:block;font:700 max(.34em,11px) "Amiri",serif;letter-spacing:.02em;opacity:.8;margin-top:-.1em}
 .sky-fam{position:absolute;inset:0;z-index:2;pointer-events:none}
 .sky-lm{position:absolute;left:0;top:0;pointer-events:auto;background:none;border:0;padding:6px 10px;min-width:48px;min-height:46px;border-radius:14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s;color:#f1e4bd;text-align:center;opacity:0;will-change:transform,opacity;white-space:nowrap}
 .sky-lm:active{background:rgba(243,213,142,.14)}.sky-lm q{display:block;font-family:var(--f-quran);font-size:calc(19px * var(--uz,1));line-height:1.35;text-shadow:0 0 12px rgba(240,200,110,.45)}
@@ -2759,6 +2758,11 @@ html.lite .wbw.on q{text-shadow:none}
 .sky-lm[aria-pressed="true"] small{color:var(--skg)}
 .sky-in{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 18px calc(max(env(safe-area-inset-bottom,0px),var(--cutB,0px)) + 16px);max-width:560px;margin:0 auto;text-align:center;opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .35s,transform .4s var(--ease)}
 #sky.foc .sky-in{opacity:1;transform:none;pointer-events:auto}
+/* the panel never runs past the top bar: the ayah box gives up height first (it scrolls), its buttons and the two
+   big buttons stay whole under it (council r49: they were cut on 360x740 and on a landscape phone) */
+.sky-in{display:flex;flex-direction:column;max-height:calc(100% - max(env(safe-area-inset-top,0px),var(--cutT,0px)) - 64px)}
+.sky-in>*{flex:none}.sky-in .sky-ex{flex:0 1 auto;min-height:72px}
+@media (max-height:800px){.sky-m{display:none}}
 .sky-m{font-size:calc(17px * var(--uz,1));font-weight:600;line-height:1.6;color:#efe6cc;max-height:5em;overflow:hidden}
 .sky-m small{display:block;font-size:calc(12px * var(--uz,1));font-weight:400;color:#9fb5ab}
 .sky-r{font-size:calc(12.5px * var(--uz,1));color:#9fb5ab;margin-top:6px}
@@ -2770,12 +2774,12 @@ html.lite .wbw.on q{text-shadow:none}
 .sky-m q{font-family:var(--f-quran);font-weight:400;font-size:calc(24px * var(--uz,1));quotes:none}
 .sky-m q::before,.sky-m q::after{content:none}
 .sky-exb{display:flex;gap:8px;justify-content:center;margin-top:8px}
-.sky-exb button{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(243,213,142,.35);background:rgba(255,255,255,.03);color:var(--skg);font:600 calc(13.5px * var(--uz,1)) var(--f-ui);display:inline-flex;align-items:center;gap:6px}
+.sky-exb button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(243,213,142,.35);background:rgba(255,255,255,.03);color:var(--skg);font:600 calc(13.5px * var(--uz,1)) var(--f-ui);display:inline-flex;align-items:center;gap:6px}
 .sky-exb button svg{width:16px;height:16px;fill:currentColor}
 .sky-exb button[aria-pressed="true"]{background:var(--skg);color:#1d1609}
 .sky-ex small{display:block;font-size:calc(11.5px * var(--uz,1));color:#9fb5ab}
 .sky-in .sky-ft{margin-top:12px}
-.sky-exb{flex-wrap:wrap}.sky-rl{font-family:"Amiri",serif;font-weight:700}
+.sky-exb{flex-wrap:wrap}.sky-exb:empty{display:none}.sky-rl{font-family:"Amiri",serif;font-weight:700}
 .sky-ay-p{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0%,rgba(38,76,66,.55),rgba(6,19,17,0) 70%),#061311;touch-action:pan-y}
 .sky-ay-p[hidden]{display:none}.sky-ay-p.in{animation:azIn .3s var(--ease)}.sky-ay-p.out{animation:azOut .2s cubic-bezier(.5,0,.75,.4) forwards;pointer-events:none}
 .sky-ayh{display:flex;align-items:center;gap:10px;padding:calc(max(env(safe-area-inset-top,0px),var(--cutT,0px)) + 10px) 14px 10px;border-bottom:1px solid rgba(243,213,142,.12)}
@@ -2788,15 +2792,28 @@ html.lite .wbw.on q{text-shadow:none}
 .sky-ay q{display:block;font-family:var(--f-quran);font-size:calc(19px * var(--uz,1));line-height:1.85;color:#e7e0cd;text-align:center;quotes:none}
 .sky-ay q::before,.sky-ay q::after{content:none}.sky-ay mark{background:none;color:var(--skg);text-shadow:0 0 10px rgba(240,200,110,.4)}
 .sky-ayf{display:flex;align-items:center;gap:8px;margin-top:6px}.sky-ayf small{flex:1;font-size:calc(11.5px * var(--uz,1));color:#9fb5ab}
-.sky-ayf button{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;border:1px solid rgba(243,213,142,.3);background:transparent;color:var(--skg)}
+.sky-ayf button{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;border:1px solid rgba(243,213,142,.3);background:transparent;color:var(--skg)}
 .sky-ayf button svg{width:17px;height:17px;fill:currentColor}.sky-ayg svg{fill:none!important;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
 .sky-ayp[aria-pressed="true"]{background:var(--skg);color:#1d1609}
 #skyLearn[aria-pressed="true"]{background:rgba(243,213,142,.12);color:var(--skg)}
+.sky-sri{flex:1;min-width:0;height:46px;box-sizing:border-box;padding:0 14px;border-radius:14px;border:1px solid rgba(243,213,142,.35);background:rgba(255,255,255,.05);color:#efe6cc;font:500 calc(16px * var(--uz,1)) var(--f-ui);outline:none;-webkit-user-select:text;user-select:text}
+.sky-sri:focus{border-color:var(--skg);box-shadow:0 0 0 3px rgba(243,213,142,.15)}.sky-sri::placeholder{color:#7f968c}
+.sky-srn{margin:10px 16px 0;font-size:calc(12.5px * var(--uz,1));color:#9fb5ab;text-align:center;line-height:1.6}.sky-srn:empty{display:none}
+.sky-sr{margin:0 0 8px}.sky-sr button{all:unset;box-sizing:border-box;width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);cursor:pointer;color:#ece6d8}
+.sky-sr button:active{background:rgba(243,213,142,.1)}.sky-sr button:focus-visible{outline:2px solid var(--skg);outline-offset:2px}
+.sky-sr q{flex:none;font-family:var(--f-quran);font-size:calc(22px * var(--uz,1));line-height:1.5;color:var(--skg);quotes:none}.sky-sr q::before,.sky-sr q::after{content:none}
+.sky-sr span{flex:1;min-width:0;font-size:calc(12.5px * var(--uz,1));color:#9fb5ab;line-height:1.5}.sky-sr span b{color:#e2dccb;font-family:"Amiri",serif;font-weight:700}
+.sky-sr i{font-style:normal;flex:none;font-size:11px;padding:2px 8px;border-radius:8px;border:1px solid rgba(243,213,142,.3);color:var(--skg)}
+.sky-sr.lit q::after{content:" ✦";font-size:.6em}
 @media (orientation:landscape) and (max-height:560px){
   .sky-bot,.sky-in{left:auto;right:0;width:46%;max-width:none;margin:0;padding-right:max(16px,env(safe-area-inset-right,0px))}
+  /* the right half was empty above the meter before a star was picked: the meter sits in its middle, bigger */
+  .sky-bot{top:calc(max(env(safe-area-inset-top,0px),var(--cutT,0px)) + 96px);display:flex;flex-direction:column;justify-content:center}
+  .sky-bot .sky-mt b{font-size:calc(40px * var(--uz,1))}.sky-bot .sky-mt span{font-size:calc(14px * var(--uz,1))}
+  .sky-in{top:calc(max(env(safe-area-inset-top,0px),var(--cutT,0px)) + 60px);max-height:none;justify-content:flex-end}
+  .sky-in .sky-ex{max-height:none}
   .sky-cap{left:auto;width:46%}
-  .sky-mt b{font-size:calc(24px * var(--uz,1))}
-  .sky-ft{margin-top:10px}.sky-ft button{min-height:42px}
+  .sky-ft{margin-top:10px}.sky-ft button{min-height:44px}
   .sky-m{max-height:3.4em}.sky-ex q{font-size:calc(16px * var(--uz,1))}
 }
 @media (prefers-reduced-motion:reduce){#sky *,#sky{animation:none!important;transition:none!important}}
@@ -2838,7 +2855,13 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
    the start screen on a tall screen grows into its height instead of floating in the middle of empty sky */
 @media (max-width:560px){html.android #manBox .si.man{height:calc(100dvh / var(--uz,1));border-radius:0}#drawer{width:100%}}
 @media (max-width:560px) and (min-height:860px){#sx{--sxz:calc(var(--uz,1) * 1.14)}#sx .sx-cs{gap:16px}#sx .sx-c{padding:24px 18px}#sx .sx-hd{margin-bottom:calc(28px*var(--sxz))}}
-@media (min-width:700px) and (min-height:860px){#sx{--sxz:calc(var(--uz,1) * 1.18)}}
+@media (min-width:700px) and (min-height:860px){#sx{--sxz:calc(var(--uz,1) * 1.18)}
+  /* a tall wide screen (Fold inner): the Quran card and the night row take a whole row each, the other three share
+   the next one (council r49: five thin columns wrapped their titles word by word over an empty lower half) */
+  #sx .sx-cs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  #sx .sx-c.sx-qr,#sx .sx-sr{grid-column:1/-1}#sx .sx-sr{margin:0}
+  #sx .sx-c.sx-qr{flex-direction:row;text-align:right;padding:34px 30px;gap:20px}
+  #sx .sx-c{min-height:calc(200px*var(--sxz));padding:28px 18px}}
 /* the today card on a landscape phone: the whole height, so the ayah of the day is not a 20 px slot */
 @media (orientation:landscape) and (max-height:500px){#cont{top:calc(var(--cutT,0px) + 8px);bottom:8px;max-height:none;width:min(640px,calc(100% - 28px))}}
 /* the start screen fades in as it fades out, instead of a light page turning black in one frame */
@@ -3292,7 +3315,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
   <header class="sky-top">
     <button class="sky-ib" id="skyX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sky-tt"><b>سماء القرآن</b><small id="skySub">كل جذر في القرآن نجمة</small></div>
-    <span class="sky-sp"></span>
+    <button class="sky-ib" id="skySrB" aria-label="ابحث عن كلمة أو جذر"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
   </header>
   <p class="sky-cap" id="skyCap"></p>
   <div class="sky-root" id="skyRoot" aria-hidden="true"></div>
@@ -3305,6 +3328,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
     <div class="sky-m" id="skyM"></div>
     <p class="sky-r" id="skyR"></p>
     <div class="sky-ex" id="skyEx"></div>
+    <div class="sky-exb" id="skyExB"></div>
     <div class="sky-ft"><button class="p" id="skyLearn" aria-pressed="false">تعلّمتها</button><button id="skyOn">النجمة التالية</button></div>
   </div>
   <div class="sky-ay-p" id="skyAy" hidden role="dialog" aria-label="كل مواضع الكلمة">
@@ -3312,6 +3336,12 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
       <div class="sky-tt"><b id="skyAyW"></b><small id="skyAyN"></small></div>
       <button class="sky-ayall" id="skyAyAll" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>استمع للكل</span></button></header>
     <ol class="sky-ayl" id="skyAyL"></ol>
+  </div>
+  <div class="sky-ay-p" id="skySr" hidden role="dialog" aria-label="البحث في سماء القرآن">
+    <header class="sky-ayh"><button class="sky-ib" id="skySrX" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <input class="sky-sri" id="skySrI" type="search" dir="rtl" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="كلمة أو جذر، مثل: رحمة أو ر ح م" aria-label="كلمة أو جذر" aria-describedby="skySrN"></header>
+    <p class="sky-srn" id="skySrN" aria-live="polite"></p>
+    <ol class="sky-ayl" id="skySrL"></ol>
   </div>
 </section>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -9075,7 +9105,7 @@ function skyDraw(now){if(!skyCx||!QSKY)return;const g=skyCx,G=skyGeo(),t=(now-sk
     const pts=skyFamPos(G,t,ro);
     g.lineWidth=1;g.strokeStyle=on?"rgba(243,213,142,.55)":"rgba(210,230,222,.35)";g.globalAlpha=fz;g.beginPath();
     pts.forEach((p,k)=>{if(k===0)g.moveTo(p[0],p[1]);else g.lineTo(p[0],p[1])});if(pts.length>2)g.closePath();g.stroke();
-    const re=$("skyRoot");re.style.opacity=Math.max(0,fz*1.6-.6).toFixed(3);re.style.fontSize=Math.round(ro*(re.dataset.n>4?.42:.52))+"px";re.style.transform=`translate(${(x-re.offsetWidth/2).toFixed(1)}px,${(y-re.offsetHeight/2).toFixed(1)}px)`}
+    const re=$("skyRoot");re.style.opacity=Math.max(0,fz*1.6-.6).toFixed(3);re.style.fontSize=Math.max(18,Math.round(ro*(re.dataset.n>4?.42:.52)))+"px";re.style.transform=`translate(${(x-re.offsetWidth/2).toFixed(1)}px,${(y-re.offsetHeight/2).toFixed(1)}px)`}
   if(skyFlash){const f=Math.max(0,1-(now-skyFlash)/900);if(f>0){const x=G.ocx,y=G.ocy,gw=Math.max(skyW,skyH)*.6;g.globalAlpha=f*.9;g.drawImage(skyGlow(true),x-gw,y-gw,gw*2,gw*2)}else skyFlash=0}
   g.globalAlpha=1}
 /* the family words round the orb. Their places are worked out once per star (Mn: words did not answer the first tap):
@@ -9089,7 +9119,7 @@ function skyLay(){const els=[...$("skyFam").children];if(skyFoc<0||!els.length||
   const bot=G.wide?skyH-12:Math.min(skyH-12,pi.offsetTop-grow-6);
   const L=0,Rr=G.wide?Math.min(skyW*.54,pi.offsetLeft)-6:skyW,bandH=Math.max(120,bot-top),cx=(L+Rr)/2,cy=top+bandH/2;
   const sz=els.map(e=>[e.offsetWidth,e.offsetHeight]),mh=Math.max(...sz.map(z=>z[1]));
-  const ro=Math.max(28,Math.min(G.wide?skyW*.075:skyW*.17,110,(bandH-2*mh-8)*.32));
+  const ro=Math.max(36,Math.min(G.wide?skyW*.075:skyW*.17,110,(bandH-2*mh-8)*.32));
   G.ocx=cx;G.ocy=cy;G.ro=ro;
   const rx=Math.max(ro+40,(Rr-L)/2-Math.max(...sz.map(z=>z[0]))/2-6),ry=Math.max(ro+mh/2+4,bandH/2-mh/2-2),n=els.length;
   const P=els.map((e,k)=>{const an=-Math.PI/2+.35+k*(6.2832/n),f=k%2?.86:1;return [cx+Math.cos(an)*rx*f,cy+Math.sin(an)*ry*f]});
@@ -9135,7 +9165,8 @@ function skyEx(l){const s=QSKY.list[skyFoc],locs=((l>=0?WD.byL[l]:WD.byR[s.r])||
   const id=loc>>8,j=loc&255,b=$("skyEx");b.dataset.a=id;b.dataset.j=j;skyPA&&skyPA!==id&&skyStopListen();
   /* the whole ayah (Mn: «احرف الكلمة كاملة»), its word in gold, then its meaning here and where it is */
   const ay=AW[id].map((w,k)=>k===j?`<mark>${escH(qY(w))}</mark>`:escH(qY(w))).join(" ")+` <span class="sky-an">${ar(aOf(id))}</span>`;
-  b.innerHTML=`<q>${ay}</q>${m?`<span class="sky-exm">${m}</span>`:""}<small>${SUR[sOf(id)][0]} ${ar(aOf(id))} │ صفحة ${ar(pOf(id))}</small><div class="sky-exb"><button id="skyPl" aria-pressed="${skyPA===id}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>${skyPA===id?"إيقاف":"استمع"}</span></button><button id="skyGo">في المصحف</button><button id="skyAllB">كل المواضع (${ar(skyAyat(l>=0?l:-1).length)})</button></div>`;b.scrollTop=0}
+  b.innerHTML=`<q>${ay}</q>${m?`<span class="sky-exm">${m}</span>`:""}<small>${SUR[sOf(id)][0]} ${ar(aOf(id))} │ صفحة ${ar(pOf(id))}</small>`;b.scrollTop=0;
+  $("skyExB").innerHTML=`<button id="skyPl" aria-pressed="${skyPA===id}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>${skyPA===id?"إيقاف":"استمع"}</span></button><button id="skyGo">في المصحف</button><button id="skyAllB">كل المواضع (${ar(skyAyat(l>=0?l:-1).length)})</button>`}
 /* every ayah where the word (or, with no word picked, the root) occurs, once per ayah, its words in gold */
 function skyAyat(l){const s=QSKY.list[skyFoc];if(!s)return [];const m=new Map();
   for(const loc of (l>=0?WD.byL[l]:WD.byR[s.r])||[]){const id=loc>>8,j=loc&255;if(WD.W[id-1][j].r!==s.r)continue;let a=m.get(id);if(!a)m.set(id,a=[]);a.push(j)}
@@ -9191,7 +9222,7 @@ function skyOpen(r){if(skyOn)return;skyOn=true;try{showPrefs(false)}catch(e){}co
     const s=typeof r==="number"&&r>=0?QSKY.list.findIndex(x=>x.r===r):-1;
     if(s>=0)setTimeout(()=>{if(skyOn)skyFocus(s)},reduce?0:900);else skyCap(skyL.size?"المس نجمة لتقترب منها، وباعد إصبعيك لترى أسماءها":"كل جذر نجمة، وأكبرها الأكثر ورودًا. المس نجمة لتقترب منها",4600)},
     ()=>{if(skyOn)toast("تعذّر تحميل جذور الكلمات")})}
-function skyClose(){if(!skyOn)return;skyAllClose();skyStopListen();skyOn=false;cancelAnimationFrame(qsRaf);qsRaf=0;clearTimeout(skyLearn.t);skyTw.on=false;skyPt.clear();
+function skyClose(){if(!skyOn)return;skyAllClose();skySrClose();skyStopListen();skyOn=false;cancelAnimationFrame(qsRaf);qsRaf=0;clearTimeout(skyLearn.t);skyTw.on=false;skyPt.clear();
   const z=$("sky");if(reduce)z.hidden=true;else{z.classList.remove("in");z.classList.add("out");skyClose.t=setTimeout(()=>{if(!skyOn){z.hidden=true;z.classList.remove("out")}},240)}
   if(!azOpen&&!wbOpen)$("app").removeAttribute("aria-hidden")}
 /* fingers: a tap picks the nearest star, one finger moves the sky, two fingers bring it closer */
@@ -9216,7 +9247,7 @@ $("skyCv").addEventListener("pointerup",skyUp);$("skyCv").addEventListener("poin
 $("skyCv").addEventListener("wheel",e=>{if(!QSKY||skyFoc>=0)return;e.preventDefault();skyCam.s=Math.max(1,Math.min(14,skyCam.s*Math.exp(-e.deltaY*.0015)));skyKick()},{passive:false});
 $("skyFam").addEventListener("click",e=>{const b=e.target.closest(".sky-lm");if(!b)return;const l=+b.dataset.l;skyLem=skyLem===l?-1:l;
   for(const x of $("skyFam").children)x.setAttribute("aria-pressed",String(+x.dataset.l===skyLem));skyEx(skyLem>=0?skyLem:skyFam[0][0])});
-$("skyEx").onclick=e=>{const a=+$("skyEx").dataset.a;if(!a)return;
+$("skyExB").onclick=e=>{const a=+$("skyEx").dataset.a;if(!a)return;
   if(e.target.closest("#skyGo")){skyClose();showWordOnPage(a,[+$("skyEx").dataset.j]);return}
   if(e.target.closest("#skyAllB")){skyAllOpen();return}
   if(e.target.closest("#skyPl")){if(skyAll)skyAll.q=false;if(skyPA===a)skyStopListen();else{skyPA=a;playFrom(a);skyListenUI()}}};
@@ -9235,7 +9266,44 @@ $("skyOn").onclick=()=>{const k=skyNextI(skyFoc);if(k<0)return;skyFocus(k)};
 $("skyNext").onclick=()=>{if(!QSKY)return;const k=skyNextI(-1);if(k<0){skyCap("أضأت كل نجوم القرآن");return}skyFocus(k)};
 $("skyMine").onclick=()=>{if(!QSKY)return;skyMineOn=!skyMineOn;$("skyMine").setAttribute("aria-pressed",String(skyMineOn));if(skyMineOn&&!skyL.size)skyCap("لم تُضئ نجمة بعد");skyKick()};
 $("skyX").onclick=skyClose;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&skyOn){e.stopImmediatePropagation();if(skyAllClose());else if(skyFoc>=0)skyBack();else skyClose()}},true);
+/* search in the sky (Mn 2026-12-15 «اضف خيار البحث داخل سماء القران»): a word as the Quran writes it (with or
+   without its harakat, with its prefixes), its dictionary form, or the root's letters lead to its star, and the word
+   is then picked round the star with its ayah. Words with no root (من، في، إنّ) have no star. */
+let skySrIx=null;
+function skySrIndex(){if(skySrIx)return skySrIx;const P=new Map(),S=new Map(),N=new Set();
+  for(let id=1;id<AW.length;id++){const a=WD.W[id-1];if(!a)continue;
+    for(let j=0;j<a.length;j++){const w=a[j];if(w.r==null||w.r<0||w.l==null||w.l<0){N.add(bareA(AW[id][j]||""));continue}const k=w.r*65536+w.l;P.set(k,(P.get(k)||0)+1);
+      const b=bareA(AW[id][j]||"");if(b){let m=S.get(b);if(!m)S.set(b,m=new Set());m.add(k)}}}
+  const L=[...P].map(([k,c])=>({k,r:k>>16,l:k&65535,c,b:bareA(WD.l[k&65535]||"")}));
+  const byR=new Map();for(const s of QSKY.list)byR.set(s.r,s);
+  return skySrIx={L,S,N,byR,rk:QSKY.list.map(s=>[bareA(s.k),s])}}
+function skySrFind(q){const X=skySrIndex(),b=bareA(q),sc=new Map();if(!b)return [];
+  const hit=(k,v)=>{if((sc.get(k)||0)<v)sc.set(k,v)};
+  /* the root's letters: the star itself, shown by its most used word */
+  for(const [rk,s] of X.rk)if(rk===b){let best=null;for(const e of X.L)if(e.r===s.r&&(!best||e.c>best.c))best=e;if(best)hit(best.k,100)}
+  for(const e of X.L){if(e.b===b)hit(e.k,90);else if(b.length>=2&&e.b.startsWith(b))hit(e.k,50);else if(b.length>=3&&e.b.includes(b))hit(e.k,30)}
+  {const m=X.S.get(b);if(m)for(const k of m)hit(k,80)}
+  if(b.length>=3)for(const [w,m] of X.S)if(w!==b&&w.includes(b))for(const k of m)hit(k,40);
+  const C=new Map(X.L.map(e=>[e.k,e]));
+  return [...sc].map(([k,v])=>({...C.get(k),v})).filter(e=>X.byR.has(e.r)).sort((a,b)=>b.v-a.v||b.c-a.c).slice(0,40)}
+function skySrRun(){clearTimeout(skySrRun.t);const q=$("skySrI").value.trim(),n=$("skySrN"),ol=$("skySrL");
+  if(!bareA(q)){ol.innerHTML="";n.textContent="اكتب الكلمة كما في المصحف أو بلا تشكيل، أو حروف جذرها";return}
+  const R=skySrFind(q),b=bareA(q),none=skySrIx.N.has(b)&&!skySrIx.S.has(b);
+  if(none){n.textContent=`«${q}» من الحروف والأدوات، فليس لها جذر ولا نجمة`+(R.length?". وهذه كلمات تبدأ بحروفها:":"");if(!R.length){ol.innerHTML="";return}}
+  else if(!R.length){ol.innerHTML="";n.textContent="لا نجمة لهذه الكلمة. الحروف والأدوات مثل «من» و«في» ليس لها جذر";return}
+  if(!none)n.textContent=R.length>=40?"أقرب ٤٠ نتيجة":numW(R.length,"نتيجة واحدة","نتيجتان","نتائج","نتيجة");
+  ol.innerHTML=R.map(e=>{const s=skySrIx.byR.get(e.r),lit=skyL.has(s.k);
+    return `<li class="sky-sr${lit?" lit":""}"><button data-r="${e.r}" data-l="${e.l}" aria-label="${escH(WD.l[e.l])}، الجذر ${[...s.k].join(" ")}"><q>${escH(WD.l[e.l])}</q><span>الجذر <b>${[...s.k].join(" ")}</b> · ${numW(e.c,"مرة واحدة","مرتان","مرات","مرة")}</span>${e.v===100?"<i>النجمة</i>":""}</button></li>`}).join("")}
+function skySrOpen(){if(!QSKY)return;skyAllClose();const z=$("skySr");z.hidden=false;z.classList.remove("out");if(!reduce)z.classList.add("in");
+  skySrRun();setTimeout(()=>{try{$("skySrI").focus({preventScroll:true})}catch(e){}},reduce?0:60)}
+function skySrClose(){const z=$("skySr");if(z.hidden)return false;try{$("skySrI").blur()}catch(e){}
+  if(reduce)z.hidden=true;else{z.classList.remove("in");z.classList.add("out");setTimeout(()=>{z.hidden=true;z.classList.remove("out")},200)}return true}
+$("skySrB").onclick=skySrOpen;$("skySrX").onclick=()=>{skySrClose();try{$("skySrB").focus({preventScroll:true})}catch(e){}};
+$("skySrI").addEventListener("input",()=>{clearTimeout(skySrRun.t);skySrRun.t=setTimeout(skySrRun,140)});
+$("skySrI").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const b=$("skySrL").querySelector("button");if(b)b.click();else skySrRun()}});
+$("skySrL").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;const r=+b.dataset.r,l=+b.dataset.l,i=QSKY.list.findIndex(x=>x.r===r);if(i<0)return;
+  skySrClose();skyFocus(i);skyLem=l;for(const x of $("skyFam").children)x.setAttribute("aria-pressed",String(+x.dataset.l===l));skyEx(l)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&skyOn){e.stopImmediatePropagation();if(skySrClose());else if(skyAllClose());else if(skyFoc>=0)skyBack();else skyClose()}},true);
 try{new ResizeObserver(()=>{if(skyOn&&QSKY)skySize()}).observe($("sky"))}catch(e){addEventListener("resize",()=>{if(skyOn&&QSKY)skySize()})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&skyOn)skyKick()});
 $("bSky").onclick=()=>skyOpen();
