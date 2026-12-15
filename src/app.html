@@ -1081,10 +1081,17 @@ html.lite #rcTx .w.nx{transform:none}
 #keysBox[hidden]{display:none}
 #keysBox .gcard{width:min(440px,100%);text-align:start}
 #keysBox h2{text-align:center}
-.kl{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin:6px 0 16px;font-size:14.5px}
-.kl span{padding:7px 0;border-bottom:1px solid var(--line)}
-.kl kbd{justify-self:end;align-self:center;direction:ltr;font:600 12.5px/1 var(--f-ui);padding:5px 8px;border-radius:6px;border:1px solid var(--line);border-bottom-width:2px;background:var(--paper);color:var(--bar-ink);white-space:nowrap}
-#keysX{display:block;margin:0 auto;height:40px;padding:0 26px;border-radius:20px;background:var(--orn);color:var(--bar);font-weight:600}
+.kl{display:grid;grid-template-columns:1fr auto;gap:0 16px;margin:8px 0 16px;font-size:14px}
+.kl span{padding:8px 0;border-bottom:1px solid var(--line)}
+.kl kbd{justify-self:end;align-self:center;direction:ltr;unicode-bidi:isolate;font:400 13px/1 var(--f-ui);padding:4px 8px;border-radius:4px;border:1px solid var(--line);border-bottom-width:2px;background:var(--paper);color:var(--bar-ink);white-space:nowrap}
+#keysX{display:block;margin:0 auto;height:40px;padding:0 24px;border-radius:8px;background:var(--orn);color:var(--bar);font-weight:400}
+/* Windows 11 dialog: plain dim behind (no blur), 8 px corners, buttons on the dialog's own footer */
+html.win #keysBox{background:color-mix(in srgb,#000 35%,transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
+html.win #keysBox .gcard{border-radius:8px;padding:24px 24px 0;overflow:hidden;box-shadow:0 32px 64px rgba(0,0,0,.28),0 2px 21px rgba(0,0,0,.22)}
+html.win #keysBox h2{text-align:start;font-size:20px;margin:0 0 8px}
+html.win #keysBox .keysF{margin:0 -24px;padding:24px;background:color-mix(in srgb,var(--paper) 55%,var(--bar));border-top:1px solid var(--line);display:flex;justify-content:flex-start}
+html.win #keysX{margin:0;min-width:120px;height:32px;border-radius:4px}
+html.win #keysBox .kl{margin-bottom:24px}
 html.electron .stage.nocur{cursor:none}
 html.electron ::-webkit-scrollbar{width:10px;height:10px}html.electron ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--bar-ink) 22%,transparent);border-radius:5px;border:2px solid transparent;background-clip:padding-box}
 html.electron ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--bar-ink) 38%,transparent)}html.electron ::-webkit-scrollbar-track{background:transparent}
@@ -2484,6 +2491,8 @@ html[data-theme="light"] #sx .sx-sw[aria-checked=true]::after{background:#fff}
 #su{position:fixed;inset:0;z-index:70;background:#080b10;color:#ece6d8;font-family:var(--f-ui);display:flex;flex-direction:column;
   padding:max(14px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom));--suz:var(--uz,1);--sug:#d9b25f;--sud:#a39c88;--sul:rgba(255,255,255,.09);-webkit-user-select:none;user-select:none}
 #su[hidden]{display:none}
+/* desktop windows are tall and wide: the setup steps sit with their button in the middle, not split to the two ends */
+html.electron #su{justify-content:center;padding-top:44px}html.electron #su .su-top{position:absolute;top:14px;inset-inline:0}html.electron #su .su-bd{flex:0 1 auto}
 #su .su-sky{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(120% 55% at 50% 112%,rgba(86,116,190,.28),transparent 62%),repeating-conic-gradient(from -90deg at 50% 108%,rgba(140,170,230,.08) 0 .6deg,transparent .6deg 4deg);
   -webkit-mask:linear-gradient(to top,#000 0,#000 25%,transparent 62%);mask:linear-gradient(to top,#000 0,#000 25%,transparent 62%)}
@@ -2862,6 +2871,8 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
   #sx .sx-c.sx-qr,#sx .sx-sr{grid-column:1/-1}#sx .sx-sr{margin:0}
   #sx .sx-c.sx-qr{flex-direction:row;text-align:right;padding:34px 30px;gap:20px}
   #sx .sx-c{min-height:calc(200px*var(--sxz));padding:28px 18px}}
+/* a desktop window: the Quran card is one wide row, so it is as tall as its text (no empty half card) */
+@media (min-width:700px) and (min-height:860px){html.electron #sx .sx-c.sx-qr{min-height:0}}
 /* the today card on a landscape phone: the whole height, so the ayah of the day is not a 20 px slot */
 @media (orientation:landscape) and (max-height:500px){#cont{top:calc(var(--cutT,0px) + 8px);bottom:8px;max-height:none;width:min(640px,calc(100% - 28px))}}
 /* the start screen fades in as it fades out, instead of a light page turning black in one frame */
@@ -3102,7 +3113,7 @@ html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
       <span>إغلاق النافذة المفتوحة</span><kbd>Esc</kbd>
       <span>هذه القائمة</span><kbd>F1</kbd>
     </div>
-    <button id="keysX">حسناً</button>
+    <div class="keysF"><button id="keysX">حسناً</button></div>
   </div>
 </div>
 <div id="guide" role="dialog" aria-modal="true" aria-label="طريقة الاستخدام" hidden>
@@ -6485,7 +6496,9 @@ $("recPick").addEventListener("pointerdown",e=>e.stopPropagation());
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("recPick").hidden){e.stopImmediatePropagation();rpClose()}},true);
 recUI();audData(reciter).then(d=>{if(!aud)aud=d});
 /* ---------- lock screen, headset and car controls (Media Session, where the web view has it) ---------- */
-function mediaSync(){const ms=navigator.mediaSession;if(!ms)return;try{
+let winPl="";
+function mediaSync(){if(PLAT==="electron"){const s=$("player").hidden||!player.id?"0":player.on?"2":"1";if(s!==winPl){winPl=s;nat("Window","player",{show:s!=="0",on:s==="2"}).catch(()=>{})}}
+  const ms=navigator.mediaSession;if(!ms)return;try{
   if($("player").hidden||!player.id){ms.metadata=null;ms.playbackState="none";return}
   ms.metadata=new MediaMetadata({title:`سورة ${SUR[sOf(player.id)][0]} │ الآية ${ar(aOf(player.id))}`,artist:RECS[reciter],album:"أنورا"});
   ms.playbackState=player.on?"playing":"paused"}catch(e){}}
@@ -9339,6 +9352,8 @@ function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").
   else if(k==="sky")skyOpen();
   else setCalm(false)}
 /* at launch: true when the start screen (or the chosen section) took the first look, so the continue card stays away */
+/* Windows: a jump-list command the app was opened with runs once the start screens are up (set in the Windows block) */
+let winBoot=null;
 function sxBoot(){if((navigator.webdriver&&!/[?&]start\b/.test(location.search))||location.hash==="#adhkar")return false;
   const m=sxMode();if(m==="az"){azOpenUI();const dc=azDue();if(dc)azStart(dc.k);return true}
   if(m==="wb"){setTimeout(()=>wbOpenUI(sxWbId()),reduce?0:120);return true}
@@ -9424,7 +9439,8 @@ const SU=[
    suTg("bMut","المتشابهات الملوّنة","تلوين العبارات التي تتكرر بلفظ قريب في موضع آخر، عوناً على ضبط الحفظ"),
    suTg("bWake","إبقاء الشاشة مضاءة","لا تنطفئ الشاشة وأنت تقرأ"),
    suTg("bSnd","صوت الورق","حفيف خفيف عند قلب الصفحة"),
-   suTg("bBuzz","اهتزاز عند قلب الصفحة","نبضة خفيفة تشعر معها بالورقة")]},
+   /* a computer does not vibrate */
+   ...(PLAT==="electron"?[]:[suTg("bBuzz","اهتزاز عند قلب الصفحة","نبضة خفيفة تشعر معها بالورقة")])]},
  {k:"start",t:"البداية",d:"ما يفتح عليه التطبيق كل مرة، وكم أداة تظهر لك.",rows:()=>[
    suSeg("واجهة البداية","","#sxSeg","start",SU_START),
    suTg("bSimple","الوضع البسيط","يُبقي الأساسيات فقط: القراءة والاستماع والعلامة والأذكار، ويخفي الأدوات المتقدمة. يناسب من يريد واجهة هادئة قليلة الأزرار")]},
@@ -9555,7 +9571,7 @@ function start(){if(started)return;started=true;liteSet();setTimeout(()=>{(windo
   else if((!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]intro\b/.test(location.search)){if(!store.get("mushaf.start"))store.set("mushaf.start","ask");setTimeout(()=>guide(true),400)}
   else if(sxBoot());
   else if((hadLast&&!navigator.webdriver)||/[?&]cont\b/.test(location.search))setTimeout(contShow,500);else setCalm(false);
-  setTfz(tfz)}
+  setTfz(tfz);if(winBoot)setTimeout(winBoot,800)}
 Promise.race([Promise.all([document.fonts.load('40px "QMH Old Madina"',"بِسْمِ"),document.fonts.load('40px "Scheherazade New"',"بِسۡمِ"),document.fonts.load('700 20px "Amiri"',"سورة")]),new Promise(r=>setTimeout(r,3500))]).then(()=>document.fonts.ready).then(start,start);
 /* Google Fonts ships Arabic in several subsets; when a late subset (Quranic marks) arrives, re-fit the pages */
 /* a font arriving late used to throw away every laid-out page and build them all again: a stall of a quarter to
@@ -9577,7 +9593,7 @@ if(PLAT==="electron"){
   let thT=0,thLast=null,tiT=0,tiLast="";
   const thSync=()=>{clearTimeout(thT);thT=setTimeout(()=>{const c=getComputedStyle(root).getPropertyValue("--bar").trim(),m=/#([0-9a-f]{6})/i.exec(c);
     let dark=false;if(m){const n=parseInt(m[1],16);dark=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255<.45}
-    if(dark!==thLast){thLast=dark;nat("Window","theme",{dark}).catch(()=>{})}},150)};
+    const k=dark+(m?m[0]:"");if(k!==thLast){thLast=k;nat("Window","theme",{dark,bar:m?m[0]:""}).catch(()=>{})}},150)};
   new MutationObserver(thSync).observe(root,{attributes:true,attributeFilter:["data-paper","class","style"]});thSync();
   const tiSync=()=>{clearTimeout(tiT);tiT=setTimeout(()=>{const w=($("wSurah").textContent||"").trim(),pn=$("pnum").querySelector("b"),t=`أنورا — ${w?"سورة "+w.replace(/^سورة /,""):""}${pn?" │ صفحة "+pn.textContent:""}`;
     if(t!==tiLast){tiLast=t;document.title=t;nat("Window","title",{text:t}).catch(()=>{})}},250)};
@@ -9588,6 +9604,12 @@ if(PLAT==="electron"){
   $("bKeys").hidden=false;$("bKeys").onclick=e=>{e.stopPropagation();keysShow(true)};$("keysX").onclick=()=>keysShow(false);
   kb.addEventListener("click",e=>{if(e.target===kb)keysShow(false)});kb.addEventListener("pointerdown",e=>e.stopPropagation());
   let full=false;natOn("Window","full",d=>{full=!!(d&&d.on);root.classList.toggle("wfs",full)});
+  /* commands from Windows itself: the title bar search, the taskbar thumbnail buttons, the jump list */
+  const winCmd=c=>{if(!c)return;if(!kb.hidden)keysShow(false);if(sxOn&&c!=="play"&&c!=="next"&&c!=="prev")sxHide();
+    if(c==="search")openSearch();else if(c==="index"){if(!indexOpen)openIndex()}else if(c==="adhkar")azOpenUI();
+    else if(c==="play"){if(!$("player").hidden)$("pPlay").click();else $("fListen").click()}
+    else if(c==="next"||c==="prev"){if(!$("player").hidden)$(c==="next"?"pNext":"pPrev").click()}};
+  natOn("Window","cmd",d=>winCmd(d&&d.c));winBoot=()=>{if(!suOn&&!suFirst)nat("Window","pending").then(d=>winCmd(d&&d.c)).catch(()=>{})};
   window.addEventListener("keydown",e=>{
     if(!kb.hidden){if(e.key==="Escape"||e.key==="Enter"||e.key==="F1"){e.preventDefault();e.stopImmediatePropagation();keysShow(false)}return}
     if(e.key==="F1"||((e.ctrlKey||e.metaKey)&&e.code==="Slash")){e.preventDefault();e.stopImmediatePropagation();keysShow(true);return}

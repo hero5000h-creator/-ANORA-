@@ -6,14 +6,20 @@
    Everything else (media notification, widgets, the memorisation mic, volume keys) is Android-only and the app
    hides or explains it on Windows. */
 "use strict";
-const {app,BrowserWindow,protocol,ipcMain,shell,screen,nativeTheme,Notification,session,net}=require("electron");
-const path=require("path"),fs=require("fs"),fsp=require("fs/promises"),{Readable}=require("stream");
+const {app,BrowserWindow,WebContentsView,Menu,nativeImage,protocol,ipcMain,shell,screen,nativeTheme,Notification,session,net}=require("electron");
+const path=require("path"),fs=require("fs"),fsp=require("fs/promises"),os=require("os"),{Readable}=require("stream");
 
 const APP_ID="app.anora.quran";
 const WWW=path.join(__dirname,"www");
 /* Windows takes the .ico; Linux (Fedora, AppImage) takes a 512 px png */
 const ICON=path.join(__dirname,"build",process.platform==="win32"?"icon.ico":"icon.png");
 app.setAppUserModelId(APP_ID);
+/* Windows 11 look: the app draws its own title bar (titlebar.html) over Mica, with the real Windows caption buttons
+   (minimise, maximise with Snap layouts, close) kept by titleBarOverlay. Windows 10 gets the same bar on a solid colour.
+   Linux keeps its own system frame. ANORA_WINFRAME=1 shows the Windows bar on Linux too, for screenshots. */
+const WINFRAME=process.platform==="win32"||process.env.ANORA_WINFRAME==="1";
+const MICA=process.platform==="win32"&&+String(os.release()).split(".")[2]>=22000;
+const TB=40;
 /* one window only: a second launch brings the first one forward */
 if(!app.requestSingleInstanceLock()){app.quit();return}
 
@@ -52,46 +58,89 @@ function onApp(req){
 /* ---------- window size and place are kept between runs ---------- */
 const STATE=()=>path.join(app.getPath("userData"),"window.json");
 function loadState(){try{return JSON.parse(fs.readFileSync(STATE(),"utf8"))}catch(e){return {}}}
-function saveState(w){try{if(w.isDestroyed())return;const s={...loadState(),maximized:w.isMaximized(),zoom:w.webContents.getZoomLevel()};
+function saveState(w){try{if(w.isDestroyed())return;const s={...loadState(),maximized:w.isMaximized(),zoom:appWC().getZoomLevel()};
   if(!w.isMaximized()&&!w.isMinimized()&&!w.isFullScreen())s.bounds=w.getBounds();fs.writeFileSync(STATE(),JSON.stringify(s))}catch(e){}}
 /* a saved place that is no longer on any screen (a monitor was unplugged) is ignored */
 function onScreen(b){return b&&screen.getAllDisplays().some(d=>{const a=d.workArea;return b.x<a.x+a.width-80&&b.x+b.width>a.x+80&&b.y>=a.y-8&&b.y<a.y+a.height-60})}
 
-let win=null;
+let win=null,view=null;
+/* the web contents that runs the app: the window itself on Linux, a view under the title bar on Windows */
+const appWC=()=>view?view.webContents:win&&win.webContents;
+const isFull=()=>!!(win&&(win.isFullScreen()||win.isSimpleFullScreen&&win.isSimpleFullScreen()));
+function layout(){if(!win||!view)return;const [w,h]=win.getContentSize(),t=isFull()?0:TB;
+  view.setBounds({x:0,y:t,width:w,height:Math.max(0,h-t)})}
+/* on Windows the window's own page is the title bar (it gets the caption-button area as env(titlebar-area-*)) */
+const tb=(ch,data)=>{try{if(view&&win&&!win.webContents.isDestroyed())win.webContents.send(ch,data)}catch(e){}};
+/* the caption buttons follow the app: clear over Mica, or the app's bar colour on Windows 10 */
+let look={dark:true,bar:"#12291f"};
+function overlay(){if(!win||!WINFRAME)return;const sym=look.dark?"#ffffff":"#1b1b1b";
+  try{win.setTitleBarOverlay({color:MICA?"#00000000":look.bar,symbolColor:sym,height:TB})}catch(e){}
+  tb("tb-look",{...look,mica:MICA})}
 function createWindow(){
   const st=loadState(),wa=screen.getPrimaryDisplay().workAreaSize;
   /* first run: a comfortable two-page size, centred */
   const def={width:Math.min(1400,Math.round(wa.width*.86)),height:Math.min(940,Math.round(wa.height*.9))};
   const b=onScreen(st.bounds)?st.bounds:def;
-  win=new BrowserWindow({...b,minWidth:480,minHeight:560,show:false,title:"أنورا",icon:ICON,backgroundColor:"#12291f",autoHideMenuBar:true,
-    webPreferences:{preload:path.join(__dirname,"preload.js"),contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,
-      /* the recitation keeps its ayah steps going while the window is minimised */
-      backgroundThrottling:false}});
+  const webPreferences={preload:path.join(__dirname,"preload.js"),contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false,
+    /* the recitation keeps its ayah steps going while the window is minimised */
+    backgroundThrottling:false};
+  const frame=WINFRAME?{titleBarStyle:"hidden",titleBarOverlay:{color:MICA?"#00000000":look.bar,symbolColor:"#ffffff",height:TB},
+    backgroundColor:MICA?"#00000000":look.bar,...(MICA?{backgroundMaterial:"mica"}:{}),
+    webPreferences:{preload:path.join(__dirname,"preload-tb.js"),contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false}}
+    :{backgroundColor:"#12291f",webPreferences};
+  win=new BrowserWindow({...b,minWidth:480,minHeight:560,show:false,title:"أنورا",icon:ICON,autoHideMenuBar:true,...frame});
   win.setMenu(null);
+  if(WINFRAME){
+    /* the title bar: its own small page, so the app below it stays exactly the phone app */
+    view=new WebContentsView({webPreferences});
+    view.setBackgroundColor("#12291f");
+    win.contentView.addChildView(view);
+    win.webContents.loadFile(path.join(__dirname,"titlebar.html"));
+    win.webContents.once("did-finish-load",()=>{overlay();tb("tb-title",{text:win.getTitle()});tb("tb-active",{on:win.isFocused()})});
+    ["resize","maximize","unmaximize","enter-full-screen","leave-full-screen","restore"].forEach(e=>win.on(e,layout));layout();
+    win.on("focus",()=>{tb("tb-active",{on:true});try{view.webContents.focus()}catch(e){}});
+    win.on("blur",()=>tb("tb-active",{on:false}));
+    /* the Windows right-click menu for text: in the search box, notes and anything selected */
+    view.webContents.on("context-menu",(e,p)=>{const T=[];
+      if(p.isEditable){const f=p.editFlags;T.push({label:"تراجع",role:"undo",enabled:f.canUndo},{type:"separator"},{label:"قص",role:"cut",enabled:f.canCut},
+        {label:"نسخ",role:"copy",enabled:f.canCopy},{label:"لصق",role:"paste",enabled:f.canPaste},{type:"separator"},{label:"تحديد الكل",role:"selectAll"})}
+      else if(p.selectionText&&p.selectionText.trim())T.push({label:"نسخ",role:"copy"});
+      if(T.length)Menu.buildFromTemplate(T).popup({window:win})});
+  }
+  const wc=appWC();
   if(st.maximized)win.maximize();
-  win.once("ready-to-show",()=>{win.show();if(st.zoom)win.webContents.setZoomLevel(st.zoom)});
+  wc.once("did-finish-load",()=>{if(st.zoom)wc.setZoomLevel(st.zoom)});
+  /* shown once the app has painted (on Windows the window itself loads nothing, so its view decides) */
+  if(view)wc.once("did-finish-load",()=>{win.show();wc.focus()});else win.once("ready-to-show",()=>win.show());
   let t=null;const later=()=>{clearTimeout(t);t=setTimeout(()=>saveState(win),400)};
   ["resize","move","maximize","unmaximize"].forEach(e=>win.on(e,later));
   win.on("close",()=>saveState(win));
   win.on("enter-full-screen",()=>send("Window","full",{on:true}));
   win.on("leave-full-screen",()=>send("Window","full",{on:false}));
   /* Windows keys that a browser would handle: F11 full screen, Ctrl + / - / 0 zoom the whole window */
-  win.webContents.on("before-input-event",(e,i)=>{if(i.type!=="keyDown")return;const c=i.control||i.meta;
+  wc.on("before-input-event",(e,i)=>{if(i.type!=="keyDown")return;const c=i.control||i.meta;
     if(i.key==="F11"){e.preventDefault();win.setFullScreen(!win.isFullScreen());return}
     if(c&&(i.key==="="||i.key==="+"||i.code==="NumpadAdd")){e.preventDefault();zoomBy(.5)}
     else if(c&&(i.key==="-"||i.code==="NumpadSubtract")){e.preventDefault();zoomBy(-.5)}
-    else if(c&&(i.key==="0"||i.code==="Numpad0")){e.preventDefault();win.webContents.setZoomLevel(0);saveState(win)}
-    else if(c&&i.shift&&i.key.toLowerCase()==="i"&&!app.isPackaged)win.webContents.toggleDevTools()});
+    else if(c&&(i.key==="0"||i.code==="Numpad0")){e.preventDefault();wc.setZoomLevel(0);saveState(win)}
+    else if(c&&i.shift&&i.key.toLowerCase()==="i"&&!app.isPackaged)wc.toggleDevTools()});
   /* links (report a mistake, sources, licences) open in the default browser, never inside the app */
-  win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:|^mailto:/.test(url))shell.openExternal(url);return {action:"deny"}});
-  win.webContents.on("will-navigate",(e,url)=>{if(!url.startsWith("app://anora/")){e.preventDefault();if(/^https?:|^mailto:/.test(url))shell.openExternal(url)}});
-  win.loadURL("app://anora/index.html");
+  wc.setWindowOpenHandler(({url})=>{if(/^https?:|^mailto:/.test(url))shell.openExternal(url);return {action:"deny"}});
+  wc.on("will-navigate",(e,url)=>{if(!url.startsWith("app://anora/")){e.preventDefault();if(/^https?:|^mailto:/.test(url))shell.openExternal(url)}});
+  wc.loadURL("app://anora/index.html");
 }
-function zoomBy(d){const z=Math.max(-3,Math.min(4,win.webContents.getZoomLevel()+d));win.webContents.setZoomLevel(z);saveState(win)}
-const send=(pl,ev,data)=>{try{if(win&&!win.isDestroyed())win.webContents.send("cap-ev",pl,ev,data)}catch(e){}};
+function zoomBy(d){const wc=appWC(),z=Math.max(-3,Math.min(4,wc.getZoomLevel()+d));wc.setZoomLevel(z);saveState(win)}
+const send=(pl,ev,data)=>{try{if(win&&!win.isDestroyed())appWC().send("cap-ev",pl,ev,data)}catch(e){}};
+/* a command for the app (title bar search, taskbar buttons, jump list): the page runs it like its own button */
+function cmd(c){if(!win)return;if(win.isMinimized())win.restore();win.show();win.focus();try{appWC().focus()}catch(e){}send("Window","cmd",{c})}
+let pendingCmd=null;
 
 /* ---------- the Capacitor stand-ins ---------- */
 const H={};
+/* surah downloads show on the taskbar button as a green progress bar */
+const DL=new Map();
+function dlBar(){if(!win||win.isDestroyed())return;let a=0,b=0;for(const v of DL.values()){a+=v.got;b+=v.len}
+  try{win.setProgressBar(DL.size?(b?Math.min(1,a/b):2):-1)}catch(e){}}
 H.Filesystem={
   async getUri({path:p,directory}){return {uri:uriOf(directory,p)}},
   async mkdir({path:p,directory}){await fsp.mkdir(fileOf(directory,p),{recursive:true});return {}},
@@ -106,11 +155,12 @@ H.FileTransfer={
     if(!/^https:\/\//.test(String(url)))throw new Error("only https downloads");
     const f=uriToFile(to),part=f+".part";await fsp.mkdir(path.dirname(f),{recursive:true});
     const r=await net.fetch(url);if(!r.ok||!r.body)throw new Error("HTTP "+r.status);
-    const len=+r.headers.get("content-length")||0,out=fs.createWriteStream(part);let got=0,last=0;
+    const len=+r.headers.get("content-length")||0,out=fs.createWriteStream(part);let got=0,last=0;const k=Symbol();DL.set(k,{got:0,len});
     try{for await(const chunk of Readable.fromWeb(r.body)){got+=chunk.length;if(!out.write(chunk))await new Promise(ok=>out.once("drain",ok));
-        const n=Date.now();if(progress&&n-last>200){last=n;send("FileTransfer","progress",{url,bytes:got,contentLength:len,lengthComputable:len>0})}}
+        const n=Date.now();if(n-last>200){last=n;DL.get(k).got=got;dlBar();if(progress)send("FileTransfer","progress",{url,bytes:got,contentLength:len,lengthComputable:len>0})}}
       await new Promise((ok,no)=>out.end(e=>e?no(e):ok()))}
     catch(e){out.destroy();await fsp.rm(part,{force:true});throw e}
+    finally{DL.delete(k);dlBar()}
     if(len&&got<len){await fsp.rm(part,{force:true});throw new Error("incomplete")}
     if(progress)send("FileTransfer","progress",{url,bytes:got,contentLength:len||got,lengthComputable:true});
     await fsp.rename(part,f);return {path:to}}};
@@ -143,19 +193,42 @@ H.LocalNotifications={
   async getPending(){return {notifications:[...timers.keys()].map(id=>({id}))}}};
 /* the frame's light/dark follows the paper colour chosen in the app */
 H.Window={
-  async theme({dark}){nativeTheme.themeSource=dark?"dark":"light";return {}},
-  async title({text}){if(win&&text)win.setTitle(String(text).slice(0,200));return {}},
+  async theme({dark,bar}){nativeTheme.themeSource=dark?"dark":"light";look={dark:!!dark,bar:/^#[0-9a-f]{6}$/i.test(bar||"")?bar:look.bar};overlay();thumbs();return {}},
+  async title({text}){if(win&&text){win.setTitle(String(text).slice(0,200));tb("tb-title",{text:win.getTitle()})}return {}},
+  /* the recitation on the taskbar: previous, play or pause, next under the window's thumbnail */
+  /* a jump-list command this run was started with: the page asks once it has opened */
+  async pending(){const c=pendingCmd;pendingCmd=null;return {c}},
+  async player({show,on}){player={show:!!show,on:!!on};thumbs();return {}},
   async full({on}){if(win)win.setFullScreen(on==null?!win.isFullScreen():!!on);return {on:win?win.isFullScreen():false}},
-  async zoom({d}){if(win){if(d===0)win.webContents.setZoomLevel(0);else zoomBy(d>0?.5:-.5)}return {}}};
+  async zoom({d}){if(win){if(d===0)appWC().setZoomLevel(0);else zoomBy(d>0?.5:-.5)}return {}}};
+let player={show:false,on:false};
+const glyph=(n)=>{const dark=process.platform==="win32"?nativeTheme.shouldUseDarkColorsForSystemIntegratedUI:true;
+  return nativeImage.createFromPath(path.join(__dirname,"build","thumb",`${n}-${dark?"w":"k"}.png`))};
+function thumbs(){if(!win||process.platform!=="win32")return;
+  try{win.setThumbarButtons(player.show?[
+    {tooltip:"الآية السابقة",icon:glyph("prev"),click:()=>cmd("prev")},
+    {tooltip:player.on?"إيقاف مؤقت":"استمع",icon:glyph(player.on?"pause":"play"),click:()=>cmd("play")},
+    {tooltip:"الآية التالية",icon:glyph("next"),click:()=>cmd("next")}]:[])}catch(e){}}
+/* the title bar's own requests: only from its page, only these commands */
+ipcMain.on("tb-cmd",(e,c)=>{if(view&&e.sender===win.webContents&&["search","index"].includes(c))cmd(c)});
 ipcMain.handle("cap",async(e,pl,m,json)=>{
-  if(!win||e.sender!==win.webContents)throw new Error("not allowed");
+  if(!win||e.sender!==appWC())throw new Error("not allowed");
   const fn=H[pl]&&H[pl][m];if(!fn)throw new Error(`${pl}.${m} is not available on Windows`);
   return fn(json?JSON.parse(json):{})});
 
-app.on("second-instance",()=>{if(win){if(win.isMinimized())win.restore();win.show();win.focus()}});
+/* the jump list (right-click on the taskbar button): open straight at search, the index or the adhkar */
+const CMDS=["search","index","adhkar"];
+const argCmd=argv=>{const a=(argv||[]).find(x=>/^--cmd=/.test(x));const c=a&&a.slice(6);return CMDS.includes(c)?c:null};
+pendingCmd=argCmd(process.argv);
+app.on("second-instance",(e,argv)=>{const c=argCmd(argv);if(c)cmd(c);else if(win){if(win.isMinimized())win.restore();win.show();win.focus()}});
+function jumpList(){if(process.platform!=="win32")return;
+  const exe=process.env.PORTABLE_EXECUTABLE_FILE||process.execPath;
+  try{app.setUserTasks([["search","البحث في القرآن","ابحث عن كلمة أو آية"],["index","فهرس السور","اذهب إلى سورة أو جزء"],["adhkar","الأذكار","أذكار الصباح والمساء وغيرها"]]
+    .map(([c,title,description])=>({program:exe,arguments:"--cmd="+c,title,description,iconPath:exe,iconIndex:0})))}catch(e){}}
 app.whenReady().then(()=>{
   protocol.handle("app",onApp);
   /* notifications and location (prayer times) are asked by the app itself; nothing else is granted */
   session.defaultSession.setPermissionRequestHandler((wc,perm,cb)=>cb(["notifications","geolocation","fullscreen","clipboard-sanitized-write","media"].includes(perm)));
-  createWindow()});
+  createWindow();jumpList();
+  if(process.platform==="win32")nativeTheme.on("updated",thumbs)});
 app.on("window-all-closed",()=>app.quit());
