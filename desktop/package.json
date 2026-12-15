@@ -31,6 +31,9 @@
     "files": [
       "main.js",
       "preload.js",
+      "preload-tb.js",
+      "titlebar.html",
+      "build/thumb/*.png",
       "package.json",
       "build/icon.png",
       "www/**/*"

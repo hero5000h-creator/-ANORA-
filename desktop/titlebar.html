@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>أنورا</title>
+<!-- The Windows title bar (desktop/main.js puts it above the app). Windows 11 draws Mica under it and keeps its own
+     minimise, maximise (Snap layouts) and close buttons on the right, in the area env(titlebar-area-*) leaves free. -->
+<style>
+:root{--ink:#ffffff;--muted:rgba(255,255,255,.62);--field:rgba(255,255,255,.06);--field-h:rgba(255,255,255,.09);--edge:rgba(255,255,255,.08);--bg:#12291f;color-scheme:dark}
+:root.light{--ink:#1b1b1b;--muted:rgba(0,0,0,.6);--field:rgba(255,255,255,.7);--field-h:rgba(249,249,249,.5);--edge:rgba(0,0,0,.08);color-scheme:light}
+:root.mica{--bg:transparent}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:400 13px/1 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
+/* the whole bar moves the window; double-click maximises (Windows does both) */
+.bar{position:fixed;top:0;height:40px;display:flex;align-items:center;gap:12px;-webkit-app-region:drag;
+  right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 16px);left:calc(env(titlebar-area-x,0px) + 16px)}
+.who{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 0}
+.who img{width:16px;height:16px;flex:none}
+.who b{font-weight:400;flex:none}
+.who span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.who span:empty{display:none}
+.mid{flex:0 1 360px;min-width:0;display:flex;justify-content:center}
+.end{flex:1 1 0}
+/* search: the Windows 11 text box (the field the app's Ctrl+F opens) */
+button{font:inherit;color:inherit;margin:0;-webkit-app-region:no-drag}
+.find{width:100%;height:32px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);border-bottom-color:color-mix(in srgb,var(--ink) 30%,transparent);background:var(--field);color:var(--muted);text-align:start;cursor:text}
+.find:hover{background:var(--field-h)}
+.find:active{border-bottom-color:var(--edge)}
+.find:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.find svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.find .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.find kbd{font:inherit;direction:ltr;unicode-bidi:isolate;flex:none}
+/* an inactive window greys its title, like every Windows app */
+:root.off .who,:root.off .find{opacity:.5}
+/* a narrow window: the search becomes an icon, then the surah name gives way */
+@media (max-width:760px){.find .t,.find kbd{display:none}.find{width:32px;padding:0;justify-content:center}.mid{flex:none}}
+@media (max-width:560px){.who span{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="who"><img src="build/icon.png" alt=""><b>أنورا</b><span id="sub"></span></div>
+  <div class="mid"><button class="find" id="find" title="البحث في القرآن (Ctrl+F)" aria-label="البحث في القرآن"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="9.5" cy="6.5" r="4.5"/><path d="M6.3 9.7 2 14"/></svg><span class="t">ابحث في القرآن</span><kbd>Ctrl+F</kbd></button></div>
+  <div class="end"></div>
+</div>
+<script>
+"use strict";
+const R=document.documentElement,sub=document.getElementById("sub");
+/* the window title is «أنورا — سورة … │ صفحة …»: the bar shows the part after the name */
+tbar.on("tb-title",d=>{const t=String(d&&d.text||""),i=t.indexOf(" — ");sub.textContent=i<0?"":t.slice(i+3).replace(/ │ /g," · ")});
+tbar.on("tb-look",d=>{R.classList.toggle("light",!d.dark);R.classList.toggle("mica",!!d.mica);if(!d.mica)R.style.setProperty("--bg",d.bar)});
+tbar.on("tb-active",d=>R.classList.toggle("off",!d.on));
+document.getElementById("find").onclick=()=>tbar.cmd("search");
+</script>
+</body>
+</html>
