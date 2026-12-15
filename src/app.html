@@ -126,6 +126,8 @@ html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!
 #prefs h3{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .seg.two{grid-template-columns:repeat(2,1fr)}
+#prefs .seg .sw{min-height:44px}
+.posture{min-height:48px}
 /* reciter picker: the phone's own list, dressed as an ANORA field */
 /* reciter picker: a field that opens ANORA's own list (the phone's native list ignored the app's theme) */
 .rsel{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:start}
@@ -484,6 +486,10 @@ html[data-theme="dark"][data-cover="green"]{--cover:#1d2622}html[data-theme="dar
   box-shadow:0 -14px 40px -12px var(--shadow);transform:translate(-50%,104%);transition:transform .34s cubic-bezier(.2,.8,.2,1);
   padding-bottom:env(safe-area-inset-bottom,0px)}
 #sheet.on,#quiz.on{transform:translate(-50%,0)}
+/* two pages side by side (Fold open, phone on its side): the quiz sits under the page not being read, like the other side windows, not across both pages with the bars showing at its sides */
+html.thumb.spreadM #quiz{left:0;width:50%;max-width:none;border-radius:0 18px 0 0;border-inline-start:0;transform:translateY(104%)}
+html.thumb.spreadM.dockR #quiz{left:auto;right:0;border-radius:18px 0 0 0;border-inline-start:1px solid var(--line);border-inline-end:0}
+html.thumb.spreadM #quiz.on{transform:none}
 /* panels arrive with a long soft deceleration and leave quicker, gathering speed, as if pushed away */
 #sheet:not(.on),#quiz:not(.on),#drawer:not(.on){transition-duration:.24s;transition-timing-function:cubic-bezier(.5,0,.75,.4)}
 #sheet.drag{transition:none}
@@ -690,7 +696,7 @@ html.uzL.thumb #prefs{max-height:calc((100dvh - var(--fh,56px) - 90px) / var(--u
 html.uzL .si,html.uzL .sbx{width:min(400px,calc((100vw - 32px) / var(--uz,1)));max-height:calc((100dvh - 32px) / var(--uz,1))}
 /* open Fold: settings are a full-height side panel between the bars, scrolling inside, not a floating card */
 html.thumb body #prefs{top:calc((var(--bh,56px) + var(--cutT,0px)) / var(--uz,1));bottom:calc((var(--fh,56px) + env(safe-area-inset-bottom,0px)) / var(--uz,1));left:0;max-height:none;width:50vw;border-radius:0;border:0;border-inline-start:1px solid var(--line);padding:18px max(18px,calc((50vw - 520px) / 2));box-shadow:14px 0 40px -18px var(--shadow);transform-origin:left center;animation:dockIn .34s var(--ease)}
-.pclose{display:flex;position:sticky;bottom:-18px;order:99;margin:4px 0 -18px;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:0;align-items:center;justify-content:center;gap:8px;min-height:56px;background:var(--bar);color:var(--bar-ink);font-size:16px;font-weight:600;border-top:1px solid var(--line);box-shadow:0 -26px 22px -8px var(--bar)}
+.pclose{display:flex;position:sticky;z-index:6;bottom:-18px;order:99;margin:4px 0 -18px;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:0;align-items:center;justify-content:center;gap:8px;min-height:56px;background:var(--bar);color:var(--bar-ink);font-size:16px;font-weight:600;border-top:1px solid var(--line);box-shadow:0 -26px 22px -8px var(--bar)}
 .pclose svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* open Fold: the sources page is a side panel over the left page too */
 html.thumb #srcBox{place-items:stretch end;padding:0;background:transparent}
@@ -916,6 +922,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 .qz-o button.no{border-color:var(--tj-md);background:color-mix(in srgb,var(--tj-md) 12%,var(--bar))}
 .qz-o[aria-disabled="true"] button{pointer-events:none}
 .qz-f{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap}
+#qzGo{flex:1;min-height:48px;font-size:16px}/* the one action on the opening card, a full-width button */
 .qz-s{font-family:var(--f-display);font-size:40px;font-weight:700;color:var(--orn);text-align:center;margin:8px 0 0}
 .qz-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
 #app.memo #book .lb [data-a].nx{background:linear-gradient(var(--orn),var(--orn)) left 78%/100% 2px no-repeat}
@@ -1824,7 +1831,7 @@ html[data-theme="light"] #az .az-txt{text-shadow:none}
 .az-ring.full{animation:azFull .7s var(--ease)}
 .az-ring.full .fg{stroke:var(--azg1);filter:drop-shadow(0 0 8px rgba(var(--azg3),.9))}
 @keyframes azFull{0%{box-shadow:0 0 0 0 rgba(var(--azg3),.5)}100%{box-shadow:0 0 0 26px rgba(var(--azg3),0)}}
-.az-hint{margin:2px 0 10px;font-size:13.5px;color:rgba(var(--azt),.7);text-align:center}
+.az-hint{margin:2px 0 10px;font-size:13.5px;color:rgba(var(--azt),.7);text-align:center;line-height:1.55;padding-inline:12px;text-wrap:balance}
 .az-done{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;background:rgba(var(--azk),.55);animation:fadeUp .3s var(--ease)}
 /* under it the dhikr steps back (one fade of a still layer) where a backdrop blur used to redo itself over the breathing sky */
 .az-run{transition:opacity .3s var(--ease)}.az-run.dim{opacity:.12}
@@ -2564,6 +2571,9 @@ html[data-theme="light"] #sx .sx-sw[aria-checked=true]::after{background:#fff}
 #su .su-lamp{width:calc(46px*var(--suz));height:calc(52px*var(--suz));color:var(--sug);display:block;margin:4vh auto 6px}
 #su .su-wl{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 #su .su-wl div{display:flex;gap:10px;align-items:flex-start;font-size:calc(13.5px*var(--suz));line-height:1.65;color:#d6cfbf}
+#su .su-bd.w0{display:flex;flex-direction:column}#su .su-bd.w0>:first-child{margin-top:auto}#su .su-bd.w0>:last-child{margin-bottom:auto}
+#su .su-bd.w0 .su-lamp{width:calc(64px*var(--suz));height:calc(72px*var(--suz));margin:auto auto 10px}#su .su-bd.w0 h2{font-size:calc(30px*var(--suz))}
+#su .su-bd.w0 .su-wl{gap:10px;margin-top:22px}@media (min-width:700px) and (min-height:700px){#su .su-bd.w0 .su-lamp{width:84px;height:94px}#su .su-bd.w0 h2{font-size:calc(38px*var(--suz))}#su .su-bd.w0 .su-hd p{font-size:calc(16px*var(--suz))}#su .su-bd.w0 .su-wl div{font-size:calc(17px*var(--suz));padding:18px 20px}}#su .su-bd.w0 .su-wl div{font-size:calc(15px*var(--suz));padding:13px 16px;border:1px solid var(--sul);border-radius:16px;background:rgba(255,255,255,.03)}
 #su .su-wl div::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--sug);margin-top:.65em}
 #su.in .su-hd,#su.in .su-r,#su.in .su-pv,#su.in .su-wl{animation:sxUp .3s cubic-bezier(.2,.7,.2,1) both}
 #su.in .su-r:nth-child(2){animation-delay:.025s}#su.in .su-r:nth-child(3){animation-delay:.05s}#su.in .su-r:nth-child(4){animation-delay:.075s}#su.in .su-r:nth-child(n+5){animation-delay:.1s}
@@ -2616,6 +2626,8 @@ html.lite #wb.play .wbw.on u{animation:none}
 .wbw small{min-height:1.3em;margin-top:2px;font-size:calc(10.5px * var(--uz,1));letter-spacing:.04em;color:rgba(var(--wbi,236,230,216),.55);text-align:center;white-space:nowrap;transition:color .45s}
 .wbw.dn{opacity:.72}
 .wbw.on{opacity:1}
+.wb-ay.few .wbw q{font-size:calc(44px * var(--uz,1))}
+@media (min-width:700px){.wb-ay.few .wbw q{font-size:calc(50px * var(--uz,1))}}
 .wbw.on q{color:rgb(var(--wbg,244,207,131));text-shadow:0 0 20px rgba(var(--wbg,244,207,131),.42)}
 .wbw.on u{transform:none}
 .wbw.on small{color:rgb(var(--wbg,244,207,131))}
@@ -5059,7 +5071,7 @@ function wdShow(x){const sh=$("quiz"),n=wknGet().length;
   const kn=wknGet().includes(x[0]+":"+x[1]);
   $("qzBody").innerHTML=`<p class="qz-p wd-w">${escH(x[1])}</p><p class="kh-p wd-m">${escH(x[2])}</p><p class="kh-p" style="text-align:center"><small>سورة ${SUR[sOf(x[0])][0]} │ الآية ${ar(aOf(x[0]))}</small></p>
     <div class="qz-f"><button class="kh-x" id="wdSee" data-a="${x[0]}">افتح الآية</button><button class="kh-go" id="wdKn" data-k="${escH(x[0]+":"+x[1])}"${kn?" disabled":""}>${kn?"عرفتها":"عرفتها، أضفها إلى كلماتي"}</button></div>`;
-  if(sh.hidden){sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
 $("cShare").onclick=()=>{contHide();shareOpen(aydId())};
 function contHide(){const c=$("cont");if(c.hidden||c.classList.contains("off"))return;c.classList.add("off");clearTimeout(contShow.t);setTimeout(()=>{if(c.classList.contains("off")){c.hidden=true;setCalm(false)}},reduce?0:220)}
 $("cGo").onclick=contHide;
@@ -5979,7 +5991,7 @@ function qzMake(pool){
 function quizOpen(){
   spotStop();$("qzTitle").textContent="اختبرني";
   const sh=$("quiz");QZ.qs=[];qzRender();
-  if(sh.hidden){sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}
+  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}
 }
 /* Escape and the Android back button close the quiz (back used to send the app away with the quiz still open) */
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("quiz").hidden&&$("quiz").classList.contains("on")){e.stopImmediatePropagation();quizClose()}},true);
@@ -6059,7 +6071,7 @@ function spotShow(x){const sh=$("quiz"),g=spotGrade(x),L=spotLog().slice(-10),go
   $("qzBody").innerHTML=`<div class="qz-s sp-g" data-g="${x.r===0?0:x.r<=1?1:x.r<=3?2:3}">${g[0]}</div><p class="kh-p" style="text-align:center">${g[1]}</p>
     <p class="qz-p sp-w">سورة ${SUR[sOf(x.a)][0]} │ ${x.a===x.b?`الآية ${ar(aOf(x.a))}`:`الآيتان ${ar(aOf(x.a))} و${ar(aOf(x.b))}`}<br><small>${ar(x.n)} كلمة │ ${x.r?`${ar(x.r)} ${x.r===1?"خطأ":x.r===2?"خطآن":"أخطاء"}`:"بلا أخطاء"}</small></p>
     <div class="qz-f"><button class="kh-x" id="spSee" data-sp="${x.a}">افتح الموضع</button><button class="kh-go" id="spAgain">موضع ثانٍ</button></div>`;
-  if(sh.hidden){sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
 
 /* «استمع ثم ردّد»: the chosen reciter reads one ayah, then the microphone listens while the reader says it back
    with the page in front of them (follow-along limited to that ayah), then a result: how many of its words came
@@ -6097,7 +6109,7 @@ function echoShow(x,tx,bad){const sh=$("quiz"),pc=x.n?Math.round(100*(x.n-x.r)/x
     <p class="qz-p ec-t">${tx.map((t,i)=>bad[i]?`<span class="ec-${bad[i]===2?"e":bad[i]===1?"f":bad[i]===4?"m":"u"}">${escH(t)}</span>`:escH(t)).join(" ")}</p>${x.r?`<p class="ec-k">${[bad.includes(2)?'<span class="ec-e">خطّ متّصل</span>: خطأ':"",bad.includes(1)?'<span class="ec-f">نقاط</span>: صُحّحت بعد إعادة':"",bad.includes(3)?'<span class="ec-u">خطّ متقطّع</span>: لم تُسمع':"",bad.includes(4)?'<span class="ec-m">خطّ متموّج</span>: مدّ قصير':""].filter(Boolean).join(" │ ")}</p>`:bad.includes(4)?'<p class="ec-k"><span class="ec-m">خطّ متموّج</span>: مدّ قصير، أطِله</p>':""}
     <div class="qz-f"><button class="kh-x" id="ecAgain">أعد الاستماع</button>${x.a<NA?'<button class="kh-go" id="ecNext">الآية التالية</button>':""}</div>`;
   ECHO.on=false;ECHO.ph="";
-  if(sh.hidden){sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
 
 /* recitation: steps ayah by ayah, lights the ayah and turns the page when it moves on.
    The prototype has no audio files, so each ayah lasts as long as it would take to recite (from its length). */
@@ -6198,6 +6210,8 @@ uzSet(store.get("mushaf.uz")||"1");
 $("uzSeg").addEventListener("click",e=>{const b=e.target.closest("[data-uz]");if(!b)return;e.stopPropagation();store.set("mushaf.uz",b.dataset.uz);uzSet(b.dataset.uz);setTimeout(()=>{resize();if(!$("prefs").hidden)prefsFit()},50)});
 addEventListener("resize",()=>{if(!$("prefs").hidden)requestAnimationFrame(prefsFit)});
 let simpleOn=store.get("mushaf.simple")==="1";root.classList.toggle("simple",simpleOn);$("bSimple").setAttribute("aria-checked",String(simpleOn));
+/* a switch row answers a tap anywhere on it, not only on the small switch (44 px rule) */
+document.querySelectorAll(".posture").forEach(r=>r.addEventListener("click",e=>{const t=r.querySelector(":scope>.tg");if(t&&!e.target.closest("button,a,input,select,label"))t.click()}));
 $("bSimple").onclick=e=>{e.stopPropagation();simpleOn=!simpleOn;store.set("mushaf.simple",simpleOn?"1":"0");root.classList.toggle("simple",simpleOn);$("bSimple").setAttribute("aria-checked",String(simpleOn));toast(simpleOn?"الوضع البسيط مفعّل":"عادت كل الأدوات")};
 /* first run: one big question for people who need larger writing, instead of hunting through settings */
 function easyAsk(){if(store.get("mushaf.easyQ"))return;const x=$("easyBox");if(!x||!$("srcBox").hidden)return;
@@ -8858,7 +8872,7 @@ function wbStart(id,cont,fresh){if(wbPlay&&!cont)wbListenStop(true);wbPlayUI();c
   /* coming in from outside, the screen's first frame (at opacity 0) is drawn without the ayah's words: they are put in and
      laid out in the next frame, so the frame that shows the screen and the one that lays out the words are not one long frame */
   const ayH=AW[id].map((w,j)=>`<span class="wbw" data-j="${j}" style="--j:${Math.min(j,22)}"><q>${escH(qY(w))}</q><i><u></u></i><small>${wbNum(j)}</small></span>`).join("")+`<span class="wb-an" aria-hidden="true">${ar(aOf(id))}</span>`,late=fresh&&!cont&&!reduce;
-  $("wbAy").innerHTML=late?"":ayH;
+  $("wbAy").innerHTML=late?"":ayH;$("wbAy").classList.toggle("few",wbN<=4);/* a short ayah (الٓمٓ, طه…) stands big in the middle instead of one small word */
   z.classList.remove("sumOn","fill");$("wbTint").style.backgroundColor="";$("wbSum").hidden=true;$("wbSum").innerHTML="";$("wbCard").innerHTML="";$("wbStep").textContent="";if(cont||reduce)$("wbAy").scrollTop=0;wbProg();
   if(wbCx&&!cont)wbDraw(0);
   hd.style.transition="none";hd.style.transform="";
@@ -9159,12 +9173,13 @@ let skyCapT=0;function skyCap(t,ms){const c=$("skyCap");clearTimeout(skyCapT);c.
    (lines that only say the ayah again in other words, «وقال بنو إسرائيل» for «وقالوا», are passed over) */
 function skyHere(loc){if(!GH)return "";const id=loc>>8,j=loc&255,m=wxMeaning(id,AW[id][j]);if(!m)return "";const tx=m.slice(m.indexOf("</small>")+8);
   const own=skyFam.map(([l])=>bareA(WD.l[l])).filter(x=>x.length>=3);if(own.some(x=>bareA(tx).includes(x)))return "";
-  return (m.startsWith("<small>معناها")?"معناها في هذه الآية: ":m.slice(7,m.indexOf("</small>"))+" هنا: ")+tx}
+  /* a one-word line often goes on from the word itself («﴿رَّحِيمٌ﴾: بعباده…», «﴿مُطَهَّرَةٌ﴾: من الدنس»), so the word is named before it */
+  return (m.startsWith("<small>معناها")?`معنى ﴿${escH(qY(AW[id][j]))}﴾ هنا: `:m.slice(7,m.indexOf("</small>"))+" هنا: ")+tx}
 function skyEx(l){const s=QSKY.list[skyFoc],locs=((l>=0?WD.byL[l]:WD.byR[s.r])||[]).filter(x=>WD.W[(x>>8)-1][x&255].r===s.r);if(!locs.length)return;
   const [loc,m]=skyPick(l,s,locs);
   const id=loc>>8,j=loc&255,b=$("skyEx");b.dataset.a=id;b.dataset.j=j;skyPA&&skyPA!==id&&skyStopListen();
   /* the whole ayah (Mn: «احرف الكلمة كاملة»), its word in gold, then its meaning here and where it is */
-  const ay=AW[id].map((w,k)=>k===j?`<mark>${escH(qY(w))}</mark>`:escH(qY(w))).join(" ")+` <span class="sky-an">${ar(aOf(id))}</span>`;
+  const ay=AW[id].map((w,k)=>k===j?`<mark>${escH(qY(w))}</mark>`:escH(qY(w))).join(" ")+`&nbsp;<span class="sky-an">${ar(aOf(id))}</span>`;/* the number never stands alone on the last line */
   b.innerHTML=`<q>${ay}</q>${m?`<span class="sky-exm">${m}</span>`:""}<small>${SUR[sOf(id)][0]} ${ar(aOf(id))} │ صفحة ${ar(pOf(id))}</small>`;b.scrollTop=0;
   $("skyExB").innerHTML=`<button id="skyPl" aria-pressed="${skyPA===id}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>${skyPA===id?"إيقاف":"استمع"}</span></button><button id="skyGo">في المصحف</button><button id="skyAllB">كل المواضع (${ar(skyAyat(l>=0?l:-1).length)})</button>`}
 /* every ayah where the word (or, with no word picked, the root) occurs, once per ayah, its words in gold */
@@ -9450,6 +9465,7 @@ function suRender(anim){if(!suOn)return;const z=$("su"),s=SU[suI],bd=$("suBd"),y
   $("suDots").setAttribute("aria-label",suI?`الخطوة ${ar(suI)} من ${ar(n)}`:"");
   $("suPrev").setAttribute("aria-hidden",String(!suI));$("suPrev").tabIndex=suI?0:-1;$("suX").setAttribute("aria-hidden",String(!suI||suI===n));$("suX").tabIndex=suI&&suI<n?0:-1;
   $("suGo").textContent=!suI?"ابدأ الإعداد":suI<n?"التالي":(suFirst?"ابدأ القراءة":"تمّ");$("suSk").hidden=!!suI;
+  bd.classList.toggle("w0",!suI);/* the welcome step sits in the middle of a tall screen, its five steps as rows (no empty half) */
   if(!suI){suRows=[];bd.innerHTML=`${$("su").dataset.lamp}<div class="su-hd"><h2 id="suT" tabindex="-1">أهلاً بك في أنورا</h2><p>في خمس خطوات قصيرة تختار ما تريد تفعيله وما لا تريده، مع شرح موجز لكل خيار.</p></div>
     <div class="su-wl"><div>المظهر: لون الورق وحجم الكتابة</div><div>القراءة: تقليب الصفحة وألوان التجويد</div><div>البداية: ما يفتح عليه التطبيق</div><div>الصلاة والتذكير: المواقيت وأذكار الصباح والمساء</div><div>التلاوة: القارئ وتتبّع التلاوة بالصوت</div></div>`}
   else{suRows=s.rows();const pv=s.k==="look"?`<div class="su-pv" aria-hidden="true">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ<small>معاينة الورق</small></div>`:"";
