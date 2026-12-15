@@ -19,3 +19,9 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## unslop (UI review skill)
+
+- `.claude/skills/unslop` is heydamir/unslop (CC BY 4.0, by Damir Sokolovsky, credit kept in the files). Trigger: `/unslop`. Dev tool only, nothing ships in the app.
+- ANORA is Arabic and Quranic: its `references/rtl.md` rules win over the general passes, and Quran text is never restyled with glow or animation.
+- Run it in polish mode: the app has a real brand (gold on paper, mushaf fonts), so keep the palette, type and layout and fix only what the audit finds. Show the audit to Mn before editing.
