@@ -126,6 +126,8 @@ html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!
 #prefs h3{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .seg.two{grid-template-columns:repeat(2,1fr)}
+#prefs .seg .sw{min-height:44px}
+.posture{min-height:48px}
 /* reciter picker: the phone's own list, dressed as an ANORA field */
 /* reciter picker: a field that opens ANORA's own list (the phone's native list ignored the app's theme) */
 .rsel{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:start}
@@ -690,7 +692,7 @@ html.uzL.thumb #prefs{max-height:calc((100dvh - var(--fh,56px) - 90px) / var(--u
 html.uzL .si,html.uzL .sbx{width:min(400px,calc((100vw - 32px) / var(--uz,1)));max-height:calc((100dvh - 32px) / var(--uz,1))}
 /* open Fold: settings are a full-height side panel between the bars, scrolling inside, not a floating card */
 html.thumb body #prefs{top:calc((var(--bh,56px) + var(--cutT,0px)) / var(--uz,1));bottom:calc((var(--fh,56px) + env(safe-area-inset-bottom,0px)) / var(--uz,1));left:0;max-height:none;width:50vw;border-radius:0;border:0;border-inline-start:1px solid var(--line);padding:18px max(18px,calc((50vw - 520px) / 2));box-shadow:14px 0 40px -18px var(--shadow);transform-origin:left center;animation:dockIn .34s var(--ease)}
-.pclose{display:flex;position:sticky;bottom:-18px;order:99;margin:4px 0 -18px;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:0;align-items:center;justify-content:center;gap:8px;min-height:56px;background:var(--bar);color:var(--bar-ink);font-size:16px;font-weight:600;border-top:1px solid var(--line);box-shadow:0 -26px 22px -8px var(--bar)}
+.pclose{display:flex;position:sticky;z-index:6;bottom:-18px;order:99;margin:4px 0 -18px;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));border-radius:0;align-items:center;justify-content:center;gap:8px;min-height:56px;background:var(--bar);color:var(--bar-ink);font-size:16px;font-weight:600;border-top:1px solid var(--line);box-shadow:0 -26px 22px -8px var(--bar)}
 .pclose svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* open Fold: the sources page is a side panel over the left page too */
 html.thumb #srcBox{place-items:stretch end;padding:0;background:transparent}
@@ -2616,6 +2618,8 @@ html.lite #wb.play .wbw.on u{animation:none}
 .wbw small{min-height:1.3em;margin-top:2px;font-size:calc(10.5px * var(--uz,1));letter-spacing:.04em;color:rgba(var(--wbi,236,230,216),.55);text-align:center;white-space:nowrap;transition:color .45s}
 .wbw.dn{opacity:.72}
 .wbw.on{opacity:1}
+.wb-ay.few .wbw q{font-size:calc(44px * var(--uz,1))}
+@media (min-width:700px){.wb-ay.few .wbw q{font-size:calc(50px * var(--uz,1))}}
 .wbw.on q{color:rgb(var(--wbg,244,207,131));text-shadow:0 0 20px rgba(var(--wbg,244,207,131),.42)}
 .wbw.on u{transform:none}
 .wbw.on small{color:rgb(var(--wbg,244,207,131))}
@@ -6198,6 +6202,8 @@ uzSet(store.get("mushaf.uz")||"1");
 $("uzSeg").addEventListener("click",e=>{const b=e.target.closest("[data-uz]");if(!b)return;e.stopPropagation();store.set("mushaf.uz",b.dataset.uz);uzSet(b.dataset.uz);setTimeout(()=>{resize();if(!$("prefs").hidden)prefsFit()},50)});
 addEventListener("resize",()=>{if(!$("prefs").hidden)requestAnimationFrame(prefsFit)});
 let simpleOn=store.get("mushaf.simple")==="1";root.classList.toggle("simple",simpleOn);$("bSimple").setAttribute("aria-checked",String(simpleOn));
+/* a switch row answers a tap anywhere on it, not only on the small switch (44 px rule) */
+document.querySelectorAll(".posture").forEach(r=>r.addEventListener("click",e=>{const t=r.querySelector(":scope>.tg");if(t&&!e.target.closest("button,a,input,select,label"))t.click()}));
 $("bSimple").onclick=e=>{e.stopPropagation();simpleOn=!simpleOn;store.set("mushaf.simple",simpleOn?"1":"0");root.classList.toggle("simple",simpleOn);$("bSimple").setAttribute("aria-checked",String(simpleOn));toast(simpleOn?"الوضع البسيط مفعّل":"عادت كل الأدوات")};
 /* first run: one big question for people who need larger writing, instead of hunting through settings */
 function easyAsk(){if(store.get("mushaf.easyQ"))return;const x=$("easyBox");if(!x||!$("srcBox").hidden)return;
@@ -8858,7 +8864,7 @@ function wbStart(id,cont,fresh){if(wbPlay&&!cont)wbListenStop(true);wbPlayUI();c
   /* coming in from outside, the screen's first frame (at opacity 0) is drawn without the ayah's words: they are put in and
      laid out in the next frame, so the frame that shows the screen and the one that lays out the words are not one long frame */
   const ayH=AW[id].map((w,j)=>`<span class="wbw" data-j="${j}" style="--j:${Math.min(j,22)}"><q>${escH(qY(w))}</q><i><u></u></i><small>${wbNum(j)}</small></span>`).join("")+`<span class="wb-an" aria-hidden="true">${ar(aOf(id))}</span>`,late=fresh&&!cont&&!reduce;
-  $("wbAy").innerHTML=late?"":ayH;
+  $("wbAy").innerHTML=late?"":ayH;$("wbAy").classList.toggle("few",wbN<=4);/* a short ayah (الٓمٓ, طه…) stands big in the middle instead of one small word */
   z.classList.remove("sumOn","fill");$("wbTint").style.backgroundColor="";$("wbSum").hidden=true;$("wbSum").innerHTML="";$("wbCard").innerHTML="";$("wbStep").textContent="";if(cont||reduce)$("wbAy").scrollTop=0;wbProg();
   if(wbCx&&!cont)wbDraw(0);
   hd.style.transition="none";hd.style.transform="";
@@ -9159,12 +9165,13 @@ let skyCapT=0;function skyCap(t,ms){const c=$("skyCap");clearTimeout(skyCapT);c.
    (lines that only say the ayah again in other words, «وقال بنو إسرائيل» for «وقالوا», are passed over) */
 function skyHere(loc){if(!GH)return "";const id=loc>>8,j=loc&255,m=wxMeaning(id,AW[id][j]);if(!m)return "";const tx=m.slice(m.indexOf("</small>")+8);
   const own=skyFam.map(([l])=>bareA(WD.l[l])).filter(x=>x.length>=3);if(own.some(x=>bareA(tx).includes(x)))return "";
-  return (m.startsWith("<small>معناها")?"معناها في هذه الآية: ":m.slice(7,m.indexOf("</small>"))+" هنا: ")+tx}
+  /* a one-word line often goes on from the word itself («﴿رَّحِيمٌ﴾: بعباده…», «﴿مُطَهَّرَةٌ﴾: من الدنس»), so the word is named before it */
+  return (m.startsWith("<small>معناها")?`معنى ﴿${escH(qY(AW[id][j]))}﴾ هنا: `:m.slice(7,m.indexOf("</small>"))+" هنا: ")+tx}
 function skyEx(l){const s=QSKY.list[skyFoc],locs=((l>=0?WD.byL[l]:WD.byR[s.r])||[]).filter(x=>WD.W[(x>>8)-1][x&255].r===s.r);if(!locs.length)return;
   const [loc,m]=skyPick(l,s,locs);
   const id=loc>>8,j=loc&255,b=$("skyEx");b.dataset.a=id;b.dataset.j=j;skyPA&&skyPA!==id&&skyStopListen();
   /* the whole ayah (Mn: «احرف الكلمة كاملة»), its word in gold, then its meaning here and where it is */
-  const ay=AW[id].map((w,k)=>k===j?`<mark>${escH(qY(w))}</mark>`:escH(qY(w))).join(" ")+` <span class="sky-an">${ar(aOf(id))}</span>`;
+  const ay=AW[id].map((w,k)=>k===j?`<mark>${escH(qY(w))}</mark>`:escH(qY(w))).join(" ")+`&nbsp;<span class="sky-an">${ar(aOf(id))}</span>`;/* the number never stands alone on the last line */
   b.innerHTML=`<q>${ay}</q>${m?`<span class="sky-exm">${m}</span>`:""}<small>${SUR[sOf(id)][0]} ${ar(aOf(id))} │ صفحة ${ar(pOf(id))}</small>`;b.scrollTop=0;
   $("skyExB").innerHTML=`<button id="skyPl" aria-pressed="${skyPA===id}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>${skyPA===id?"إيقاف":"استمع"}</span></button><button id="skyGo">في المصحف</button><button id="skyAllB">كل المواضع (${ar(skyAyat(l>=0?l:-1).length)})</button>`}
 /* every ayah where the word (or, with no word picked, the root) occurs, once per ayah, its words in gold */
