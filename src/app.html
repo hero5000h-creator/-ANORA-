@@ -2900,6 +2900,23 @@ html.spreadM:not(.study) .sdP{width:calc(min(520px,50vw - 28px) / var(--sdZ,1))}
 /* Fold inner screen with big text: the index keeps to the right page */
 html.spreadM.uzL #drawer{width:min(440px,calc(50vw / var(--uz,1)))}
 [role=dialog][tabindex="-1"]:focus{outline:none}
+/* 1.0.13 every-screen pass. env(safe-area-inset-top) is 0 in the Android web view, so the panels that used it alone
+   now also clear the status bar or camera band (--cutT): the ayah sheet on a phone stopped half way over the top bar's
+   buttons on a 37 px camera band, and the docked sheet's title sat under the status bar on the Fold inner screen */
+html.phoneM #sheet{max-height:calc(100% - 64px - max(env(safe-area-inset-top,0px), var(--cutT,0px)))}
+html.android #sheet.dock .shh{padding-top:calc(var(--cutT,0px) + 12px)}
+html.android #ltf.up{top:calc(var(--bh,56px) + 8px + var(--cutT,0px))}
+html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
+/* setup welcome on a short screen (640 px cover): the lamp was squeezed to a dot by the column; it keeps its size */
+#su .su-lamp{flex-shrink:0}
+@media (max-height:700px){#su .su-bd.w0 .su-lamp{width:calc(38px*var(--suz));height:calc(43px*var(--suz));margin-bottom:4px}#su .su-bd.w0 .su-wl{gap:6px;margin-top:12px}}
+/* landscape phone: the index showed two and a half surahs under its search, khatma card and tabs; now the whole
+   drawer scrolls as one and the tabs stay at the top */
+@media (orientation:landscape) and (max-height:500px){#drawer:not(.shut){overflow-y:auto;overscroll-behavior:contain}
+  #drawer .list{flex:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  #drawer .tabs{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px var(--bar)}}
+/* adhkar on the Fold inner screen (884 px): the 620 px column left 130 px of empty paper on each side */
+@media (min-width:760px){.az-in{max-width:780px}}
 </style>
 
 
@@ -7375,7 +7392,7 @@ const micMsg=()=>{const eng=LS.q?"محرّك القرآن":LS.dev?"Google على
   /* stopped on a red word: what to do, first */
   if(memo.follow&&LS.hold)return "أعد الكلمة الحمراء صحيحة"+(hw.length?" │ سمعت: "+hw.slice(-2).join(" "):"");
   if(hw.length)return (eng?eng+" │ ":"")+"سمعت: "+hw.join(" ");
-  return (memo.follow?(FIND.on?"اقرأ من هنا أو من أي موضع، وسأجد الآية":"أتابعك… اقرأ والكلمات تتلوّن"):"أسمعك… اقرأ من حفظك")+(eng?" │ "+eng:"")};
+  return (memo.follow?(FIND.on?"اقرأ من هنا أو من أي موضع، وسأجد الآية":"أتابعك… اقرأ والكلمات تتلوّن"):"أسمعك… اقرأ من حفظك")+(eng&&innerWidth>400?" │ "+eng:"")};
 $("mMic").onclick=()=>{LS.on?micStop():micStart()};
 /* keyboard (and switch access): Tab stays inside the panel on top, and never reaches the buttons behind it */
 document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;
