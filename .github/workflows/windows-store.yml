@@ -33,6 +33,7 @@ jobs:
         run: python tools/build.py
         env:
           ANORA_VERSION_NAME: ${{ inputs.version || '1.0.13' }}
+          ANORA_STORE: msstore
       - name: Install Electron and the packager
         working-directory: desktop
         run: npm ci --no-audit --no-fund
