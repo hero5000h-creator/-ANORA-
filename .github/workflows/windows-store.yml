@@ -1,0 +1,51 @@
+name: Windows Store
+
+# Builds the Microsoft Store package (desktop/, Electron) from the same web app as the APK:
+#   anora-windows-store.appx   upload it in Partner Center (أنورا: القرآن الكريم, Store ID 9PJQ4C88P5XQ) -> Packages.
+# The package carries the Store identity (desktop/package.json "appx") and is left unsigned: the Store signs it.
+# Manual run: Actions -> "Windows Store" -> Run workflow, type the version (the Store adds ".0").
+# Pull requests that change the Windows app build it too, as a check.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version shown to people (e.g. 1.0.13)"
+        required: true
+        default: "1.0.13"
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/windows-store.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the web app (with the Quran text lock check)
+        run: python tools/build.py
+        env:
+          ANORA_VERSION_NAME: ${{ inputs.version || '1.0.13' }}
+      - name: Install Electron and the packager
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: Build the Store package
+        working-directory: desktop
+        # bash, not PowerShell: PowerShell splits "--config.extraMetadata.version=..."
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          node copy-www.js
+          npx electron-builder --win appx --x64 --publish never "--config.extraMetadata.version=${{ inputs.version || '1.0.13' }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anora-windows-store
+          path: desktop/dist/*.appx

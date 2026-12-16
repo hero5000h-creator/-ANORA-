@@ -13,7 +13,8 @@ const APP_ID="app.anora.quran";
 const WWW=path.join(__dirname,"www");
 /* Windows takes the .ico; Linux (Fedora, AppImage) takes a 512 px png */
 const ICON=path.join(__dirname,"build",process.platform==="win32"?"icon.ico":"icon.png");
-app.setAppUserModelId(APP_ID);
+/* the Microsoft Store package (.appx) has its own app id from its identity; setting ours would break its notifications */
+if(!process.windowsStore)app.setAppUserModelId(APP_ID);
 /* Windows 11 look: the app draws its own title bar (titlebar.html) over Mica, with the real Windows caption buttons
    (minimise, maximise with Snap layouts, close) kept by titleBarOverlay. Windows 10 gets the same bar on a solid colour.
    Linux keeps its own system frame. ANORA_WINFRAME=1 shows the Windows bar on Linux too, for screenshots. */
@@ -221,7 +222,7 @@ const CMDS=["search","index","adhkar"];
 const argCmd=argv=>{const a=(argv||[]).find(x=>/^--cmd=/.test(x));const c=a&&a.slice(6);return CMDS.includes(c)?c:null};
 pendingCmd=argCmd(process.argv);
 app.on("second-instance",(e,argv)=>{const c=argCmd(argv);if(c)cmd(c);else if(win){if(win.isMinimized())win.restore();win.show();win.focus()}});
-function jumpList(){if(process.platform!=="win32")return;
+function jumpList(){if(process.platform!=="win32"||process.windowsStore)return; /* a Store app's exe can't be started directly */
   const exe=process.env.PORTABLE_EXECUTABLE_FILE||process.execPath;
   try{app.setUserTasks([["search","البحث في القرآن","ابحث عن كلمة أو آية"],["index","فهرس السور","اذهب إلى سورة أو جزء"],["adhkar","الأذكار","أذكار الصباح والمساء وغيرها"]]
     .map(([c,title,description])=>({program:exe,arguments:"--cmd="+c,title,description,iconPath:exe,iconIndex:0})))}catch(e){}}
