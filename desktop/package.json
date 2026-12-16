@@ -14,7 +14,8 @@
     "www": "python3 ../tools/build.py && node copy-www.js",
     "start": "npm run www && electron .",
     "dist": "npm run www && electron-builder --win --publish never",
-    "dist:linux": "npm run www && electron-builder --linux --publish never"
+    "dist:linux": "npm run www && electron-builder --linux --publish never",
+    "dist:store": "npm run www && electron-builder --win appx --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.1.0",
@@ -36,6 +37,7 @@
       "build/thumb/*.png",
       "package.json",
       "build/icon.png",
+      "!build/appx/**",
       "www/**/*"
     ],
     "extraFiles": [
@@ -83,6 +85,19 @@
     },
     "portable": {
       "artifactName": "anora-windows-portable.${ext}"
+    },
+    "appx": {
+      "identityName": "MustafaN.AbdALEKYDY.38940816BF6F4",
+      "publisher": "CN=EC2A1B9E-56CF-4BA0-BBB3-3169D27E7BAC",
+      "publisherDisplayName": "Mustafa N. Abd ALEKYDY",
+      "applicationId": "ANORA",
+      "displayName": "أنورا: القرآن الكريم",
+      "backgroundColor": "#0b2f24",
+      "languages": [
+        "ar"
+      ],
+      "showNameOnTiles": false,
+      "artifactName": "anora-windows-store.${ext}"
     },
     "linux": {
       "icon": "build/icon.png",

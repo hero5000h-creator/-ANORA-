@@ -49,10 +49,11 @@ if ver:
     assert n == 1, 'APP_VER not found in src/app.html'
 # ---- the Google Play build: no developer account number to send money to (Play payments policy: money to the
 #      developer inside a Play app must go through Play billing). GitHub and Windows downloads keep the card ----
-if os.environ.get('ANORA_STORE') == 'play':
+# store builds (Google Play, Microsoft Store): no personal donation card, outside the stores' payment rules
+if os.environ.get('ANORA_STORE') in ('play', 'msstore'):
     app, n = re.subn(r'const DONATE=\{number:"[^"]*"', 'const DONATE={number:""', app)
     assert n == 1, 'DONATE not found in src/app.html'
-    print('play build: donate card off')
+    print(os.environ['ANORA_STORE'] + ' build: donate card off')
 def jsval(path, name):
     src = open(S(path), encoding='utf-8').read()
     m = re.search(r'const ' + name + r'=(.*?);?\s*(?:\nconst |$)', src, re.S)
