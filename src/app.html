@@ -87,7 +87,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orn);outline-of
 .ib[aria-pressed="true"] svg{fill:currentColor}
 .ib .aa{font-family:var(--f-display);font-size:19px;font-weight:600;line-height:1}
 /* the touch area reaches 44px tall (46 wide) around the 40px circle, without making the bars any bigger (a11y 2026-12-08) */
-.ib{position:relative}.ib::before{content:"";position:absolute;inset:-2px -3px}
+.ib{position:relative}.ib::before{content:"";position:absolute;inset:-2px -4px}
+#ltf .ltf-h .ib::before{inset:-4px}/* a 44 px touch area round the 36 px buttons (the app's own rule) */
 .where b svg{width:15px;height:15px;margin-inline-start:8px;vertical-align:-1px;fill:var(--orn);stroke:none}
 .where b svg[hidden]{display:none}
 #bPrefs svg{fill:currentColor;stroke:none}
@@ -509,7 +510,7 @@ html.study #stage{margin-left:50%}
 #sheet.dock{top:0;bottom:0;left:0;width:50%;max-height:none;border-radius:0;border:0;border-inline-start:1px solid var(--line);transform:translateX(-104%);box-shadow:14px 0 40px -18px var(--shadow)}
 #sheet.dock.dR{left:auto;right:0;transform:translateX(104%);border-inline-start:0;border-inline-end:1px solid var(--line);box-shadow:-14px 0 40px -18px var(--shadow)}
 #sheet.dock.on{transform:none}
-#sheet.dock .acard{margin:8px 0 8px}#sheet.dock .atext{font-size:calc(21px * var(--tfz));line-height:1.9;padding:12px 8px 8px}#sheet.dock .tf{font-size:calc(19.5px * var(--tfz))}
+#sheet.dock .acard{margin:8px 0 8px}#sheet.dock .atext{font-size:calc(21px * var(--tfz));line-height:1.9;padding:24px 8px 8px}#sheet.dock .tf{font-size:calc(19.5px * var(--tfz))}
 #sheet.dock .grab{display:none}#sheet.dock .shh{padding-top:max(12px,env(safe-area-inset-top,0px))}
 html.study #sheet{left:0;top:var(--st-top,0px);bottom:var(--st-bot,0px);width:50%;max-height:none;transform:none;transition:none;border-radius:0;border:0;border-right:1px solid var(--line);box-shadow:none;z-index:4}
 html.study #sheet .grab,html.study #ascrim{display:none}html.study #shClose{visibility:hidden}
@@ -2095,7 +2096,7 @@ html.phoneM #prefs .qh,html.phoneM #prefs h3{color:color-mix(in srgb,var(--gold)
 /* phone sizes (designers' review 2026-11-04): 14px labels, 44-48px targets, the ayah sheet leaves room for its tafsir */
 html.phoneM #sheet{max-height:calc(100% - 64px - env(safe-area-inset-top,0px))}
 html.phoneM #sheet .acard{margin:8px 0 8px}
-html.phoneM #sheet .atext{font-size:calc(21px * var(--tfz));line-height:1.85;padding:12px 8px 8px}
+html.phoneM #sheet .atext{font-size:calc(21px * var(--tfz));line-height:1.85;padding:24px 8px 8px}/* the ayah number medallion on the frame no longer touches the first line */
 html.phoneM #sheet .acts{margin:0 0 8px}
 html.phoneM #sheet .acts button i{width:40px;height:40px}
 html.phoneM #sheet .shh .ib{width:44px;height:44px}
@@ -2268,6 +2269,7 @@ html.thumb body #prefs.pOut{animation:dockOut .22s cubic-bezier(.5,0,.75,.4) for
 .sdIn input{flex:1;min-width:0;height:44px;box-sizing:border-box;border-radius:16px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 40px 0 12px;font:inherit;font-size:16px;transition:border-color .2s,box-shadow .2s}
 .sdIn input:focus{outline:none;border-color:color-mix(in srgb,var(--orn) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--orn) 16%,transparent)}
 .sdIn input::-webkit-search-cancel-button{display:none}
+.sdIn input{text-overflow:ellipsis}
 .sdIn .ib{flex:none;width:44px;height:44px}.sdIn .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .sdScope{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:0 8px 8px;padding:4px;border-radius:12px;background:var(--sel)}
 .sdScope button{position:relative;z-index:1;height:36px;border-radius:10px;font:inherit;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;transition:color .2s}
@@ -2888,7 +2890,10 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
 /* a desktop window: the Quran card is one wide row, so it is as tall as its text (no empty half card) */
 @media (min-width:700px) and (min-height:860px){html.electron #sx .sx-c.sx-qr{min-height:0}}
 /* the today card on a landscape phone: the whole height, so the ayah of the day is not a 20 px slot */
-@media (orientation:landscape) and (max-height:500px){#cont{top:calc(var(--cutT,0px) + 8px);bottom:8px;max-height:none;width:min(640px,calc(100% - 28px))}}
+@media (orientation:landscape) and (max-height:500px){#cont{top:calc(var(--cutT,0px) + 8px);bottom:8px;max-height:none;width:min(640px,calc(100% - 28px))}
+  /* (council 2026-12-17) with the bars showing, the card sits between them instead of over the page title and the page slider; it scrolls with its buttons kept in reach */
+  #app:not(.calm) ~ #cont{top:calc(var(--cutT,0px) + var(--bh,56px) + 6px);bottom:calc(var(--fh,56px) + 6px)}
+}
 /* the start screen fades in as it fades out, instead of a light page turning black in one frame */
 #sx.in{animation:sdFade .22s ease both}#sx.out{animation:none}
 /* menu tiles land together with the panel (.3s) instead of the last ones arriving at about 0.6s */
@@ -2916,7 +2921,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
    drawer scrolls as one and the tabs stay at the top */
 @media (orientation:landscape) and (max-height:500px){#drawer:not(.shut){overflow-y:auto;overscroll-behavior:contain}
   #drawer .list{flex:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
-  #drawer .tabs{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px var(--bar)}}
+  #drawer .tabs{position:sticky;top:0;z-index:2;box-shadow:0 0 0 8px var(--bar)}}
 /* adhkar on the Fold inner screen (884 px): the 620 px column left 130 px of empty paper on each side */
 @media (min-width:760px){.az-in{max-width:780px}}
 </style>
@@ -3103,7 +3108,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   </footer>
 </div>
 <div id="sDrop" hidden role="dialog" aria-modal="true" aria-label="البحث في المصحف" dir="rtl"><div class="sdP">
-  <div class="sdIn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="سورة، جزء، صفحة، أو كلمة من القرآن" autocomplete="off" aria-label="ابحث"><button id="sdX" class="ib" aria-label="إغلاق البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sdIn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="سورة، جزء، صفحة أو كلمة" autocomplete="off" aria-label="ابحث"><button id="sdX" class="ib" aria-label="إغلاق البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sdScope" role="radiogroup" aria-label="أين تبحث"><button data-scope="all" role="radio" aria-checked="true">كل القرآن</button><button data-scope="sur" role="radio" aria-checked="false" id="sdSur">هذه السورة</button><i></i></div>
   <div id="sres" class="list sres"></div></div></div>
 <div id="scrim" hidden></div><div id="warm" aria-hidden="true"></div>
@@ -3120,7 +3125,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
     <button role="tab" id="t-c" aria-selected="false" data-t="c">الألوان</button>
   </div>
   <div class="list" id="list" role="tabpanel"></div>
-  <div class="dnote">رواية حفص عن عاصم │ ترقيم صفحات مصحف المدينة (٦٠٤ صفحة)</div>
+  <div class="dnote">رواية حفص عن عاصم │ ترقيم صفحات مصحف المدينة <span style="white-space:nowrap">(٦٠٤ صفحات)</span></div>
 </div>
 <div id="ascrim" hidden></div>
 <div id="lpScr" hidden></div>
@@ -3436,7 +3441,8 @@ const splT=performance.now();
   /* big-text readers (interface text large) start with the medium stroke: thin letters are harder on tired eyes */
   else if(wt===null&&+store.get("mushaf.uz")>=1.15)document.documentElement.dataset.wt="1";
   if(store.get("mushaf.an")==="1")document.documentElement.dataset.an="1"}
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMQ=matchMedia("(prefers-reduced-motion: reduce)");let reduce=reduceMQ.matches;/* followed live: switching the system setting takes effect without restarting */
+try{reduceMQ.addEventListener("change",e=>{reduce=e.matches})}catch(e){}
 
 const $=id=>document.getElementById(id);
 const stage=$("stage"), book=$("book"), wrap=$("bookwrap"), measure=$("measure");
@@ -3949,10 +3955,10 @@ function setupFlip(kind,target,peek){
        two pages: the leaf's two faces (the page turning and the page it lands as) and the two of the next turn the same way */
     /* one page: the leaf's back is the page two on (see curlSetup), drawn in the same picture, with the next turn's face */
     const nx=(sp?[pb,pf+2*f.a,pb+2*f.a]:[2,1].map(i=>pf+(f.reverse?-i:i))).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
-    f.ready=Promise.resolve(rimg(pf)&&!nx.length?[rimg(pf)]:rasterPages([pf,...nx])).then(a=>{const c=a[0]||rimg(pf),ov={[pf]:c};nx.forEach((p,i)=>{if(a[i+1])ov[p]=a[i+1]});if(flip!==f)return;f.wait=false;
+    f.ready=Promise.race([Promise.resolve(rimg(pf)&&!nx.length?[rimg(pf)]:rasterPages([pf,...nx])),new Promise(r=>setTimeout(()=>r([]),1800))]).then(a=>{/* a picture that never comes (a font or image load that never settles) must not hold the turn and every later one */const c=a[0]||rimg(pf),ov={[pf]:c};nx.forEach((p,i)=>{if(a[i+1])ov[p]=a[i+1]});if(flip!==f)return;f.wait=false;
       /* the picture just drawn is used even if a redraw request has since thrown the stored ones away */
       curlSetup(f,ov);
-      if(!(f.curl&&f.curl.gl)){f.front.style.visibility="";f.P=[f.reverse?2*W:0,f.cy];if(down&&down.drag===f){down.base=f.P.slice();down.x=down.lx==null?down.x:down.lx}}
+      if(!(f.curl&&f.curl.gl)){f.w=0;f.front.style.visibility="";f.P=[f.reverse?2*W:0,f.cy];if(down&&down.drag===f){down.base=f.P.slice();down.x=down.lx==null?down.x:down.lx}}
       /* a finger that went on while the pictures were drawn: the leaf rises from where it rests and catches up with it, never jumps */
       else if(down&&down.drag===f&&f.T){f.P=[f.reverse?2*W:0,f.cy];f.V=[0,0];follow(f)}
       render(f)}).catch(()=>{f.wait=false});}
@@ -4258,8 +4264,8 @@ function release(e){
        release keeps Mn's unhurried landing */
     const ph=f.ph||[];let vp=0;if(ph.length>1&&(e.timeStamp||performance.now())-ph[ph.length-1][0]<=90){const a=ph[0],z=ph[ph.length-1];vp=(z[1]-a[1])/Math.max(8,z[0]-a[0])}
     const gap=Math.abs(x1-x0),vt2=gap>1?vp*Math.sign(x1-x0):0;
-    let dur=Math.max(420,Math.min(1000,(done?1-pr:pr)*1300));if(vt2>0&&vt2*dur/gap>2.2)dur=Math.max(300,2.2*gap/vt2);
-    const s0=gap>1?Math.max(0,Math.min(2.2,vt2*dur/gap)):0,ease=s0>.15?eHand(s0):(done?eCalm:(t=>t*(2-t)));
+    let dur=Math.max(420,Math.min(1000,(done?1-pr:pr)*1300));if(vt2>0&&vt2*dur/gap>2.2)dur=Math.max(260,2.2*gap/vt2);
+    const s0=gap>1?Math.max(0,Math.min(3,vt2*dur/gap)):0,/* up to 3 the curve still lands without overshooting */ease=s0>.15?eHand(s0):(done?eCalm:(t=>t*(2-t)));
     busy=true;f.landing=done?1:-1;if(done){setTimeout(paperFx,reduce?0:dur*.55);try{azNudgeHide()}catch(e){}if(d.peek===null&&typeof atRestart==="function")atRestart()}
     tween(f,reduce?0:dur,t=>[x0+(x1-x0)*ease(t),f.cy]).then(()=>{if(flip!==f)return;finish(f,done);busy=false;flipNext()});return}
   const P=clampP(f,f.T||f.P);
@@ -4615,7 +4621,9 @@ const rk=p=>W+"x"+H+mode+":"+p;
   L.forEach(t=>{const f=document.createDocumentFragment(),v=t.nodeValue,re=/[A-Za-z][\w.\-\/+]*(?: [A-Za-z0-9][\w.\-\/+]*)*/g;let i=0,m;
     while((m=re.exec(v))){f.append(v.slice(i,m.index));const b=document.createElement("bdi");b.dir="ltr";b.style.whiteSpace="nowrap";b.textContent=m[0];f.append(b);i=m.index+m[0].length}
     f.append(v.slice(i));t.replaceWith(f)})})();
-function rasterDirty(){RS.ver++;RS.img.clear();clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,350)}
+function rasterDirty(){RS.ver++;rsClear();clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,350)}
+/* the thrown-out pictures give their memory back at once (the one on the GPU or under a turning leaf excepted) */
+function rsClear(){const v=[...RS.img.values()];RS.img.clear();v.forEach(rasterFree)}
 function rasterPage(p){return rasterPages([p]).then(a=>a[0])}
 /* Several pages go into one picture: most of the cost of a page image is the browser reading the style and the fonts
    inside it (about a megabyte), which is paid once per picture, so three pages cost little more than one. */
@@ -4645,7 +4653,7 @@ function rasterPages(P){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["
         idx.forEach((k,i)=>{const cv=document.createElement("canvas");cv.width=pw;cv.height=ph;
           try{cv.getContext("2d").drawImage(img,0,i*ph,pw,ph,0,0,pw,ph)}catch(e){return}
           out[k]=cv;
-          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>(m0==="spread"?8:7)){const o=RS.img.keys().next().value,r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}}});
+          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>(m0==="spread"?8:7)){const keep=new Set((RS.want||[]).map(rk)),ks=[...RS.img.keys()],o=ks.find(x=>!keep.has(x))||ks[0],r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}/* the pages the next turns need (both ways) are kept, the oldest other one goes */}});
         res(out)};(img.decode?img.decode().then(ok,ok):ok())};
     img.onerror=()=>res(out);img.src=url;
   });
@@ -4657,7 +4665,7 @@ let rasterKey="";
 function rasterDirtyLazy(){const k=[bmNow(),/* only classes that change how a page looks: passing UI states (calm bars, a toast) must not throw the page images away */["memo","mhint","follow","tajweed","mut","full"].filter(c=>$("app").classList.contains(c)).join(" "),root.dataset.paper,memo.on?JSON.stringify([...memo.rev])+JSON.stringify(memo.range)+(store.get("mushaf.memoErr")||""):""].join("|");
   /* while following by voice the words change every moment: the page images wait until the reader rests */
   const dl=memo.on&&memo.follow&&LS.on?2500:160;/* soon after a turn lands, so the next turn's pictures are ready */
-  if(k!==rasterKey){rasterKey=k;RS.ver++;RS.img.clear();clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}else{clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}}
+  if(k!==rasterKey){rasterKey=k;RS.ver++;rsClear();clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}else{clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}}
 function rasterSoon(){
   /* the rolled leaf (one page and two) turns pictures of the pages: drawn ahead while the reader rests, so a turn never waits */
   if(reduce||turnPick()!=="curl")return;
@@ -4666,7 +4674,7 @@ function rasterSoon(){
   if(mode==="spread"&&GLC.ok===false)return;/* without the GPU the spread turns its live pages (setup3D): no pictures to draw */
   const back=rasterSoon.dir<0,want=mode==="spread"?[cur+1,cur,cur+2,cur-1,cur+3,cur-2]:back?[cur-1,cur-2,cur-3,cur,cur-4,cur+1,cur+2]:[cur,cur+2,cur+1,cur+3,cur+4,cur-1,cur-2];/* ahead in the way the reader is going.
      One page: a turn needs its face and its back (the page two on), so forward from page n: n and n+2, then n+1 and n+3 */
-  RS.queue=want.filter(p=>p>=1&&p<=NP&&!RS.img.has(rk(p)));
+  RS.want=want.filter(p=>p>=1&&p<=NP);RS.queue=RS.want.filter(p=>!RS.img.has(rk(p)));
   if(RS.busy)return;
   /* drawn only while nothing moves: a page drawn under the finger would stall the drag */
   const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1200}):setTimeout(fn,60);
@@ -4693,7 +4701,7 @@ function curlSetup(f,ov){
      others, whenever its picture was not drawn yet.) The leaf now waits for the back's picture as it waits for its face,
      so every turn shows the print; only the first and last pages, with nothing behind them, are plain paper */
   if(mode!=="spread"){const tg=+(f.reverse?f.front:f.under).dataset.p,bp=tg+(f.reverse?-1:1),has=bp>=1&&bp<=NP,bk=has?im(bp):null;
-    if(has&&!bk)return;
+    if(has&&!bk&&!ov)return;/* once drawn, a back whose picture failed is plain paper, never the slow fold */
     if(glCurlSetup(f,fi,bk||fi,!bk,paper))return}
   /* two pages, as in Lumo's book: the leaf's face is the page turning, its back the page it lands as on the other side */
   else if(glCurlSetup(f,fi,bi,false,paper))return;
@@ -4778,7 +4786,7 @@ void main(){
     g.uniform1i(g.getUniformLocation(pr,"fT"),0);g.uniform1i(g.getUniformLocation(pr,"bT"),1);
     GLC.u={};["sz","dir","pa","crease","R","lean","prog","glowK","hasB","paper","fy","amb","shK","ctK","edK","ghA","flp"].forEach(k=>GLC.u[k]=g.getUniformLocation(pr,k));
     cv.addEventListener("webglcontextlost",e=>{e.preventDefault();GLC.ok=null;GLC.cv=null;GLC.last=[null,null];
-      if(flip&&flip.curl&&flip.curl.gl){if(!flip.reverse)flip.front.style.visibility="";flip.curl=null;flip.wait=true}},false);
+      if(flip&&flip.curl&&flip.curl.gl){flip.front.style.visibility="";flip.curl=null;flip.wait=false;flip.w=0}},false);
     Object.assign(GLC,{cv,g,pr,ok:true,last:[null,null]});
   }catch(e){GLC.ok=false}
   return GLC.ok;
@@ -5260,7 +5268,8 @@ function openAyah(id){contHide();
   selA=id;wSel=lastW;lastW=0;wxLemma=-1;wxN=WX_PAGE;paintHL();hideHint();sheetAt=performance.now();
   const sh=$("sheet");
   $("shTitle").textContent="سورة "+SUR[sOf(id)][0];$("shNum").textContent=ar(aOf(id));$("shPos").textContent=`الآية ${ar(aOf(id))} من ${ar(SUR[sOf(id)][1])}`;$("sheet").setAttribute("aria-label",ref(id));
-  $("shMeta").textContent=`الآية ${ar(aOf(id))} │ الجزء\u00a0${ar(jOf(id))}${document.documentElement.classList.contains("uzL")&&innerWidth<700?"":` │ الحزب ${ar((qOf(id)>>2)+1)}`} │ صفحة ${ar(pOf(id))} │ حفص\u00a0عن\u00a0عاصم`;
+  /* each part stays whole and a line never ends on a bare «│»: the bar goes down with the part after it */
+  $("shMeta").textContent=`الآية\u00a0${ar(aOf(id))} │\u00a0الجزء\u00a0${ar(jOf(id))}${document.documentElement.classList.contains("uzL")&&innerWidth<700?"":` │\u00a0الحزب\u00a0${ar((qOf(id)>>2)+1)}`} │\u00a0صفحة\u00a0${ar(pOf(id))} │\u00a0حفص\u00a0عن\u00a0عاصم`;
   if(!deckPages().includes(pOf(id)))showAyahPage(id);
   if(flowActive())requestAnimationFrame(()=>{renderFlow();const s=$("flBody").querySelector(".fa.sel");if(s)s.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"})});
   $("shText").innerHTML=`${mutLine(id,mutOn&&MUT&&mutWords(id)?mutCols(pOf(id)).get(id):0,"w")} <span class="an">۝${ar(aOf(id))}</span>`;
@@ -6748,7 +6757,7 @@ function paintMemo(){
   $("mTitle").textContent=memo.range?(memo.range.from===memo.range.to?(ECHO.ph==="say"?"ردّد: ":"")+repRef(memo.range.from):`${repRef(memo.range.from)}–${ar(aOf(memo.range.to))}`):(ps.length>1?`الصفحتان ${ar(ps[0])}–${ar(ps[1])}`:`صفحة ${ar(ps[0])}`);
   if(memo.follow){try{accTick()}catch(e){}$("memo").classList.remove("done");$("mSub").textContent=LS.on?micMsg():"اضغط الميكروفون واقرأ، أو المس كلمة لتبدأ منها";flPill();rcRender();if(left===0)followNext();return}
   $("memo").classList.toggle("done",left===0);
-  $("mSub").textContent=left===0?"كيف كان حفظك لهذه الصفحة؟":LS.on?"أسمعك… اقرأ من حفظك":r?`المراجعة رقم ${ar(r.n+1)} │ المس للكلمة التالية`:"المس للكلمة التالية، ومطوّلاً للآية";
+  $("mSub").textContent=left===0?"كيف كان حفظك لهذه الصفحة؟":LS.on?"أسمعك… اقرأ من حفظك":r?`المراجعة رقم ${ar(r.n+1)} │ المس لكشف الكلمة التالية`:"المس لكشف الكلمة التالية، ومطوّلاً لكشف الآية";
 }
 function revealNext(p){const ws=pageWords(p),n=memo.rev.get(p)||0;if(n<ws.length){memo.rev.set(p,n+1);paintMemo();rasterDirtyLazy()}}
 function revealAyah(id){
@@ -7429,7 +7438,7 @@ $("mMic").onclick=()=>{LS.on?micStop():micStart()};
 document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;
   const vis=x=>x&&!x.hidden&&getComputedStyle(x).display!=="none"&&x.getBoundingClientRect().width>0;
   /* the topmost open dialog first (the start screen and small cards sit over everything else) */
-  const box=["sx","colEd","recPick","easyBox","keysBox","manBox","az","wb","sDrop","drawer","prefs","srcBox","repBox","sheet"].map(id=>$(id)).find(x=>vis(x)&&(x.id!=="sheet"||(x.classList.contains("on")&&!x.classList.contains("dock")))&&(x.id!=="drawer"||x.classList.contains("on")));if(!box)return;
+  const box=["sx","colEd","recPick","easyBox","keysBox","manBox","quiz","shareBox","guide","sInfo","noteBox","az","wb","sDrop","drawer","prefs","srcBox","repBox","sheet"].map(id=>$(id)).find(x=>vis(x)&&(x.id!=="sheet"||(x.classList.contains("on")&&!x.classList.contains("dock")))&&(x.id!=="drawer"||x.classList.contains("on")));if(!box)return;
   const f=[...box.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&!x.closest("[hidden],[inert]")&&x.getClientRects().length);if(!f.length)return;
   const a=document.activeElement,i=f.indexOf(a);
   if(i<0||(!e.shiftKey&&i===f.length-1)||(e.shiftKey&&i===0)){e.preventDefault();(i<0?f[0]:e.shiftKey?f[f.length-1]:f[0]).focus()}},true);
@@ -7528,7 +7537,7 @@ function khCard0(){
   c.innerHTML=`<div class="kh-t"><b>${d.done>=d.quota?"أتممت ورد اليوم":"ورد اليوم"}</b><small>${d.over?"انتهت المدة │ نكمل بهدوء":`اليوم ${ar(d.day)} من ${ar(k.days)}`}</small></div>
     <div class="kh-w">${d.done>=d.quota?`غداً من صفحة ${ar(Math.min(NP,k.prog+1))}`:`من صفحة ${ar(Math.max(d.from,k.prog+1))} إلى ${ar(d.to)}`}</div>${d.stop&&d.done<d.quota?`<div class="kh-p kh-stop">ينتهي المعنى قبل ${QLAB[qOf(d.stop)%4]||"الحزب "+ar((qOf(d.stop)>>2)+1)}: «${escH(words(d.stop,4))}»</div>`:""}
     <div class="kh-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="تقدم ورد اليوم"><i style="transform:scaleX(${pct/100})"></i></div>
-    <div class="kh-p">قرأت ${ar(k.prog)} من ${ar(NP)} صفحة (${ar(all)}٪) │ بقي ${ar(d.daysLeft)} ${plural(d.daysLeft,"يوم","أيام","يوماً")}</div>
+    <div class="kh-p">قرأت ${ar(k.prog)} من ${ar(NP)} صفحات (${ar(all)}٪) │ بقي ${ar(d.daysLeft)} ${plural(d.daysLeft,"يوم","أيام","يوماً")}</div>
     <div class="kh-row"><button class="kh-go" id="khGo">${d.done>=d.quota?"أكمل القراءة":"اقرأ الورد"}</button><button class="kh-x${khSure?" sure":""}" id="khStop">${khSure?"اضغط مرة أخرى لإلغاء الختمة":"إلغاء الختمة"}</button></div>${khRemHTML()}`;
 }
 $("kh").addEventListener("click",e=>{
@@ -7681,7 +7690,7 @@ function sdTips(){const r=sdRec.get(),c=a=>a.map(x=>`<button data-sq="${escH(x)}
 let sdScope=store.get("mushaf.sdScope")==="sur"?"sur":"all",sdS=0;
 function sdScopeUI(){const sc=document.querySelector(".sdScope");sc.classList.toggle("sur",sdScope==="sur");
   sc.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.scope===sdScope)));
-  $("sdSur").textContent=`سورة ${SUR[sdS][0]}`;$("sq").placeholder=sdScope==="sur"?`ابحث عن كلمة في سورة ${SUR[sdS][0]}`:"سورة، جزء، صفحة، أو كلمة من القرآن"}
+  $("sdSur").textContent=`سورة ${SUR[sdS][0]}`;$("sq").placeholder=sdScope==="sur"?`ابحث عن كلمة في سورة ${SUR[sdS][0]}`:"سورة، جزء، صفحة أو كلمة"}
 function sdRender(){const raw=$("sq").value.trim(),L=$("sres");
   L.innerHTML=sdScope==="sur"?(raw?searchHTML(raw,sdS):`<div class="empty">اكتب كلمة أو جزءاً من آية لتجدها في سورة ${SUR[sdS][0]}</div>`):raw?findHTML(raw):sdTips();
   [...L.children].forEach((e,i)=>e.style.setProperty("--i",i));
@@ -7835,7 +7844,7 @@ function jmapHTML(){
     cells+=`<button class="jc${here?" here":""}${jmOpen===j?" open":""}${pc>=1?" full":""}" data-jm="${j}" style="--pc:${(pc*100).toFixed(0)}%" aria-label="الجزء ${JNAMES[j-1]}: قرأت ${ar(rd)} من ${ar(b-a+1)} صفحة${mz?`، حفظت ${ar(mz)}`:""}"><b>${ar(j)}</b>${mz?`<i style="--mz:${(mz/(b-a+1)*100).toFixed(0)}%"></i>`:""}</button>`}
   let det="";if(jmOpen){const j=jmOpen,a=pOf(JUZ[j-1]),b=j<30?pOf(JUZ[j])-1:NP,SM=pStrMap();let ps="";for(let p=a;p<=b;p++){const m=md[p]&&md[p].lv>=1;ps+=`<button class="jp${seenS[p-1]==="1"?" rd":""}${m?" mz":""}${p in SM?" st st"+SM[p]:""}${p===cur||(mode==="spread"&&p===cur+1)?" cur":""}" data-p="${p}" aria-label="صفحة ${ar(p)}">${ar(p)}</button>`}
     det=`<div class="jdet"><div class="jdh"><b>الجزء ${JNAMES[j-1]}</b><span><i class="k rd"></i>مقروءة <i class="k mz"></i>محفوظة</span></div><div class="jdh stk"><span><i class="k st st3"></i>قوية <i class="k st st2"></i>متوسطة <i class="k st st1"></i>ضعيفة</span></div><div class="jps">${ps}</div></div>`}
-  return `<div class="jmap"><div class="jmh"><b>خريطة المصحف</b><small>قرأت ${ar(tot)} من ${ar(NP)} صفحة │ ${ar(Math.round(tot/NP*100))}٪</small></div><div class="jgrid">${cells}</div>${det}</div>`;
+  return `<div class="jmap"><div class="jmh"><b>خريطة المصحف</b><small>قرأت ${ar(tot)} من ${ar(NP)} صفحات │ ${ar(Math.round(tot/NP*100))}٪</small></div><div class="jgrid">${cells}</div>${det}</div>`;
 }
 const stats={get(){return jget("mushaf.stats",{})},save(d){store.set("mushaf.stats",JSON.stringify(d))}};
 let stAct=Date.now(),stPrev=0;
