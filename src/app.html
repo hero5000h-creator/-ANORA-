@@ -2608,7 +2608,8 @@ html.suOn #toast{z-index:71}
 .wb-in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:980px;margin:0 auto;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);box-sizing:border-box}
 .wb-top{display:flex;align-items:center;gap:8px;padding:12px 0 2px;transition:opacity .4s}
 /* (council r51) the close button stands where every other sheet has it: at the end of the line, the left in Arabic */
-#wbX,#skyX{order:9}
+#shMeta .mg{display:inline-block;white-space:nowrap}#shMeta .mg i{font-style:normal}#shMeta .mg i[hidden]{display:none}
+.az-ib{position:relative}.az-ib::before{content:"";position:absolute;inset:-1px}/* 44 px to touch */
 .wb-tt{flex:1;min-width:0;text-align:center}
 .wb-tt b{display:block;font-size:calc(15px * var(--uz,1));font-weight:600;color:var(--wbtx,#efe7d4)}
 .wb-tt small{display:block;font-size:calc(12px * var(--uz,1));color:rgba(var(--wbi,236,230,216),.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3118,7 +3119,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
 <div id="scrim" hidden></div><div id="warm" aria-hidden="true"></div>
 <div id="drawer" class="shut" role="dialog" aria-modal="true" aria-label="فهرس المصحف" dir="rtl">
   <div class="dh"><h2>الفهرس</h2><button class="ib" id="bClose" aria-label="إغلاق الفهرس"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="ابحث عن سورة أو جزء أو صفحة أو كلمة من القرآن" autocomplete="off"></div>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="سورة، جزء، صفحة أو كلمة" autocomplete="off"></div>
   <section id="kh" aria-label="ختمتي"></section>
   <section id="recent" aria-label="آخر الأماكن" hidden><h3>آخر الأماكن</h3><div class="rcl" id="rcl"></div></section>
   <div class="tabs" role="tablist">
@@ -3339,9 +3340,9 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   <div class="wb-tint" id="wbTint"></div>
   <div class="wb-in">
     <header class="wb-top">
-      <button class="az-ib" id="wbX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="wb-tt"><b id="wbTitle">كلمة بكلمة</b><small id="wbSub"></small></div>
       <button class="wb-pl" id="wbPlay" aria-pressed="false" aria-label="استمع للآية والكلمات تسير مع القارئ"><svg viewBox="0 0 24 24"></svg><span>استماع</span><i aria-hidden="true"><b></b><b></b><b></b></i></button>
+      <button class="az-ib" id="wbX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="wb-hd" id="wbHd">
       <p class="wb-ref" id="wbRef"></p>
@@ -3364,9 +3365,9 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
 <section id="sky" hidden role="dialog" aria-modal="true" aria-label="سماء القرآن" dir="rtl">
   <canvas id="skyCv" aria-hidden="true"></canvas>
   <header class="sky-top">
-    <button class="sky-ib" id="skyX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="sky-tt"><b>سماء القرآن</b><small id="skySub">كل جذر في القرآن نجمة</small></div>
     <button class="sky-ib" id="skySrB" aria-label="ابحث عن كلمة أو جذر"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+    <button class="sky-ib" id="skyX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </header>
   <p class="sky-cap" id="skyCap"></p>
   <div class="sky-root" id="skyRoot" aria-hidden="true"></div>
@@ -3961,7 +3962,7 @@ function setupFlip(kind,target,peek){
     const nx=(sp?[pb,pf+2*f.a,pb+2*f.a]:[2,1].map(i=>pf+(f.reverse?-i:i))).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
     f.ready=Promise.race([Promise.resolve(rimg(pf)&&!nx.length?[rimg(pf)]:rasterPages([pf,...nx])),new Promise(r=>setTimeout(()=>r([]),1800))]).then(a=>{/* a picture that never comes (a font or image load that never settles) must not hold the turn and every later one */const c=a[0]||rimg(pf),ov={[pf]:c};nx.forEach((p,i)=>{if(a[i+1])ov[p]=a[i+1]});if(flip!==f)return;f.wait=false;
       /* the picture just drawn is used even if a redraw request has since thrown the stored ones away */
-      curlSetup(f,ov);
+      curlSetup(f,a.length?ov:undefined);
       if(!(f.curl&&f.curl.gl)){f.w=0;f.front.style.visibility="";f.P=[f.reverse?2*W:0,f.cy];if(down&&down.drag===f){down.base=f.P.slice();down.x=down.lx==null?down.x:down.lx}}
       /* a finger that went on while the pictures were drawn: the leaf rises from where it rests and catches up with it, never jumps */
       else if(down&&down.drag===f&&f.T){f.P=[f.reverse?2*W:0,f.cy];f.V=[0,0];follow(f)}
@@ -5101,7 +5102,7 @@ function contShow(){const c=$("cont"),id=pStart(cur);azNudgeHide();
   try{wdCard()}catch(e){}
   {const a=aydId(),b=$("cAy");b.innerHTML=`<small>آية اليوم</small><q>${escH(qY(txt(a).replace(/[۞۩]/g,"").trim()))} <span class="an">۝${ar(aOf(a))}</span></q><span>سورة ${SUR[sOf(a)][0]} │ صفحة ${ar(pOf(a))}</span>`;b.onclick=()=>{contHide();showAyahPage(a);setTimeout(()=>openAyah(a),reduce?0:700)}}
   root.style.setProperty("--fh",document.querySelector(".foot").offsetHeight+"px");
-  $("cWhere").textContent=`تكمل من سورة ${SUR[sOf(id)][0]} │ صفحة ${ar(cur)}`;
+  $("cWhere").textContent=`تكمل من سورة ${SUR[sOf(id)][0]} │ صفحة\u00a0${ar(cur)}`;
   {const pl=+store.get("mushaf.playLast"),b=$("cPl");b.hidden=!(pl>0&&pl<=NA);if(!b.hidden){b.textContent=`أكمل التلاوة │ ${repRef(pl)}`;b.onclick=()=>{contHide();setTimeout(()=>playFrom(pl),reduce?0:300)}}}
   const k=kh.get(),w=$("cWird");w.hidden=!k||k.prog>=NP;
   if(k&&k.prog<NP){const d=khToday(k);$("cWt").textContent=d.done>=d.quota?"أتممت ورد اليوم، تقبّل الله":`ورد اليوم: ${ar(d.done)} من ${ar(d.quota)} ${d.quota>10||d.quota<3?"صفحة":"صفحات"}`;$("cWb").style.transform="scaleX(0)";setTimeout(()=>$("cWb").style.transform=`scaleX(${Math.min(1,d.done/d.quota)})`,60)}
@@ -5273,7 +5274,10 @@ function openAyah(id){contHide();
   const sh=$("sheet");
   $("shTitle").textContent="سورة "+SUR[sOf(id)][0];$("shNum").textContent=ar(aOf(id));$("shPos").textContent=`الآية ${ar(aOf(id))} من ${ar(SUR[sOf(id)][1])}`;$("sheet").setAttribute("aria-label",ref(id));
   /* each part stays whole and a line never ends on a bare «│»: the bar goes down with the part after it */
-  $("shMeta").textContent=`الآية\u00a0${ar(aOf(id))} │\u00a0الجزء\u00a0${ar(jOf(id))}${document.documentElement.classList.contains("uzL")&&innerWidth<700?"":` │\u00a0الحزب\u00a0${ar((qOf(id)>>2)+1)}`} │\u00a0صفحة\u00a0${ar(pOf(id))} │\u00a0حفص\u00a0عن\u00a0عاصم`;
+  /* (council r52) two whole groups; when the second goes down a line, the bar before it is left out, so no line starts or ends on «│» */
+  {const m=$("shMeta"),g1=`الآية\u00a0${ar(aOf(id))} │ الجزء\u00a0${ar(jOf(id))}${document.documentElement.classList.contains("uzL")&&innerWidth<700?"":` │ الحزب\u00a0${ar((qOf(id)>>2)+1)}`}`,g2=`صفحة\u00a0${ar(pOf(id))} │ حفص\u00a0عن\u00a0عاصم`;
+   m.innerHTML=`<span class="mg">${g1}</span><span class="mg"><i> │ </i>${g2}</span>`;
+   const fit=()=>{const [a,b]=m.querySelectorAll(".mg");if(a&&b){b.firstChild.hidden=false;b.style.display="";const w=b.offsetTop>a.offsetTop+2;b.firstChild.hidden=w;if(w)b.style.display="block"}};requestAnimationFrame(fit);setTimeout(fit,450)/* again once the sheet has opened to its width */}
   if(!deckPages().includes(pOf(id)))showAyahPage(id);
   if(flowActive())requestAnimationFrame(()=>{renderFlow();const s=$("flBody").querySelector(".fa.sel");if(s)s.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"})});
   $("shText").innerHTML=`${mutLine(id,mutOn&&MUT&&mutWords(id)?mutCols(pOf(id)).get(id):0,"w")} <span class="an">۝${ar(aOf(id))}</span>`;
@@ -7442,7 +7446,7 @@ $("mMic").onclick=()=>{LS.on?micStop():micStart()};
 document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;
   const vis=x=>x&&!x.hidden&&getComputedStyle(x).display!=="none"&&x.getBoundingClientRect().width>0;
   /* the topmost open dialog first (the start screen and small cards sit over everything else) */
-  const box=["sx","colEd","recPick","easyBox","keysBox","manBox","quiz","shareBox","guide","sInfo","noteBox","az","wb","sDrop","drawer","prefs","srcBox","repBox","sheet"].map(id=>$(id)).find(x=>vis(x)&&(x.id!=="sheet"||(x.classList.contains("on")&&!x.classList.contains("dock")))&&(x.id!=="drawer"||x.classList.contains("on")));if(!box)return;
+  const box=["su","sx","colEd","recPick","easyBox","keysBox","manBox","quiz","shareBox","guide","sInfo","noteBox","az","wb","sky","sDrop","drawer","prefs","srcBox","repBox","sheet"].map(id=>$(id)).find(x=>vis(x)&&(x.id!=="sheet"||(x.classList.contains("on")&&!x.classList.contains("dock")))&&(x.id!=="drawer"||x.classList.contains("on")));if(!box)return;
   const f=[...box.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&!x.closest("[hidden],[inert]")&&x.getClientRects().length);if(!f.length)return;
   const a=document.activeElement,i=f.indexOf(a);
   if(i<0||(!e.shiftKey&&i===f.length-1)||(e.shiftKey&&i===0)){e.preventDefault();(i<0?f[0]:e.shiftKey?f[f.length-1]:f[0]).focus()}},true);
