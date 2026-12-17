@@ -3602,7 +3602,7 @@ function penHover(x,y){const t=document.elementFromPoint(x,y);if(!t||!t.closest)
   if(b&&lb&&lb!==b.textContent.trim()){const key="b"+lb;if(key===hvKey)return;hvKey=key;tjTipHide();msTipHide();hvShow(b,`<span>${escH(lb)}</span>`);return}
   if(hvKey){hvKey="";hvHide();tjTipHide();msTipHide()}}
 /* the Android app also hands over the pen's position itself (x<0: the pen has left), for web views that keep the hover to themselves */
-window.__penHover=(x,y)=>{clearTimeout(hvT);if(x<0){hvT=setTimeout(()=>{hvKey="";hvHide();tjTipHide();msTipHide()},250);return}hvT=setTimeout(()=>penHover(x,y),120)};
+window.__penHover=(x,y)=>{clearTimeout(hvT);if(x>=0&&typeof PALM!=="undefined")PALM.hovT=performance.now();if(x<0){hvT=setTimeout(()=>{hvKey="";hvHide();tjTipHide();msTipHide()},250);return}hvT=setTimeout(()=>penHover(x,y),120)};
 addEventListener("pointermove",e=>{if(e.pointerType!=="pen"||e.buttons)return;clearTimeout(hvT);const x=e.clientX,y=e.clientY;hvT=setTimeout(()=>penHover(x,y),160)},{passive:true});
 /* the pen lifted away from the screen (out of hover range) or touching it: the hover card goes */
 addEventListener("pointerout",e=>{if(e.pointerType==="pen"&&!e.relatedTarget){clearTimeout(hvT);hvKey="";hvHide()}},{passive:true});
@@ -4318,8 +4318,29 @@ $("zoomR").onclick=e=>{e.stopPropagation();zoomReset()};
 $("zoomR").addEventListener("pointerdown",e=>e.stopPropagation());
 const zMid=()=>{const v=[...zp.values()];return [(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2,Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])]};
 const zCenter=()=>{const r=stage.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+/* (Mn 2026-12-17, the third time: «البام رجكشن مو شغال، لمن أسوي زوم بالكتابة القلم كأنما إصبع») while writing with the pen:
+   - the pen belongs to the writing only: the zoom never takes it as a finger to pan with, nor as the second finger of a pinch;
+   - a palm is not a finger: a touch while the pen is down, hovering or lifted less than 0.7 s ago, or a broad contact (a palm
+     or the side of the hand), reaches nothing on the page, and its moves and lifting are swallowed with it;
+   - a pen that comes down while a touch already holds the page (the palm landed first) cancels what that touch began:
+     the half-turned leaf is laid back, the pan or pinch stops, and that touch is treated as a palm from then on */
+const PALM={ids:new Set(),penT:-1e9,hovT:-1e9};
+const palmIs=e=>inkOn&&e.pointerType==="touch"&&(PALM.ids.has(e.pointerId)||(typeof INK!=="undefined"&&INK.cur)||performance.now()-PALM.penT<700||performance.now()-PALM.hovT<400||Math.max(e.width||0,e.height||0)>44);
+const palmDrop=()=>{/* touches already on the glass when the pen arrives */
+  if(down&&lastPT==="touch"){clearTimeout(down.lpT);clearTimeout(down.prT);pressOff();PALM.ids.add(down.id);
+    if(flip&&!flip.peek&&down.drag===flip){cancelAnimationFrame(flip.raf);cancelAnimationFrame(flip.fr);finish(flip,false);busy=false}
+    try{stage.releasePointerCapture(down.id)}catch(_){}down=null}
+  if(zp.size){zp.forEach((_,id)=>PALM.ids.add(id));zp.clear();if(zg){clearTimeout(zg.lpT);zg=null;zSettle()}}};
+addEventListener("pointermove",e=>{if(e.pointerType==="pen"){if(e.buttons)PALM.penT=performance.now();else PALM.hovT=performance.now()}},{capture:true,passive:true});
 stage.addEventListener("pointerdown",e=>{
-  if(e.target.closest("#flow,#rcBig,#zoomR,#azNudge")||e.pointerType==="mouse")return;
+  if(!inkOn)return;
+  if(e.pointerType==="pen"){PALM.penT=performance.now();palmDrop();return}
+  if(palmIs(e)){PALM.ids.add(e.pointerId);e.stopImmediatePropagation();e.preventDefault()}},{capture:true});
+stage.addEventListener("pointermove",e=>{if(PALM.ids.has(e.pointerId))e.stopImmediatePropagation()},{capture:true});
+{const up=e=>{if(e.pointerType==="pen")PALM.penT=performance.now();if(PALM.ids.delete(e.pointerId))e.stopImmediatePropagation()};
+ stage.addEventListener("pointerup",up,{capture:true});stage.addEventListener("pointercancel",up,{capture:true})}
+stage.addEventListener("pointerdown",e=>{
+  if(e.target.closest("#flow,#rcBig,#zoomR,#azNudge")||e.pointerType==="mouse"||(inkOn&&e.pointerType==="pen"))return;/* the pen writes, it never pans */
   zp.set(e.pointerId,[e.clientX,e.clientY]);cancelAnimationFrame(zRaf);
   if(zp.size===2){ /* second finger: take over from the page turn unless a turn is already under way */
     if(busy||(down&&down.drag&&down.drag!=="none")){return}
