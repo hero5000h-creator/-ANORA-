@@ -192,7 +192,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     await p.evaluate(()=>document.getElementById("rbX").click());await p.waitForTimeout(400);
     await p.evaluate(()=>document.getElementById("pStop").click());await p.waitForTimeout(300);
     await p.evaluate(()=>__smk.openAyah(__smk.SST[2]+3));await p.waitForTimeout(1500);await lay(p,`${name}: ayah sheet`,["sheet"]);
-    ok(await p.evaluate(()=>!document.getElementById("sheet").hidden&&/الآية ٤/.test(document.getElementById("shMeta").textContent)),`${name}: ayah sheet opens on the right ayah`);
+    ok(await p.evaluate(()=>!document.getElementById("sheet").hidden&&/الآية[ \u00a0]٤/.test(document.getElementById("shMeta").textContent)),`${name}: ayah sheet opens on the right ayah`);
     ok(await p.evaluate(()=>/الآيتين ٣–٤/.test((document.querySelector(".tfg")||{}).textContent||"")),`${name}: grouped tafsir is labelled`);
     await p.keyboard.press("Escape");await p.waitForTimeout(600);
     /* long-press on an ayah: the options bar floats on screen beside it; المزيد opens the full sheet */
