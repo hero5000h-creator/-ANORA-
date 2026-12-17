@@ -8,6 +8,7 @@
 - `graphify-out/` and `.graphify-src/` are gitignored: the graph is rebuilt in each session, never committed. Ignore the generic rule below about a committed graph.json.
 - Skipped on purpose (`.graphifyignore`): Quran text and data (`data/`, `src/data.js`, `src/k.js`), fonts and CSS, store assets.
 - All app text stays فصحى (Modern Standard Arabic).
+- Build output: `tools/build.py` writes the app's script to `www/app.js` and trims it and the main style with esbuild (whitespace and comments only, names kept). Run `npm ci` first or the build ships them untrimmed. Tests that need inner functions use `tests/hook.js`, which patches a copy of `www/app.js`.
 
 ## graphify
 
