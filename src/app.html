@@ -2197,6 +2197,9 @@ html.phoneM:not([data-frame="1"]) .pg.gL,html.phoneM:not([data-frame="1"]) .pg.g
   overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box;padding:2px 8px;background:var(--bar);color:var(--bar-ink);
   border-bottom:1px solid var(--line);animation:nbIn .26s var(--ease);transition:transform .32s var(--ease)}
 #inkBar::-webkit-scrollbar{display:none}
+/* the control under a hovering pen (Air view): a soft gold wash and ring, never on the Quran text */
+.penh{outline:2px solid color-mix(in srgb,var(--gold) 60%,transparent)!important;outline-offset:2px;background-color:color-mix(in srgb,var(--gold) 12%,transparent)!important;transition:outline-color .15s,background-color .15s}
+@media (prefers-reduced-motion:reduce){.penh{transition:none}}
 #app:not(.calm)>#inkBar{transform:translateY(var(--bh,56px))}
 #inkBar.out{animation:nbOut .18s cubic-bezier(.5,0,.75,.4) forwards;pointer-events:none}
 #inkBar[hidden]{display:none}
@@ -3602,11 +3605,34 @@ function penHover(x,y){const t=document.elementFromPoint(x,y);if(!t||!t.closest)
   if(b&&lb&&lb!==b.textContent.trim()){const key="b"+lb;if(key===hvKey)return;hvKey=key;tjTipHide();msTipHide();hvShow(b,`<span>${escH(lb)}</span>`);return}
   if(hvKey){hvKey="";hvHide();tjTipHide();msTipHide()}}
 /* the Android app also hands over the pen's position itself (x<0: the pen has left), for web views that keep the hover to themselves */
-window.__penHover=(x,y)=>{clearTimeout(hvT);if(x<0){hvT=setTimeout(()=>{hvKey="";hvHide();tjTipHide();msTipHide()},250);return}hvT=setTimeout(()=>penHover(x,y),120)};
-addEventListener("pointermove",e=>{if(e.pointerType!=="pen"||e.buttons)return;clearTimeout(hvT);const x=e.clientX,y=e.clientY;hvT=setTimeout(()=>penHover(x,y),160)},{passive:true});
+/* (Mn 2026-12-17, S26 Ultra: «الـ Air view مو شغال بكل التطبيق», though the pen check showed the hover arriving) Air view in the
+   whole app, as in Samsung's own: the control under the hovering pen is marked at once (any button, tab, switch, link, list row),
+   and a pen held near the top or bottom edge of a list that scrolls (settings, the index, the sources, adhkar...) scrolls it,
+   faster the nearer the edge, until the pen moves away or leaves */
+const AIR={el:null,sc:null,v:0,raf:0,t:0};
+function airMark(el){if(AIR.el===el)return;if(AIR.el)AIR.el.classList.remove("penh");AIR.el=el;if(el)el.classList.add("penh")}
+function airScroller(t){for(let e=t;e&&e!==document.body&&e!==document.documentElement;e=e.parentElement){if(e.scrollHeight>e.clientHeight+4){const o=getComputedStyle(e).overflowY;if(o==="auto"||o==="scroll")return e}}return null}
+function airStop(){cancelAnimationFrame(AIR.raf);AIR.raf=0;AIR.sc=null;AIR.v=0}
+function airAt(x,y){AIR.t=performance.now();
+  if(x<0){airMark(null);airStop();return}
+  const t=document.elementFromPoint(x,y);if(!t||!t.closest){airMark(null);airStop();return}
+  airMark(t.closest("#book .lb > span[data-a]")?null:t.closest("button:not(:disabled),[role=button],[role=tab],[role=switch],[role=option],[role=menuitem],a[href],select,summary,label,input:not([type=hidden]),.tile,.si-row,.azi,.ix-row,li[data-s],[data-p]:not(.pg)"));
+  const sc=airScroller(t);if(!sc){airStop();return}
+  const r=sc.getBoundingClientRect(),band=Math.min(64,r.height*.18),top=y-r.top,bot=r.bottom-y;
+  const v=top<band&&sc.scrollTop>0?-(1-top/band):bot<band&&sc.scrollTop+sc.clientHeight<sc.scrollHeight-1?(1-bot/band):0;
+  if(!v){airStop();return}
+  AIR.sc=sc;AIR.v=v;if(AIR.raf)return;let last=performance.now();
+  const step=now=>{const dt=Math.min(40,now-last);last=now;
+    /* a pen resting at the edge keeps scrolling; with no word from it for 8 s (its leaving was lost) the scroll stops */
+    if(!AIR.sc||now-AIR.t>8000){airStop();return}
+    const s=AIR.sc,before=s.scrollTop;s.scrollTop+=AIR.v*Math.abs(AIR.v)*(reduce?.35:.9)*dt;if(s.scrollTop===before){airStop();return}
+    AIR.raf=requestAnimationFrame(step)};
+  AIR.raf=requestAnimationFrame(step)}
+window.__penHover=(x,y)=>{clearTimeout(hvT);airAt(x,y);if(x>=0&&typeof PALM!=="undefined")PALM.hovT=performance.now();if(x<0){hvT=setTimeout(()=>{hvKey="";hvHide();tjTipHide();msTipHide()},250);return}hvT=setTimeout(()=>penHover(x,y),120)};
+addEventListener("pointermove",e=>{if(e.pointerType!=="pen"||e.buttons)return;clearTimeout(hvT);const x=e.clientX,y=e.clientY;airAt(x,y);hvT=setTimeout(()=>penHover(x,y),160)},{passive:true});
 /* the pen lifted away from the screen (out of hover range) or touching it: the hover card goes */
-addEventListener("pointerout",e=>{if(e.pointerType==="pen"&&!e.relatedTarget){clearTimeout(hvT);hvKey="";hvHide()}},{passive:true});
-addEventListener("pointerdown",()=>{clearTimeout(hvT);if(hvKey){hvKey="";hvHide()}},true);
+addEventListener("pointerout",e=>{if(e.pointerType==="pen"&&!e.relatedTarget){clearTimeout(hvT);hvKey="";hvHide();airAt(-1,-1)}},{passive:true});
+addEventListener("pointerdown",e=>{clearTimeout(hvT);if(hvKey){hvKey="";hvHide()}airStop();if(e.pointerType!=="pen")airMark(null)},true);
 /* the full list, under the colours key in the settings */
 function tjList(){const grp={md:"الأحمر: المدود",gh:"الأخضر: الغنّة وأحكام النون والميم",qa:"الأزرق: القلقلة",s:"الرمادي: ما يُكتب ولا يُنطق"};
   return Object.keys(grp).map(c=>`<div class="tg2" style="--c:var(--tj-${c})"><dt>${grp[c]}</dt>`+Object.values(TJ_RULES).filter(r=>r[0]===c).map(r=>`<dd><b>${r[1]}</b>: ${r[2]}<q>${r[3]}</q></dd>`).join("")+`</div>`).join("")}
@@ -4318,8 +4344,29 @@ $("zoomR").onclick=e=>{e.stopPropagation();zoomReset()};
 $("zoomR").addEventListener("pointerdown",e=>e.stopPropagation());
 const zMid=()=>{const v=[...zp.values()];return [(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2,Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])]};
 const zCenter=()=>{const r=stage.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+/* (Mn 2026-12-17, the third time: «البام رجكشن مو شغال، لمن أسوي زوم بالكتابة القلم كأنما إصبع») while writing with the pen:
+   - the pen belongs to the writing only: the zoom never takes it as a finger to pan with, nor as the second finger of a pinch;
+   - a palm is not a finger: a touch while the pen is down, hovering or lifted less than 0.7 s ago, or a broad contact (a palm
+     or the side of the hand), reaches nothing on the page, and its moves and lifting are swallowed with it;
+   - a pen that comes down while a touch already holds the page (the palm landed first) cancels what that touch began:
+     the half-turned leaf is laid back, the pan or pinch stops, and that touch is treated as a palm from then on */
+const PALM={ids:new Set(),penT:-1e9,hovT:-1e9};
+const palmIs=e=>inkOn&&e.pointerType==="touch"&&(PALM.ids.has(e.pointerId)||(typeof INK!=="undefined"&&INK.cur)||performance.now()-PALM.penT<700||performance.now()-PALM.hovT<400||Math.max(e.width||0,e.height||0)>44);
+const palmDrop=()=>{/* touches already on the glass when the pen arrives */
+  if(down&&lastPT==="touch"){clearTimeout(down.lpT);clearTimeout(down.prT);pressOff();PALM.ids.add(down.id);
+    if(flip&&!flip.peek&&down.drag===flip){cancelAnimationFrame(flip.raf);cancelAnimationFrame(flip.fr);finish(flip,false);busy=false}
+    try{stage.releasePointerCapture(down.id)}catch(_){}down=null}
+  if(zp.size){zp.forEach((_,id)=>PALM.ids.add(id));zp.clear();if(zg){clearTimeout(zg.lpT);zg=null;zSettle()}}};
+addEventListener("pointermove",e=>{if(e.pointerType==="pen"){if(e.buttons)PALM.penT=performance.now();else PALM.hovT=performance.now()}},{capture:true,passive:true});
 stage.addEventListener("pointerdown",e=>{
-  if(e.target.closest("#flow,#rcBig,#zoomR,#azNudge")||e.pointerType==="mouse")return;
+  if(!inkOn)return;
+  if(e.pointerType==="pen"){PALM.penT=performance.now();palmDrop();return}
+  if(palmIs(e)){PALM.ids.add(e.pointerId);e.stopImmediatePropagation();e.preventDefault()}},{capture:true});
+stage.addEventListener("pointermove",e=>{if(PALM.ids.has(e.pointerId))e.stopImmediatePropagation()},{capture:true});
+{const up=e=>{if(e.pointerType==="pen")PALM.penT=performance.now();if(PALM.ids.delete(e.pointerId))e.stopImmediatePropagation()};
+ stage.addEventListener("pointerup",up,{capture:true});stage.addEventListener("pointercancel",up,{capture:true})}
+stage.addEventListener("pointerdown",e=>{
+  if(e.target.closest("#flow,#rcBig,#zoomR,#azNudge")||e.pointerType==="mouse"||(inkOn&&e.pointerType==="pen"))return;/* the pen writes, it never pans */
   zp.set(e.pointerId,[e.clientX,e.clientY]);cancelAnimationFrame(zRaf);
   if(zp.size===2){ /* second finger: take over from the page turn unless a turn is already under way */
     if(busy||(down&&down.drag&&down.drag!=="none")){return}
