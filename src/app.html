@@ -3930,7 +3930,8 @@ function setupFlip(kind,target,peek){
     f.mirror=false;f.a=1;f.sx0=0;
     if(kind==="fwd"){f.under=place(get(target),0,1);f.front=place(get(cur),0,2)}
     else{f.under=place(get(cur),0,1);f.front=place(get(target),0,2);f.reverse=true}
-    f.back=f.front.cloneNode(true);f.back.classList.add("ghost");f.bo=0;
+    /* the GPU roll draws the leaf's back from a picture: the page is not copied word by word for a back nobody sees */
+    f.back=f.front.cloneNode(!(GLC.ok===true&&!reduce));f.back.classList.add("ghost");f.bo=0;
   }
   const bw=document.createElement("div");bw.id="backwrap";bw.style.width=book.style.width;bw.style.height=H+"px";bw.style.zIndex=3;
   f.back.style.left=f.bo+"px";f.back.style.zIndex="";f.back.style.clipPath="";f.back.style.transform="";bw.appendChild(f.back);book.appendChild(bw);
@@ -3946,11 +3947,14 @@ function setupFlip(kind,target,peek){
     const pf=+f.front.dataset.p,sp=mode==="spread",pb=sp?+f.back.dataset.p:0;
     /* the next two pages in the same direction come in the same picture, nearly free, so quick turns that follow don't wait;
        two pages: the leaf's two faces (the page turning and the page it lands as) and the two of the next turn the same way */
-    const nx=(sp?[pb,pf+2*f.a,pb+2*f.a]:[1,2].map(i=>pf+(f.reverse?-i:i))).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
+    /* one page: the leaf's back is the page two on (see curlSetup), drawn in the same picture, with the next turn's face */
+    const nx=(sp?[pb,pf+2*f.a,pb+2*f.a]:[2,1].map(i=>pf+(f.reverse?-i:i))).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
     f.ready=Promise.resolve(rimg(pf)&&!nx.length?[rimg(pf)]:rasterPages([pf,...nx])).then(a=>{const c=a[0]||rimg(pf),ov={[pf]:c};nx.forEach((p,i)=>{if(a[i+1])ov[p]=a[i+1]});if(flip!==f)return;f.wait=false;
       /* the picture just drawn is used even if a redraw request has since thrown the stored ones away */
       curlSetup(f,ov);
       if(!(f.curl&&f.curl.gl)){f.front.style.visibility="";f.P=[f.reverse?2*W:0,f.cy];if(down&&down.drag===f){down.base=f.P.slice();down.x=down.lx==null?down.x:down.lx}}
+      /* a finger that went on while the pictures were drawn: the leaf rises from where it rests and catches up with it, never jumps */
+      else if(down&&down.drag===f&&f.T){f.P=[f.reverse?2*W:0,f.cy];f.V=[0,0];follow(f)}
       render(f)}).catch(()=>{f.wait=false});}
   flip=f;return f;
 }
@@ -4185,9 +4189,12 @@ stage.addEventListener("pointermove",e=>{
     const sp=mode==="spread",bk=sp&&f.a<0,x=Math.min(sp?2*W:W,Math.max(0,b[0])),t=(f.reverse||bk)?Math.max(0,down.x-x):Math.max(0,x-down.x);
     /* two pages, turning back: the right-hand leaf, the way left to the spread's far edge */
     const q=f.reverse?1-t/Math.max(down.x,8):bk?t/Math.max(down.x,8):t/Math.max(2*W-down.x,8);/* Lumo: how far the finger has gone of the way left to the far edge of the spread */
-    f.P=[2*W*Math.min(1,Math.max(0,q)),f.cy];f.fy=Math.min(1,Math.max(0,b[1]/H));if(f.fy0==null)f.fy0=Math.min(1,Math.max(0,down.y/H));
-    f.dist=t;down.hist.push([e.timeStamp||performance.now(),b[0]]);if(down.hist.length>8)down.hist.shift();
-    cancelAnimationFrame(f.raf);f.raf=requestAnimationFrame(()=>render(f));return}
+    /* (Mn 2026-12-17 «فيزيائية أكثر») the leaf is tied to the finger by a quick critically damped spring (about 30 ms):
+       a sheet with a little weight, which irons out uneven touch events and catches up smoothly after a wait, never jumps */
+    f.T=[2*W*Math.min(1,Math.max(0,q)),f.cy];f.fy=Math.min(1,Math.max(0,b[1]/H));if(f.fy0==null)f.fy0=Math.min(1,Math.max(0,down.y/H));
+    f.dist=t;const ts=e.timeStamp||performance.now();down.hist.push([ts,b[0]]);if(down.hist.length>8)down.hist.shift();
+    (f.ph||(f.ph=[])).push([ts,f.T[0]]);if(f.ph.length>8)f.ph.shift();
+    cancelAnimationFrame(f.raf);f.w=.055;if(!f.wait)follow(f);return}
   const du=f.a*(b[0]-down.x)*k;
   /* keep the fold close to upright: the corner may rise or drop only a little with the finger */
   const lift=Math.min(H*.07,Math.abs(du)*.06), py=down.base[1]+(b[1]-down.y)*.12-(f.cy?lift:-lift);
@@ -4199,7 +4206,7 @@ stage.addEventListener("pointermove",e=>{
    never overshoots, and moves the same on a 60Hz or 120Hz screen. f.V keeps its speed for the release */
 function follow(f){
   if(f.fr)return;
-  const w=.032;/* stiffness per ms, about 60ms of lag */
+  const w=f.w||.032;/* stiffness per ms, about 60ms of lag (the GPU leaf: about 30 ms) */
   let last=performance.now();if(!f.V)f.V=[0,0];
   const step=now=>{f.fr=0;if(!f.T||flip!==f)return;
     const dt=Math.min(34,Math.max(1,now-last));last=now;const e=Math.exp(-w*dt);
@@ -4246,7 +4253,13 @@ function release(e){
        turn, 420 ms to 1 s (Lumo's 0.8 s, 180-650 ms looked hurried to Mn), settling softly, falling back easing out */
     const x0=f.P[0],vt=(f.reverse||(mode==="spread"&&f.a<0))?-v:v,pr=f.reverse?1-x0/(2*W):x0/(2*W);
     const done=pr>(mode==="spread"?.4:.2)||vt>.65,/* Lumo's 40% is of a two-page spread: on one page the finger crosses half that */x1=done?(f.reverse?0:2*W):(f.reverse?2*W:0);
-    const dur=Math.max(420,Math.min(1000,(done?1-pr:pr)*1300)),ease=done?eCalm:(t=>t*(2-t));
+    /* the leaf leaves the finger at the speed it had (a Hermite curve that starts at that speed and comes to rest with none),
+       so letting go never jerks or stalls; a still finger lets it start from rest. A fast flick shortens the way, a calm
+       release keeps Mn's unhurried landing */
+    const ph=f.ph||[];let vp=0;if(ph.length>1&&(e.timeStamp||performance.now())-ph[ph.length-1][0]<=90){const a=ph[0],z=ph[ph.length-1];vp=(z[1]-a[1])/Math.max(8,z[0]-a[0])}
+    const gap=Math.abs(x1-x0),vt2=gap>1?vp*Math.sign(x1-x0):0;
+    let dur=Math.max(420,Math.min(1000,(done?1-pr:pr)*1300));if(vt2>0&&vt2*dur/gap>2.2)dur=Math.max(300,2.2*gap/vt2);
+    const s0=gap>1?Math.max(0,Math.min(2.2,vt2*dur/gap)):0,ease=s0>.15?eHand(s0):(done?eCalm:(t=>t*(2-t)));
     busy=true;f.landing=done?1:-1;if(done){setTimeout(paperFx,reduce?0:dur*.55);try{azNudgeHide()}catch(e){}if(d.peek===null&&typeof atRestart==="function")atRestart()}
     tween(f,reduce?0:dur,t=>[x0+(x1-x0)*ease(t),f.cy]).then(()=>{if(flip!==f)return;finish(f,done);busy=false;flipNext()});return}
   const P=clampP(f,f.T||f.P);
@@ -4632,7 +4645,7 @@ function rasterPages(P){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["
         idx.forEach((k,i)=>{const cv=document.createElement("canvas");cv.width=pw;cv.height=ph;
           try{cv.getContext("2d").drawImage(img,0,i*ph,pw,ph,0,0,pw,ph)}catch(e){return}
           out[k]=cv;
-          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>(m0==="spread"?8:6)){const o=RS.img.keys().next().value,r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}}});
+          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>(m0==="spread"?8:7)){const o=RS.img.keys().next().value,r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}}});
         res(out)};(img.decode?img.decode().then(ok,ok):ok())};
     img.onerror=()=>res(out);img.src=url;
   });
@@ -4643,7 +4656,7 @@ function rasterFree(r){if(!r||!r.img||(GLC.last&&GLC.last.includes(r.img)))retur
 let rasterKey="";
 function rasterDirtyLazy(){const k=[bmNow(),/* only classes that change how a page looks: passing UI states (calm bars, a toast) must not throw the page images away */["memo","mhint","follow","tajweed","mut","full"].filter(c=>$("app").classList.contains(c)).join(" "),root.dataset.paper,memo.on?JSON.stringify([...memo.rev])+JSON.stringify(memo.range)+(store.get("mushaf.memoErr")||""):""].join("|");
   /* while following by voice the words change every moment: the page images wait until the reader rests */
-  const dl=memo.on&&memo.follow&&LS.on?2500:350;
+  const dl=memo.on&&memo.follow&&LS.on?2500:160;/* soon after a turn lands, so the next turn's pictures are ready */
   if(k!==rasterKey){rasterKey=k;RS.ver++;RS.img.clear();clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}else{clearTimeout(RS.t);RS.t=setTimeout(rasterSoon,dl)}}
 function rasterSoon(){
   /* the rolled leaf (one page and two) turns pictures of the pages: drawn ahead while the reader rests, so a turn never waits */
@@ -4651,14 +4664,22 @@ function rasterSoon(){
   /* the roll's GPU program is built while the reader rests, not on the first touch (about 0.1 s, more on some phones) */
   if(GLC.ok===null&&!rasterSoon.w){rasterSoon.w=1;(window.requestIdleCallback||setTimeout)(()=>{if(!flip&&!down)glCurlInit();rasterSoon.w=0},{timeout:3000})}
   if(mode==="spread"&&GLC.ok===false)return;/* without the GPU the spread turns its live pages (setup3D): no pictures to draw */
-  const back=rasterSoon.dir<0,want=mode==="spread"?[cur+1,cur,cur+2,cur-1,cur+3,cur-2]:back?[cur-1,cur,cur-2,cur+1]:[cur,cur+1,cur+2,cur-1];/* ahead in the way the reader is going */
+  const back=rasterSoon.dir<0,want=mode==="spread"?[cur+1,cur,cur+2,cur-1,cur+3,cur-2]:back?[cur-1,cur-2,cur-3,cur,cur-4,cur+1,cur+2]:[cur,cur+2,cur+1,cur+3,cur+4,cur-1,cur-2];/* ahead in the way the reader is going.
+     One page: a turn needs its face and its back (the page two on), so forward from page n: n and n+2, then n+1 and n+3 */
   RS.queue=want.filter(p=>p>=1&&p<=NP&&!RS.img.has(rk(p)));
   if(RS.busy)return;
   /* drawn only while nothing moves: a page drawn under the finger would stall the drag */
   const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1200}):setTimeout(fn,60);
-  const next=()=>{if(flip||down||document.documentElement.classList.contains("vtN")){RS.busy=false;setTimeout(rasterSoon,400);return}const ps=RS.queue.splice(0,3);if(!ps.length){RS.busy=false;return}
+  const next=()=>{if(flip||down||document.documentElement.classList.contains("vtN")){RS.busy=false;setTimeout(rasterSoon,400);return}const ps=RS.queue.splice(0,3);if(!ps.length){RS.busy=false;glWarm(back);return}
     ps.forEach(p=>get(p));RS.busy=true;rasterPages(ps).then(()=>idle(next))};
   RS.busy=true;idle(next);
+}
+/* (Mn 2026-12-17: a hitch as the leaf lifts) sending two page pictures to the GPU took the first frames of every turn; while the
+   reader rests, the next turn's face and back are sent ahead, so the turn finds them there and starts on the first frame */
+function glWarm(back){
+  if(mode==="spread"||reduce||GLC.ok!==true||flip||down)return;
+  const fi=back?rimg(cur-1):rimg(cur),bi=back?rimg(cur-2):rimg(cur+2);if(!fi)return;
+  try{const g=GLC.g;[[0,fi],[1,bi]].forEach(([i,img])=>{if(!img||GLC.last[i]===img)return;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,GLC.tx[i]);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,img);GLC.last[i]=img})}catch(e){GLC.last=[null,null]}
 }
 const rimg=p=>{const r=RS.img.get(rk(p));return r&&r.W===W&&r.H===H?r.img:null};
 function curlSetup(f,ov){
@@ -4668,8 +4689,11 @@ function curlSetup(f,ov){
   if(!fi||!bi)return;
   const paper=getComputedStyle(root).getPropertyValue("--paper").trim()||"#faf7f0";
   /* one page, as in Lumo's book: the back of the leaf is the page that would face it in a two-page spread (the next one on),
-     printed and readable once it has turned over; until that page's picture is ready, plain paper */
-  if(mode!=="spread"){const tg=+(f.reverse?f.front:f.under).dataset.p,bp=tg+(f.reverse?-1:1),bk=bp>=1&&bp<=NP?im(bp):null;
+     printed and readable once it has turned over. (Mn 2026-12-17: the back showed its text on some turns and plain paper on
+     others, whenever its picture was not drawn yet.) The leaf now waits for the back's picture as it waits for its face,
+     so every turn shows the print; only the first and last pages, with nothing behind them, are plain paper */
+  if(mode!=="spread"){const tg=+(f.reverse?f.front:f.under).dataset.p,bp=tg+(f.reverse?-1:1),has=bp>=1&&bp<=NP,bk=has?im(bp):null;
+    if(has&&!bk)return;
     if(glCurlSetup(f,fi,bk||fi,!bk,paper))return}
   /* two pages, as in Lumo's book: the leaf's face is the page turning, its back the page it lands as on the other side */
   else if(glCurlSetup(f,fi,bi,false,paper))return;
@@ -4796,8 +4820,14 @@ function glCurlSetup(f,fi,bi,ghost,paper){
 const LUMO_PA=1.083;
 const curlGeo=p=>{const pa=W/H,sp=mode==="spread",bend=Math.sin(Math.PI*Math.max(0,p)),r=.2*(sp?1:Math.min(1,pa/LUMO_PA))*Math.pow(Math.max(bend,0),.7),c=(2*p*pa+Math.PI*r+2*.3*r)/2;return [bend,r,sp?Math.min(c,pa):c]};
 function drawCurlGL(f){
-  const g=GLC.g,U=GLC.u,p=Math.min(1,Math.max(0,f.P[0]/(2*W))),[bend,r,crease]=curlGeo(p);
-  const fy=.5,tilt=-.04*bend,l=Math.hypot(1,tilt);/* as in Lumo: the crease turns on the page's middle and leans a fixed little */
+  const g=GLC.g,U=GLC.u,p=Math.min(1,Math.max(0,f.P[0]/(2*W))),[bend,r0,crease]=curlGeo(p);
+  /* (Mn 2026-12-17 «فيزيائية أكثر») paper meets the air: the faster the leaf travels, the fuller its roll (up to a quarter more),
+     easing back as it slows to land; and it leans a little the way the hand pulls it up or down. Speed is smoothed over
+     about 60 ms, so a single uneven frame does not make the roll breathe */
+  const now=performance.now();if(f.vt!=null){const dt=Math.max(1,now-f.vt),iv=(p-f.vp)/dt;f.vel=(f.vel||0)+(iv-(f.vel||0))*Math.min(1,dt/60)}f.vt=now;f.vp=p;
+  const r=r0*(1+Math.min(.25,Math.abs(f.vel||0)*90));
+  const pull=f.fy0==null?0:Math.max(-.05,Math.min(.05,(f.fy-f.fy0)*.12));
+  const fy=.5,tilt=(-.04+pull)*bend,l=Math.hypot(1,tilt);/* as in Lumo: the crease turns on the page's middle and leans a little */
   g.uniform1f(U.prog,p);g.uniform1f(U.R,r);g.uniform1f(U.crease,crease);g.uniform2f(U.dir,1/l,tilt/l);g.uniform1f(U.fy,fy);
   g.drawArrays(g.TRIANGLE_STRIP,0,4);
 }
