@@ -2191,11 +2191,13 @@ html.phoneM:not([data-frame="1"]) .pg.gL,html.phoneM:not([data-frame="1"]) .pg.g
 #app.ink.ikH .pg .inkw{opacity:0}
 #app.ink .pg.inkDone .lines{animation:inkDone 1.1s ease-out}
 @keyframes inkDone{30%{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold) 60%,transparent))}}
-#inkBar{position:fixed;z-index:40;left:50%;top:calc(max(env(safe-area-inset-top,0px), var(--cutT,0px)) + 8px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;row-gap:2px;
-  width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;padding:4px 8px;border-radius:26px;background:var(--bar);color:var(--bar-ink);
-  border:1px solid var(--line);box-shadow:0 10px 30px -10px var(--shadow);animation:nbIn .26s var(--ease);transition:transform .32s var(--ease)}
+/* (Mn 2026-12-17: «خيارات القلم ما المفروض تصير بوب أب تغطي الصفحة») the pen's tools are a strip docked along the top of the
+   screen, one row, and the page makes room for it (resize() gives it its own band), so no line of the page is ever under them */
+#inkBar{position:fixed;z-index:40;left:0;right:0;top:max(env(safe-area-inset-top,0px), var(--cutT,0px));display:flex;flex-wrap:nowrap;justify-content:safe center;align-items:center;gap:4px;
+  overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;box-sizing:border-box;padding:2px 8px;background:var(--bar);color:var(--bar-ink);
+  border-bottom:1px solid var(--line);animation:nbIn .26s var(--ease);transition:transform .32s var(--ease)}
 #inkBar::-webkit-scrollbar{display:none}
-#app:not(.calm)>#inkBar{transform:translate(-50%,var(--bh,56px))}
+#app:not(.calm)>#inkBar{transform:translateY(var(--bh,56px))}
 #inkBar.out{animation:nbOut .18s cubic-bezier(.5,0,.75,.4) forwards;pointer-events:none}
 #inkBar[hidden]{display:none}
 .ikG{display:flex;align-items:center;gap:2px;padding-inline-start:8px;margin-inline-start:2px;border-inline-start:1px solid var(--line)}
@@ -2211,7 +2213,7 @@ html.phoneM:not([data-frame="1"]) .pg.gL,html.phoneM:not([data-frame="1"]) .pg.g
 #inkProg{flex:none;font-size:13px;color:var(--muted);padding-inline:8px 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 html.uzL #inkBar{zoom:var(--uz,1)}
 /* a zoomed bar measures 100vw in its own zoomed pixels: divide, or with big text it ran off both sides of the screen */
-html.uzL #inkBar{max-width:calc((100vw - 16px) / var(--uz,1))}
+html.uzL #inkBar{width:calc(100vw / var(--uz,1))}
 @media (max-width:560px){#inkProg,#inkRedo{display:none}#inkSz [data-isz]:not(.cur),#inkBr [data-ibr]:not(.cur){display:none}.ik{width:31px;height:31px;margin-block:4px}.ik.ic i{--d:15px}.ik svg{width:19px;height:19px}#inkBar{padding:4px 4px;gap:1px}.ikG{gap:1px;padding-inline-start:2px;margin-inline-start:1px}}
 /* with four pens and five sizes the bar would wrap on a Fold or tablet: below 1000px show only the size in use (a tap steps to the next) */
 @media (max-width:1000px){#inkSz [data-isz]:not(.cur){display:none}}
@@ -2345,9 +2347,11 @@ html.thumb #srcBox.on .si.src{transform:none;transition:transform .34s cubic-bez
 /* Fold docked sheet: the ayah medallion sat half under the sheet's header */
 #sheet.dock .acard{margin-top:32px}
 /* pen bar on phones: full-size 40px buttons; when they do not fit in one row the second row is centred too */
+/* one row on a phone: only the colour in use shows; a tap on it lays the five colours out in the strip itself (the other tools
+   step aside), and picking one brings the tools back */
 @media (max-width:560px){.ik{width:40px;height:40px;margin-block:0}.ik svg{width:21px;height:21px}
-  #inkBar{max-width:calc(100vw - 16px);justify-content:center;align-content:center}#inkBar>*{margin-inline:0}
-  html.uzL #inkBar{max-width:calc((100vw - 16px) / var(--uz,1))}}
+  #inkBar>*{margin-inline:0}#inkCol [data-icol]:not(.cur){display:none}
+  #inkBar.colOpen>:not(#inkCol){display:none}#inkBar.colOpen #inkCol [data-icol]{display:grid}#inkBar.colOpen #inkCol{border:0;padding:0;margin:0;gap:6px}}
 /* with the pen-type button a 360px phone needs tighter group gaps to keep the bar at two rows */
 @media (max-width:400px){#inkBar{gap:0;padding-inline:4px}.ikG{gap:0;padding-inline-start:1px;margin-inline-start:0}}
 /* the "sky" paper swatch picked up the .sk layout class and stood taller than the others */
@@ -3762,7 +3766,8 @@ function resize(){if(!started)return;
      hand too: it gets the phone page (no frame, no gutter, full width) instead of a print-shaped page with 37 px sides (Mn) */
   const tall=full&&!inTable&&!inStudy&&(r.height/r.width>1.75||(r.width<=520&&r.height/r.width>1.3));
   if($("app").classList.contains("ovl")){const f=document.querySelector(".foot"),mo=$("app").classList.contains("memo"),
-    t0=mo&&!tall?document.querySelector(".bar").offsetHeight:0, b0=mo||f.classList.contains("playing")?f.offsetHeight:0;/* the player gets its own room: the page never slips under it */
+    ib=$("inkBar"),ik=$("app").classList.contains("ink")&&!ib.hidden?Math.max(0,Math.ceil((parseFloat(getComputedStyle(ib).top)||0)*(parseFloat(getComputedStyle(ib).zoom)||1)+ib.getBoundingClientRect().height-r.top)):0,/* the pen's strip */
+    t0=Math.max(ik,mo&&!tall?document.querySelector(".bar").offsetHeight:0), b0=mo||f.classList.contains("playing")?f.offsetHeight:0;/* the player gets its own room: the page never slips under it */
     SH-=t0+b0;cy=t0+SH/2}
   const sg=inStudy?null:segments();
   if(sg){const [a,b]=sg;
@@ -4019,7 +4024,7 @@ function tween(f,dur,path){
   return new Promise(res=>{
     if(dur<=0){f.P=path(1);render(f);return res()}
     const t0=performance.now();
-    let last=0;const step=now=>{if(last)LITE.frame(now-last);last=now;const t=Math.min(1,(now-t0)/dur);f.P=path(t);render(f);if(t<1)f.raf=requestAnimationFrame(step);else{LITE.turnEnd();res()}};
+    let last=0;const step=now=>{if(last){LITE.frame(now-last);if(f.curl&&f.curl.gl)(f.fq||(f.fq=[])).push(now-last)}last=now;const t=Math.min(1,(now-t0)/dur);f.P=path(t);render(f);if(t<1)f.raf=requestAnimationFrame(step);else{LITE.turnEnd();res()}};
     f.raf=requestAnimationFrame(step);
   });
 }
@@ -4051,8 +4056,8 @@ function finish(f,done){
     flip=null;if(done){cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}layoutIdle();return}
   [f.under,f.front].forEach(e=>{e.querySelectorAll(".shd").forEach(s=>s.remove());e.style.clipPath="";e.style.transform="";e.style.visibility=""});
   if(f.back&&!f.back.classList.contains("ghost")){f.back.querySelectorAll(".shd").forEach(s=>s.remove());f.back.style.transform="";f.back.style.clipPath=""}
-  flip=null;
-  if(done){rasterSoon.dir=f.target<cur?-1:1;cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}
+  flip=null;if(f.curl&&f.curl.gl&&f.fq)glPace(f.fq);
+  if(done){RS.lastTurn=performance.now();rasterSoon.dir=f.target<cur?-1:1;cur=f.target;store.set("mushaf.last",cur);setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}
   layoutIdle();
 }
 /* how a page turns: "curl" lifts a real sheet, "slide" glides the pages sideways, "none" changes the page at once.
@@ -4220,6 +4225,7 @@ function follow(f){
   const w=f.w||.032;/* stiffness per ms, about 60ms of lag (the GPU leaf: about 30 ms) */
   let last=performance.now();if(!f.V)f.V=[0,0];
   const step=now=>{f.fr=0;if(!f.T||flip!==f)return;
+    if(f.curl&&f.curl.gl&&now-last<200)(f.fq||(f.fq=[])).push(now-last);
     const dt=Math.min(34,Math.max(1,now-last));last=now;const e=Math.exp(-w*dt);
     let still=true;const P=f.P.slice();
     for(let i=0;i<2;i++){const x=P[i]-f.T[i],v=f.V[i],c=v+w*x;
@@ -4635,7 +4641,7 @@ function rasterPage(p){return rasterPages([p]).then(a=>a[0])}
 function rasterPages(P){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["']?fonts\//.test(rasterCSS());return RS.fd?rasterPages(P):P.map(()=>null)});
   const els=P.map(p=>p>=1&&p<=NP?cache.get(p):null),idx=P.map((p,i)=>els[i]?i:-1).filter(i=>i>=0);
   if(!idx.length)return Promise.resolve(P.map(()=>null));
-  const css=rasterCSS(),cs=getComputedStyle(root),ver=RS.ver,dpr=Math.min(2,window.devicePixelRatio||1),n=idx.length,w0=W,h0=H,m0=mode;
+  const css=rasterCSS(),cs=getComputedStyle(root),ver=RS.ver,dpr=pgDpr(),n=idx.length,w0=W,h0=H,m0=mode;
   const wrap=document.createElement("div");
   RS.vars.forEach(v=>{const val=cs.getPropertyValue(v);if(val)wrap.style.setProperty(v,val)});
   wrap.id="app";wrap.className=$("app").className;wrap.setAttribute("dir","rtl");wrap.style.height=n*H+"px";wrap.style.padding="0";/* the camera-cutout padding of the real #app would push the page image down */
@@ -4683,7 +4689,7 @@ function rasterSoon(){
   if(RS.busy)return;
   /* drawn only while nothing moves: a page drawn under the finger would stall the drag */
   const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1200}):setTimeout(fn,60);
-  const next=()=>{if(flip||down||document.documentElement.classList.contains("vtN")){RS.busy=false;setTimeout(rasterSoon,400);return}const ps=RS.queue.splice(0,3);if(!ps.length){RS.busy=false;glWarm(back);return}
+  const next=()=>{if(flip||down||document.documentElement.classList.contains("vtN")){RS.busy=false;setTimeout(rasterSoon,400);return}const ps=RS.queue.splice(0,performance.now()-(RS.lastTurn||-1e9)<4000?1:3);/* (Mn 2026-12-17) a reader turning page after page gets one picture at a time: three in one go held the screen about a tenth of a second, and a touch that came then started its turn late */if(!ps.length){RS.busy=false;glWarm(back);return}
     ps.forEach(p=>get(p));RS.busy=true;rasterPages(ps).then(()=>idle(next))};
   RS.busy=true;idle(next);
 }
@@ -4710,7 +4716,7 @@ function curlSetup(f,ov){
     if(glCurlSetup(f,fi,bk||fi,!bk,paper))return}
   /* two pages, as in Lumo's book: the leaf's face is the page turning, its back the page it lands as on the other side */
   else if(glCurlSetup(f,fi,bi,false,paper))return;
-  const cv=document.createElement("canvas"),dpr=Math.min(2,window.devicePixelRatio||1),bw=mode==="spread"?2*W:W;
+  const cv=document.createElement("canvas"),dpr=pgDpr(),bw=mode==="spread"?2*W:W;
   cv.width=Math.round(bw*dpr);cv.height=Math.round(H*dpr);cv.style.cssText=`position:absolute;left:0;top:0;width:${bw}px;height:${H}px;z-index:4;pointer-events:none;will-change:transform`;
   book.appendChild(cv);
   f.curl={cv,ctx:cv.getContext("2d"),dpr,fi,bi,ghost,paper:getComputedStyle(root).getPropertyValue("--paper").trim()||"#faf7f0"};
@@ -4724,7 +4730,19 @@ function curlSetup(f,ov){
    how it turns to the light: a sheen along the top of the bend, darkening as it stands on edge, a thin shade at
    the paper's cut edges, the shadow the roll throws on the page it uncovers and a soft contact shadow where the
    flat back meets the page. Falls back to the canvas roll when the GPU or the page pictures cannot be used. */
-const GLC={cv:null,g:null,pr:null,ok:null,tx:[]};
+const GLC={cv:null,g:null,pr:null,ok:null,tx:[],q:[1,.8,.66].includes(+store.get("mushaf.glq"))?+store.get("mushaf.glq"):1,bad:0,good:0};
+/* (Mn 2026-12-17: «تقطيع» as the leaf lands) the page pictures are drawn on the screen's own pixel grid: drawn at twice the size and
+   stretched to a 2.6x screen, the letters came out softer and about a pixel off, so the whole page jumped as the turn began and
+   again as the live page came back. A phone that already runs light keeps the smaller pictures */
+const pgDpr=()=>Math.min(LITE.on?2:3,window.devicePixelRatio||1);
+/* how fine the turning leaf is drawn: after turns whose frames come unevenly (a missed frame on a 120 Hz screen shows as a jolt)
+   the leaf is drawn a step coarser, which a moving page hides; eight even turns in a row try the finer step again */
+function glPace(F){
+  if(F.length<12||reduce)return;const S=F.slice(2).sort((a,b)=>a-b),base=S[Math.floor(S.length*.1)],miss=S.filter(x=>x>base*1.6).length/S.length;
+  const steps=[1,.8,.66],i=steps.indexOf(GLC.q);
+  if(miss>.2){GLC.good=0;if(++GLC.bad>=2&&i<steps.length-1){GLC.q=steps[i+1];GLC.bad=0;store.set("mushaf.glq",String(GLC.q))}}
+  else if(miss<.05){GLC.bad=0;if(++GLC.good>=8&&i>0){GLC.q=steps[i-1];GLC.good=0;store.set("mushaf.glq",String(GLC.q))}}
+}
 function glCurlInit(){
   if(GLC.ok!==null)return GLC.ok;GLC.ok=false;
   try{
@@ -4800,7 +4818,7 @@ const cssRGB=c=>{const x=cssRGB.x||(cssRGB.x=document.createElement("canvas").ge
   if(h[0]==="#")return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);const m=h.match(/[\d.]+/g)||[250,247,240];return m.slice(0,3).map(v=>+v/255)};
 function glCurlSetup(f,fi,bi,ghost,paper){
   if(!glCurlInit())return false;
-  const g=GLC.g,cv=GLC.cv,dpr=Math.min(2,window.devicePixelRatio||1);
+  const g=GLC.g,cv=GLC.cv,dpr=pgDpr()*GLC.q;
   try{
     const up=(i,img)=>{if(GLC.last[i]===img)return;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,GLC.tx[i]);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,img);GLC.last[i]=img};
     up(0,fi);if(!ghost)up(1,bi);/* the one-page leaf never reads the second picture: not sent to the GPU twice */
@@ -8685,7 +8703,7 @@ function inkProg(){let t=0,n=0;deckPages().forEach(p=>{const el=cache.get(p),d=I
   const k=deckPages().join();if(t&&n>=t&&!INK.done.has(k)){INK.done.add(k);toast(mode==="spread"?"أتممت كتابة الصفحتين، بارك الله فيك":"أتممت كتابة الصفحة، بارك الله فيك");deckPages().forEach(p=>{const el=cache.get(p);el&&el.classList.remove("inkDone");el&&void el.offsetWidth;el&&el.classList.add("inkDone")})}}
 function inkBarUI(){document.querySelectorAll("#inkBr [data-ibr]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.ibr===INK.br&&INK.tool==="pen"));b.classList.toggle("cur",b.dataset.ibr===INK.br)});$("inkBar").classList.toggle("hl",INK.br==="hl");
   document.querySelectorAll("#inkSz [data-isz]").forEach(b=>{b.setAttribute("aria-pressed",String(+b.dataset.isz===INK.sz&&INK.tool==="pen"));b.classList.toggle("cur",+b.dataset.isz===INK.sz)});
-  document.querySelectorAll("#inkCol [data-icol]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.icol===INK.col&&INK.tool==="pen")));
+  document.querySelectorAll("#inkCol [data-icol]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.icol===INK.col&&INK.tool==="pen"));b.classList.toggle("cur",b.dataset.icol===INK.col)});
   $("inkEr").setAttribute("aria-pressed",String(INK.tool==="er"));$("inkUndo").disabled=!INK.undo.length;$("inkRedo").disabled=!INK.redo.length;
   $("inkTxt").setAttribute("aria-label",INK.txt==="faint"?"النص خفيف: اضغط لإخفائه":INK.txt==="hide"?"النص مخفي: اضغط لإظهاره":"النص ظاهر: اضغط ليصير خفيفاً");$("inkTxt").dataset.m=INK.txt;
   const a=$("app");a.classList.toggle("ikF",INK.txt==="faint");a.classList.toggle("ikH",INK.txt==="hide")}
@@ -8693,8 +8711,8 @@ function setInk(on){if(on===inkOn)return;
   if(on){if(memo.on)setMemo(false);closeAyah();hideHint();contHide();showPrefs(false)}
   inkOn=on;$("bInk").setAttribute("aria-pressed",String(on));
   const b=$("inkBar"),a=$("app");inkBarUI();
-  if(on){b.classList.remove("out");b.hidden=false;a.classList.add("ink");setCalm(true);inkPaint();if(!store.get("mushaf.inkTip")){store.set("mushaf.inkTip","1");setTimeout(()=>toast("اكتب بالقلم فوق ظلال الكلمات، والإصبع يقلّب الصفحة"),500)}}
-  else{a.classList.remove("ink","ikF","ikH");INK.cur=null;
+  if(on){b.classList.remove("out","colOpen");b.hidden=false;a.classList.add("ink");setCalm(true);resize();inkPaint();if(!store.get("mushaf.inkTip")){store.set("mushaf.inkTip","1");setTimeout(()=>toast("اكتب بالقلم فوق ظلال الكلمات، والإصبع يقلّب الصفحة"),500)}}
+  else{a.classList.remove("ink","ikF","ikH");INK.cur=null;resize();
     if(reduce)b.hidden=true;else{b.classList.add("out");setTimeout(()=>{if(!inkOn){b.hidden=true;b.classList.remove("out")}},200)}
     book.querySelectorAll(".inkc,.inkh").forEach(c=>c.remove());book.querySelectorAll(".inkw").forEach(w=>w.classList.remove("inkw","inkd"))}
 }
@@ -8749,7 +8767,11 @@ $("inkBr").onclick=e=>{const b=e.target.closest("[data-ibr]");if(!b)return;
   const one=getComputedStyle($("inkBr").querySelector("[data-ibr]:not(.cur)")||b).display==="none";
   INK.br=one&&INK.tool==="pen"?INK_BRS[(INK_BRS.indexOf(INK.br)+1)%INK_BRS.length]:b.dataset.ibr;INK.tool="pen";store.set("mushaf.inkBr",INK.br);inkBarUI();
   if(one)toast(b.parentNode.querySelector(`[data-ibr="${INK.br}"]`).getAttribute("aria-label"))};
-$("inkCol").onclick=e=>{const b=e.target.closest("[data-icol]");if(!b)return;INK.col=b.dataset.icol;INK.tool="pen";store.set("mushaf.inkCol",INK.col);inkBarUI()};
+$("inkCol").onclick=e=>{const b=e.target.closest("[data-icol]");if(!b)return;const bar=$("inkBar");
+  /* a phone's strip shows the colour in use only: the first tap opens the five, the second picks */
+  if(matchMedia("(max-width:560px)").matches&&!bar.classList.contains("colOpen")&&b.classList.contains("cur")&&INK.tool==="pen"){bar.classList.add("colOpen");b.setAttribute("aria-expanded","true");return}
+  bar.classList.remove("colOpen");document.querySelectorAll("#inkCol [aria-expanded]").forEach(x=>x.removeAttribute("aria-expanded"));
+  INK.col=b.dataset.icol;INK.tool="pen";store.set("mushaf.inkCol",INK.col);inkBarUI()};
 $("inkTxt").onclick=()=>{INK.txt=INK.txt==="faint"?"hide":INK.txt==="hide"?"show":"faint";store.set("mushaf.inkTxt",INK.txt);inkBarUI();toast(INK.txt==="faint"?"النص خفيف تحت قلمك":INK.txt==="hide"?"النص مخفي: اكتب من حفظك":"النص ظاهر كاملاً")};
 $("inkClr").onclick=()=>{const ps=deckPages().filter(p=>{const d=INK.pages.get(p);return d&&(d.s.length||d.ws.size)});if(!ps.length){toast("لا كتابة على هذه الصفحة");return}
   const old=ps.map(p=>{const d=INK.pages.get(p);return [p,d.s.slice(),new Set(d.ws)]});
