@@ -1265,7 +1265,7 @@ html.uzL #cont{--czf:var(--uz,1)}
 #flBody.inr{animation:flInR .32s var(--ease)}
 @keyframes flIn{from{opacity:0;transform:translateX(-40px)}}
 @keyframes flInR{from{opacity:0;transform:translateX(40px)}}
-.fltx{font-family:var(--f-quran);font-size:calc(26px * var(--flz,1));line-height:2.25;text-align:justify;text-align-last:center;margin:0 0 8px;-webkit-text-stroke:.01em currentColor}
+.fltx{text-wrap:pretty;font-family:var(--f-quran);font-size:calc(26px * var(--flz,1));line-height:2.25;text-align:justify;text-align-last:center;margin:0 0 8px;-webkit-text-stroke:.01em currentColor}
 .fa{border-radius:8px;transition:background-color .2s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .fa.sel,.fa.press{background:var(--sel)}
 .fa .an{color:var(--orn)}
@@ -1992,7 +1992,7 @@ html.thumb .fthumb.azb{color:var(--gold)}
 .cazb[hidden]{display:none}
 .cazb svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.5}
 .cazb span{flex:1}
-.cazb b{color:var(--gold);font-size:17px}
+.cazb b{color:var(--gold);font-size:24px;font-weight:600;line-height:1}
 #azNudge{position:absolute;z-index:7;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);padding:8px 16px 8px 12px;border-radius:999px;
   background:linear-gradient(150deg,#1a2330ee,#0d1118ee);color:#f3ead9;font-size:14px;white-space:nowrap;box-shadow:0 10px 28px -10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(240,201,138,.25);animation:nudgeIn .5s var(--spring);transition:opacity .35s,transform .35s var(--ease)}
 #azNudge[hidden]{display:none}
@@ -2453,7 +2453,7 @@ html.atOn #app>.foot.foot:not(.playing):not(.memo-on){opacity:0;transform:transl
 #sx .sx-c small i{font-style:normal;color:var(--sxg)}
 #sx .sx-c small i.sx-nw{white-space:nowrap}
 #sx .sx-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e39a4a;margin-inline-end:8px;vertical-align:middle}
-#sx .sx-ch{flex:none;color:var(--sxd);font-size:22px;line-height:1}
+#sx .sx-ch{flex:none;color:var(--sxg);font-size:30px;font-weight:600;line-height:1;min-width:16px;text-align:center}/* (council r51) the way-on mark is read at a glance by older eyes */
 #sx .sx-c.sx-qr{padding:24px 16px;border-color:rgba(217,178,95,.32);background:linear-gradient(160deg,rgba(217,178,95,.13),rgba(217,178,95,.02))}
 #sx .sx-c.sx-qr b{font-size:calc(30px*var(--sxz));color:var(--sxg)}
 #sx .sx-c.sx-qr .sx-ic{width:calc(62px*var(--sxz));height:calc(62px*var(--sxz))}
@@ -2473,7 +2473,7 @@ html.simple #sx .sx-wb,html.simple #sx .sx-sky{display:none}
 /* the surah of the hour under «القرآن الكريم» (Friday al-Kahf, night al-Mulk) */
 #sx .sx-sr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;margin:-4px 8px 2px;padding:8px 16px;min-height:44px;border-radius:16px;border:1px dashed rgba(217,178,95,.4);color:var(--sxd);font-size:calc(14px*var(--sxz));cursor:pointer}
 #sx .sx-sr[hidden]{display:none}
-#sx .sx-sr span{flex:1}#sx .sx-sr i{font-style:normal;color:var(--sxg);font-weight:600}#sx .sx-sr b{color:var(--sxg);font-weight:400}
+#sx .sx-sr span{flex:1}#sx .sx-sr i{font-style:normal;color:var(--sxg);font-weight:600}#sx .sx-sr b{color:var(--sxg);font-weight:600;font-size:1.5em;line-height:1}
 #sx .sx-sr:active{transform:scale(.985)}#sx .sx-sr:focus-visible{outline:2px solid var(--sxg);outline-offset:3px}
 html[data-theme="light"] #sx .sx-sr{border-color:rgba(143,108,44,.4)}
 /* light paper (Mn 2026-12-08): the start screen follows the day theme, a dawn of soft gold instead of the night sky */
@@ -2607,6 +2607,8 @@ html.suOn #toast{z-index:71}
 #wb.out{animation:azOut .22s cubic-bezier(.5,0,.75,.4) forwards;pointer-events:none}
 .wb-in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:980px;margin:0 auto;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);box-sizing:border-box}
 .wb-top{display:flex;align-items:center;gap:8px;padding:12px 0 2px;transition:opacity .4s}
+/* (council r51) the close button stands where every other sheet has it: at the end of the line, the left in Arabic */
+#wbX,#skyX{order:9}
 .wb-tt{flex:1;min-width:0;text-align:center}
 .wb-tt b{display:block;font-size:calc(15px * var(--uz,1));font-weight:600;color:var(--wbtx,#efe7d4)}
 .wb-tt small{display:block;font-size:calc(12px * var(--uz,1));color:rgba(var(--wbi,236,230,216),.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2709,6 +2711,8 @@ html.lite .wbf,html.lite #wb .wbw q{animation-name:wbRise}
 .wbq-o.no{background:rgba(230,110,110,.2);border-color:rgba(230,110,110,.6)}
 .wbq-s{text-align:center;font-family:var(--f-display);font-size:calc(30px * var(--uz,1));color:rgb(var(--wbg,244,207,131));margin:16px 0 4px}
 .wb-vis{position:relative;flex:1;min-height:110px;margin:0 -16px}
+/* (council r51) a phone on its side has no height for the root picture: its labels fell on the page buttons; the card above says the same */
+@media (orientation:landscape) and (max-height:500px){.wb-vis{display:none}}
 #wbCv{position:absolute;inset:0;width:100%;height:100%}
 .wb-nav{display:flex;align-items:center;gap:16px;padding:8px 0 16px;transition:opacity .4s}
 .wb-nb{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--wbw,255,255,255),.07);border:1px solid rgba(var(--wbw,255,255,255),.1);color:var(--wbtx,#ece6d8);transition:transform .16s var(--ease),background-color .2s,opacity .2s}
@@ -2853,7 +2857,7 @@ html[data-theme="light"] .wb-btn.solid{background:#b8913f;border-color:#b8913f;c
 .wbGo:active{transform:scale(.97)}
 .wbGo svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .wbGo span{flex:1;min-width:0}.wbGo span small{display:block;font-size:12px;color:var(--muted)}
-.wbGo b{color:var(--gold);font-weight:400}
+.wbGo b{color:var(--gold);font-weight:600;font-size:1.45em;line-height:1}
 .dk:not(.on) .wbGo{display:none}
 
 /* ---- UI + motion sweep 2026-12-07 ---- */
