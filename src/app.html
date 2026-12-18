@@ -822,6 +822,7 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 #hvTip{position:fixed;z-index:61;display:grid;width:max-content;box-sizing:border-box;gap:2px;justify-items:center;padding:8px 12px;border-radius:16px;background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);
   box-shadow:0 10px 26px -10px var(--shadow);font-family:var(--f-ui);font-size:13px;line-height:1.5;text-align:center;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .2s var(--ease)}
 #hvTip.on{opacity:1;transform:none}#hvTip[hidden]{display:none}
+#hvTip.wbh{z-index:75}#hvTip b.ui{font-family:var(--f-ui);font-weight:600;font-size:15px}
 #hvTip b{font-family:"QMH Old Madina","Scheherazade New",serif;font-weight:400;font-size:21px;line-height:1.5;color:var(--ink)}
 #hvTip span{color:var(--muted)}#hvTip b+span{font-size:13px}
 #tjTip p{margin:0;padding-inline-start:12px;border-inline-start:3px solid var(--c)}#tjTip p+p{margin-top:8px}
@@ -3498,7 +3499,7 @@ function pageHTML(p){
    a shadda on noon or meem, a sukun on a qalqala letter, the madd sign, and the letters written but not read. */
 let tajOn=store.get("mushaf.tajweed")==="1";
 const TJ_MARK=/[ً-ٰٟۖ-ۭ࣓-ࣿ]/;
-function tajPage(el){
+function tajScan(el){
   const ALL=[...el.querySelectorAll(".lines .lb > span:not(.sp)")].filter(w=>!w.children.length);
   const W_=ALL.filter(w=>w.textContent.indexOf("۝")<0);
   /* the reader stops at each ayah's end and starts the next afresh: no joining rule crosses that border */
@@ -3535,6 +3536,8 @@ function tajPage(el){
     /* the lam of the article before a sun letter is silent */
     if(g.b==="ل"&&!g.m&&i>0&&(G[i-1].b==="ٱ"||G[i-1].b==="ا")&&G[i-1].w===g.w&&n&&/ّ/.test(n.m)){g.c="s";g.r="ls";return}
   });
+  return {W_,G}}
+function tajPage(el){const {W_,G}=tajScan(el);
   W_.forEach((w,wi)=>{const gs=G.filter(g=>g.w===wi);if(!gs.some(g=>g.c))return;
     let h="",run="",rc=null,rr="";const flush=()=>{if(run)h+=rc?`<i class="tj tj-${rc}"${rr?` data-r="${rr}"`:""}>${run}</i>`:run;run=""};
     gs.forEach(g=>{if(g.c!==rc||(g.r||"")!==rr){flush();rc=g.c;rr=g.r||""}run+=g.b+g.m});flush();w.innerHTML=h});
@@ -3558,7 +3561,15 @@ const TJ_RULES={
   ls:["s","لام شمسية","لام «ال» قبل حرف مشدّد: تُكتب ولا تُنطق","ٱلشَّمْسِ"],
   hw:["s","همزة وصل","تُنطق في ابتداء الكلام وتسقط في وسطه","وَٱهْدِنَا"],
   sz:["s","حرف لا يُنطق","عليه دائرة صغيرة: يُكتب ولا يُقرأ","أُو۟لَٰٓئِكَ"]};
-function tjTipAt(x,y){if(!tajOn)return false;const t=document.elementFromPoint(x,y);if(!t||!t.closest)return false;
+/* (Mn 2026-12-18) Air view with the tajweed colours off: a pen over a word with a madd shows the madd's rule. The page is
+   read once (tajScan, nothing in it is changed) and its madd words are kept with the page */
+const TJM=new WeakMap();
+function tjMadd(w){const pg=w.closest(".pg");if(!pg)return[];let m=TJM.get(pg);
+  if(!m){m=new Map();try{const {W_,G}=tajScan(pg);G.forEach(g=>{if(g.c==="md"&&g.r){const e=W_[g.w];if(!m.has(e))m.set(e,new Set());m.get(e).add(g.r)}})}catch(e){}TJM.set(pg,m)}
+  return [...(m.get(w)||[])]}
+function tjTipAt(x,y,hv){if(!tajOn&&!hv)return false;const t0=!tajOn&&document.elementFromPoint(x,y),w0=t0&&t0.closest&&t0.closest(".lb > span[data-w]");
+  if(!tajOn){if(!w0||!book.contains(w0))return false;const ks=tjMadd(w0);if(!ks.length)return false;tjTip(w0,ks.slice(0,2));return true}
+  const t=document.elementFromPoint(x,y);if(!t||!t.closest)return false;
   const w=t.closest(".lb > span:not(.sp)");if(!w||!book.contains(w))return false;
   const one=t.closest("i.tj[data-r]"),ks=one?[one.dataset.r]:[...new Set([...w.querySelectorAll("i.tj[data-r]")].map(i=>i.dataset.r))];
   if(!ks.length)return false;tjTip(w,ks.slice(0,2));return true}
@@ -3568,8 +3579,10 @@ function tjTip(w,ks){let el=$("tjTip");if(!el){el=document.createElement("div");
   el.hidden=false;el.classList.remove("on");const q=w.getBoundingClientRect(),bw=Math.min(innerWidth-24,340);el.style.width=bw+"px";
   const h=el.offsetHeight,up=q.top-h-12>60;el.style.left=Math.max(12,Math.min(innerWidth-bw-12,(q.left+q.right)/2-bw/2))+"px";el.style.top=(up?q.top-h-10:q.bottom+10)+"px";
   void el.offsetWidth;el.classList.add("on");clearTimeout(tjTip.t);tjTip.t=setTimeout(tjTipHide,5000)}
-function msTipAt(x,y){if(!mutOn||!MUT)return false;const t=document.elementFromPoint(x,y),w=t&&t.closest&&t.closest(".lb > span[data-a]");
-  if(!w||!book.contains(w)||!(w.classList.contains("ms")||w.classList.contains("md")))return false;
+function msTipAt(x,y,hv){if(!MUT||!mutOn&&!hv)return false;const t=document.elementFromPoint(x,y),w=t&&t.closest&&t.closest(".lb > span[data-a]");
+  if(!w||!book.contains(w))return false;
+  /* the colours on: a coloured word. Off (Mn 2026-12-18, Air view): a pen over a word that the ayah shares with its twin */
+  if(mutOn?!(w.classList.contains("ms")||w.classList.contains("md")):!(w.dataset.w!=null&&mutWords(+w.dataset.a)&&mutWords(+w.dataset.a).get(+w.dataset.w)))return false;
   const id=+w.dataset.a,h=mutHTML(id);if(!h)return false;tjTipHide();msTip(w,id,h);return true}
 function msTip(w,id,h){let el=$("msTip");
   if(!el){el=document.createElement("div");el.id="msTip";el.setAttribute("role","dialog");el.setAttribute("aria-label","المتشابهات");document.body.appendChild(el);
@@ -3598,20 +3611,32 @@ function tjTipHide(){const el=$("tjTip");if(!el||el.hidden)return;el.classList.r
    and an icon button its name. Only a hovering pen (no contact, no finger, no mouse) does this. ---- */
 let hvT=0,hvKey="";
 function hvShow(el,html){let t=$("hvTip");if(!t){t=document.createElement("div");t.id="hvTip";t.setAttribute("role","tooltip");document.body.appendChild(t)}
-  t.innerHTML=html;t.hidden=false;t.classList.remove("on");const q=el.getBoundingClientRect(),bw=Math.min(innerWidth-24,300);t.style.maxWidth=bw+"px";
+  t.innerHTML=html;t.hidden=false;t.classList.remove("on");t.classList.toggle("wbh",!!el.closest("#wb,#sky"));const q=el.getBoundingClientRect(),bw=Math.min(innerWidth-24,300);t.style.maxWidth=bw+"px";
   const w=t.offsetWidth,h=t.offsetHeight,up=q.top-h-10>40;t.style.left=Math.max(12,Math.min(innerWidth-w-12,(q.left+q.right)/2-w/2))+"px";t.style.top=(up?q.top-h-8:q.bottom+8)+"px";
   void t.offsetWidth;t.classList.add("on")}
 function hvHide(){const t=$("hvTip");if(!t||t.hidden)return;t.classList.remove("on");setTimeout(()=>{if(!t.classList.contains("on"))t.hidden=true},reduce?0:150)}
 function penHover(x,y){const t=document.elementFromPoint(x,y);if(!t||!t.closest)return;
+  if(!MUT&&!penHover.ld){penHover.ld=1;mutData().then(()=>{if(hvKey.startsWith("w")){hvKey="";penHover(x,y)}},()=>{penHover.ld=0})}
   if(t.closest("#msTip,#tjTip,#hvTip"))return;
   const w=t.closest("#book .lb > span[data-a]");
   if(w&&!flip&&!memo.on){const key="w"+w.dataset.a+":"+w.dataset.w;if(key===hvKey)return;hvKey=key;
-    if(tjTipAt(x,y)){hvHide();msTipHide();return}
-    if(msTipAt(x,y)){hvHide();tjTipHide();return}
-    tjTipHide();msTipHide();const a=+w.dataset.a,j=w.dataset.w==null?-1:+w.dataset.w;if(!(j>=0)||!AW[a]||!AW[a][j]){hvHide();return}
+    /* a word the ayah shares with its twin first, then a tajweed rule (with the colours off: a madd) */
+    if(msTipAt(x,y,true)){hvHide();tjTipHide();return}
+    if(tjTipAt(x,y,true)){hvHide();msTipHide();return}
+    tjTipHide();msTipHide();const a=+w.dataset.a,j=w.dataset.w==null?-1:+w.dataset.w;
+    /* the ayah's end mark: where it stands, and whether it has a twin (Air view, Mn 2026-12-18) */
+    if(j<0&&w.textContent.indexOf("۝")>=0&&AW[a]){const tw=MUT&&MUT.get(a)?"<span>لها نظير في المتشابهات</span>":"";
+      hvShow(w,`<b class="ui">سورة ${SUR[sOf(a)][0]} │ الآية ${ar(aOf(a))}</b><span>الجزء ${ar(jOf(a))} │ الحزب ${ar((qOf(a)>>2)+1)} │ صفحة ${ar(pOf(a))}</span>${tw}`);return}
+    if(!(j>=0)||!AW[a]||!AW[a][j]){hvHide();return}
     const show=()=>{if(hvKey!==key)return;let m="";const g=GH?wbMean(a,AW[a][j]):null;if(g)m=g.tx.length>90?g.tx.slice(0,88)+"…":g.tx;else{try{if(WD&&WD.W[a-1])m=wbWord(a,j).short}catch(_){}}
       hvShow(w,`<b>${escH(qY(AW[a][j]))}</b>${m?`<span>${escH(m)}</span>`:""}`)};
     show();if(!WD||!GH)Promise.all([wdData(),gharib()]).then(show,()=>{});return}
+  /* a word of «كلمة بكلمة» or of the ayah sheet: its meaning, as on the page */
+  {const v=t.closest("#wbAy .wbw[data-j],#shText .w[data-w]");if(v){const a=v.closest("#wbAy")?wbA:selA,j=+(v.dataset.j??v.dataset.w);
+    if(a&&AW[a]&&AW[a][j]){const key="v"+a+":"+j;if(key===hvKey)return;hvKey=key;tjTipHide();msTipHide();
+      const show=()=>{if(hvKey!==key)return;let m="";const g=GH?wbMean(a,AW[a][j]):null;if(g)m=g.tx.length>90?g.tx.slice(0,88)+"…":g.tx;else{try{if(WD&&WD.W[a-1])m=wbWord(a,j).short}catch(_){}}
+        if(!m){hvHide();return}hvShow(v,`<b>${escH(qY(AW[a][j]))}</b><span>${escH(m)}</span>`)};
+      show();if(!WD||!GH)Promise.all([wdData(),gharib()]).then(show,()=>{});return}}}
   const b=t.closest("button,[role=button],[role=tab],[role=switch],a");
   const lb=b&&(b.getAttribute("aria-label")||b.getAttribute("title")||"").trim();
   if(b&&lb&&lb!==b.textContent.trim()){const key="b"+lb;if(key===hvKey)return;hvKey=key;tjTipHide();msTipHide();hvShow(b,`<span>${escH(lb)}</span>`);return}

@@ -2,7 +2,7 @@
    test build once: recitation that stops right after it starts. Run: node tests/smoke.js (after npm run build) */
 const {chromium}=require("playwright");const fs=require("fs"),path=require("path"),http=require("http");
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
-const SMOKE=require("./hook")(WWW,"smoke","window.__smk={shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id)};");
+const SMOKE=require("./hook")(WWW,"smoke","window.__smk={shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -715,6 +715,26 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     await p.click("#sxSky");await p.waitForTimeout(900);
     ok(await p.evaluate(()=>!document.getElementById("sky").hidden),"start screen: «سماء القرآن» card opens the sky");
     ok(!errs.length,`start screen: no page errors ${errs.join(" | ")}`);await ctx.close()}
+  /* Air view (Mn 2026-12-18): with the tajweed and twin colours off, a hovering pen over a madd shows its rule, over a word an ayah
+     shares with its twin shows the twin, over an ayah's end mark shows where it stands; a finger tap still shows none of them */
+  {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
+    await p.addInitScript(()=>{for(const [k,v] of Object.entries({"mushaf.setup":"1","mushaf.intro":"1","mushaf.hintN":"9","mushaf.start":"q","mushaf.last":"50"}))localStorage.setItem(k,v)});
+    await p.goto(`http://localhost:${port}/smoke.html`);await p.waitForTimeout(3000);
+    const tip=id=>p.evaluate(id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.classList.contains("on")?e.textContent:""},id);
+    const ctr=sel=>p.evaluate(sel=>{const e=typeof sel==="string"?document.querySelector(sel):null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},sel);
+    const hov=async sel=>{const [x,y]=await ctr(sel);await p.evaluate(([x,y])=>window.__penHover(x,y),[x,y]);await p.waitForTimeout(700)};
+    const leave=async()=>{await p.evaluate(()=>window.__penHover(-1,-1));await p.waitForTimeout(500)};
+    await p.evaluate(()=>window.__penHover(5,5));await p.waitForTimeout(1500);
+    await hov('#book .pg [data-a="295"][data-w="1"]');ok((await tip("tjTip")).includes("مدّ جائز منفصل"),"Air view: pen over «لَآ» (colours off) shows the madd rule");await leave();
+    await hov('#book .pg [data-a="294"]:not([data-w]):not(.sp)');ok((await tip("hvTip")).includes("الآية ١"),"Air view: pen over an ayah's end mark shows the ayah, juz and page");await leave();
+    /* a page with a twin: the first twin word in view */
+    await p.evaluate(()=>{const b=document.getElementById("book");for(let id=301;id<400;id++)if(window.__smk.mutTwin(id)){window.__smk.goTo(window.__smk.pOf(id));return}});await p.waitForTimeout(1500);
+    const tw=await p.evaluate(()=>{const w=[...document.querySelectorAll("#book .pg .lb>span[data-a][data-w]")].find(w=>{const r=w.getBoundingClientRect();
+      return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===w&&window.__smk.mutTwin(+w.dataset.a,+w.dataset.w)});if(w)w.id="smkTw";return !!w});
+    if(tw){await hov("#smkTw");ok((await tip("msTip")).includes("تتشابه"),"Air view: pen over a word the ayah shares with its twin shows the twin");await leave();
+      const [x,y]=await ctr("#smkTw");await p.touchscreen.tap(x,y);await p.waitForTimeout(700);ok(!(await tip("msTip")),"Air view: a finger tap with the colours off shows no twin")}
+    else ok(false,"Air view: a twin word in view to test");
+    ok(!errs.length,`Air view: no page errors ${errs.join(" | ")}`);await ctx.close()}
   /* first-run setup: the city and calculation lists open in the app's own dark sheet (search, groups), not the phone's system list */
   {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
     await p.goto(`http://localhost:${port}/smoke.html?setup`);await p.waitForTimeout(3000);
