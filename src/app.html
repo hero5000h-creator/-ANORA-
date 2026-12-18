@@ -125,7 +125,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--orn);outline-of
 #warm:not(.on){display:none}
 /* light mode (slower phones): the paper's grain, glass blur and the extra light layers of the page turn are left out */
 html.lite .pg::before,html.lite #flow::before{display:none}
-html.lite *,html.lite *::before,html.lite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* only two screens blur what is behind them; a rule on every element (html.lite *) was checked against each element
+   at every restyle, light mode or not */
+html.lite #guide,html.lite #keysBox{-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite-why{display:block;margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--muted)}
 #prefs h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .seg.two{grid-template-columns:repeat(2,1fr)}
@@ -3017,7 +3020,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <button class="sw" data-lite="auto">تلقائي</button>
         <button class="sw" data-lite="1">خفيف</button>
         <button class="sw" data-lite="0">كامل</button>
-      </div></div>
+      </div><small class="lite-why" id="liteWhy" hidden></small></div>
       <div class="posture" id="volRow" hidden><span>أزرار الصوت تقلّب الصفحة<small>زر خفض الصوت للصفحة التالية، والرفع للسابقة. أثناء التلاوة يعودان للتحكم بالصوت</small></span><button class="tg" id="bVol" role="switch" aria-checked="false" aria-label="أزرار الصوت تقلّب الصفحة"></button></div>
       <div class="posture"><span>ألوان التجويد<small>المد والغنة والإخفاء والقلقلة</small></span><button class="tg" id="bTaj" role="switch" aria-checked="false" aria-label="ألوان التجويد"></button></div>
       <div class="tjk" id="tjKey" hidden><span style="--c:var(--tj-md)">مد لازم وواجب وجائز</span><span style="--c:var(--tj-gh)">غنة وإخفاء وإقلاب وإدغام بغنة</span><span style="--c:var(--tj-qa)">قلقلة</span><span style="--c:var(--tj-s)">ما لا يُلفظ</span></div>
@@ -4087,7 +4090,7 @@ function tween(f,dur,path){
   return new Promise(res=>{
     if(dur<=0){f.P=path(1);render(f);return res()}
     const t0=performance.now();
-    let last=0;const step=now=>{if(last){LITE.frame(now-last);if(f.curl&&f.curl.gl)(f.fq||(f.fq=[])).push(now-last)}last=now;const t=Math.min(1,(now-t0)/dur);f.P=path(t);render(f);if(t<1)f.raf=requestAnimationFrame(step);else{LITE.turnEnd();res()}};
+    let last=0;const step=now=>{if(last){LITE.at(now,last);if(f.curl&&f.curl.gl)(f.fq||(f.fq=[])).push(now-last)}last=now;const t=Math.min(1,(now-t0)/dur);f.P=path(t);render(f);if(t<1)f.raf=requestAnimationFrame(step);else{LITE.turnEnd();res()}};
     f.raf=requestAnimationFrame(step);
   });
 }
@@ -4568,14 +4571,46 @@ function renderFlow(){
    adaptive screen dropping to about 40 Hz after the finger lifts). The screen now holds its rate, so measure again */
 if(!store.get("mushaf.lite2")){store.set("mushaf.liteAuto","0");store.set("mushaf.lite2","1")}
 const LITE={mode:["auto","1","0"].includes(store.get("mushaf.lite"))?store.get("mushaf.lite"):"auto",on:false,F:[],turns:0,
+  /* why auto chose light: "" (it measured slow frames, or full motion), "weak" (the phone's own figures), "ps" (battery saver) */
+  why:"",weak:false,ps:false,lt:0,bad:0,wEnd:0,t0:0,tap:-1e9,
+  /* one frame of a page turn or of any other motion: two watchers in the same frame give the same time, so it counts once */
+  at(now,prev){if(!prev||now===this.lt)return;this.lt=now;const d=now-prev;if(d>0&&d<400)this.F.push(d)},
   frame(d){if(d>0&&d<400)this.F.push(d)},
-  turnEnd(){if(this.mode!=="auto"||this.on||reduce)return;this.turns++;if(this.turns<3||this.F.length<40)return;
+  turnEnd(){this.judge()},
+  /* judged over windows of several motions, and two slow windows in a row: one heavy moment (a tafsir loading
+     while a panel fades in) does not put a fast phone into light mode */
+  judge(){if(this.mode!=="auto"||this.on||reduce)return;this.turns++;if(this.turns<6||this.F.length<90)return;
     const F=this.F.slice().sort((a,b)=>a-b),base=F[Math.floor(F.length*.1)],late=F.filter(x=>x>Math.max(base*1.7,21)).length/F.length;
-    if(this.turns>=10){this.F=[];this.turns=0}
-    if(late>.15){store.set("mushaf.liteAuto","1");liteSet();toast("خفّفنا الحركة حتى تكون أنعم على هذا الجهاز")}}};
-function liteSet(){LITE.on=LITE.mode==="1"||(LITE.mode==="auto"&&store.get("mushaf.liteAuto")==="1");root.classList.toggle("lite",LITE.on);
-  try{if(NATIVE&&PLAT==="android")nat("Display","cap60",{on:LITE.on}).catch(()=>{})}catch(e){}
-  document.querySelectorAll("[data-lite].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lite===LITE.mode)))}
+    this.F=[];this.turns=0;this.bad=late>.15?this.bad+1:0;
+    if(this.bad>=2){store.set("mushaf.liteAuto","1");liteSet();toast("خفّفنا الحركة حتى تكون أنعم على هذا الجهاز")}},
+  /* any panel, sheet or screen that moves (a CSS transition or animation starting anywhere) is watched for a moment,
+     not only the page turns: a slow phone shows it first in its menus */
+  watch(){if(this.mode!=="auto"||this.on||reduce||!this.t0||performance.now()<this.t0||performance.now()-this.tap>1200||document.hidden)return;
+    const end=performance.now()+600;if(this.wEnd){this.wEnd=Math.max(this.wEnd,end);return}this.wEnd=end;let prev=0;
+    const st=now=>{this.at(now,prev);prev=now;if(now<this.wEnd&&!document.hidden&&!this.on)requestAnimationFrame(st);else{this.wEnd=0;this.judge()}};requestAnimationFrame(st)}};
+/* only motion that follows a touch or a key: what plays by itself (the recitation's bar and words) would keep a frame
+   loop running for as long as it plays */
+document.addEventListener("pointerdown",()=>{LITE.tap=performance.now()},{capture:true,passive:true});document.addEventListener("keydown",()=>{LITE.tap=performance.now()},true);
+document.addEventListener("transitionrun",()=>LITE.watch(),true);document.addEventListener("animationstart",()=>LITE.watch(),true);
+function liteSet(){const was=LITE.on,auto=LITE.mode==="auto";
+  LITE.why=auto?(LITE.ps?"ps":LITE.weak?"weak":store.get("mushaf.liteAuto")==="1"?"slow":""):"";
+  LITE.on=LITE.mode==="1"||!!LITE.why;root.classList.toggle("lite",LITE.on);
+  if(was!==LITE.on||!liteSet.sent){liteSet.sent=true;try{if(NATIVE&&PLAT==="android")nat("Display","cap60",{on:LITE.on}).catch(()=>{})}catch(e){}}
+  document.querySelectorAll("[data-lite].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lite===LITE.mode)));
+  const w=document.getElementById("liteWhy");if(w){const t={ps:"الحركة خفيفة الآن لأن توفير الطاقة مفعّل في الهاتف، وتعود كاملة حين توقفه.",weak:"اختار التطبيق الحركة الخفيفة لتناسب سرعة هذا الجهاز.",slow:"اختار التطبيق الحركة الخفيفة بعد أن لاحظ بطء الحركة على هذا الجهاز."}[LITE.why]||"";w.textContent=t;w.hidden=!t}}
+/* the phone's own figures, read once at start, and battery saver followed live: in auto, light mode starts before the
+   first animation on a slow phone (cores under about 2.3 GHz, little memory, or a 60 Hz screen with mid cores), and
+   for as long as battery saver is on, since the system then slows the processor and often the screen too */
+function liteProbe(){LITE.t0=performance.now()+4000;
+  const weakWeb=()=>{const m=navigator.deviceMemory,c=navigator.hardwareConcurrency;return (m&&m<=2)||(c&&c<=4)};
+  if(!(NATIVE&&PLAT==="android")){if(weakWeb()){LITE.weak=true;liteSet()}return}
+  nat("Display","perf",{}).then(r=>{if(!r)return;const g=+r.ghz||0,ram=+r.ramGB||0,hz=+r.hz||0;
+    LITE.weak=!!r.lowRam||(ram>0&&ram<3.6)||(g>0&&g<2.25)||(hz>0&&hz<=61&&g>0&&g<2.45)||(+r.sdk>0&&+r.sdk<29);
+    LITE.ps=!!r.powerSave;liteSet();liteTell()}).catch(()=>{});
+  natOn("Display","power",r=>{LITE.ps=!!(r&&r.powerSave);liteSet();liteTell()})}
+function liteTell(){if(LITE.mode!=="auto")return;
+  if(LITE.why==="ps"&&!liteTell.ps){liteTell.ps=true;toast("توفير الطاقة مفعّل في الهاتف، فخفّفنا الحركة لتبقى سلسة")}
+  else if(LITE.why==="weak"&&!store.get("mushaf.liteWeakTold")){store.set("mushaf.liteWeakTold","1");toast("اخترنا الحركة الخفيفة لتكون أنعم على هذا الجهاز، ويمكنك تغييرها من «الأداء» في الإعدادات")}}
 function vt(fn,lay){if(reduce||LITE.on||!document.startViewTransition)return fn();
   /* a change of layout (flow, study, one/two pages) dips through the paper: the old page is gone before the new one comes */
   if(lay)root.classList.add("vtL");
@@ -5265,7 +5300,7 @@ $("prefs").addEventListener("click",e=>{e.stopPropagation();const t=e.target.clo
   if(b.dataset.wt){setLook("wt",b.dataset.wt,true)}
   if(b.dataset.an){setLook("an",b.dataset.an,true);toast(b.dataset.an==="1"?"أرقام الآيات مذهّبة":"أرقام الآيات بدائرة")}
   if(b.dataset.view)vt(()=>{store.set("mushaf.view",b.dataset.view);markView();resize()},1);
-  if(b.dataset.lite){LITE.mode=b.dataset.lite;store.set("mushaf.lite",LITE.mode);if(LITE.mode==="auto"){store.set("mushaf.liteAuto","0");LITE.F=[];LITE.turns=0}liteSet();
+  if(b.dataset.lite){LITE.mode=b.dataset.lite;store.set("mushaf.lite",LITE.mode);if(LITE.mode==="auto"){store.set("mushaf.liteAuto","0");LITE.F=[];LITE.turns=0;LITE.bad=0}liteSet();
     toast(LITE.mode==="1"?"وضع خفيف: حركة أنعم على الأجهزة الأقدم":LITE.mode==="0"?"الحركة كاملة":"يختار التطبيق حسب سرعة جهازك")}
   if(b.dataset.turn){store.set("mushaf.turn",b.dataset.turn);markView();if(b.dataset.turn==="curl")rasterSoon();else RS.img.clear();toast(b.dataset.turn==="curl"?"الورقة تلتفّ وتنقلب كورقة المصحف":"الصفحات تنزلق جنباً إلى جنب")}
 });
@@ -9744,7 +9779,7 @@ root.dir="rtl";root.lang="ar";
 function bakeTex(){const cs=getComputedStyle(root);["--grain","--fiber"].forEach(v=>{const m=/url\(\s*"(data:image\/svg\+xml[^"]*)"/.exec(cs.getPropertyValue(v));if(!m)return;
   const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth||180;c.height=im.naturalHeight||180;c.getContext("2d").drawImage(im,0,0);
     c.toBlob(b=>{if(b)root.style.setProperty(v,`url(${URL.createObjectURL(b)})`)},"image/png")}catch(e){}};im.src=m[1]})}
-function start(){if(started)return;started=true;liteSet();setTimeout(()=>{(window.requestIdleCallback||setTimeout)(bakeTex)},2500);
+function start(){if(started)return;started=true;liteSet();liteProbe();setTimeout(()=>{(window.requestIdleCallback||setTimeout)(bakeTex)},2500);
   {const pp=store.get("mushaf.paper");setPaper(["light","sepia","night","black","sky","auto"].includes(pp)?pp:"light")}
   setWarm(store.get("mushaf.warm"));$("bWake").setAttribute("aria-checked",String(wakeOn));$("bSnd").setAttribute("aria-checked",String(sndOn));$("bBuzz").setAttribute("aria-checked",String(buzzOn));wake();
   addEventListener("pointerdown",wake,{passive:true});$("app").classList.toggle("tajweed",tajOn);if(mutOn)setMut(true,true);markView();setCover(root.dataset.cover,false);ornaments();resize();{const l=$("loading"),w=reduce?0:Math.max(0,800-(performance.now()-splT));setTimeout(()=>{l.classList.add("out");if(!reduce){const bw=$("bookwrap");bw.classList.add("intro");setTimeout(()=>bw.classList.remove("intro"),800)}setTimeout(()=>l.remove(),reduce?0:600)},w)}{const n=+store.get("mushaf.hintN")||0;store.set("mushaf.hintN",String(n+1));if(n>=3)hideHint();else setTimeout(hideHint,6000)}
