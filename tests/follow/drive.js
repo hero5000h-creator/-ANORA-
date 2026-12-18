@@ -7,9 +7,7 @@
 const {chromium}=require("playwright");const fs=require("fs"),path=require("path"),http=require("http"),{spawn}=require("child_process");
 const C=JSON.parse(fs.readFileSync(process.argv[2],"utf8")),OUT=process.argv[3];
 const ROOT=path.join(__dirname,"..",".."),WWW=path.join(ROOT,"www");
-const src=fs.readFileSync(path.join(WWW,"index.html"),"utf8"),hook='recUI();audData(reciter).then(d=>{if(!aud)aud=d});';
-if(!src.includes(hook))throw new Error("test hook point not found in www/index.html");
-fs.writeFileSync(path.join(WWW,"follow.html"),src.replace(hook,hook+"window.__fh={goTo:p=>goTo(p),setFollow:o=>setFollow(o),followFromW:w=>followFromW(w),pageWords:p=>pageWords(p),deck:()=>deckPages(),memo:()=>memo,LS:()=>LS,isMk:w=>isMk(w),mk:w=>mk(w),pOf:a=>pOf(a)};"));
+require("../hook")(WWW,"follow","window.__fh={goTo:p=>goTo(p),setFollow:o=>setFollow(o),followFromW:w=>followFromW(w),pageWords:p=>pageWords(p),deck:()=>deckPages(),memo:()=>memo,LS:()=>LS,isMk:w=>isMk(w),mk:w=>mk(w),pOf:a=>pOf(a)};");
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);

@@ -70,6 +70,37 @@ if os.path.exists(lockf):
 json.dump({'text': hq, 'pages': hk}, open(lockf, 'w'), indent=1)
 app = app.replace('/*QLOCK*/null', json.dumps({'text': hq, 'pages': hk}))
 print('quran lock ok', hq[:12], hk[:12])
+# ---- lighter code: the app's own script is a file of its own (app.js) instead of 0.7 MB inline in the page. The web
+#      view reads an outside script off the main thread while the page is parsed and keeps its compiled code; an inline
+#      one is parsed on the main thread every start. Both the script and the main style lose their comments and spare
+#      whitespace (esbuild, whitespace only: no names renamed, no code rewritten, so error messages keep the real names
+#      and a function sent to a worker as text stays whole) ----
+import subprocess
+def esb(code, loader):
+    """esbuild --minify-whitespace over stdin; None when esbuild isn't installed (npm ci not run)"""
+    if not os.path.exists(os.path.join(root, 'node_modules', 'esbuild', 'package.json')):
+        return None
+    js = ("let s='';process.stdin.setEncoding('utf8').on('data',d=>s+=d).on('end',()=>process.stdout.write("
+          "require('esbuild').transformSync(s,{loader:process.argv[1],minifyWhitespace:true,charset:'utf8',logLevel:'error'}).code))")
+    r = subprocess.run(['node', '-e', js, loader], input=code.encode('utf-8'), capture_output=True, cwd=root)
+    if r.returncode:
+        sys.exit('esbuild failed:\n' + r.stderr.decode('utf-8', 'replace'))
+    return r.stdout.decode('utf-8')
+MAIN_JS = '<script>\n(function(){\n"use strict";'
+assert app.count(MAIN_JS) == 1, 'main script start not found in src/app.html'
+a = app.index(MAIN_JS); z = app.index('</script>', a)
+js = app[a + len('<script>'):z]
+st = app.index('<style>\n'); se = app.index('</style>', st)
+css = app[st + len('<style>'):se]
+mjs, mcss = esb(js, 'js'), esb(css, 'css')
+if mjs is None or mcss is None:
+    if os.environ.get('ANORA_WEB_MIN') == '1':
+        sys.exit('ANORA_WEB_MIN=1 but esbuild is missing: run npm ci first')
+    print('esbuild not installed (npm ci): app.js and the style are written as they are')
+    mjs, mcss = js, css
+app = app[:st] + '<style>' + mcss + app[se:a] + '<script src="app.js"></script>' + app[z + len('</script>'):]
+SCRIPTS['app.js'] = mjs
+print('app.js', len(mjs.encode('utf-8')), 'from', len(js.encode('utf-8')), '· style', len(mcss.encode('utf-8')), 'from', len(css.encode('utf-8')))
 www = os.path.join(root, 'www')
 shutil.rmtree(www, ignore_errors=True)
 shutil.copytree(os.path.join(root, 'data'), www)

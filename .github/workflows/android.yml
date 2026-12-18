@@ -18,7 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: python3 tools/build.py
+          cache: npm
+      # npm ci first: the build trims the app's script and style with esbuild, and the smoke test runs that same code
+      - run: npm ci && python3 tools/build.py
+        env:
+          ANORA_WEB_MIN: "1"
       - name: Install a headless browser
         run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: Smoke test (load, text lock, recitation keeps playing, settings on screen)
