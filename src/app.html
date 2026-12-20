@@ -6578,6 +6578,8 @@ $("rbGo").onclick=()=>{rep.on=true;rep.ei=0;rep.ri=0;repSave();softHide($("repBo
   if($("player").hidden)playFrom(rep.from);else{player.id=rep.from;if(!player.on)setPlaying(true);else startAyah(false)}
   toast(`تكرار من ${repRef(rep.from)} إلى ${repRef(rep.to)}`)};
 $("rbTest").onclick=()=>{const f=rep.from;repSave();softHide($("repBox"));stopPlay();showAyahPage(f);setTimeout(()=>{memo.range={from:f,to:rep.to};setMemo(true);toast(`سمّع من ${repRef(f)} إلى ${repRef(rep.to)}`)},reduce?0:650)};
+/* the recited ayah's title takes the page back to it (after the reader turned away during the recitation) */
+{const t=$("pTitle");t.setAttribute("role","button");t.tabIndex=0;t.title="اذهب إلى الآية المتلوّة";t.onclick=()=>{if(player.id)showAyahPage(player.id)};t.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t.click()}}}
 $("rbOff").onclick=()=>{rep.on=false;softHide($("repBox"));repUI();if(player.id)$("pTitle").textContent=`${SUR[sOf(player.id)][0]} — آية ${ar(aOf(player.id))}`;toast("عادت التلاوة متتابعة")};
 /* the next ayah to play after this one ends: repeats first, then the passage, then onward */
 function nextPlay(){const id=player.id;
@@ -6739,7 +6741,11 @@ function playFrom(id){
   if(aud)setPlaying(true);else audData(reciter).then(d=>{aud=d;if(!$("player").hidden&&player.id===id)setPlaying(true)});
 }
 function startAyah(resume,flow){
-  const id=player.id;playA=id;paintHL();showAyahPage(id);
+  const id=player.id,prev=playA;playA=id;paintHL();
+  /* the reader turned away during the recitation (to look something up): the next ayah does not pull the page back.
+     The page follows again once they come back to the ayah being recited, or press its title */
+  const shownP=q=>q===cur||(mode==="spread"&&q===cur+1),away=player.on&&prev&&id===prev+1&&!shownP(pOf(prev))&&!shownP(pOf(id))&&Date.now()-stAct<18e5;
+  if(!away)showAyahPage(id);
   if(inTable)setTimeout(()=>tPanShow(id),reduce?0:800);
   if(inTable)setTimeout(()=>{renderDeck();const el=$("deckList").querySelector(`.dk[data-id="${id}"]`);el&&el.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"})},reduce?0:950);
   $("pTitle").textContent=`${SUR[sOf(id)][0]} — آية ${ar(aOf(id))}`+repTitle();store.set("mushaf.playLast",String(id));try{dlUI()}catch(e){}setTimeout(repPlace,reduce?0:700);if(ltfOn)ltfShow(id);
@@ -8762,6 +8768,11 @@ async function ptNotifyRun(){if(!NATIVE)return;ptNotify.at=Date.now();const p=pt
   if(PLAT==="android"){try{await nat("LocalNotifications","createChannel",adh?{id:"prayer_adhan",name:"الأذان",description:"يُرفع الأذان كاملاً عند دخول وقت كل صلاة",importance:4,visibility:1,vibration:true,sound:"adhan.mp3"}:{id:"prayer",name:"مواقيت الصلاة",description:"إشعار عند دخول وقت كل صلاة",importance:4,visibility:1,vibration:true})}catch(e){}}
   try{if(list.length)await nat("LocalNotifications","schedule",{notifications:list})}catch(e){toast("تعذّر ضبط تنبيه الصلاة")}}
 setTimeout(ptNotify,4000);
+/* reminders switched on (or brought over by a restore to a new phone) while notifications are not allowed: say so once,
+   with the way to allow them, instead of switches that say «on» and alerts that never come */
+setTimeout(async()=>{if(!NATIVE)return;let on=false;try{const a=azRemGet();on=khRemGet().on||a.m.on||a.e.on||!!ptGet().n}catch(e){}if(!on)return;
+  try{const p=await nat("LocalNotifications","checkPermissions");if(p.display==="granted")return}catch(e){return}
+  toastA("التنبيهات التي فعّلتها لن تصل، لأن الإشعارات غير مسموح بها","اسمح",async()=>{try{const r=await nat("LocalNotifications","requestPermissions");if(r.display==="granted"){ptNotify();khRemApply();try{azRemApply()}catch(e){}toast("ستصلك التنبيهات الآن")}else toast("اسمح بالإشعارات من إعدادات الهاتف")}catch(e){}})},6500);
 /* the app may stay alive for weeks without a cold start: top the alerts up when it comes back after half a day */
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;const n=Date.now();if(n-(ptNotify.at||n)>432e5)ptNotify();if(khRemApply.at&&n-khRemApply.at>432e5)khRemApply()});
 function azHome(){
@@ -9004,7 +9015,7 @@ const inkDB=(()=>{let dbp=null;const open=()=>dbp||(dbp=new Promise((res,rej)=>{
     put:(p,v)=>open().then(db=>new Promise(res=>{try{const t=db.transaction("pages","readwrite"),o=t.objectStore("pages");v&&(v.s.length||v.w.length)?o.put(v,p):o.delete(p);t.oncomplete=res;t.onerror=res}catch(e){res()}})).catch(()=>{})}})();
 function inkData(p){if(INK.pages.has(p))return Promise.resolve(INK.pages.get(p));
   return inkDB.get(p).then(v=>{if(INK.pages.has(p))return INK.pages.get(p);const d={s:Array.isArray(v&&v.s)?v.s:[],w:Array.isArray(v&&v.w)?v.w:[]};d.ws=new Set(d.w);INK.pages.set(p,d);return d})}
-function inkSave(p){const d=INK.pages.get(p);if(!d)return;d.w=[...d.ws];clearTimeout(inkSave["t"+p]);inkSave["t"+p]=setTimeout(()=>{delete inkSave["t"+p];inkDB.put(p,{s:d.s,w:d.w})},400)}
+function inkSave(p){const d=INK.pages.get(p);if(!d)return;d.w=[...d.ws];clearTimeout(inkSave["t"+p]);inkSave["t"+p]=setTimeout(()=>{delete inkSave["t"+p];(d.ld||Promise.resolve()).then(()=>{d.w=[...d.ws];inkDB.put(p,{s:d.s,w:d.w})})},400)}
 /* the app sent to the background (or swiped away) right after a stroke: write what is waiting at once */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)return;for(const k in inkSave)if(k[0]==="t"&&inkSave[k]){clearTimeout(inkSave[k]);delete inkSave[k];const p=+k.slice(1),d=INK.pages.get(p);if(d)try{inkDB.put(p,{s:d.s,w:d.w})}catch(e){}}});
 const inkInk=()=>getComputedStyle(root).getPropertyValue("--ink").trim()||"#222";
@@ -9083,8 +9094,9 @@ stage.addEventListener("pointerdown",e=>{
   if(INK.cur&&e.pointerType==="touch"){e.stopImmediatePropagation();return}
   if(!inkPen(e)||e.button>0)return;
   e.stopImmediatePropagation();e.preventDefault();if(busy||flip)return;
-  const el=inkPageAt(e.clientX,e.clientY);if(!el)return;const p=+el.dataset.p,d=INK.pages.get(p);
-  if(!d){inkData(p);return}
+  const el=inkPageAt(e.clientX,e.clientY);if(!el)return;const p=+el.dataset.p;let d=INK.pages.get(p);
+  /* the page's saved writing is still loading: the first stroke is kept (it was swallowed) and the saved strokes join it under */
+  if(!d){const nd={s:[],w:[],ws:new Set()};d=nd;INK.pages.set(p,nd);nd.ld=inkDB.get(p).then(v=>{if(v&&Array.isArray(v.s)){nd.s=v.s.concat(nd.s);(Array.isArray(v.w)?v.w:[]).forEach(x=>nd.ws.add(x));nd.w=[...nd.ws];try{inkPaintPage(p)}catch(x){}}}).catch(()=>{})}
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
   INK.cur={p,el,d,id:e.pointerId,r:el.getBoundingClientRect(),cv:inkCv(el,INK.br==="hl"),er:INK.tool==="er"||e.button===5||(e.buttons&32)>0,s:{c:INK.col,z:INK.sz,b:INK.br,pts:[]}};
   hzPing();inkMove(INK.cur,e)},true);
