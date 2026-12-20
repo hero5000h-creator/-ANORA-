@@ -9,4 +9,5 @@ Needs node + Playwright, Java 17+, Python 3 with numpy/onnxruntime, and the ONNX
 - `synth.py <out> rec:page:mistakes:style ...` builds clips from everyayah reciters with planted mistakes (sub/omit/rep) and phone-like audio (`clean`, `phone`, `noisy`). Use `PYTHONHASHSEED=0` for the same clips each time.
 - `oracle.py audio.s16 first_gid:j out.truth.json [slip keys]` builds the truth file for a real recording.
 - `run.sh <set dir> <out dir> [jobs]` replays every `*.s16` + `*.truth.json` in a set. `MODEL=` picks another model (default: the app's, joined from its parts); `FH_VOWELS=1` runs the vowel check (the app's model hears the vowels itself; `FH_HARAKAT=path` for the older vowel model); `FH_DECODE_MS` is the simulated decode time (default 150); `FH_DEBUG=1` traces the recogniser.
+- `FH_OLDV=1` replays with the judge as it was before the round 55 verdicts (omission weighed as a whole, strong and two-witness substitutions), to compare.
 - `score.py <out dir> [-v] [--json f]` prints lag, late, lost, early, caught mistakes, false reds and faults per 100 words.
