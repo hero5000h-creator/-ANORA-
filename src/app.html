@@ -3704,6 +3704,10 @@ function fit(el,fresh){
   const box=el.querySelector(".lines"); if(!box) return;
   const opening=el.classList.contains("opening"), phoneM=root.classList.contains("phoneM"), gk=W+"x"+H+(opening?"o":"")+(phoneM?"p":"");
   let g=fresh?null:fitG.get(gk);
+  /* a size not measured yet: its measures are taken on an empty copy of the page (same frame, no words), then the page
+     itself takes the cached path, so its text is laid out once instead of two or three times (fit 206 -> 57 ms) */
+  if(!g&&!opening&&!el._sk&&el.parentNode){const sk=el.cloneNode(true);sk._sk=1;sk.querySelector(".lines").textContent="";sk.style.visibility="hidden";
+    const d0=el.style.display;el.style.display="none";el.parentNode.insertBefore(sk,el);fit(sk,true);sk.remove();el.style.display=d0;g=fitG.get(gk)}
   if(g){box.style.fontSize=g.fs;box.style.setProperty("--cx",g.cx);box.style.setProperty("--lh",g.lh);if(g.cap){const o=el.querySelector(".box").style;o.setProperty("--capH",g.cap);o.setProperty("--sX",g.sX);o.setProperty("--sY",g.sY);o.setProperty("--sS",g.sS)}}
   else{
   const outer=el.querySelector(".box");
@@ -3768,8 +3772,10 @@ function hizbMarks(el){
 function get(p){
   let el=cache.get(p);
   if(!el){el=buildPage(p);cache.set(p,el);if(memo.on&&p>=1&&p<=NP)applyMemo(p);if(inkOn&&p>=1&&p<=NP)inkPaintPage(p,el)}
-  if(cache.size>26){
-    [...cache.keys()].sort((a,b)=>Math.abs(b-cur)-Math.abs(a-cur)).slice(0,cache.size-20)
+  /* the 12 pages nearest the reader are kept laid out (every page the next turns and their pictures need, both ways);
+     22 to 26 held twice the memory and a slower restyle for pages far behind */
+  if(cache.size>14){
+    [...cache.keys()].sort((a,b)=>Math.abs(b-cur)-Math.abs(a-cur)).slice(0,cache.size-12)
       .forEach(k=>{const e=cache.get(k);if(e.classList.contains("pk")||!book.contains(e)){e.remove();cache.delete(k)}});
   }
   return el;
@@ -4733,6 +4739,36 @@ function rasterCSS(){
   if(!RS.css){RS.css=[...document.querySelectorAll("style:not(#tfonts)")].map(x=>x.textContent).join("\n").replace(/(^|[\s,{}>(])(?:html|:root)(?=[.\[:\s{,>)])/g,"$1.rrt");RS.vars=[...new Set(RS.css.match(/--[\w-]+/g)||[])]}
   return RS.css;
 }
+/* a page picture carried the whole style with every font (1.2 MB), and reading it was most of the picture's cost (about half
+   a second on a mid phone). It now carries only what could touch the pages in it: a rule is left out only when it names a
+   class or id that nothing in the picture has (so no rule that can match is ever lost), animations and fonts only when no
+   kept rule names them. What the pictures have held grows as new classes come (a setting, a mark): rebuilt only then */
+function rasterTrim(wrap,cs){const css=rasterCSS();
+  if(RS.tsrc!==css){RS.tsrc=css;RS.sh=new CSSStyleSheet();try{RS.sh.replaceSync(css)}catch(e){RS.sh=null}RS.tv=new Set();RS.tc=null}
+  if(!RS.sh)return css;
+  const voc=new Set(["rrt"]),add=e=>{const c=e.getAttribute("class");if(c)c.split(/\s+/).forEach(x=>x&&voc.add(x));if(e.id)voc.add("#"+e.id)};
+  root.classList.forEach(x=>voc.add(x));add(wrap);wrap.querySelectorAll("[class],[id]").forEach(add);
+  let grew=!RS.tc;voc.forEach(x=>{if(!RS.tv.has(x)){RS.tv.add(x);grew=true}});if(!grew)return RS.tc;
+  const V=RS.tv,TOK=/([.#])((?:[\w\u00a0-\uffff-])+)/g;
+  /* the classes and ids a selector needs on some element (what is inside :not(), :is(), :has() or [ ] is not counted) */
+  const can=sel=>{if(sel.includes("\\"))return true;let s=sel,o;do{o=s;s=s.replace(/\([^()]*\)|\[[^\[\]]*\]/g,"")}while(s!==o);
+    for(const m of s.matchAll(TOK))if(!V.has(m[1]==="#"?"#"+m[2]:m[2]))return false;return true};
+  const split=t=>{const o=[];let d=0,i0=0;for(let i=0;i<t.length;i++){const c=t[i];if(c==="("||c==="[")d++;else if(c===")"||c==="]")d--;else if(c===","&&!d){o.push(t.slice(i0,i));i0=i+1}}o.push(t.slice(i0));return o};
+  const ff=[],kf=[];
+  const walk=rules=>{let o="";for(const r of rules){
+    if(r.type===1){if(split(r.selectorText).some(can))o+=r.cssText}
+    else if(r.type===5)ff.push(r);else if(r.type===7)kf.push(r);
+    else if(r.cssRules){const inner=walk(r.cssRules);if(inner){const t=r.cssText;o+=t.slice(0,t.indexOf("{"))+"{"+inner+"}"}}
+    else o+=r.cssText}return o};
+  let body=walk(RS.sh.cssRules);
+  /* fonts: every family named where a kept rule sets a font, directly or through a variable (as the style or the root has it) */
+  const fam=new Set(),seen=new Set(),names=v=>{v.replace(/var\((--[\w-]+)/g,(_,n)=>{if(!seen.has(n)){seen.add(n);names(cs.getPropertyValue(n));for(const m of body.matchAll(new RegExp(n.replace(/-/g,"\\-")+"\\s*:([^;}]*)","g")))names(m[1])}return""});
+    /* a shorthand (font:700 20px "Amiri") puts sizes before the name: each tail of the words is taken as a name */
+    v.replace(/var\([^)]*\)/g,"").split(",").forEach(x=>{const w=x.replace(/["']/g,"").trim().toLowerCase().split(/\s+/);for(let i=0;i<w.length;i++)if(w[i])fam.add(w.slice(i).join(" "))})};
+  for(const m of body.matchAll(/font(?:-family)?\s*:([^;}]*)/g))names(m[1]);
+  const ffs=ff.filter(r=>fam.has(r.style.getPropertyValue("font-family").replace(/["']/g,"").trim().toLowerCase())).map(r=>r.cssText).join("");
+  const kfs=kf.filter(r=>body.includes(r.name)).map(r=>r.cssText).join("");
+  return RS.tc=ffs+body+kfs}
 /* The fonts are files next to the page (fonts/*.woff2), but a page drawn as an SVG image may not load any file:
    without this the turning page showed in a plain font, with "001 surah" for the surah title. Each font is read
    once and put into the picture's style as a data: URL. */
@@ -4770,7 +4806,7 @@ function rasterPages(P){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["
   /* the style (with the fonts in it, about a megabyte) is turned into bytes once and shared by every page image */
   /* a data: URL, not a blob: a picture drawn from a blob SVG with HTML inside marks the canvas as foreign, and the
      GPU page turn may not read it; from a data: URL the canvas stays clean */
-  if(RS.cb!==css){RS.cb=css;RS.cbE=encodeURIComponent(css.replace(/\]\]>/g,""))}
+  {const tc=rasterTrim(wrap,cs);if(RS.cb!==tc){RS.cb=tc;RS.cbE=encodeURIComponent(tc.replace(/\]\]>/g,""))}}
   return new Promise(res=>{
     const out=P.map(()=>null),img=new Image(),url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)+RS.cbE+encodeURIComponent(tail);
     img.onload=()=>{const ok=()=>{
@@ -4779,7 +4815,7 @@ function rasterPages(P){if(!RS.fd)return rasterFonts().then(()=>{RS.fd=!/url\(["
         idx.forEach((k,i)=>{const cv=document.createElement("canvas");cv.width=pw;cv.height=ph;
           try{cv.getContext("2d").drawImage(img,0,i*ph,pw,ph,0,0,pw,ph)}catch(e){return}
           out[k]=cv;
-          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>(m0==="spread"?8:7)){const keep=new Set((RS.want||[]).map(rk)),ks=[...RS.img.keys()],o=ks.find(x=>!keep.has(x))||ks[0],r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}/* the pages the next turns need (both ways) are kept, the oldest other one goes */}});
+          if(ver===RS.ver&&w0===W&&h0===H&&m0===mode){const key=rk(P[k]);RS.img.delete(key);RS.img.set(key,{img:cv,W:w0,H:h0});while(RS.img.size>(m0==="spread"?6:7)){const keep=new Set((RS.want||[]).map(rk)),ks=[...RS.img.keys()],o=ks.find(x=>!keep.has(x))||ks[0],r=RS.img.get(o);RS.img.delete(o);rasterFree(r)}/* the pages the next turns need (both ways) are kept, the oldest other one goes */}});
         res(out)};(img.decode?img.decode().then(ok,ok):ok())};
     img.onerror=()=>res(out);img.src=url;
   });
@@ -6442,8 +6478,12 @@ async function qCheck(){const m=$("qLockMsg");if(!QLOCK||!window.crypto||!crypto
   /* the whole text is read and hashed in four short steps, each when the reader is not touching the screen or turning
      a page: done in one go it was a 110 ms stall a few seconds after opening, right when the first swipe comes */
   const calm=()=>new Promise(r=>{const go=()=>{if(busy||flip||down||Date.now()-stAct<1500){setTimeout(go,600);return}r()};(window.requestIdleCallback||setTimeout)(go)});
-  const h=async f=>{await calm();const t=f();await calm();const e=new TextEncoder().encode(t);return [...new Uint8Array(await crypto.subtle.digest("SHA-256",e))].map(b=>b.toString(16).padStart(2,"0")).join("")};
-  const a=await h(()=>Q.map(s=>s.join("\n")).join("\n\n")),b=await h(()=>K.map(p=>p.map(l=>l[l.length-1].map(w=>typeof w==="string"?w:w[0]).join(" ")).join("\n")).join("\f"));
+  /* each step builds only a slice of the text (a few surahs, or 50 pages): two whole-text steps were still 100 ms tasks */
+  const h=async(A,f,k,sep)=>{const en=new TextEncoder(),o=[];let n=0;for(let i=0;i<A.length;i+=k){await calm();const t=[];for(let j=i;j<Math.min(A.length,i+k);j++)t.push(f(A[j]));
+      /* turned into bytes slice by slice too (the same bytes as the whole text at once) */
+      const u=en.encode((i?sep:"")+t.join(sep));o.push(u);n+=u.length}
+    await calm();const e=new Uint8Array(n);n=0;o.forEach(u=>{e.set(u,n);n+=u.length});return [...new Uint8Array(await crypto.subtle.digest("SHA-256",e))].map(b=>b.toString(16).padStart(2,"0")).join("")};
+  const a=await h(Q,s=>s.join("\n"),12,"\n\n"),b=await h(K,p=>p.map(l=>l[l.length-1].map(w=>typeof w==="string"?w:w[0]).join(" ")).join("\n"),50,"\f");
   if(a===QLOCK.text&&b===QLOCK.pages){m.textContent=`نص المصحف في هذه النسخة مطابق حرفاً حرفاً لنص مصحف المدينة النبوية (١٤٠٥هـ) الذي قوبل آيةً آية بنص موسوعة القرآن الكريم QuranEnc، وترتيب الأسطر والصفحات كما في الطبعة. بصمة النص: \u2066${a.slice(0,8)}\u2069`;return}
   m.textContent="تنبيه: نص المصحف في هذه النسخة لا يطابق النص المراجَع. لا تعتمد عليه، وبلّغنا رجاءً.";m.style.color="#c0392b";
   const w=document.createElement("div");w.id="qWarn";w.setAttribute("role","alert");w.textContent="تنبيه: نص المصحف في هذه النسخة تغيّر عن النص المراجَع، لا تعتمد عليه";
@@ -7826,9 +7866,16 @@ let sdScope=store.get("mushaf.sdScope")==="sur"?"sur":"all",sdS=0;
 function sdScopeUI(){const sc=document.querySelector(".sdScope");sc.classList.toggle("sur",sdScope==="sur");
   sc.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.scope===sdScope)));
   $("sdSur").textContent=`سورة ${SUR[sdS][0]}`;$("sq").placeholder=sdScope==="sur"?`ابحث عن كلمة في سورة ${SUR[sdS][0]}`:"سورة، جزء، صفحة أو كلمة"}
+/* a common word has hundreds of rows («الله» 468, 256 ms to put them all in at once on a mid phone): the first 50 go in at
+   once and the rest 50 at a time as the list nears its end */
+let sdMore=[];
+function sdAdd(n){const L=$("sres"),f=document.createDocumentFragment();sdMore.splice(0,n).forEach(e=>f.appendChild(e));L.appendChild(f)}
+function sdFill(h,ix){const L=$("sres"),t=document.createElement("template");t.innerHTML=h;sdMore=[...t.content.children];
+  /* the rise plays on the first rows only (.sres.anim, delays stop growing past the 8th, none past the 15th) */
+  if(ix)sdMore.slice(0,16).forEach((e,i)=>e.style.setProperty("--i",i));L.textContent="";sdAdd(50)}
+$("sres").addEventListener("scroll",()=>{const L=$("sres");if(sdMore.length&&L.scrollTop+L.clientHeight>L.scrollHeight-800)sdAdd(50)},{passive:true});
 function sdRender(){const raw=$("sq").value.trim(),L=$("sres");
-  L.innerHTML=sdScope==="sur"?(raw?searchHTML(raw,sdS):`<div class="empty">اكتب كلمة أو جزءاً من آية لتجدها في سورة ${SUR[sdS][0]}</div>`):raw?findHTML(raw):sdTips();
-  [...L.children].forEach((e,i)=>e.style.setProperty("--i",i));
+  sdFill(sdScope==="sur"?(raw?searchHTML(raw,sdS):`<div class="empty">اكتب كلمة أو جزءاً من آية لتجدها في سورة ${SUR[sdS][0]}</div>`):raw?findHTML(raw):sdTips(),true);
   /* new rows play their rise on their own as they arrive; taking the class off and on again forced a layout of the
      whole result list in the same task (100 ms on a mid phone for a common word) */
   if(!reduce)L.classList.add("anim");L.scrollTop=0}
@@ -7839,17 +7886,20 @@ function openSearch(){showPrefs(false);dockSide();if(indexOpen)closeIndex();try{
   sdS=sOf(pStart(cur));sdScopeUI();clearTimeout(sdT);d.classList.remove("out");d.hidden=false;sdOpen=true;sdRender();wxSoon();
   const q=$("sq");q.focus({preventScroll:true});q.select()}
 function closeSearch(){if(!sdOpen)return;sdOpen=false;const d=$("sDrop"),q=$("sq");sdRec.add(q.value);q.blur();
-  if(reduce){d.hidden=true;return}d.classList.add("out");clearTimeout(sdT);sdT=setTimeout(()=>{if(!sdOpen){d.hidden=true;d.classList.remove("out")}},220)}
+  /* the rows are dropped once the panel is gone (openSearch renders them again): hundreds of hidden rows were kept */
+  const drop=()=>{if(!sdOpen){$("sres").textContent="";sdMore=[]}};
+  if(reduce){d.hidden=true;drop();return}d.classList.add("out");clearTimeout(sdT);sdT=setTimeout(()=>{if(!sdOpen){d.hidden=true;d.classList.remove("out");drop()}},220)}
 /* typing before the word index is ready: finish it in 10 ms slices first (building it in one go held the panel
    for 800 ms on a slow phone), then render */
-{let t;const run=()=>{if(!WX&&sdOpen){wxStep(10);if(!WX){t=setTimeout(run,0);return}}if(sdOpen)sdRender()};
- $("sq").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(run,160)})}
+/* a suggestion chip tapped goes the same way (sdRun(0)), so the index is never built in one long task */
+let sdRun;{let t;const run=()=>{if(!WX&&sdOpen){wxStep(10);if(!WX){t=setTimeout(run,0);return}}if(sdOpen)sdRender()};
+ sdRun=d=>{clearTimeout(t);t=setTimeout(run,d)};$("sq").addEventListener("input",()=>sdRun(160))}
 $("sq").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=$("sres").querySelector("[data-p]");r&&r.click()}});
 $("sdX").onclick=closeSearch;
 $("sDrop").addEventListener("click",e=>{if(e.target.id==="sDrop"){closeSearch();return}
   const sc=e.target.closest("[data-scope]");if(sc){sdScope=sc.dataset.scope;store.set("mushaf.sdScope",sdScope);sdScopeUI();sdRender();$("sq").focus({preventScroll:true});return}
-  const c=e.target.closest("[data-sq]");if(c){$("sq").value=c.dataset.sq;sdRender();$("sq").focus({preventScroll:true});return}
-  if(e.target.closest("#srApx")){srApx=true;const L=$("sres"),st=L.scrollTop,q=$("sq").value.trim();L.innerHTML=sdScope==="sur"?searchHTML(q,sdS):findHTML(q);L.scrollTop=st;return}
+  const c=e.target.closest("[data-sq]");if(c){$("sq").value=c.dataset.sq;if(WX)sdRender();else sdRun(0);$("sq").focus({preventScroll:true});return}
+  if(e.target.closest("#srApx")){srApx=true;const L=$("sres"),st=L.scrollTop,q=$("sq").value.trim();sdFill(sdScope==="sur"?searchHTML(q,sdS):findHTML(q));while(sdMore.length&&L.scrollHeight<st+L.clientHeight+800)sdAdd(50);L.scrollTop=st;return}
   const b=e.target.closest("[data-p]");if(!b)return;const a=+b.dataset.a||0,p=+b.dataset.p;closeSearch();
   setTimeout(()=>{goTo(p);if(a){selA=a;paintHL();setTimeout(()=>{if(selA===a&&$("sheet").hidden){selA=0;paintHL()}},2600)}},reduce?0:200)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sdOpen){e.stopImmediatePropagation();closeSearch()}},true);
@@ -7859,8 +7909,11 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
   $("q").value="";
   renderList(true);afterLayout($("list"),()=>{pillTo(document.querySelector(".tabs"));$("list").scrollTop=0;const c=$("list").querySelector(".cur");c&&c.scrollIntoView({block:"center"})});
 });
-$("q").addEventListener("focus",()=>setTimeout(wIndex,60),{once:true}); // the word index is ready by the first letter
-let qT;$("q").addEventListener("input",()=>{clearTimeout(qT);qT=setTimeout(()=>{renderList();$("list").scrollTop=0},180)});
+/* the word index is built in 10 ms slices from the focus on (in one go it held the screen 700 ms on a slow phone), and
+   a letter typed before it is ready waits for the slices instead of building the rest at once */
+let qT,qTyped=false;const qRun=()=>{if(!WX&&indexOpen){wxStep(10);if(!WX){qT=setTimeout(qRun,0);return}}if(qTyped){qTyped=false;renderList();$("list").scrollTop=0}};
+$("q").addEventListener("focus",()=>{if(!WX){clearTimeout(qT);qT=setTimeout(qRun,60)}});
+$("q").addEventListener("input",()=>{clearTimeout(qT);qTyped=true;qT=setTimeout(qRun,180)});
 const surRow=(s,i,cs)=>`<button class="row${i===cs?" cur":""}" data-p="${pOf(s[3])}"><span class="star">${ar(i+1)}</span><span class="rn"><b>${s[0]}</b><small>${s[2]?"مكية":"مدنية"} │ ${ar(s[1])}\u00a0${s[1]>10||s[1]<3?"آية":"آيات"} │ الجزء\u00a0${ar(jOf(s[3]))}</small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(s[3]))}</span></button>`;
 /* one search box for everything: surah names and numbers, a juz or page number, and the text of the Quran */
 function findHTML(raw){
