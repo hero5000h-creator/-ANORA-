@@ -2,7 +2,7 @@
    test build once: recitation that stops right after it starts. Run: node tests/smoke.js (after npm run build) */
 const {chromium}=require("playwright");const fs=require("fs"),path=require("path"),http=require("http");
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
-const SMOKE=require("./hook")(WWW,"smoke","window.__smk={shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
+const SMOKE=require("./hook")(WWW,"smoke","window.__smk={shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),azDay:()=>azDay(),statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -40,6 +40,20 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     /* the tafsir shown while listening is the ayah's own: a surah's first ayah does not open on the surah introduction */
     {const t=await p.evaluate(async()=>{__smk.ltf(8);await new Promise(r=>setTimeout(r,1500));const B=document.getElementById("ltfB").textContent;document.getElementById("ltf").hidden=true;return B});
       ok(t.includes("إعجاز القرآن")&&!t.includes("تسمية السورة"),`${name}: tafsir while listening on al-Baqarah 1 is the ayah's tafsir, not the surah introduction`)}
+    /* round 54 logic: phone-only keys stay out of a backup, a city's own prayer method, the adhkar day turns at 3 a.m.,
+       a khatma past its end keeps the daily share, damaged stats are dropped, an unchanged note keeps its date */
+    {const r=await p.evaluate(()=>{const o={};o.bk=[__smk.bkLocal("mushaf.dl.husary"),__smk.bkLocal("mushaf.dlb.husary"),__smk.bkLocal("mushaf.liteAuto"),__smk.bkLocal("mushaf.notes"),__smk.bkLocal("mushaf.khatma")].join();
+       o.m=[__smk.ptDefM("إيران وتركيا","إسطنبول"),__smk.ptDefM("الخليج","الدوحة"),__smk.ptDefM("السعودية","جدة"),__smk.ptDefM("العراق","بغداد")].join();
+       const tz=new Date().getTimezoneOffset()*6e4,real=Date.now;Date.now=()=>Date.UTC(2026,0,10,0,30)+tz;const a=__smk.azDay(),td=__smk.today();Date.now=real;o.az=td-a;
+       const t=__smk.today();o.kh=__smk.khToday({start:t-40,days:30,prog:100,from:0,mark:{d:t,at:100}}).quota;
+       const sv=localStorage.getItem("mushaf.stats");localStorage.setItem("mushaf.stats",JSON.stringify({1:{s:3,p:"x"},2:null,3:{s:5,p:[1]}}));o.st=Object.keys(__smk.statsGet()).join();localStorage.setItem("mushaf.stats",sv||"{}");
+       const nv=localStorage.getItem("mushaf.notes");localStorage.setItem("mushaf.notes",JSON.stringify({10:{t:"abc",at:5}}));__smk.notesSet(10,"abc");o.nt=JSON.parse(localStorage.getItem("mushaf.notes"))[10].at;localStorage.setItem("mushaf.notes",nv||"{}");return o});
+      ok(r.bk==="true,true,true,false,false",`${name}: backup leaves out phone-only keys (downloads, motion) and keeps the rest ${r.bk}`);
+      ok(r.m==="turkey,qatar,umm,",`${name}: prayer method by city (Istanbul Turkey, Doha Qatar, Jeddah Umm al-Qura, Baghdad left to the user) ${r.m}`);
+      ok(r.az===1,`${name}: at 00:30 the adhkar day is still the day before (turns at 3 a.m.)`);
+      ok(r.kh===21,`${name}: a khatma past its end date keeps the daily share (21 pages), not all that is left ${r.kh}`);
+      ok(r.st==="3",`${name}: damaged reading stats are dropped ${r.st}`);
+      ok(r.nt===5,`${name}: a note closed unchanged keeps its date`)}
     /* several ayat shared at once (Mn 2026-12-12): from / to inside the surah, one quote, text without marks on request */
     {const r=await p.evaluate(async()=>{__smk.shareOpen(4025,4028);await new Promise(z=>setTimeout(z,1500));const $=i=>document.getElementById(i);
        const o={t:$("sbTitle").textContent,tf:$("sbTf").hidden,to:$("sbTo").value,nTo:$("sbTo").options.length,img:!!$("sbImg").src&&!$("sbNote").hidden===false,

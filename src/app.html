@@ -3017,7 +3017,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   #drawer .list{flex:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
   #drawer .tabs{position:sticky;top:0;z-index:2;box-shadow:0 0 0 8px var(--bar)}
   /* (r54) the title row with the close button stays at the top too, the tabs right under it */
-  #drawer .dh{position:sticky;top:0;z-index:3;height:52px;box-sizing:border-box;padding-block:4px;background:var(--bar)}#drawer .tabs{top:60px}}
+  #drawer .dh{position:sticky;top:0;z-index:3;height:52px;box-sizing:border-box;padding-block:4px;background:var(--bar)}#drawer .tabs{top:44px}}
 /* adhkar on the Fold inner screen (884 px): the 620 px column left 130 px of empty paper on each side */
 @media (min-width:760px){.az-in{max-width:780px}}
 </style>
@@ -5843,8 +5843,7 @@ function backupData(){const d={};try{for(let i=0;i<localStorage.length;i++){cons
 $("bkOut").onclick=async e=>{e.stopPropagation();const b=backupData();
   /* the pen's handwriting lives in its own store (IndexedDB), so it is added to the file too */
   try{const ink=await inkDB.all();if(Object.keys(ink).length)b.ink=ink}catch(x){}
-  const n=Object.keys(b.data).length+(b.ink?Object.keys(b.ink).length:0);
-  saveBlob(`mushaf-backup-${new Date().toISOString().slice(0,10)}.json`,new Blob([JSON.stringify(b)],{type:"application/json"}),`حُفظت النسخة (${ar(n)} عنصر)`)};
+  saveBlob(`mushaf-backup-${new Date().toISOString().slice(0,10)}.json`,new Blob([JSON.stringify(b)],{type:"application/json"}),"حُفظت النسخة الاحتياطية")};
 $("bkIn").onclick=e=>{e.stopPropagation();$("bkFile").value="";$("bkFile").click()};
 $("bkFile").onchange=async()=>{const f=$("bkFile").files[0];if(!f)return;let j,ks;
   try{j=JSON.parse(await f.text());if(!j||j.app!=="mushaf"||typeof j.data!=="object")throw 0;
@@ -5859,7 +5858,7 @@ $("bkFile").onchange=async()=>{const f=$("bkFile").files[0];if(!f)return;let j,k
       try{for(const k of ks){if(k in old)localStorage.setItem(k,old[k]);else localStorage.removeItem(k)}}catch(e){}
       toast("تعذّر الاسترجاع: مساحة التخزين ممتلئة، ولم يتغيّر شيء");return}
     try{if(j.ink&&typeof j.ink==="object")for(const k in j.ink){const p=+k,v=j.ink[k];if(Number.isInteger(p)&&p>=1&&p<=NP&&v&&Array.isArray(v.s)&&Array.isArray(v.w))await inkDB.put(p,{s:v.s.filter(st=>st&&Array.isArray(st.pts)),w:v.w})}}catch(e){}
-    toast(`استُرجعت ${ar(ks.length)} عنصر │ يُعاد التحميل`);setTimeout(()=>location.reload(),1200)})};
+    toast("استُرجعت بياناتك، ويُعاد التحميل الآن");setTimeout(()=>location.reload(),1200)})};
 $("sbSave").onclick=async()=>{if(!sbBlob)return;if(natShareOK()){await natShare({text:sbRef()},sbName(),sbBlob);return}let dl=null;try{dl=window.claude&&claude.use?await claude.use("downloads"):null}catch(e){}
   if(dl){try{await dl.save({filename:sbName(),data:sbBlob});toast("حُفظت الصورة")}catch(e){if(e&&e.code==="declined")return;toast(e&&e.code==="rate_limited"?"لحظة وحاول مرة أخرى":"الحفظ غير متاح هنا")}return}
   try{const a=document.createElement("a");a.href=sbUrl;a.download=sbName();document.body.appendChild(a);a.click();a.remove()}catch(e){toast("الحفظ غير متاح هنا")}};
@@ -6915,7 +6914,9 @@ dlUI();
 $("aPlay").onclick=()=>{if(selA)playFrom(selA)};
 /* a toast with "تراجع": the last removal can be put back for 5 seconds */
 /* a toast that asks before doing something: the action runs only on its button, and the toast stays a little longer */
-function toastA(m,label,fn){toastU(m,fn);const b=$("toast").querySelector(".tundo");if(b)b.textContent=label;clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").classList.remove("on");$("app").classList.remove("toasting")},8000)}
+/* it waits for an answer (no timer, so a slow reader is not rushed): the action, or «إلغاء» */
+function toastA(m,label,fn){toastU(m,fn);const t=$("toast"),b=t.querySelector(".tundo");if(b)b.textContent=label;clearTimeout(toastT);
+  const x=document.createElement("button");x.className="tundo";x.textContent="إلغاء";x.onclick=e=>{e.stopPropagation();t.classList.remove("on");$("app").classList.remove("toasting")};t.append(x)}
 function toastU(m,undo){toast(m);const t=$("toast"),b=document.createElement("button");b.className="tundo";b.textContent="تراجع";
   b.onclick=e=>{e.stopPropagation();try{undo()}catch(x){}clearTimeout(toastT);t.classList.remove("on");$("app").classList.remove("toasting")};
   t.append(b);t.style.pointerEvents="auto";clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.remove("on");$("app").classList.remove("toasting")},5000)}
