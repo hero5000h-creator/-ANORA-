@@ -19,6 +19,13 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.webkit.GeolocationPermissions;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
@@ -51,6 +58,41 @@ public class MainActivity extends BridgeActivity {
         watchCutout();
         survivePageLoss();
         backClosesPanels();
+        coarseLocation();
+    }
+
+    /**
+     * «استعمل موقعي الحالي» for prayer times and the qibla. The app declares only the approximate location
+     * (enough for a city), but Capacitor's prompt asks for approximate and precise together and accepts the
+     * approximate one alone only from Android 12: on Android 7 to 11 the answer was always "denied". Here the
+     * page's request asks for the approximate location alone, on every version.
+     */
+    private GeolocationPermissions.Callback geoCb;
+    private String geoOrigin;
+    private ActivityResultLauncher<String> geoAsk;
+
+    private void coarseLocation() {
+        try {
+            geoAsk = registerForActivityResult(new ActivityResultContracts.RequestPermission(), ok -> {
+                GeolocationPermissions.Callback cb = geoCb;
+                geoCb = null;
+                if (cb != null) cb.invoke(geoOrigin, ok, false);
+            });
+            if (getBridge() == null || getBridge().getWebView() == null) return;
+            getBridge().getWebView().setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+                @Override
+                public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                        callback.invoke(origin, true, false);
+                        return;
+                    }
+                    if (geoCb != null) geoCb.invoke(geoOrigin, false, false);
+                    geoCb = callback;
+                    geoOrigin = origin;
+                    geoAsk.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
+                }
+            });
+        } catch (Throwable ignored) { }
     }
 
     /**
@@ -303,6 +345,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onDestroy() {
         if (inst == this) inst = null;
+        // the page that drove the recitation is gone: stop its notification and wake lock instead of leaving a
+        // "playing" notification whose buttons no longer reach anything (a configuration change never gets here)
+        if (isFinishing() || !isChangingConfigurations()) {
+            try { stopService(new Intent(this, PlaybackService.class)); } catch (Throwable ignored) { }
+        }
         super.onDestroy();
     }
 
