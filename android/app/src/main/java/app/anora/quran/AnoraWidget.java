@@ -150,7 +150,8 @@ public class AnoraWidget extends AppWidgetProvider {
         St s = new St();
         JSONArray pt = d.optJSONArray("pt");
         String k = nowCat(pt, now);
-        boolean today = d.optLong("day", -1) == dayNum(now);
+        // adhkar progress belongs to the adhkar day, which turns at 3 a.m. (azd); older data has only the calendar day
+        boolean today = d.has("azd") ? d.optLong("azd", -1) == dayNum(now - 3 * 3600000L) : d.optLong("day", -1) == dayNum(now);
         JSONObject cats = d.optJSONObject("cats"), cat = cats == null ? null : cats.optJSONObject(k);
         String[] def = DEF.get(k);
         if (def != null) {

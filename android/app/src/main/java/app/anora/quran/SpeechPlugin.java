@@ -315,10 +315,13 @@ public class SpeechPlugin extends Plugin {
                         c.resolve(ok);
                     }
                 } else if (m.arg1 == 0) {
+                    // the page may have stopped listening while the model was loading: then nothing takes over
+                    boolean wanted = qOn;
                     qasrFailed = true;
                     qOn = false;
                     unbindQasr();
-                    googleBegin(c);
+                    if (wanted) googleBegin(c);
+                    else if (c != null) c.reject("stopped", "stopped");
                     String why = m.getData() == null ? "" : m.getData().getString("why", "");
                     fellBack("load " + why + " " + Build.MODEL, false);
                 } else {
@@ -508,6 +511,11 @@ public class SpeechPlugin extends Plugin {
             main.removeCallbacks(listenR);
             running = true;
             pickDevice(() -> {
+                // stopped while the device was being picked: do not open the microphone after all
+                if (!running) {
+                    if (call != null) call.reject("stopped", "stopped");
+                    return;
+                }
                 listen();
                 JSObject o = new JSObject();
                 o.put("device", device);
