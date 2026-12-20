@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -117,6 +118,10 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- prayer times: an approximate position, asked only when the person taps "use my location" -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Mn's decision (2026-11-11): no exact-alarm permission. The notifications plugin adds it on its own, which made
+         the adhan exact on Android 12-13 (granted by default) and inexact on 14+; removed so every phone behaves alike.
+         Alerts may come a few minutes late while the phone sleeps. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 
     <!-- the phone's speech recogniser, for reciting from memory -->
     <queries>
