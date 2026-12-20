@@ -839,6 +839,15 @@ public final class QuranListen {
     static double FC_HELD = 15.0;
     /** ... a -ين word heard as its -ون form (the model leans to -ون): far more */
     static double SUB_UN = 20.0;
+    /** a word not lined up at all, with another word written in its place that fits it this much better, is said
+     *  wrong whatever the pause around it (a word held before a breath is lined up, so FC_HELD is not needed then) */
+    static double SUB_STRONG = 15.0;
+    /** a word left out, weighed as a whole: the words beside it fit their stretch with it this much worse per letter
+     *  of it than without it, and fit it well without it (per letter of theirs) */
+    static double OMIT_LR = 3.0, OMIT_NB = 2.2, OMIT_FIN = 4.0;
+    static int OMIT_SPAN = 45;
+    static double WITNESS_M = 5.0, WITNESS_FIT_M = 6.0;
+    static boolean NEW_JUDGE = System.getenv("FH_OLDV") == null;
 
     static int allowedBad(int n) {
         return n >= 5 ? 1 : 0;
@@ -972,6 +981,13 @@ public final class QuranListen {
                 if (i == 0 && r.end[i] < 0) prevIn = false;
                 for (int k = i + 1; k < W; k++) if (r.start[k] >= 0) { b0 = r.start[k]; break; }
                 int o0 = r.end[i] >= 0 ? Math.max(a0, r.start[i] - 3) : a0, o1 = r.end[i] >= 0 ? Math.min(b0, r.end[i] + 5) : b0;
+                // the phrase's last word, weighed after the reader stopped: up to the end of what was heard (a word
+                // said wrong lines up with only part of its letters, and its own end would be cut off: مصل of مصلحين)
+                if (NEW_JUDGE && all && !nextIn && r.end[i] >= 0) o1 = b0;
+                // lined up only by force (half its letters or more bad): the word said there is looked for over the
+                // whole stretch between the words beside it, as for a word not lined up at all
+                boolean weak = NEW_JUDGE && r.end[i] >= 0 && r.bad[i] >= Math.max(2, (g.tok.length + 1) / 2);
+                if (weak) { o0 = a0; o1 = b0; }
                 double fin = QuranAlign.fitWordIn(lp, o0, o1, g.tok, QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
                 String fr = QuranAsr.greedy(lp, a0, b0).trim();
                 String bh = "";
@@ -994,16 +1010,40 @@ public final class QuranListen {
                 }
                 int vo = QuranAlign.voiced(lp, a0, b0, QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
                 boolean nextNear = i + 1 < W && r.start[i + 1] >= 0;
-                if (DEBUG) System.out.printf("        feat %s L %d fin %.2f gap %d voiced %d lined %b bad %d next %b alt %s m %.1f fr [%s] t %.2f%n", g.w, g.tok.length,
-                    fin / g.tok.length, b0 - a0, vo, r.end[i] >= 0, r.bad[i], nextIn, bh, bm, fr, (from + (long) a0 * HOP_F) / (double) RATE);
+                if (DEBUG) System.out.printf("        feat %s L %d fin %.2f gap %d voiced %d lined %b bad %d next %b alt %s m %.1f fr [%s] t %.2f bfa %.1f all %b n %d%n", g.w, g.tok.length,
+                    fin / g.tok.length, b0 - a0, vo, r.end[i] >= 0, r.bad[i], nextIn, bh, bm, fr, (from + (long) a0 * HOP_F) / (double) RATE, bfa, all, g.alts.getOrDefault(bh, 0));
                 String verdict = null;
                 // left out: the words before and after it were both heard, right next to each other
                 // (and the model does not write the word anywhere around there: a short word said quickly may line up
                 // with nothing, its letters taken by the words beside it)
                 int w0 = r.start[i - Math.min(i, 1)] >= 0 ? r.start[i - Math.min(i, 1)] : a0, w1 = i + 1 < W && r.end[i + 1] >= 0 ? r.end[i + 1] + 1 : b0;
                 String around = QuranAsr.greedy(lp, Math.max(0, w0 - 2), Math.min(T, w1 + 3)).replace(" ", "");
-                if (r.end[i] < 0 && prevIn && nextNear && g.tok.length >= 4 && b0 - a0 <= OMIT_GAP && vo == 0 && !around.contains(g.sp) && heardAs(g.sp, around) > allowed(g.sp)
+                // (the word after it must not be one just read said again: a reader going back over والحافظين
+                // is heard as والحافظات, the word after the one due, and the word due looks left out)
+                boolean nextAgain = false;
+                if (i + 1 < W) for (int k = Math.max(0, i - 3); k < i; k++) if (lookAlike(L.get(k).sp, L.get(i + 1).sp)) nextAgain = true;
+                if (!nextAgain && r.end[i] < 0 && prevIn && nextNear && g.tok.length >= 4 && b0 - a0 <= OMIT_GAP && vo == 0 && !around.contains(g.sp) && heardAs(g.sp, around) > allowed(g.sp)
                         && r.bad[i - 1] <= allowedBad(L.get(i - 1).tok.length) && r.bad[i + 1] <= allowedBad(L.get(i + 1).tok.length)) verdict = "-";
+                // left out, weighed as a whole: the word before and the word after it fit their stretch well side
+                // by side, and clearly worse with the word due between them (the reader's own pace: a word said
+                // quickly may lose its letters to the words beside it, so it must cost a lot per letter of it)
+                else if (NEW_JUDGE && !nextAgain && r.end[i] < 0 && i >= 1 && r.end[i - 1] >= 0 && r.start[i - 1] >= 0 && nextNear && r.end[i + 1] >= 0
+                        && g.tok.length >= 3 && vo <= 3 && fin >= OMIT_FIN * g.tok.length && b0 - a0 <= OMIT_SPAN && !around.contains(g.sp)
+                        && r.bad[i - 1] <= allowedBad(L.get(i - 1).tok.length) && r.bad[i + 1] <= allowedBad(L.get(i + 1).tok.length)) {
+                    int[] pt = L.get(i - 1).tok, nt = L.get(i + 1).tok;
+                    int[] ab = new int[pt.length + nt.length], adb = new int[pt.length + g.tok.length + nt.length];
+                    System.arraycopy(pt, 0, ab, 0, pt.length); System.arraycopy(nt, 0, ab, pt.length, nt.length);
+                    System.arraycopy(pt, 0, adb, 0, pt.length); System.arraycopy(g.tok, 0, adb, pt.length, g.tok.length);
+                    System.arraycopy(nt, 0, adb, pt.length + g.tok.length, nt.length);
+                    int x0 = Math.max(0, r.start[i - 1] - 3), x1 = Math.min(T, r.end[i + 1] + 4);
+                    double fB = QuranAlign.fit(lp, x0, x1, ab, QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
+                    double fA = QuranAlign.fit(lp, x0, x1, adb, QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD);
+                    if (DEBUG) System.out.printf("        omit %s A %.1f B %.1f nb %d%n", g.w, fA, fB, ab.length);
+                    if (fA - fB >= OMIT_LR * g.tok.length && fB <= OMIT_NB * ab.length) verdict = "-";
+                }
+                // not lined up at all, and the model wrote another word there by itself that fits it far better
+                else if (NEW_JUDGE && (r.end[i] < 0 || weak) && nextIn && !bh.isEmpty() && bh.length() >= 3 && bm >= SUB_STRONG && bfa <= SUB_FIT * bh.length()
+                        && writtenThere(bh, fr)) verdict = "*" + bh;
                 // said wrong: a word heard there that fits it clearly better than the word due, with the word after it
                 // heard (the phrase's last word trails off now and then)
                 else if ((nextIn || (all && r.end[i] >= 0)) && !bh.isEmpty() && bfa <= SUB_FIT * bh.length()) {
@@ -1017,6 +1057,13 @@ public final class QuranListen {
                     // style: one letter apart), and with more margin
                     if (!nextIn) { if (!close) need = 1e9; else need += SUB_LAST; }
                     if (bm >= need && (r.end[i] < 0 || r.bad[i] >= 1 || close)) verdict = bh;
+                    // two witnesses for a close form: the model wrote it by itself over the whole phrase, and the
+                    // follow-along heard it so twice or more as it went (مصلحين for مصلحون): a smaller margin will do
+                    // (not a -ين word heard as -ون: the model leans to -ون)
+                    // or the model wrote it by itself there and it fits its frames exactly, where the word due
+                    // lost a letter in the alignment (المفسدين for المفسدون)
+                    else if (NEW_JUDGE && close && !un && r.bad[i] >= 1 && java.util.Arrays.asList(fr.split(" ")).contains(bh)
+                            && ((bm >= WITNESS_M && g.alts.getOrDefault(bh, 0) >= 2) || (bm >= WITNESS_FIT_M && bfa <= 0.5))) verdict = bh;
                 }
                 if (verdict != null) {
                     int after = L.size() - 1 - i + phraseWords.size() - (L.size() - judgeN);
@@ -1087,6 +1134,19 @@ public final class QuranListen {
             if (o.equals(h) || (o.length() >= 3 && (o.contains(h) || h.contains(o)))) return false;   // a repeat
         }
         return true;
+    }
+
+    /** h is (or holds, or is held in) a word the model wrote by itself in the stretch */
+    static boolean writtenThere(String h, String fr) {
+        for (String f : fr.split(" ")) if (f.length() >= 3 && (f.equals(h) || f.contains(h) || h.contains(f))) return true;
+        return false;
+    }
+
+    /** two words alike enough for one to be heard as the other (a letter or two apart in a long word) */
+    static boolean lookAlike(String a, String b) {
+        if (a.equals(b)) return true;
+        int n = Math.min(a.length(), b.length());
+        return n >= 4 && lev(a, b) <= Math.max(1, n / 3);
     }
 
     /** a word's forms a long vowel apart (و ي ا swapped inside it, or its -ون / -ين ending swapped) */
