@@ -791,6 +791,10 @@ html.thumb #repBox.side{grid-template-rows:none;align-content:start}html.thumb #
 html.thumb #repBox.side .rbv{flex-direction:column;gap:4px}html.thumb #repBox.side .rbv>b{max-width:100%}
 /* Fold side panel at big text is about 340px wide: two columns cut «مرة» and the surah names, so one column (it has the height) */
 html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start}html.thumb.uzL #repBox.side .rbb{margin-top:auto}@keyframes fadeO{to{opacity:0}}
+/* (r54b) a phone on its side: the panel is shorter than its rows, and sticky buttons at the foot covered «كل آية» at rest.
+   The start buttons sit under the title instead and stay at the top while the options scroll, so no row is under them */
+@media (max-height:500px){html.thumb #repBox.side{padding-top:12px;row-gap:12px}html.thumb #repBox.side .rbh{order:-2}
+  html.thumb #repBox.side .rbb{order:-1;position:sticky;top:-12px;bottom:auto;margin:0;padding:8px 0 12px;border-top:0;border-bottom:1px solid var(--line)}}
 @keyframes palIn{from{opacity:0;transform:translateY(-6px)}}
 @keyframes palOut{to{opacity:0;transform:translateY(-6px)}}
 .hlpal:not([hidden]){animation:palIn .28s var(--ease)}
@@ -1946,7 +1950,7 @@ html[data-theme="light"] #az .az-txt{text-shadow:none}
 .az-city #ptCityL h4:first-child{margin-top:4px}
 .az-city .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .az-city .grid .opt{margin:0;min-height:48px}
-.az-city .grid{display:flex;flex-wrap:wrap}.az-city .grid .opt{flex:1 1 150px;min-width:0}/* (r54) the last row of cities stretches across: no lone orphan beside empty cells */
+/* (r54b) cities keep one column's width (the grid above): a lone last city no longer stretches into a full-width box */
 .az-city .opt.geo{border-color:rgba(var(--azg3),.5);color:var(--azh);font-weight:600;margin-bottom:0}
 .az-city .opt.geo svg{width:19px;height:19px;fill:none;stroke:var(--azg1);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .az-city .none{margin:24px 4px;text-align:center;font-size:15px;color:rgba(var(--azt),.7)}
@@ -2542,6 +2546,13 @@ html[data-theme="light"] #sx .sx-sw::after{background:#fff}
 html[data-theme="light"] #sx .sx-sw[aria-checked=true]::after{background:#fff}
 /* (r54) on paper the switch that is on is gold: the paper rule above outranked the gold one, so on and off looked alike */
 html[data-theme="light"] #sx .sx-sw[aria-checked=true]{background:var(--sxg)}
+/* (r54b) night: the start screen takes the reader's own dark (its desk, ink and muted tones: charcoal, or black or sky when that
+   paper is chosen), not a navy of its own; the low rays are warm gold, as on paper */
+/* (r54b) the switch that is off has an edge of 3:1 on paper, so off reads as a control and not as an empty bar */
+html[data-theme="light"] #sx .sx-sw{box-shadow:inset 0 0 0 1.5px #857a68}html[data-theme="light"] #sx .sx-sw[aria-checked=true]{box-shadow:none}
+html:not([data-theme="light"]) #sx{background:var(--desk);color:var(--bar-ink);--sxd:var(--muted)}
+html:not([data-theme="light"]) #sx .sx-sky{background:radial-gradient(120% 55% at 50% 112%,rgba(217,178,95,.13),transparent 62%),repeating-conic-gradient(from -90deg at 50% 108%,rgba(217,178,95,.05) 0 .6deg,transparent .6deg 4deg)}
+html:not([data-theme="light"]) #sx .sx-sw{background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}html:not([data-theme="light"]) #sx .sx-sw[aria-checked=true]{background:var(--sxg);box-shadow:none}
 @keyframes sxUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#sx.in .sx-hd,#sx.in .sx-c,#sx.in .sx-df{animation:none}#sx.out{transition:none}}
 @media (min-width:700px){
@@ -2559,7 +2570,7 @@ html[data-theme="light"] #sx .sx-sw[aria-checked=true]{background:var(--sxg)}
    not a sixth column of dashed frame round a single line */
 @media (min-width:700px) and (max-height:859px){#sx .sx-cs{flex-wrap:wrap}#sx .sx-sr{order:9;flex:1 1 100%;margin:0;justify-content:center;text-align:center}#sx .sx-sr span{flex:none}}
 /* ---------- first-run setup («إعداد أنورا»): the reader picks what to switch on, with a short line on each choice.
-   Always dark, like the start screen it leads to; every choice is the same setting as in «المزيد» ‹ الإعدادات ---------- */
+   It follows the paper, like the start screen it leads to (r54b); every choice is the same setting as in «المزيد» ‹ الإعدادات ---------- */
 #su{position:fixed;inset:0;z-index:70;background:#080b10;color:#ece6d8;font-family:var(--f-ui);display:flex;flex-direction:column;
   padding:max(16px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom));--suz:var(--uz,1);--sug:#d9b25f;--sud:#a39c88;--sul:rgba(255,255,255,.09);-webkit-user-select:none;user-select:none}
 #su[hidden]{display:none}
@@ -2668,6 +2679,36 @@ html.electron #su{justify-content:center;padding-top:44px}html.electron #su .su-
 @media (max-height:480px) and (min-width:600px){html #su .su-bd.w0 .su-lamp{width:28px;height:32px;margin:auto auto 4px}#su .su-bd.w0 h2{font-size:24px}#su .su-bd.w0 .su-hd{margin:0 0 4px}#su .su-bd.w0 .su-hd p{max-width:none;font-size:13px;line-height:1.5}
   html #su .su-bd.w0 .su-wl{margin-top:8px;gap:6px 16px}#su .su-bd.w0 .su-wl div{padding:6px 12px;font-size:14px;line-height:1.5}#su .su-go{height:44px}#su .su-sk{padding:4px}#su .su-ft{gap:2px;padding-top:4px}}
 html.suOn #toast{z-index:71}
+/* (r54b) the setup follows the paper like the start screen it leads to: by night the reader's own dark (not navy), on light
+   paper cream with gold and dark ink. Rows, switches, pickers and the start button are recoloured for each */
+html:not([data-theme="light"]) #su{background:var(--desk);color:var(--bar-ink);--sud:var(--muted)}
+html:not([data-theme="light"]) #su .su-sky{background:radial-gradient(120% 55% at 50% 112%,rgba(217,178,95,.12),transparent 62%),repeating-conic-gradient(from -90deg at 50% 108%,rgba(217,178,95,.05) 0 .6deg,transparent .6deg 4deg)}
+html:not([data-theme="light"]) #su .su-sel{background:var(--bar);color:var(--bar-ink)}
+html:not([data-theme="light"]) .su-pk>div{background:var(--bar)}
+html:not([data-theme="light"]) .su-pk input,html:not([data-theme="light"]) #su select{background:var(--paper);color:var(--bar-ink)}
+html:not([data-theme="light"]) #su .su-sw{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}html:not([data-theme="light"]) #su .su-sw[aria-checked=true]{box-shadow:none}
+html[data-theme="light"] #su{background:#f7f3ea;color:#2a241a;--sug:#8f6c2c;--sud:#6c6452;--sul:rgba(70,55,25,.14)}
+html[data-theme="light"] #su .su-sky{background:radial-gradient(120% 55% at 50% 112%,rgba(214,170,86,.26),transparent 62%),repeating-conic-gradient(from -90deg at 50% 108%,rgba(176,132,48,.08) 0 .6deg,transparent .6deg 4deg)}
+html[data-theme="light"] #su .su-dots i{background:rgba(70,55,25,.22)}html[data-theme="light"] #su .su-dots i.on{background:var(--sug)}html[data-theme="light"] #su .su-dots i.done{background:rgba(143,108,44,.5)}
+html[data-theme="light"] #su .su-ic{border-color:rgba(143,108,44,.3);background:rgba(176,132,48,.07)}
+html[data-theme="light"] #su .su-r,html[data-theme="light"] #su .su-bd.w0 .su-wl div{background:rgba(255,255,255,.7)}
+html[data-theme="light"] #su .su-sub .su-r{background:none}
+html[data-theme="light"] #su .su-n b{color:#2a241a}
+html[data-theme="light"] #su .su-wl div{color:#3b3126}
+html[data-theme="light"] #su .su-sw{background:rgba(70,55,25,.18);box-shadow:inset 0 0 0 1.5px #857a68}html[data-theme="light"] #su .su-sw::after{background:#fff;box-shadow:0 1px 2px rgba(40,30,10,.3)}
+html[data-theme="light"] #su .su-sw[aria-checked=true]{background:var(--sug);box-shadow:none}html[data-theme="light"] #su .su-sw[aria-checked=true]::after{background:#fff}
+html[data-theme="light"] #su .su-o{color:#3b3126;background:rgba(255,255,255,.6)}html[data-theme="light"] #su .su-o[aria-checked=true]{background:rgba(214,170,86,.18);color:#7a5a20}
+html[data-theme="light"] #su .su-o i{border-color:rgba(70,55,25,.2)}
+html[data-theme="light"] #su .su-pv{box-shadow:0 14px 30px -20px rgba(70,50,20,.5)}
+html[data-theme="light"] #su .su-b:active{background:rgba(176,132,48,.1)}
+html[data-theme="light"] #su .su-sel,html[data-theme="light"] #su select{background:#fff;color:#2a241a}
+html[data-theme="light"] #su .su-ok{color:#3f7a2c}
+html[data-theme="light"] #su .su-go{color:#fff}html[data-theme="light"] #su .su-go:focus-visible{outline-color:#2a241a}
+html[data-theme="light"] .su-pk{background:rgba(40,30,15,.35)}
+html[data-theme="light"] .su-pk>div{background:#fbf8f1;box-shadow:0 -18px 40px rgba(70,50,20,.22)}
+html[data-theme="light"] .su-pk .su-pkx,html[data-theme="light"] .su-pk .su-pko{color:#2a241a}
+html[data-theme="light"] .su-pk input{background:#fff;color:#2a241a}
+html[data-theme="light"] .su-pk .su-pko[aria-checked=true]{color:#7a5a20}
 #wb{position:fixed;inset:0;z-index:71;background-color:var(--wbbg,#080b10);color:var(--wbtx,#ece6d8);font-family:var(--f-ui);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 /* the colour of each word lies on its own layer: changing it repaints one flat colour, never the words over it */
 .wb-tint{position:absolute;inset:0;transform:translateZ(0);background-color:var(--wbbg,#080b10);transition:background-color 1s var(--ease)}
@@ -2756,6 +2797,11 @@ html.lite .wbf,html.lite #wb .wbw q{animation-name:wbRise}
   .wb-m b{font-size:calc(44px * var(--uz,1))}.wb-m.long b{font-size:calc(30px * var(--uz,1))}.wb-m small,.wb-r small{font-size:calc(14px * var(--uz,1))}
   .wb-d{font-size:calc(17px * var(--uz,1));gap:8px}.wb-r b{font-size:calc(28px * var(--uz,1))}.wb-s q{font-size:calc(23px * var(--uz,1))}.wb-vis{max-height:42vh}
   .wb-mid{justify-content:space-between}}
+/* (r54b) Fold inner still showed a wide empty band (a capped picture under a short ayah): the words, the meaning and the root grow
+   again, the ayah may take more of the height, and the picture takes all the room left under the card */
+@media (min-width:700px) and (min-height:860px){.wbw q{font-size:calc(44px * var(--uz,1))}.wb-ay.few .wbw q{font-size:calc(66px * var(--uz,1))}.wb-ay{max-height:42vh;row-gap:20px}
+  .wbw small{font-size:calc(14px * var(--uz,1))}.wb-m b{font-size:calc(52px * var(--uz,1))}.wb-m.long b{font-size:calc(34px * var(--uz,1))}
+  .wb-d{font-size:calc(19px * var(--uz,1))}.wb-r b{font-size:calc(34px * var(--uz,1))}.wb-s q{font-size:calc(28px * var(--uz,1))}.wb-vis{max-height:none;min-height:240px}}
 /* big text on a small phone: the ayah box and card give the picture room */
 @media (max-width:440px){html.uzL .wb-ay{max-height:24vh}html.uzL .wb-card .wb-c{display:none}html.uzL .wb-vis{min-height:150px}}
 .wb-sr{margin:8px 0 0;font-size:calc(12px * var(--uz,1));color:rgba(var(--wbi,236,230,216),.45)}
@@ -2947,6 +2993,7 @@ html[data-theme="light"] .wb-btn.solid{background:#b8913f;border-color:#b8913f;c
 /* a toast under the pen bar takes its text's width (left:50% alone gave it half the screen and four lines) */
 #toast.ikt{width:max-content;padding-inline:16px}
 #toast.ikt{padding-block:6px;line-height:1.35}@media (max-width:400px){#toast.ikt{font-size:13px;padding-inline:12px}}/* (r54) compact, so it fits the band under the last line */
+#toast.ikt.iks{padding:10px 12px;line-height:1.6;text-wrap:balance}/* (r54b) the desk-margin card beside the spread */
 /* player with big text on a phone: the reciter moves under the title, so «آل عمران – آية ١» keeps its ayah number */
 @media (max-width:440px){html.uzL #player .pinfo{grid-template-columns:minmax(0,1fr);row-gap:1px}html.uzL #player .pinfo small{grid-column:1;grid-row:3;max-width:100%;justify-self:start;line-height:1.3}}
 /* full-screen layers clear the Android status bar (env() is 0 in the Android WebView; the app gets the bar's height as --cutT) */
@@ -5458,7 +5505,7 @@ let lastW=0,lpAt=0;
 let lastMs=0;
 function ayahAt(x,y){const el=document.elementFromPoint(x,y);const s=el&&el.closest&&el.closest("#book [data-a]");lastW=s&&s.dataset.w?+s.dataset.w:0;lastMs=s&&mutOn&&(s.classList.contains("ms")||s.classList.contains("md"))?performance.now():0;return s?+s.dataset.a:0}
 const ref=id=>`سورة ${SUR[sOf(id)][0]} │ الآية ${ar(aOf(id))}`;
-let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelector("#app>.foot"),was=t.classList.contains("on");t.textContent=m;t.style.pointerEvents="";
+let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelector("#app>.foot"),was=t.classList.contains("on");t.textContent=m;t.style.pointerEvents="";t.classList.remove("iks");t.style.left="";t.style.maxWidth="";
   /* toasts never sit on the mushaf text: they take the top bar's place for a moment (or the very top edge in calm reading) */
   {const bar=document.querySelector("#app>.bar"),ph=root.classList.contains("phoneM"),calmO=a.classList.contains("ovl")&&a.classList.contains("calm")&&!ph;
     /* a phone in calm reading: the bar is slid away, the toast takes its usual band (over the page's own header, never the text) */
@@ -5470,7 +5517,11 @@ let toastT;function toast(m){const t=$("toast"),a=$("app"),f=document.querySelec
     const inBar=!ik&&!calmO&&bb&&bb.height>8;t.classList.toggle("inbar",!!inBar);t.classList.toggle("ikt",!!ik);if(ik){t.style.height="";t.style.minHeight="";
       /* (r54) writing: in the band under the page's last line (over the folio) when it fits, not on the running header; else under the pen bar */
       let wb=0;const H=innerHeight,tk=t.offsetHeight||40;for(const w of document.querySelectorAll("#book .pg [data-a]")){const q=w.getBoundingClientRect();if(q.width&&q.top<H&&q.bottom>wb&&q.right>0&&q.left<innerWidth)wb=q.bottom}
-      t.style.top=(wb&&wb+tk+4<=H?wb+(H-wb-tk)/2:ik.bottom+8)/z+"px"}else
+      /* (r54b) no band (a phone on its side): a narrow card in the desk margin beside the spread, off the header and the text */
+      let sx=null,sw=0;if(!(wb&&wb+tk+4<=H)){let l=1e9,r=-1e9;for(const g of document.querySelectorAll("#book .pg")){const q=g.getBoundingClientRect();if(q.width&&q.right>0&&q.left<innerWidth){l=Math.min(l,q.left);r=Math.max(r,q.right)}}
+        const mR=innerWidth-r,m=Math.max(l,mR);if(r>l&&m>=120){sx=mR>=l?r+mR/2:l/2;sw=m-16}}
+      if(sx!=null){t.classList.add("iks");t.style.left=sx/z+"px";t.style.maxWidth=sw/z+"px";const hk=t.offsetHeight*z;t.style.top=Math.max(ik.bottom+8,(ik.bottom+H-hk)/2)/z+"px"}
+      else t.style.top=(wb&&wb+tk+4<=H?wb+(H-wb-tk)/2:ik.bottom+8)/z+"px"}else
     if(inBar){t.style.top=bb.top/z+"px";t.style.height="";t.style.minHeight=bb.height/z+"px"}else{t.style.top="calc(6px + max(env(safe-area-inset-top,0px), var(--cutT,0px)))";t.style.height="";t.style.minHeight=""}}
   /* a hidden toast takes its new place (in the bar or centred) at once: with a transition it swept in sideways from translate(-50%) */
   if(!was){t.style.transition="none";getComputedStyle(t).opacity;t.style.transition=""}
