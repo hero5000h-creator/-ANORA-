@@ -37,7 +37,10 @@ public class Bridge {
         String hp = System.getenv("FH_HARAKAT");
         app.anora.quran.HarakatAsr hk = hp == null || hp.isEmpty() ? null : new app.anora.quran.HarakatAsr(hp, 2);
         int[] seq = {0};
-        QuranListen l = new QuranListen(asr, new QuranListen.Out() {
+        // FH_ENGINE=old: the older engine (QuranListen), to compare; else the walk engine (QuranTrack)
+        final boolean walk = !"old".equals(System.getenv("FH_ENGINE"));
+        if (walk) { app.anora.quran.QuranTrack.DEBUG = QuranListen.DEBUG; app.anora.quran.QuranTrack.SIM_MS = QuranListen.SIM_MS; }
+        QuranListen.Out sink = new QuranListen.Out() {
             public void heard(String t, boolean fin) {
                 ev.append("H ").append(fin ? 1 : 0).append(' ').append(t).append('\n');
             }
@@ -69,7 +72,9 @@ public class Bridge {
                     System.err.println("vowels " + e);
                 }
             }
-        });
+        };
+        QuranListen l = walk ? null : new QuranListen(asr, sink);
+        app.anora.quran.QuranTrack w = walk ? new app.anora.quran.QuranTrack(asr, sink) : null;
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
         int pos = 0;
         long dec = 0, decN = 0;
@@ -86,7 +91,7 @@ public class Bridge {
                     if (k <= 0) { eof = true; break; }
                     for (int i = 0; i < k; i++) x[i] = pcm[pos + i] / 32768f;
                     long t0 = System.nanoTime();
-                    l.feed(x, k);
+                    if (walk) w.feed(x, k); else l.feed(x, k);
                     dec += System.nanoTime() - t0;
                     pos += k;
                     n -= k;
@@ -94,7 +99,7 @@ public class Bridge {
                 if (eof) {
                     // the recording is over: a second of quiet lets the last phrase end as it would on the phone
                     java.util.Arrays.fill(x, 0f);
-                    l.feed(x, x.length);
+                    if (walk) w.feed(x, x.length); else l.feed(x, x.length);
                 }
                 out.print(ev);
                 ev.setLength(0);
@@ -102,14 +107,15 @@ public class Bridge {
             } else if (c == 'E') {
                 boolean back = line.charAt(2) == '1';
                 String rest = line.length() > 4 ? line.substring(4) : "";
-                l.expect(rest.isEmpty() ? new String[0] : rest.split("\t"), back);
+                String[] ws = rest.isEmpty() ? new String[0] : rest.split("\t");
+                if (walk) w.expect(ws, back); else l.expect(ws, back);
                 out.println(".");
             } else if (c == 'R') {
-                l.reset();
+                if (walk) w.reset(); else l.reset();
                 out.println(".");
             } else if (c == 'S') {
                 out.printf("S cpu_ms=%d aligned=%d suspects=%d slips=%d unsure=%d judged=%d cleared=%d byExpect=%d%n", dec / 1000000,
-                    l.aligned, l.suspects, l.slips, l.unsure, l.judged, l.cleared, l.byExpect);
+                    walk ? w.aligned : l.aligned, walk ? w.suspects : l.suspects, walk ? w.slips : l.slips, walk ? w.unsure : l.unsure, walk ? w.judged : l.judged, walk ? w.cleared : l.cleared, walk ? w.byExpect : l.byExpect);
                 out.println(".");
             }
         }

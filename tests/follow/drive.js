@@ -1,4 +1,4 @@
-/* Follow-along replay: the real page (www/) and the app's own recogniser (QuranListen via Bridge.java) in lockstep.
+/* Follow-along replay: the real page (www/) and the app's own recogniser (QuranTrack via Bridge.java) in lockstep.
    The recording is fed 100 ms at a time, as the phone's microphone loop does; each event the recogniser gives out
    goes to the page as the Speech plugin's "heard", and each list of words due the page sends back ("bias") goes to
    the recogniser before the next 100 ms. Nothing waits on the wall clock, so a run is the same on any machine.

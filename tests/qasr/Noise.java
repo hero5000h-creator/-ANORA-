@@ -1,5 +1,6 @@
 import app.anora.quran.QuranAsr;
 import app.anora.quran.QuranListen;
+import app.anora.quran.QuranTrack;
 import app.anora.quran.HarakatAsr;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -27,6 +28,22 @@ public class Noise {
             }
             l.flush();
             l.expect(null);
+            // the same through the follow-along engine in use (the walk over the words due)
+            StringBuilder heard2 = new StringBuilder();
+            QuranTrack k = new QuranTrack(q, (t, fin) -> heard2.append(fin ? "F:" : "p:").append(t).append(' '));
+            k.expect(new String[] { "إِنَّ", "ٱلَّذِينَ", "كَفَرُواْ", "سَوَآءٌ", "عَلَيۡهِمۡ", "ءَأَنذَرۡتَهُمۡ", "ۖ", "" });
+            Random r2 = new Random(7);
+            long t1 = System.nanoTime();
+            for (int c = 0; c < 80; c++) {
+                boolean loud = (c / 10) % 2 == 0;
+                for (int i = 0; i < x.length; i++)
+                    x[i] = loud ? (float) (r2.nextGaussian() * 0.1 + 0.3 * Math.sin(2 * Math.PI * 220 * (c * 1600 + i) / 16000.0)) : 0f;
+                k.feed(x, x.length);
+            }
+            k.flush();
+            k.expect(null);
+            k.feed(x, x.length);
+            System.out.printf("threads=%d walk %dms (last decode %dms) heard=[%s]%n", threads, (System.nanoTime() - t1) / 1000000, k.decodeMs, heard2);
             float[] w = new float[16000 * 6];
             for (int i = 0; i < w.length; i++) w[i] = (float) (r.nextGaussian() * 0.2);
             String s1 = q.decode(w, w.length), s2 = qb.decode(w, w.length), s3 = q.decode(w, 300), s4 = q.decode(w, 401);
