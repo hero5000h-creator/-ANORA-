@@ -665,7 +665,8 @@ html.thumb.uzL .foot.playing :is(#fDN,#fAz,#fWbH){display:none}
 #player .cap{font-size:12px;color:color-mix(in srgb,var(--bar-ink) 72%,var(--bar))}
 /* phones: two rows. Title and reciter get the full width, the six buttons share the row under them */
 @media (max-width:620px){
-  #player{grid-template-columns:auto repeat(6,minmax(0,1fr));grid-template-rows:auto auto;row-gap:2px;column-gap:2px;padding-block:8px 2px}
+  /* each button is at least as wide as its caption: with big text «السابقة» ran into «التالية» in equal columns */
+  #player{grid-template-columns:auto repeat(6,minmax(min-content,1fr));grid-template-rows:auto auto;row-gap:2px;column-gap:2px;padding-block:8px 2px}
   #player .pp{grid-row:1/3;width:52px;height:52px;margin-inline-end:8px}
   #player .pinfo{grid-column:2/-1;grid-row:1;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px;padding-inline:4px}
   #player .pinfo b{grid-column:1;grid-row:1}#player .pinfo small{grid-column:2;grid-row:1;max-width:46vw}
@@ -677,7 +678,7 @@ html.thumb.uzL .foot.playing :is(#fDN,#fAz,#fWbH){display:none}
 #pRep[aria-pressed="true"] .cap,#pTf[aria-pressed="true"] .cap{color:var(--orn);font-weight:600}
 #pTf svg,#pTf[aria-pressed="true"] svg{fill:none}#pTf[aria-pressed="true"] svg{stroke:var(--orn)}
 /* tafsir while listening: a strip over the footer; on an open Fold it sits over the page the recited ayah is not on */
-#ltf{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(var(--fh,64px) + 10px + env(safe-area-inset-bottom,0px));max-height:min(32vh,300px);display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -16px var(--shadow);padding:2px 16px 8px;box-sizing:border-box;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+#ltf{position:fixed;z-index:25;left:12px;right:12px;bottom:calc(var(--fh,64px) + 10px + env(safe-area-inset-bottom,0px));max-height:min(32vh,300px);display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -16px var(--shadow);padding:2px 16px 8px;box-sizing:border-box;transition:opacity .3s var(--ease),transform .3s var(--ease)}
 #ltf[hidden]{display:none}
 #ltf.up{bottom:auto;top:calc(var(--bh,56px) + 8px + env(safe-area-inset-top,0px))}
 #ltf.up.off{transform:translateY(-12px)}
@@ -691,7 +692,9 @@ html.thumb.uzL .foot.playing :is(#fDN,#fAz,#fWbH){display:none}
 #ltfB.in{animation:fadeUp .3s var(--ease) both}
 html.spreadM:not(.study) #ltf{--lw:min(440px,calc(50% - 28px));right:auto;width:var(--lw);left:calc(75% - var(--lw) / 2);max-height:min(46vh,460px)}
 html.spreadM:not(.study) #ltf.onL{left:calc(25% - var(--lw) / 2)}
-html.uzL #ltf{zoom:var(--uz,1)}
+/* big text: the strip's contents grow, not the strip, so it keeps its place over the player and stays inside the screen
+   (zooming the whole strip also zoomed its left, right and bottom, and a long title pushed the text past its edge) */
+html.uzL #ltf>*{zoom:var(--uz,1)}
 @media (prefers-reduced-motion:reduce){#ltf:not(.off),#ltfB.in{animation:none}}
 .bkp{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
 .bkp small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
@@ -3010,7 +3013,7 @@ html.android #manBox,html.android:not(.thumb) #srcBox{padding-top:calc(16px + va
 html.android #drawer{padding-top:calc(max(env(safe-area-inset-top,0px), var(--cutT,0px)))}html.android.uzL #drawer{padding-top:calc((max(env(safe-area-inset-top,0px), var(--cutT,0px))) / var(--uz,1))}
 html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var(--uz,1))}
 /* the player row at large UI size on narrow phones: a hidden download button left an empty column and the row overflowed */
-@media (max-width:620px){#player.nodl{grid-template-columns:auto repeat(5,minmax(0,1fr))}}@media (max-width:380px){html.uzL.phoneM #player .pp{width:44px;height:44px;margin-inline-end:2px}html:root.uzL.phoneM #player .cap{font-size:12px}}
+@media (max-width:620px){#player.nodl{grid-template-columns:auto repeat(5,minmax(min-content,1fr))}}@media (max-width:380px){html.uzL.phoneM #player .pp{width:44px;height:44px;margin-inline-end:2px}html:root.uzL.phoneM #player .cap{font-size:12px}}
 @media (max-width:560px){html.android #manBox{padding-top:0}html.android .si.man{padding-top:calc(16px + var(--cutT,0px) / var(--uz,1))}}
 /* every-screen space pass (Mn 2026-12-14, Fold cover screen): the guide fills a phone screen to the bottom (it stopped
    69 px short and the page's footer showed under it); the index covers the whole cover screen (it left a 6 px sliver);
