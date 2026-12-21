@@ -5,7 +5,8 @@ set -e
 SET=$(realpath "$1"); OUT=$(mkdir -p "$2" && realpath "$2"); JOBS=${3:-2}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd); J=$ROOT/android/app/src/main/java/app/anora/quran
 ORT=${ORT_JAR:-/tmp/fh/ort.jar}
-rm -rf "$OUT/cls"; javac -nowarn -encoding UTF-8 -cp "$ORT" -d "$OUT/cls" $J/QuranAsr.java $J/QuranListen.java $J/QuranAlign.java $J/HarakatAsr.java $ROOT/tests/follow/Bridge.java 2>/dev/null
+rm -rf "$OUT/cls"; javac -nowarn -encoding UTF-8 -cp "$ORT" -d "$OUT/cls" $J/QuranAsr.java $J/QuranListen.java $J/QuranTrack.java $J/QuranAlign.java $J/HarakatAsr.java $ROOT/tests/follow/Bridge.java 2>&1 | grep -v '^Picked up' >&2 || true
+[ -f "$OUT/cls/Bridge.class" ] || { echo 'the recogniser did not compile' >&2; exit 1; }
 [ -f "$ROOT/www/index.html" ] || (cd "$ROOT" && npm run build >/dev/null)
 # the app's model, joined from its parts as the phone does (MODEL= another .onnx, with its .fb beside it if a FastConformer)
 if [ -z "$MODEL" ]; then A=$ROOT/android/app/src/main/assets/qasr; cat "$A"/model.onnx.* > "$OUT/model.onnx"; cp "$A/model.fb" "$OUT/model.fb"; export MODEL=$OUT/model.onnx; fi

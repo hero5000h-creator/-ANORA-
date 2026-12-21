@@ -53,7 +53,35 @@ public class QasrService extends Service {
 
     private volatile boolean on = false;
     private volatile Messenger client;
-    private volatile QuranListen listen;
+    /** the follow-along engine in use: the walk over the page's words (QuranTrack), or the older one (QuranListen) */
+    private interface Engine {
+        void reset();
+        void expect(String[] words, boolean back);
+        void feed(float[] x, int n) throws Exception;
+        void warm(int w);
+    }
+
+    private static Engine engine(QuranAsr a, QuranListen.Out out, boolean old) {
+        if (old) {
+            QuranListen l = new QuranListen(a, out);
+            return new Engine() {
+                public void reset() { l.reset(); }
+                public void expect(String[] w, boolean back) { l.expect(w, back); }
+                public void feed(float[] x, int n) throws Exception { l.feed(x, n); }
+                public void warm(int w) { l.warm = w; }
+            };
+        }
+        QuranTrack t = new QuranTrack(a, out);
+        return new Engine() {
+            public void reset() { t.reset(); }
+            public void expect(String[] w, boolean back) { t.expect(w, back); }
+            public void feed(float[] x, int n) throws Exception { t.feed(x, n); }
+            public void warm(int w) { t.warm = w; }
+        };
+    }
+
+    private volatile Engine listen;
+    private volatile boolean oldEngine = false;
     /** the words due next (follow-along); kept for a listener that starts after they came */
     private volatile String[] expectWords = null;
     private volatile Thread thread;
@@ -74,8 +102,8 @@ public class QasrService extends Service {
             warm = warmOf(pm.getCurrentThermalStatus());
             PowerManager.OnThermalStatusChangedListener t = s -> {
                 warm = warmOf(s);
-                QuranListen l = listen;
-                if (l != null) l.warm = warm;
+                Engine l = listen;
+                if (l != null) l.warm(warm);
             };
             pm.addThermalStatusListener(t);
             thermal = t;
@@ -97,19 +125,20 @@ public class QasrService extends Service {
         switch (m.what) {
             case START:
                 checkVowels = m.arg1 == 1;
+                oldEngine = m.arg2 == 1;
                 begin(m.replyTo);
                 return true;
             case STOP:
                 end();
                 return true;
             case RESET:
-                QuranListen l = listen;
+                Engine l = listen;
                 if (l != null) l.reset();
                 return true;
             case EXPECT:
                 String[] w = m.getData().getStringArray("words");
                 expectWords = w;
-                QuranListen e = listen;
+                Engine e = listen;
                 if (e != null) e.expect(w, m.getData().getBoolean("back", false));
                 return true;
             default:
@@ -147,7 +176,7 @@ public class QasrService extends Service {
                         Random r = new Random(1);
                         float[] x = new float[1600];
                         StringBuilder heard = new StringBuilder();
-                        QuranListen l = new QuranListen(a, (t, fin) -> heard.append(fin ? "F:" : "p:").append(t).append(' '));
+                        QuranTrack l = new QuranTrack(a, (t, fin) -> heard.append(fin ? "F:" : "p:").append(t).append(' '));
                         long t0 = System.nanoTime();
                         for (int c = 0; c < 40; c++) {
                             boolean loud = (c / 10) % 2 == 0;
@@ -337,7 +366,7 @@ public class QasrService extends Service {
             return;
         }
         send(READY, 1, null);
-        QuranListen l = new QuranListen(a, new QuranListen.Out() {
+        Engine l = engine(a, new QuranListen.Out() {
             @Override
             public void heard(String text, boolean fin) {
                 if (!on || thread != me) return;
@@ -351,13 +380,13 @@ public class QasrService extends Service {
             public void phrase(float[] x, int n) {
                 QasrService.this.phrase(x, n, me);
             }
-        });
-        l.warm = warm;
+        }, oldEngine);
+        l.warm(warm);
         String[] ew = expectWords;
-        if (ew != null) l.expect(ew);
+        if (ew != null) l.expect(ew, false);
         listen = l;
         // words that came in between are not lost
-        if (expectWords != ew && expectWords != null) l.expect(expectWords);
+        if (expectWords != ew && expectWords != null) l.expect(expectWords, false);
         short[] pcm = new short[rate / 10];
         float[] x = new float[pcm.length];
         try {

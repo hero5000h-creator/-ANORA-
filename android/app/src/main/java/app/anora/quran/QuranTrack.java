@@ -1,0 +1,927 @@
+package app.anora.quran;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Follow-along engine, written anew (QuranListen is the older one; both speak the same protocol to the page).
+ *
+ * One idea instead of many rules: the reader's audio is a walk through the words due. Every few hundred
+ * milliseconds the model scores the last seconds of audio, and a single best path is found through a graph of the
+ * words due in which the reader may, at a price, do what readers do: read the next word, hold a silence, pass over
+ * a word (leave it out, or say something else in its place), go on from further down, or go back a few words and
+ * read them again.
+ * The path says where the reader is (words are given out as the path passes them) and where something went wrong
+ * (a word the path passed over). A word passed over is then weighed strictly, against the audio where it should
+ * have been, before it is given out as a mistake: left out ("-"), another word said ("*word"), or its close form
+ * (a long vowel changed). A word said wrong is heard once more by itself before it goes out: the model can hear the
+ * same stretch otherwise from one start of the audio to another.
+ *
+ * Costs are how far below the model's own pick a letter is at a frame (0 = the model wrote exactly that), summed.
+ * Plain Java: the phone feeds it from the microphone, a test from a file.
+ */
+public final class QuranTrack {
+    private static final int RATE = QuranAsr.RATE;
+    private static final int HOP = RATE / 100;              // 10 ms energy frames
+    private static final int PAUSE = 50, STOP = 90;         // quiet (10 ms frames): hear again; the phrase is over
+    private static final int LONG = RATE * 28;
+    private static final int STEP = RATE * 35 / 100;
+    private static final int[] WARM_STEP = { RATE * 35 / 100, RATE / 2, RATE * 7 / 10, RATE };
+    private static final int BL = QuranAsr.TOKEN_BLANK, SEP = QuranAsr.TOKEN_WORD;
+    private static final float INF = 1e9f;
+
+    // ---- the prices of the walk ----
+    /** a frame of speech that belongs to no word due (between two words) */
+    static float FILL = env("FT_FILL", 4.0f);
+    /** a frame of speech inside a word that is not one of its letters (a letter the model writes and the page does not) */
+    static float INS = env("FT_INS", 6.0f);
+    /** a letter of the word the model did not write (a long a costs next to nothing: the model often leaves it out) */
+    static float DEL = env("FT_DEL", 5.0f), DEL_ALIF = 0.4f, DEL_HAMZA = 1.5f;
+    /** passing over a word: this, and this much per letter of it */
+    static float MISS = env("FT_MISS", 5.0f), MISS_L = env("FT_MISSL", 1.0f);
+    /** going back to read again from up to BACK_N words before */
+    static float BACK = env("FT_BACK", 4.0f);
+    /** going on from several words further down: this, and this much per word passed over */
+    static float JUMP = env("FT_JUMP", 22.0f), JUMP_W = env("FT_JUMPW", 1.5f);
+    static float JUMP_BACK = env("FT_JUMPB", 8.0f);
+    static int BACK_N = (int) env("FT_BACKN", 6), AHEAD = 12;
+    /** a word passed whole at up to this cost per letter is given out as said; above it, as not heard clearly */
+    static float OK = env("FT_OK", 1.6f), STRONG = env("FT_STRONG", 0.5f), WROTE = env("FT_WROTE", 0.7f);
+
+    // ---- the strict weighing of a word passed over or said wrong ----
+    static float OMIT_LR = env("FT_OMIT_LR", 3.0f), OMIT_NB = 2.2f;
+    static float OMIT_SURE = env("FT_OMIT_SURE", 8.0f);
+    static int OMIT_VO = 3, OMIT_SPAN = 45, SUB_VO = 4;
+    static float SUB_STRONG = env("FT_SUB", 15.0f), SUB_FIT = 1.0f;
+    static float WITNESS = env("FT_WIT", 4.0f), WIT_FIT = 0.5f;
+    static float CLOSE = env("FT_CLOSE", 12.0f), CLOSE_UN = 30.0f, CLOSE_HELD = 15.0f, CLOSE_LAST = 4.0f;
+
+    private static float env(String k, float d) {
+        try { String v = System.getenv(k); return v == null ? d : Float.parseFloat(v); } catch (Throwable e) { return d; }
+    }
+
+    private final QuranAsr asr;
+    private final QuranListen.Out out;
+    private final float[] longRing = new float[LONG];
+    private final float[] buf = new float[LONG];
+    private long hard = 0;                                    // nothing before this sample is heard at all (a new start)
+    private long total = 0, since = 0, lastDecode = 0, lastVoice = -1, phraseFrom = -1;
+    private int step = STEP, quiet = 0, hopN = 0;
+    private double floor = 0.003;
+    private final float[] hop = new float[HOP];
+    private final boolean[] loudAt = new boolean[LONG / HOP];   // each 10 ms of the last seconds: voice or quiet
+    public long decodeMs = 0;
+    public static boolean DEBUG = false;
+    public static long SIM_MS = -1;
+    public volatile int warm = 0;
+    public int aligned = 0, suspects = 0, slips = 0, unsure = 0, judged = 0, cleared = 0, byExpect = 0;
+
+    /** a word due */
+    private static final class W {
+        String w, sp;
+        int[] tok;
+        boolean judged;
+        boolean unclear;
+        int okTick = -9;                                      // the last look in which the walk read it whole and well
+        long s = -1, e = -1;                                  // where it was last read (samples)
+    }
+
+    private final List<W> E = new ArrayList<>();
+    private int nEmit = 0;                                    // words of E given out
+    private int p0 = 0;                                       // the walk starts before this word ...
+    private long anchor = 0;                                  // ... at this sample
+    private long lastProgress = 0, freeFrom = 0;
+    private volatile Object[] expectNew = null;
+    private volatile boolean resetAsked = false;
+
+    public QuranTrack(QuranAsr asr, QuranListen.Out out) {
+        this.asr = asr;
+        this.out = out;
+    }
+
+    public void reset() {
+        resetAsked = true;
+    }
+
+    public void expect(String[] words) {
+        expect(words, false);
+    }
+
+    /** The words due next on the page, from the next one due. back: the page went back (a word said wrong). */
+    public void expect(String[] words, boolean back) {
+        expectNew = new Object[] { words == null ? new String[0] : words.clone(), back };
+    }
+
+    private void doReset() {
+        resetAsked = false;
+        since = total;
+        hard = total;
+        anchor = total;
+        freeFrom = total;
+        lastProgress = total;
+        E.clear();
+        nEmit = 0;
+        p0 = 0;
+        phraseFrom = -1;
+        lastVoice = -1;
+        quiet = 0;
+    }
+
+    private void takeExpect() {
+        Object[] x = expectNew;
+        if (x == null) return;
+        expectNew = null;
+        String[] words = (String[]) x[0];
+        boolean back = (Boolean) x[1];
+        List<W> N = new ArrayList<>();
+        for (String s : words) {
+            String m = QuranListen.mk(s);
+            if (m.isEmpty()) continue;
+            W w = new W();
+            w.w = m;
+            w.sp = QuranListen.said(s);
+            w.tok = QuranListen.toks(w.sp);
+            if (w.tok.length == 0) continue;
+            N.add(w);
+        }
+        if (!back && !E.isEmpty() && !N.isEmpty()) {
+            // the same list, further on: the page's list starts at a word already given out, or the next one
+            for (int k = nEmit; k >= Math.max(0, nEmit - 8); k--) {
+                int m = 0;
+                while (m < 3 && k + m < E.size() && m < N.size() && E.get(k + m).w.equals(N.get(m).w)) m++;
+                if (m == Math.min(3, Math.min(N.size(), E.size() - k)) && m > 0) {
+                    for (int i = E.size() - k; i < N.size(); i++) E.add(N.get(i));
+                    trim();
+                    return;
+                }
+            }
+        }
+        E.clear();
+        E.addAll(N);
+        nEmit = 0;
+        p0 = 0;
+        // (the page went back: only what is said from now on is lined up; else the last moments count too)
+        anchor = back ? total : Math.max(since, Math.min(anchor, total));
+        if (back) since = total;
+        backList = back;
+        if (!back && anchor < total - RATE * 3) anchor = Math.max(since, total - RATE * 3);
+        lastProgress = total;
+    }
+
+    /** words long passed are dropped from the list */
+    private void trim() {
+        int cut = Math.min(p0, nEmit) - 6;
+        if (cut < 20) return;
+        for (int i = 0; i < cut; i++) E.remove(0);
+        p0 -= cut;
+        nEmit -= cut;
+    }
+
+    public void feed(float[] x, int len) throws Exception {
+        if (resetAsked) doReset();
+        for (int i = 0; i < len; i++) {
+            longRing[(int) (total % LONG)] = x[i];
+            total++;
+            hop[hopN++] = x[i];
+            if (hopN == HOP) {
+                frame();
+                hopN = 0;
+            }
+        }
+    }
+
+    public void flush() throws Exception {
+        if (lastVoice >= 0) tick(true, true);
+    }
+
+    private void frame() throws Exception {
+        double e = 0;
+        for (float v : hop) e += v * v;
+        double rms = Math.sqrt(e / HOP);
+        floor = rms < floor ? floor * 0.9 + rms * 0.1 : floor * 0.998 + rms * 0.002;
+        boolean loud = rms > Math.max(floor * 2.5, 0.003);
+        loudAt[(int) (((total - 1) / HOP) % loudAt.length)] = loud;
+        if (loud) {
+            if (phraseFrom < 0) phraseFrom = Math.max(0, total - RATE * 3 / 10);
+            quiet = 0;
+            lastVoice = total;
+        } else quiet++;
+        if ((quiet == PAUSE || quiet == STOP) && lastVoice >= 0) {
+            tick(true, quiet == STOP);
+            if (quiet == STOP && phraseFrom >= 0) {
+                long from = Math.max(phraseFrom, Math.max(0, total - LONG)), to = Math.min(total, lastVoice + RATE * 3 / 10);
+                int n = (int) (to - from);
+                for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((from + i) % LONG)];
+                phraseFrom = -1;
+                if (n > RATE / 2) out.phrase(buf, n);
+            }
+            return;
+        }
+        if (lastVoice >= 0 && quiet < PAUSE && total - lastDecode >= Math.max(step, WARM_STEP[Math.max(0, Math.min(3, warm))])) tick(false, false);
+    }
+
+    // ------------------------------------------------------------------ one look at the audio
+
+    private float[][] C;                                      // cost of each token at each frame
+    private float[] cb;                                       // cost of silence at each frame
+    private boolean[] nb;                                     // the model wrote a letter at this frame
+    private int T;
+    private double hopS;                                      // samples per frame
+    private long from;
+
+    private static final int CTX = RATE * 3 / 2, MAXW = RATE * 14, KEEP = RATE * 6;
+
+    private void tick(boolean pause, boolean stop) throws Exception {
+        lastDecode = total;
+        takeExpect();
+        if (E.isEmpty()) { free(pause); return; }
+        if (anchor < since) anchor = since;
+        if (total - anchor > MAXW - CTX) {
+            // the reader has been somewhere else for long: the walk starts again from the last seconds
+            anchor = total - RATE * 8;
+            p0 = Math.max(p0, Math.max(0, nEmit - 2));
+        }
+        // (what was said before the words due is still heard, as far as it goes: a hearing that starts in the middle of
+        // a phrase blurs the words after the cut)
+        from = Math.max(hard, Math.max(anchor - CTX, total - MAXW));
+        from = Math.max(from, total - LONG);
+        // (a long quiet at the head of what is heard blurs the model's hearing of the words after it: it is cut)
+        long fl = from / HOP;
+        while (fl * HOP < total && !loudAt[(int) (fl % loudAt.length)]) fl++;
+        if (fl * HOP - from > RATE * 6 / 10) from = fl * HOP - RATE * 4 / 10;
+        // (nothing given out for three seconds: every other look hears the last four seconds alone. What is heard from
+        // a cut in the middle of a held sound can be blurred all along, and the reader may be far from there by now)
+        stuck = total - lastProgress > RATE * 3;
+        alt = stuck && total - from > RATE * 5 && (tickNo & 1) == 1;
+        if (alt) from = total - RATE * 4;
+        int n = (int) (total - from);
+        if (n < RATE / 4) return;
+        for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((from + i) % LONG)];
+        long t0 = System.nanoTime();
+        float[][] lp = asr.scores(buf, n);
+        decodeMs = (System.nanoTime() - t0) / 1_000_000;
+        step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));
+        if (lp == null || lp.length < 3) return;
+        costs(lp, n);
+        LPdbg = lp;
+        aligned++;
+        int fa = Math.max(0, Math.min(T - 1, (int) Math.round((anchor - from) / hopS)));
+        // (nothing given out for three seconds: the reader may have gone on from further down, so further is looked)
+        int k1 = Math.min(E.size(), Math.max(nEmit, p0) + (total - lastProgress > RATE * 3 ? AHEAD * 2 : AHEAD));
+        if (k1 <= p0) return;
+        quietEnd = pause;
+        easyStart = backList && nEmit == 0;
+        // (the few words before the first are in the walk too, to be reached only by going back)
+        int a0 = Math.max(0, p0 - BACK_N);
+        List<Ev> path = walk(fa, a0, k1, p0 - a0);
+        if (DEBUG) System.out.printf("  tick %.2f%s win %.2f- anchor %.2f p0 %d nEmit %d: %s%n", total / (double) RATE, stop ? " STOP" : pause ? " P" : "", from / (double) RATE,
+            anchor / (double) RATE, p0, nEmit, show(path));
+        boolean went = give(path, pause, stop, lp);
+        if (!went) lost(lp, pause, path);
+    }
+
+    private void costs(float[][] lp, int n) {
+        T = lp.length;
+        hopS = n / (double) T;
+        int V = lp[0].length;
+        if (C == null || C.length < T || C[0].length != V) C = new float[Math.max(T, 400)][V];
+        if (cb == null || cb.length < T) { cb = new float[Math.max(T, 400)]; nb = new boolean[Math.max(T, 400)]; }
+        for (int t = 0; t < T; t++) {
+            float[] p = lp[t];
+            int best = 0;
+            for (int k = 1; k < V; k++) if (p[k] > p[best]) best = k;
+            float m = p[best];
+            float[] c = C[t];
+            for (int k = 0; k < V; k++) c[k] = m - p[k];
+            cb[t] = Math.min(c[BL], SEP < V ? c[SEP] : INF);
+            nb[t] = best != BL && best != SEP;
+        }
+    }
+
+    /** an event of the walk, in time order: a word read (wholly or not), or a word passed over */
+    private static final class Ev {
+        int k;                                                // word (index in E)
+        boolean miss, whole;
+        int t0, t1;                                           // first and last frame in its letters (miss: the frame)
+        float cost;
+        int dels;
+        float[] mc;                                           // each letter's best cost over its frames (INF: never there)
+    }
+
+    private String show(List<Ev> p) {
+        StringBuilder b = new StringBuilder();
+        for (Ev e : p) {
+            if (e.miss) b.append(" (").append(E.get(e.k).w).append(")");
+            else b.append(' ').append(E.get(e.k).w).append(String.format("[%d-%d %.1f%s%s]", e.t0, e.t1, e.cost, e.dels > 0 ? " d" + e.dels : "", e.whole ? "" : " ..."));
+        }
+        return b.toString();
+    }
+
+    // state numbering for words a..b-1: word k letters at base[k] + 2j, the silence inside after letter j at
+    // base[k] + 2j + 1, the gap after word k at gap0 + (k - a) + 1 (gap0: before the first word)
+    private int[] base;
+    private float[][] D;
+    private int[][] P;
+
+    private static float del(int tok) {
+        return tok == QuranAsr.token('\u0627') ? DEL_ALIF : tok == QuranAsr.token('\u0621') ? DEL_HAMZA : DEL;
+    }
+
+    /** The best walk over frames [fa, T) through words [a, b) of E, starting in the gap before word a. */
+    private boolean quietEnd;
+    /** the page has just gone back for a word said wrong: the reader may well have read on from further down */
+    private boolean easyStart;
+    private float[][] LPdbg;
+
+    private List<Ev> walk(int fa, int a, int b, int start) {
+        int K = b - a;
+        if (base == null || base.length < K + 1) base = new int[K + 8];
+        int S = 0;
+        for (int k = 0; k < K; k++) { base[k] = S; S += 2 * E.get(a + k).tok.length; }
+        int gap0 = S;
+        S += K + 1;
+        int F = T - fa;
+        if (D == null || D.length < F || D[0].length < S) { D = new float[Math.max(F, 400)][Math.max(S, 1200)]; P = new int[Math.max(F, 400)][Math.max(S, 1200)]; }
+        float[] prev = new float[S], cur;
+        Arrays.fill(prev, INF);
+        prev[gap0 + start] = 0;
+        for (int f = 0; f < F; f++) {
+            int t = fa + f;
+            cur = D[f];
+            int[] bp = P[f];
+            float[] c = C[t];
+            float gapC = Math.min(cb[t], FILL), inC = Math.min(cb[t], INS);
+            // the gap before the first word
+            cur[gap0] = prev[gap0] + gapC;
+            bp[gap0] = gap0;
+            for (int k = 0; k < K; k++) {
+                int[] tok = E.get(a + k).tok;
+                int L = tok.length, B = base[k];
+                // entering the word: from the gap before it, from the last letter of the word before it, or from a
+                // gap after it or after one of the next few (the reader goes back)
+                float ent = prev[gap0 + k];
+                int entS = gap0 + k;
+                for (int i = k; i < Math.min(K, k + BACK_N + 1); i++) {
+                    float v = prev[gap0 + i + 1] + BACK;
+                    if (v < ent) { ent = v; entS = gap0 + i + 1; }
+                }
+                if (k > 0) {
+                    int[] pt = E.get(a + k - 1).tok;
+                    int ps = base[k - 1] + 2 * (pt.length - 1);
+                    if (pt[pt.length - 1] != tok[0] && prev[ps] < ent) { ent = prev[ps]; entS = ps; }
+                }
+                for (int j = 0; j < L; j++) {
+                    int s = B + 2 * j;
+                    float best = prev[s];
+                    int from = s;
+                    if (j == 0) {
+                        if (ent < best) { best = ent; from = entS; }
+                    } else {
+                        if (prev[s - 1] < best) { best = prev[s - 1]; from = s - 1; }
+                        if (tok[j - 1] != tok[j] && prev[s - 2] < best) { best = prev[s - 2]; from = s - 2; }
+                        // the letter before it left out
+                        float d = del(tok[j - 1]);
+                        if (j == 1) {
+                            if (ent + d < best) { best = ent + d; from = -(entS + 2); }
+                        } else {
+                            if (prev[s - 3] + d < best) { best = prev[s - 3] + d; from = -(s - 3 + 2); }
+                            if (tok[j - 2] != tok[j] && prev[s - 4] + d < best) { best = prev[s - 4] + d; from = -(s - 4 + 2); }
+                        }
+                    }
+                    cur[s] = best + c[tok[j]];
+                    bp[s] = from;
+                    if (j < L - 1) {
+                        // the silence (or a letter not of the word) after this letter
+                        int q = s + 1;
+                        if (prev[q] <= prev[s]) { cur[q] = prev[q] + inC; bp[q] = q; } else { cur[q] = prev[s] + inC; bp[q] = s; }
+                    }
+                }
+                // the gap after the word: stayed in, came from its last letter (or the one before it, the last left
+                // out), or the word was passed over (from the gap before it, at this very frame)
+                cur[B + 2 * L - 1] = INF;                           // (no state there: after the last letter comes the gap)
+                bp[B + 2 * L - 1] = gap0;
+                int g = gap0 + k + 1, last = B + 2 * (L - 1);
+                float best = prev[g];
+                int from = g;
+                if (prev[last] < best) { best = prev[last]; from = last; }
+                if (L >= 2) {
+                    float d = del(tok[L - 1]);
+                    if (prev[last - 2] + d < best) { best = prev[last - 2] + d; from = -(last - 2 + 2); }
+                    if (prev[last - 1] + d < best) { best = prev[last - 1] + d; from = -(last - 1 + 2); }
+                }
+                best += gapC;
+                float ms = cur[gap0 + k] + MISS + MISS_L * L;
+                if (ms < best) { best = ms; from = Integer.MIN_VALUE + (gap0 + k); }
+                // several words passed over at once (the reader went on from further down)
+                for (int q = 0; q < k; q++) {
+                    float v = cur[gap0 + q] + (q == start && easyStart ? JUMP_BACK : JUMP) + JUMP_W * (k + 1 - q);
+                    if (v < best) { best = v; from = Integer.MIN_VALUE + (gap0 + q); }
+                }
+                cur[g] = best;
+                bp[g] = from;
+            }
+            prev = cur;
+        }
+        // the end: wherever the walk is cheapest (the reader is in the middle of something)
+        // (after half a second of quiet the reader is not in the middle of a word: one left unfinished pays for
+        // the letters not said)
+        int s = gap0;
+        float[] lastD = D[F - 1];
+        float bestEnd = lastD[gap0], endPay = 0;
+        int endDels = 0;
+        for (int k = 0; k < K; k++) {
+            int[] tok = E.get(a + k).tok;
+            for (int x = base[k]; x < base[k] + 2 * tok.length - 1; x++) {
+                float pay = 0;
+                int nd = 0;
+                if (quietEnd) for (int j = (x - base[k]) / 2 + 1; j < tok.length; j++) { pay += del(tok[j]); nd++; }
+                if (lastD[x] + pay < bestEnd) { bestEnd = lastD[x] + pay; s = x; endPay = pay; endDels = nd; }
+            }
+        }
+        for (int i = gap0; i < S; i++) if (lastD[i] < bestEnd) { bestEnd = lastD[i]; s = i; endPay = 0; endDels = 0; }
+        if (DEBUG) System.out.printf("   end %.1f gap0 %.1f F %d K %d wrote %s%n", bestEnd, lastD[gap0], F, K, QuranAsr.greedy(LPdbg, fa, T));
+        // back along the walk
+        int[] st = new int[F];
+        List<int[]> missAt = new ArrayList<>();                 // {frame, word}
+        List<int[]> delAt = new ArrayList<>();                  // {frame, state entered}
+        for (int f = F - 1; f >= 0; f--) {
+            // (words passed over at this frame: the gap was reached from the gap before, at the same frame)
+            while (P[f][s] <= Integer.MIN_VALUE + S) {
+                int g = P[f][s] - Integer.MIN_VALUE;
+                for (int q = s - gap0 - 1; q >= g - gap0; q--) missAt.add(new int[] { f, q });
+                s = g;
+            }
+            st[f] = s;
+            int p = P[f][s];
+            if (p < 0) { delAt.add(new int[] { f, s }); p = -p - 2; }
+            s = p;
+        }
+        // the first frame's own way in may hold words passed over before any audio (never: the start gap is free)
+        java.util.Collections.reverse(missAt);
+        List<Ev> out = new ArrayList<>();
+        int mi = 0;
+        Ev cur2 = null;
+        for (int f = 0; f < F; f++) {
+            while (mi < missAt.size() && missAt.get(mi)[0] == f) {
+                Ev m = new Ev();
+                m.miss = true;
+                m.k = a + missAt.get(mi)[1];
+                m.t0 = m.t1 = fa + f;
+                if (cur2 != null) { out.add(cur2); cur2 = null; }
+                out.add(m);
+                mi++;
+            }
+            int x = st[f];
+            if (x >= gap0) { if (cur2 != null) { out.add(cur2); cur2 = null; } continue; }
+            int k = 0;
+            while (k + 1 < K && base[k + 1] <= x) k++;
+            int j = (x - base[k]) / 2;
+            boolean letter = (x - base[k]) % 2 == 0;
+            int L = E.get(a + k).tok.length;
+            // a new reading of a word: another word, or the same word entered again at its first letter from a gap
+            boolean fresh = cur2 == null || cur2.k != a + k || (letter && j == 0 && f > 0 && st[f - 1] >= gap0);
+            if (fresh) {
+                if (cur2 != null) out.add(cur2);
+                cur2 = new Ev();
+                cur2.k = a + k;
+                cur2.t0 = fa + f;
+                cur2.cost = 0;
+                cur2.mc = new float[L];
+                Arrays.fill(cur2.mc, INF);
+            }
+            float before = f == 0 ? 0 : D[f - 1][st[f - 1]];
+            cur2.cost += D[f][x] - before;
+            if (letter) {
+                cur2.t1 = fa + f;
+                if (j == L - 1) cur2.whole = true;
+                cur2.mc[j] = Math.min(cur2.mc[j], C[fa + f][E.get(a + k).tok[j]]);
+            }
+        }
+        if (cur2 != null) {
+            out.add(cur2);
+            if (endDels > 0 || (quietEnd && !cur2.whole && endPay == 0)) { cur2.whole = true; cur2.cost += endPay; cur2.dels += endDels; }
+        }
+        // letters left out: counted on the reading they belong to; one that ends a word makes it whole
+        for (int[] d : delAt) {
+            int f = d[0], x = d[1];
+            if (x >= gap0) {
+                int k = x - gap0 - 1;
+                for (int i = out.size() - 1; i >= 0; i--) { Ev e = out.get(i); if (!e.miss && e.k == a + k && e.t1 < fa + f) { e.dels++; e.whole = true; e.cost += del(E.get(a + k).tok[E.get(a + k).tok.length - 1]); break; } }
+            } else {
+                for (Ev e : out) if (!e.miss && e.t0 <= fa + f && e.t1 >= fa + f) { e.dels++; break; }
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ what the walk means for the page
+
+    /** the last event of word k in the walk (or null) */
+    private static Ev lastOf(List<Ev> p, int k) {
+        for (int i = p.size() - 1; i >= 0; i--) if (p.get(i).k == k) return p.get(i);
+        return null;
+    }
+
+    private boolean okRead(Ev e) {
+        if (e == null || e.miss || !e.whole) return false;
+        int L = E.get(e.k).tok.length;
+        // (at least half its letters heard: a word "finished" by a pause alone is not read)
+        if (!(e.cost <= OK * L && L - e.dels >= (L + 1) / 2)) return false;
+        // the model itself wrote half its letters or more (both, of a word with one or two beside a long a): over
+        // noise every letter is cheap, and a short word would pass with none of it said
+        int[] tok = E.get(e.k).tok;
+        int m = 0, hit = 0, alif = QuranAsr.token('\u0627');
+        for (int j = 0; j < L; j++) if (tok[j] != alif) { m++; if (e.mc != null && e.mc[j] <= WROTE) hit++; }
+        return m == 0 || hit >= (m <= 2 ? m : (m + 1) / 2);
+    }
+
+    private boolean strongRead(Ev e) {
+        int L = E.get(e.k).tok.length;
+        return okRead(e) && e.cost <= STRONG * L;                // (a letter left out costs more than that, but for a long a)
+    }
+
+    private int tickNo = 0;
+    private boolean stuck, backList, alt;
+
+    /** Words the walk has passed are given out; words passed over long enough ago are weighed. true: something went out. */
+    private boolean give(List<Ev> path, boolean pause, boolean stop, float[][] lp) {
+        StringBuilder done = new StringBuilder();
+        int far = -1;
+        for (Ev e : path) if (!e.miss) far = Math.max(far, e.k);
+        Ev end = path.isEmpty() ? null : path.get(path.size() - 1);
+        int before = nEmit;
+        tickNo++;
+        // what the walk read whole and well in this look and in the one before it too: one look alone may take a
+        // wrong turn (the last frames are heard least well), so anything out of the ordinary waits for two
+        boolean[] twice = new boolean[E.size()];
+        for (int k = nEmit; k < E.size(); k++) {
+            Ev e = lastOf(path, k);
+            if (okRead(e)) { twice[k] = E.get(k).okTick >= tickNo - (stuck ? 2 : 1); E.get(k).okTick = tickNo; }
+        }
+        while (nEmit < E.size()) {
+            W w = E.get(nEmit);
+            Ev e = lastOf(path, nEmit);
+            if (e == null) break;
+            String tag;
+            if (e.miss) {
+                // passed over: goes out (as not heard clearly) with the word read after it. Several passed over at
+                // once (the reader went on from further down): two words read after them, strongly
+                int nx = nEmit + 1;
+                while (nx <= far && lastOf(path, nx) != null && lastOf(path, nx).miss) nx++;
+                if (nx > far) break;
+                Ev a = lastOf(path, nx);
+                if (!okRead(a) || !(twice[nx] || stop)) break;
+                // (not after the page went back two words for a word said wrong: the reader may say that word again alone)
+                if (nx - nEmit >= 2 && !(backList && nx <= 2)) {
+                    Ev b = nx + 1 <= far ? lastOf(path, nx + 1) : null;
+                    if (b == null || !strongRead(a) || !strongRead(b) || !twice[nx + 1]) break;
+                }
+                tag = "?";
+            } else if (!e.whole) break;
+            else {
+                int L = w.tok.length;
+                boolean movedOn = e != end || T - 1 - e.t1 >= 8;
+                // the word before it read just before it (no word passed over, no going back in between)
+                boolean flow = nEmit == 0 || E.get(nEmit - 1).unclear == false;
+                if (okRead(e)) {
+                    boolean strong = strongRead(e) && T - 1 - e.t1 >= 1 && L >= 3 && flow;
+                    if (!(strong || ((movedOn || pause) && (twice[nEmit] || strongRead(e) || stop)))) break;
+                    tag = "";
+                } else {
+                    boolean laterOk = false;
+                    for (int k = nEmit + 1; k <= far; k++) if (okRead(lastOf(path, k)) && twice[k]) { laterOk = true; break; }
+                    if (!(laterOk || stop)) break;
+                    tag = "?";
+                }
+                w.s = from + (long) (e.t0 * hopS);
+                w.e = from + (long) ((e.t1 + 1) * hopS);
+            }
+            w.unclear = !tag.isEmpty();
+            if (w.unclear) unsure++;
+            done.append(done.length() > 0 ? " " : "").append(tag).append(w.w);
+            nEmit++;
+        }
+        if (nEmit > before) lastProgress = total;
+        // words given out and not weighed yet: once two more words were given out after them and over a second
+        // said, or the reader stopped
+        StringBuilder verdict = new StringBuilder(), dur = new StringBuilder();
+        int lastJ = -1;
+        for (int i = Math.max(0, p0 - 1); i < nEmit; i++) {
+            W w = E.get(i);
+            if (w.judged) { lastJ = i; continue; }
+            Ev e = lastOf(path, i);
+            if (e == null) { w.judged = true; lastJ = i; continue; }
+            boolean ready = stop || (nEmit - 1 - i >= 2 && (T - 1 - e.t1) * hopS >= RATE * 1.2);
+            // read past and then gone back over: weighed as passed over at the first reading
+            Ev m = passedOver(path, i, stop);
+            if (!ready && m == null) break;
+            String v = m != null ? weighMiss(path, m, lp) : e.miss ? null : weighRead(path, e, lp, stop);
+            if (!ready && v == null) break;
+            w.judged = true;
+            lastJ = i;
+            judged++;
+            int after = nEmit - 1 - i;
+            if (v != null) {
+                verdict.append(verdict.length() > 0 ? " " : "").append('^').append(after).append(':').append(w.w).append(':').append(v);
+                slips++;
+                if (DEBUG) System.out.println("      VERDICT " + w.w + " " + v);
+                break;
+            }
+            if (!e.miss) {
+                Ev nx = null;
+                for (Ev x : path) if (!x.miss && x.k == i + 1 && x.t0 > e.t0) { nx = x; break; }
+                if (nx != null) dur.append(dur.length() > 0 ? " " : "").append('%').append(after).append(':').append(w.w).append(':').append((nx.t0 - e.t0) * 40);
+            }
+        }
+        // the walk starts next time a few words before the last one weighed (the reader may go back over them)
+        if (lastJ >= 0) {
+            int np = Math.max(p0, lastJ - (BACK_N - 1));
+            for (int k = np; k <= lastJ; k++) {
+                // (where it was read when it was given out: what the walk makes of it now may be a passing guess)
+                W w = E.get(k);
+                if (w.s < 0) continue;
+                long at = Math.max(0, w.s - (long) (2 * hopS));
+                // (not further back than a few seconds: a slow reader's words would make the audio heard each
+                // time longer and longer)
+                if (at < total - KEEP && k < lastJ) continue;
+                if (at >= anchor) { anchor = at; p0 = k; }
+                break;
+            }
+            trim();
+        }
+        if (done.length() > 0) out.heard("=" + done, true);
+        if (verdict.length() > 0 || dur.length() > 0) out.heard("=" + verdict + (verdict.length() > 0 && dur.length() > 0 ? " " : "") + dur, true);
+        return done.length() > 0 || verdict.length() > 0;
+    }
+
+    /** word i passed over in the walk with words after it read before the reader came back to it: that event */
+    private Ev passedOver(List<Ev> path, int i, boolean stop) {
+        for (int x = 0; x < path.size(); x++) {
+            Ev m = path.get(x);
+            if (!m.miss || m.k != i) continue;
+            int ok = 0;
+            for (int y = x + 1; y < path.size(); y++) {
+                Ev e = path.get(y);
+                if (e.k <= i) break;
+                if (!e.miss && e.whole && e.cost <= OK * E.get(e.k).tok.length) ok++;
+            }
+            if (ok >= 2) return m;
+            // (still the last thing known of it)
+            // (the reader stopped after one more word: a reader who goes back at once corrects himself, and is let pass)
+            if (stop && lastOf(path, i) == m && ok >= 1) return m;
+        }
+        return null;
+    }
+
+    /** A word passed over: left out ("-"), another word said in its place ("*word"), or nothing sure (null). */
+    private String weighMiss(List<Ev> path, Ev m, float[][] lp) {
+        int x = path.indexOf(m);
+        Ev pv = null, nx = null;
+        for (int y = x - 1; y >= 0; y--) if (!path.get(y).miss) { pv = path.get(y); break; }
+        for (int y = x + 1; y < path.size(); y++) if (!path.get(y).miss) { nx = path.get(y); break; }
+        if (pv == null || nx == null || !nx.whole) return null;
+        // only one word passed over between two read right, side by side in the page
+        if (pv.k != m.k - 1 || nx.k != m.k + 1) return null;
+        W w = E.get(m.k), pw = E.get(pv.k), nw = E.get(nx.k);
+        if (pv.cost > OK * pw.tok.length || nx.cost > OK * nw.tok.length || !pv.whole) return null;
+        int a0 = pv.t1 + 1, b0 = nx.t0;
+        int vo = 0;
+        for (int t = a0; t < b0; t++) if (nb[t]) vo++;
+        String fr = QuranAsr.greedy(lp, a0, b0).trim();
+        if (DEBUG) System.out.printf("        miss %s gap %d vo %d fr [%s]%n", w.w, b0 - a0, vo, fr);
+        if (vo <= OMIT_VO) {
+            if (w.tok.length < 3 || b0 - a0 > OMIT_SPAN) return null;
+            // (not a reader going back: the word after it must not be one just read)
+            for (int k = Math.max(0, m.k - 3); k < m.k; k++) if (same(E.get(k).sp, nw.sp)) return null;
+            int x0 = Math.max(0, pv.t0 - 3), x1 = Math.min(T, nx.t1 + 4);
+            int[] ab = cat(pw.tok, nw.tok), adb = cat(cat(pw.tok, w.tok), nw.tok);
+            float fB = strict(x0, x1, ab), fA = strict(x0, x1, adb);
+            if (DEBUG) System.out.printf("        omit %s A %.1f B %.1f%n", w.w, fA, fB);
+            float mg = fA - fB;
+            return mg >= OMIT_LR * w.tok.length && (fB <= OMIT_NB * ab.length || mg >= OMIT_SURE * w.tok.length) ? "-" : null;
+        }
+        if (vo < SUB_VO) return null;
+        // another word said there: the longest the model wrote, when it fits the stretch far better than the word due
+        String h = "";
+        for (String f : fr.split(" ")) if (f.length() > h.length()) h = f;
+        // (a word of the page further on or back is a slip all the same: the walk read the words beside this one
+        // in their own place; only the two words either side are the reader stumbling over them)
+        if (h.length() < 3 || h.matches(".*(.)\\1\\1.*")) return null;
+        for (int k = Math.max(0, m.k - 2); k <= Math.min(E.size() - 1, m.k + 2); k++) if (k != m.k && (same(E.get(k).sp, h) || E.get(k).sp.contains(h) || h.contains(E.get(k).sp))) return null;
+        if (w.sp.startsWith(h) || h.startsWith(w.sp)) return null;
+        float fd = strict(a0, b0, w.tok), fh = strict(a0, b0, QuranListen.toks(h));
+        if (DEBUG) System.out.printf("        sub %s due %.1f %s %.1f%n", w.w, fd, h, fh);
+        return fd - fh >= SUB_STRONG && fh <= SUB_FIT * h.length() ? "*" + h : null;
+    }
+
+    private final float[] buf2 = new float[RATE * 8];
+
+    /** Frames [a0, b0) heard again with a second or so either side: does `alt` still fit them better than `due` by `need`? */
+    private boolean again(int a0, int b0, int[] due, int[] alt, float need) {
+        long s0 = Math.max(Math.max(hard, total - LONG), from + (long) (a0 * hopS) - RATE * 13 / 10);
+        long s1 = Math.min(total, from + (long) (b0 * hopS) + RATE * 7 / 10);
+        int n = (int) Math.min(buf2.length, s1 - s0);
+        if (n < RATE / 2) return true;
+        for (int i = 0; i < n; i++) buf2[i] = longRing[(int) ((s0 + i) % LONG)];
+        float[][] keepC = C;
+        float[] keepCb = cb;
+        boolean[] keepNb = nb;
+        int keepT = T;
+        double keepHop = hopS;
+        boolean ok = true;
+        try {
+            float[][] lp = asr.scores(buf2, n);
+            if (lp != null && lp.length >= 3) {
+                C = null; cb = null; nb = null;
+                costs(lp, n);
+                int x0 = Math.max(0, (int) Math.round((from + a0 * keepHop - s0) / hopS)), x1 = Math.min(T, (int) Math.round((from + b0 * keepHop - s0) / hopS));
+                if (x1 - x0 >= 2) {
+                    float fd = strict(x0, x1, due), fh = strict(x0, x1, alt);
+                    if (DEBUG) System.out.printf("        again due %.1f alt %.1f need %.1f [%s]%n", fd, fh, need, QuranAsr.greedy(lp, x0, x1).trim());
+                    ok = fd - fh >= need;
+                }
+            }
+        } catch (Exception ex) {
+            ok = true;
+        }
+        C = keepC; cb = keepCb; nb = keepNb; T = keepT; hopS = keepHop;
+        return ok;
+    }
+
+    /** A word read: its close form said instead (a long vowel changed), or another word the model wrote there. */
+    private String weighRead(List<Ev> path, Ev e, float[][] lp, boolean stop) {
+        W w = E.get(e.k);
+        Ev nx = null, pv = null;
+        int x = path.indexOf(e);
+        for (int y = x + 1; y < path.size(); y++) if (!path.get(y).miss) { nx = path.get(y); break; }
+        for (int y = x - 1; y >= 0; y--) if (!path.get(y).miss) { pv = path.get(y); break; }
+        if (nx != null && nx.k <= e.k) nx = null;                   // the reader went back after it: its end is unsure
+        if (nx == null && !stop) return null;
+        int a0 = Math.max(pv == null ? 0 : pv.t1 + 1, e.t0 - 3), b0 = nx != null ? Math.min(nx.t0, e.t1 + 6) : T;
+        if (b0 - a0 < 2) return null;
+        float fd = strict(a0, b0, w.tok);
+        java.util.List<String> vowelForms = QuranListen.closeForms(w.sp);
+        java.util.LinkedHashSet<String> cs = new java.util.LinkedHashSet<>(vowelForms);
+        String fr = QuranAsr.greedy(lp, a0, b0).trim();
+        for (String f : fr.split(" ")) if (f.length() >= 3) cs.add(f);
+        String bh = null;
+        float bm = -INF, bn = 0;
+        for (String h : cs) {
+            if (h.equals(w.sp) || h.equals(w.w) || near(h, e.k) || h.matches(".*(.)\\1\\1.*")) continue;
+            if (w.sp.startsWith(h) || h.startsWith(w.sp)) continue;
+            int lv = QuranListen.lev(h, w.sp);
+            // the same word as the model spells it (a long a more or less) is no slip
+            if (h.replace("\u0627", "").equals(w.sp.replace("\u0627", ""))) continue;
+            float fh = strict(a0, b0, QuranListen.toks(h));
+            if (fh > SUB_FIT * h.length()) continue;
+            boolean un = w.sp.endsWith("\u064A\u0646") && h.endsWith("\u0648\u0646");
+            float need = lv <= 1 ? (un ? CLOSE_UN : CLOSE) : SUB_STRONG;
+            if (nx != null && nx.t0 - e.t1 > 15) need += CLOSE_HELD;
+            if (nx == null) { if (lv > 1) continue; need += CLOSE_LAST; }
+            // the model wrote that very word there by itself and it fits exactly: far less will do
+            // (only a long vowel said as another, قال for قيل: a consonant the model lost, عادوا for عاهدوا, is its own slip)
+            if (!un && vowelForms.contains(h) && fh <= WIT_FIT && Arrays.asList(fr.split(" ")).contains(h)) need = Math.min(need, WITNESS);
+            if (DEBUG) System.out.printf("        read %s due %.1f %s %.1f need %.1f%n", w.w, fd, h, fh, need);
+            if (fd - fh >= need && fd - fh > bm) { bm = fd - fh; bh = (lv <= 1 ? "" : "*") + h; bn = need; }
+        }
+        // (the model can hear a word otherwise from one start of the audio to another: the stretch is heard once
+        // more by itself, and the other word must win there too)
+        if (bh != null && !again(a0, b0, w.tok, QuranListen.toks(bh.startsWith("*") ? bh.substring(1) : bh), bn / 2)) return null;
+        return bh;
+    }
+
+    private static boolean same(String a, String b) {
+        if (a.equals(b)) return true;
+        int n = Math.min(a.length(), b.length());
+        return n >= 4 && QuranListen.lev(a, b) <= Math.max(1, n / 4);
+    }
+
+    /** h is (about) a word of the page within eight words of word i: the reader going back or ahead, not a slip */
+    private boolean near(String h, int i) {
+        String hb = h.replace("\u0627", "");
+        for (int k = Math.max(0, i - 8); k < Math.min(E.size(), i + 9); k++) {
+            if (k == i) continue;
+            String o = E.get(k).sp;
+            if (o.equals(h) || o.replace("\u0627", "").equals(hb)) return true;
+            if (o.length() >= 4 && h.length() >= 4 && o.substring(1).equals(h.substring(1))) return true;
+            if (o.length() >= 3 && Math.abs(k - i) <= 3 && (o.contains(h) || h.contains(o))) return true;
+        }
+        return false;
+    }
+
+    private static int[] cat(int[] a, int[] b) {
+        int[] r = Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, r, a.length, b.length);
+        return r;
+    }
+
+    /**
+     * The cost of saying exactly these letters over frames [t0, t1): every letter must be there (a long a may be
+     * left out for next to nothing), with silence around and between them.
+     */
+    private float strict(int t0, int t1, int[] tok) {
+        t0 = Math.max(0, t0);
+        t1 = Math.min(T, t1);
+        int L = tok.length;
+        if (L == 0 || t1 <= t0) return INF;
+        int S = 2 * L + 1;
+        float[] p = new float[S], c = new float[S];
+        Arrays.fill(p, INF);
+        p[0] = 0;
+        float alif = QuranAsr.token('\u0627');
+        for (int t = t0; t < t1; t++) {
+            float[] ct = C[t];
+            for (int s = 0; s < S; s++) {
+                float best = p[s];
+                if (s > 0 && p[s - 1] < best) best = p[s - 1];
+                if (s % 2 == 1) {
+                    int j = s / 2;
+                    if (j > 0 && tok[j - 1] != tok[j] && p[s - 2] < best) best = p[s - 2];
+                    // the letter before it a long a left out
+                    if (j > 0 && tok[j - 1] == alif) {
+                        float v = Math.min(s >= 3 ? p[s - 3] : INF, s >= 4 && (j < 2 || tok[j - 2] != tok[j]) ? p[s - 4] : INF) + DEL_ALIF;
+                        if (v < best) best = v;
+                    }
+                    c[s] = best + ct[tok[j]];
+                } else {
+                    c[s] = best + cb[t];
+                }
+            }
+            float[] x = p; p = c; c = x;
+        }
+        float r = Math.min(p[S - 1], p[S - 2]);
+        if (L >= 2 && tok[L - 1] == alif) r = Math.min(r, Math.min(p[S - 3], p[S - 4]) + DEL_ALIF);
+        return r;
+    }
+
+    // ------------------------------------------------------------------ the reader is not where the page thinks
+
+    /** Nothing of the walk went out for long while the reader speaks: what was heard goes out as it is, for the page to find. */
+    private void lost(float[][] lp, boolean pause, List<Ev> path) {
+        if (total - lastProgress < RATE * 6 || alt) return;
+        int f0 = Math.max(0, T - (int) (RATE * 6 / hopS));
+        // (letters the walk reads well as words due are not lost: the reader is saying again what was already given out)
+        int vo = 0;
+        for (int t = f0; t < T; t++) {
+            if (!nb[t]) continue;
+            boolean in = false;
+            for (Ev e : path) if (!e.miss && t >= e.t0 && t <= e.t1 && e.cost <= OK * E.get(e.k).tok.length) { in = true; break; }
+            if (!in) vo++;
+        }
+        if (vo < 12) return;
+        // up to the last word finished (a word cut in the middle would be heard as another word, here and after)
+        int cut = T;
+        if (!pause) {
+            cut = -1;
+            for (int t = T - 4; t > f0; t--) {
+                int b = 0;
+                for (int k = 1; k < lp[t].length; k++) if (lp[t][k] > lp[t][b]) b = k;
+                if (b == SEP) { cut = t; break; }
+            }
+            if (cut < 0) return;
+        }
+        String text = QuranAsr.greedy(lp, f0, cut).trim();
+        if (text.length() < 6) return;
+        lastProgress = total;
+        if (DEBUG) System.out.println("   lost: " + text);
+        out.heard(text, true);
+        // (the page finds the place from these words: they are not heard again as the words due after them)
+        since = Math.min(total, from + (long) (cut * hopS));
+    }
+
+    /** No words due (the page is finding where the reader is): words go out as heard, once a little more was said after them. */
+    private void free(boolean pause) throws Exception {
+        if (freeFrom < since) freeFrom = since;
+        if (total - freeFrom > RATE * 10) freeFrom = total - RATE * 6;
+        long f = Math.max(freeFrom - RATE / 5, Math.max(since, total - LONG));
+        int n = (int) (total - f);
+        if (n < RATE / 4) return;
+        for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((f + i) % LONG)];
+        long t0 = System.nanoTime();
+        float[][] lp = asr.scores(buf, n);
+        decodeMs = (System.nanoTime() - t0) / 1_000_000;
+        step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));
+        if (lp == null) return;
+        int Tn = lp.length;
+        double hs = n / (double) Tn;
+        // words that ended half a second ago or more (all of them at a pause)
+        int f0 = (int) Math.max(0, (freeFrom - f) / hs), cut = pause ? Tn : Tn - (int) (RATE / 2 / hs);
+        int lastEnd = -1, prev = -1;
+        boolean inWord = false;
+        for (int t = f0; t < Tn; t++) {
+            float[] p = lp[t];
+            int best = 0;
+            for (int k = 1; k < p.length; k++) if (p[k] > p[best]) best = k;
+            if (best == SEP && inWord && t <= cut) { lastEnd = t; inWord = false; }
+            else if (best != BL && best != SEP) inWord = true;
+            prev = best;
+        }
+        if (pause && inWord) lastEnd = Tn;
+        if (lastEnd <= f0) return;
+        String text = QuranAsr.greedy(lp, f0, lastEnd).trim();
+        freeFrom = f + (long) (lastEnd * hs);
+        if (DEBUG) System.out.println("   free: " + text);
+        if (!text.isEmpty()) out.heard(text, true);
+    }
+}

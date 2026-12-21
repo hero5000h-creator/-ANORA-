@@ -3156,6 +3156,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <div class="posture" id="mdRow" hidden><span>تنبيه المدّ<small>يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي</small></span><button class="tg" id="bMd" role="switch" aria-checked="true" aria-label="تنبيه المدّ"></button></div>
       <div class="posture" id="ebRow" hidden><span>اهتزاز وصوت عند الخطأ<small>هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء</small></span><button class="tg" id="bEb" role="switch" aria-checked="true" aria-label="اهتزاز وصوت عند الخطأ"></button></div>
       <div id="elRow" hidden><h3>شدة كشف الخطأ</h3><div class="seg" id="elSeg"><button class="sw" data-el="0">متساهل</button><button class="sw" data-el="1">عادي</button><button class="sw" data-el="2">صارم</button></div><p class="elNote" id="elNote"></p></div>
+      <div class="posture" id="feRow" hidden><span>محرّك المتابعة الجديد<small>أدقّ في كشف الكلمة المتروكة والكلمة المبدّلة. أطفئه للعودة إلى المحرّك السابق إن لاحظت خللًا في المتابعة</small></span><button class="tg" id="bFe" role="switch" aria-checked="true" aria-label="محرّك المتابعة الجديد"></button></div>
       <div class="tjk msk" id="msKey" hidden><span class="k1">اللون: عبارة لها نظيرة في موضع آخر</span><span class="k2">النقاط: الكلمة التي يختلف فيها اللفظ</span><span class="k3">المس الكلمة الملوّنة لترى نظيرتها</span></div>
       <div class="posture"><span>ألوان العلامات والتظليل<small>أضف ألوانك، وسمّها، واختر قوة ظهورها على الصفحة</small></span><button class="pbtn" id="bColEd">تخصيص</button></div>
       <div class="posture"><span>العلامات على الصفحة<small>خط ملوّن تحت الآيات المعلَّمة ونقطة عند الملاحظات</small></span><button class="tg" id="bMkShow" role="switch" aria-checked="true" aria-label="إظهار العلامات على الصفحة"></button></div>
@@ -7696,10 +7697,11 @@ $("vwRow").hidden=PLAT!=="android";$("bVw").setAttribute("aria-checked",String(v
 $("bVw").onclick=e=>{e.stopPropagation();const on=!vowelsOn();store.set("mushaf.vowels",on?"1":"0");$("bVw").setAttribute("aria-checked",String(on));toast(on?"تنبيه الحركات مفعّل، ويعمل من المتابعة القادمة":"تنبيه الحركات متوقف")};
 /* ---------- mistakes while following (Android's own recogniser): stop on them or not, a buzz and a soft tone when a
    word turns red, how strict the check is, and "not a mistake" for a red the recogniser got wrong */
+const newEngine=()=>store.get("mushaf.flEng")!=="0";
 const errStop=()=>store.get("mushaf.errStop")!=="0",errBuzz=()=>store.get("mushaf.errBuzz")!=="0",errLvl=()=>{const v=store.get("mushaf.errLvl");return v==="0"?0:v==="2"?2:1};
 const EL_NOTE=["يُظهر بالأحمر الكلمات التي يُسمع بوضوح أنها كلمة أخرى فقط، ولا يحاسب على الحرف الواحد","الافتراضي: يُظهر الكلمة بالأحمر إذا قُرئت كلمة أخرى مكانها، أو تغيّر فيها حرف مدّ","يحاسب حتى على الكلمات القصيرة، وقد يُخطئ في التلوين بالأحمر أكثر"];
 function elPaint(){const v=String(errLvl());document.querySelectorAll("#elSeg [data-el]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.el===v)));$("elNote").textContent=EL_NOTE[+v]}
-["esRow","ebRow","elRow","mdRow"].forEach(id=>$(id).hidden=PLAT!=="android");
+["esRow","ebRow","elRow","mdRow","feRow"].forEach(id=>$(id).hidden=PLAT!=="android");
 const maddOn=()=>store.get("mushaf.madd")!=="0";$("bMd").setAttribute("aria-checked",String(maddOn()));
 $("bMd").onclick=e=>{e.stopPropagation();const on=!maddOn();store.set("mushaf.madd",on?"1":"0");$("bMd").setAttribute("aria-checked",String(on));toast(on?"تنبيه المدّ مفعّل":"تنبيه المدّ متوقف")};
 /* ---- a madd held too short ----
@@ -7715,8 +7717,9 @@ function maddCheck(D){if(!memo.follow||!maddOn())return;const R=[];
   for(const x of R){if(!x.madd||x.ms<120)continue;const k=mKey(x.el);
     if(x.rate<med*1.15){if(!LS.ms.has(k)){LS.ms.add(k);x.el.classList.add("msh");if(!LS.msT){LS.msT=1;toast(`أطِل المدّ في «${x.el.textContent.trim()}»`)}}}
     else if(LS.ms.has(k)){LS.ms.delete(k);x.el.classList.remove("msh")}}}
-$("bEs").setAttribute("aria-checked",String(errStop()));$("bEb").setAttribute("aria-checked",String(errBuzz()));elPaint();
+$("bEs").setAttribute("aria-checked",String(errStop()));$("bEb").setAttribute("aria-checked",String(errBuzz()));$("bFe").setAttribute("aria-checked",String(newEngine()));elPaint();
 $("bEs").onclick=e=>{e.stopPropagation();const on=!errStop();store.set("mushaf.errStop",on?"1":"0");$("bEs").setAttribute("aria-checked",String(on));toast(on?"الخطأ يوقف المتابعة حتى تصحّحه":"الخطأ يبقى أحمر والمتابعة تستمر")};
+$("bFe").onclick=e=>{e.stopPropagation();const on=!newEngine();store.set("mushaf.flEng",on?"1":"0");$("bFe").setAttribute("aria-checked",String(on))};
 $("bEb").onclick=e=>{e.stopPropagation();const on=!errBuzz();store.set("mushaf.errBuzz",on?"1":"0");$("bEb").setAttribute("aria-checked",String(on));if(on)errCue()};
 $("elSeg").addEventListener("click",e=>{const b=e.target.closest("[data-el]");if(!b)return;e.stopPropagation();store.set("mushaf.errLvl",b.dataset.el);elPaint()});
 /* the cue: a short double buzz and a soft falling tone (made here, no sound file) */
@@ -7820,7 +7823,7 @@ function micStart(){LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();
   const SR=PLAT==="electron"?null:window.SpeechRecognition||window.webkitSpeechRecognition;
   const no=m=>{micStop();$("mSub").textContent=m;toast(m)};
   if(PLAT==="android"&&NATIVE){LS.on=true;LS.nat=true;LS.done=0;LS.miss=0;$("mMic").classList.add("on");$("mMic").setAttribute("aria-pressed","true");$("mSub").textContent=micMsg();
-    nat("Speech","start",{words:biasWords(),next:nextWords(),offline:navigator.onLine===false,quick:!!memo.follow,vowels:!!memo.follow&&vowelsOn()&&(hphGet(),true)}).then(r=>{LS.dev=!!(r&&r.device);LS.q=!!(r&&r.quran);if(LS.on)$("mSub").textContent=micMsg()}).catch(e=>{const m=String(e&&e.message||e);if(/stopped/.test(m))return;LS.nat=false;no(/denied/.test(m)?"لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات الجهاز ثم أعد المحاولة.":/unavailable/.test(m)?"لم نجد خدمة التعرّف على الكلام في الجهاز. ثبّت تطبيق Google أو فعّل الكتابة بالصوت.":"تعذّر تشغيل الاستماع.")});return}
+    nat("Speech","start",{words:biasWords(),next:nextWords(),offline:navigator.onLine===false,quick:!!memo.follow,oldEngine:!newEngine(),vowels:!!memo.follow&&vowelsOn()&&(hphGet(),true)}).then(r=>{LS.dev=!!(r&&r.device);LS.q=!!(r&&r.quran);if(LS.on)$("mSub").textContent=micMsg()}).catch(e=>{const m=String(e&&e.message||e);if(/stopped/.test(m))return;LS.nat=false;no(/denied/.test(m)?"لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات الجهاز ثم أعد المحاولة.":/unavailable/.test(m)?"لم نجد خدمة التعرّف على الكلام في الجهاز. ثبّت تطبيق Google أو فعّل الكتابة بالصوت.":"تعذّر تشغيل الاستماع.")});return}
   if(!SR){no(PLAT==="electron"?"التسميع بالصوت متاح في تطبيق الهاتف، ولم يُتح بعد في نسخة "+DESK+". ويمكنك التسميع بإظهار الكلمات واحدة تلو الأخرى.":"التسميع بالصوت غير متاح في هذا المتصفح. جرّبه في Chrome، وسيكون مدمجاً في التطبيق.");return}
   const r=new SR();r.lang="ar-SA";r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
   LS.rec=r;LS.on=true;LS.used=0;LS.miss=0;

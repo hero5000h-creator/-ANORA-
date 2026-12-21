@@ -272,6 +272,8 @@ public class SpeechPlugin extends Plugin {
 
     /** follow-along: check each phrase's vowels too (the page asks for it) */
     private boolean qVowels = false;
+    /** the older follow-along engine asked for (a setting) */
+    private boolean qOld = false;
 
     private void qExpect() {
         Messenger s = svc;
@@ -292,7 +294,7 @@ public class SpeechPlugin extends Plugin {
     private void qSend(int what) {
         Messenger s = svc;
         if (s == null) return;
-        Message m = Message.obtain(null, what, what == QasrService.START && qVowels ? 1 : 0, 0);
+        Message m = Message.obtain(null, what, what == QasrService.START && qVowels ? 1 : 0, what == QasrService.START && qOld ? 1 : 0);
         m.replyTo = inbox;
         try {
             s.send(m);
@@ -475,6 +477,7 @@ public class SpeechPlugin extends Plugin {
         takeBias(call);
         offline = call.getBoolean("offline", false);
         qVowels = call.getBoolean("vowels", false);
+        qOld = call.getBoolean("oldEngine", false);
         quick = call.getBoolean("quick", false);
         if (getPermissionState("mic") != PermissionState.GRANTED) {
             requestPermissionForAlias("mic", call, "micAnswered");
