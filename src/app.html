@@ -6499,7 +6499,7 @@ function sessShow(x,E,prev){const sh=$("quiz"),acc=sessAcc(x.n,x.e),g=x.e===0?0:
   $("qzTitle").textContent="ملخّص التلاوة";
   $("qzMeta").textContent=prev&&prev.n?`دقّتك في الجلسة السابقة ${ar(sessAcc(prev.n,prev.e))}٪`:"";
   E.sort((p,q)=>p.a-q.a);
-  const row=r=>`<button class="ss-r" data-sa="${r.a}"><span class="ss-w">${escH(r.t)}</span><span class="ss-k">${r.f?"قيلت خطأً ثم صُحّحت":r.h==="-"?"تُركت":r.h?`قيل: ${escH(r.h)}`:"قيلت خطأً"}</span><span class="ss-a">${escH(SUR[sOf(r.a)][0])} ${ar(aOf(r.a))}</span></button>`;
+  const row=r=>`<button class="ss-r" data-sa="${r.a}"><span class="ss-w">${escH(r.t)}</span><span class="ss-k">${r.f?"قيلت خطأً ثم صُحّحت":r.h==="-"?"تُركت":r.h==="\u064E"?"حركة قُرئت على غير وجهها":r.h?`قيل: ${escH(r.h)}`:"قيلت خطأً"}</span><span class="ss-a">${escH(SUR[sOf(r.a)][0])} ${ar(aOf(r.a))}</span></button>`;
   $("qzBody").innerHTML=`<div class="qz-s sp-g ss-p" data-g="${g}">${ar(acc)}٪</div>
     <p class="kh-p" style="text-align:center">${x.e===0?"تلاوة بلا خطأ، ما شاء الله":g<=1?"دقة عالية، راجع ما أُشير إليه":g===2?"جيد، راجع هذه المواضع قبل أن تثبت":"تحتاج هذه المواضع إلى مراجعة بالنظر قبل التسميع"}</p>
     <p class="qz-p sp-w ss-m">${escH(sessRange(x.a,x.b))}<br><small>${ar(x.n)} كلمة │ ${errs} │ ${mins}</small></p>
@@ -7595,7 +7595,12 @@ function alHeard(ws,fin){{const D=ws.filter(w=>w[0]==="%");if(D.length){ws=ws.fi
 function judged(J){if(!memo.follow)return false;let back=false;
   for(const j of J){const m=/^([\^+])(\d+):([^:]+)(?::(.*))?$/.exec(j);if(!m)continue;
     /* n words back, or a word or so either side: the page may have lit a word or two more (from a partial) or fewer */
-    let B=shownBefore(+m[2]+4);if(B.length<+m[2]+4&&LS.tail)B=LS.tail.concat(B);let el=null;for(const d of [0,1,-1,2,3,-2]){const e=B[B.length-1-(+m[2])-d];if(e&&mk(e.textContent)===m[3]){el=e;break}}if(!el)continue;
+    let B=shownBefore(+m[2]+4);if(B.length<+m[2]+4&&LS.tail)B=LS.tail.concat(B);let el=null;for(const d of [0,1,-1,2,3,-2]){const e=B[B.length-1-(+m[2])-d];if(e&&mk(e.textContent)===m[3]){el=e;break}}
+    /* a red word is waiting and the reader read on past it and said another word wrong a few words later: the
+       first stays red, the page lets it go and stops at this one instead */
+    if(!el&&LS.hold&&m[1]==="^"){const nx=hiddenNext(20),hI=nx.findIndex(x=>x[1]===LS.hold),eI=hI<0?-1:nx.findIndex((x,q)=>q>hI&&q-hI<=6&&mk(x[1].textContent)===m[3]);
+      if(eI>hI){for(let q=0;q<=eI;q++){revealNext(nx[q][0]);LS.lit.push(nx[q][1])}skipMarks();LS.hold=null;LS.hEl=null;LS.hRun=0;LS.hF=0;LS.miss=0;LS.rw=null;el=nx[eI][1]}}
+    if(!el)continue;
     if(m[1]==="+"){el.classList.remove("uns");LS.un.delete(mKey(el));continue}
     if(back||LS.hold||notErr.has(mKey(el))||(LS.rw&&LS.rw.has(el)))continue;
     /* "-": the word was left out (the words before and after it were heard right next to each other) */
@@ -7797,19 +7802,23 @@ function vowelCheck(ws,sym,prob){
    the words lit in it (by their letters), and a fatha, damma or kasra it heard surely (90٪) on a letter where the
    mushaf has another gets the soft line. A word's last letter is left alone (its vowel changes with a pause, and
    the reader may stop on it), and so is the phrase's last word (it may be cut). */
+const VW_SURE=.97;
 const VWU={"\u064E":"a","\u064B":"a","\u064F":"u","\u064C":"u","\u0650":"i","\u064D":"i"};
 function vowelSeq(t,pr){const o=[];[...t].forEach((c,i)=>{if(VWU[c]){if(o.length)o[o.length-1].v=VWU[c],o[o.length-1].p=pr?pr[i]:1;return}const m=mk(c);if(m)o.push({l:m,v:"",p:0})});return o}
 function vowelCheckU(ws,sym,prob){
   ws=ws.filter(el=>el.isConnected&&mk(el.textContent));if(!ws.length||!sym.length)return;
   const H=[];let cur=null;sym.forEach((c,i)=>{if(c===" "){cur=null;return}if(!cur){cur={t:"",p:[]};H.push(cur)}cur.t+=c;cur.p.push(prob[i]||0)});
-  const bad=new Set(),seen=new Set();let j=0;
+  const bad=new Set(),seen=new Set(),sure=new Set();let j=0;
   ws.forEach((el,k)=>{const want=mk(el.textContent);
     for(let q=j;q<Math.min(H.length,j+6);q++){if(mk(H[q].t)!==want)continue;j=q+1;seen.add(k);
       const a=vowelSeq(el.textContent),b=vowelSeq(H[q].t,H[q].p);
       if(a.length===b.length&&a.every((x,i)=>x.l===b[i].l)&&k<ws.length-1)
-        for(let i=0;i<a.length-1;i++)if(a[i].v&&b[i].v&&a[i].v!==b[i].v&&b[i].p>=.9){bad.add(k);break}
+        for(let i=0;i<a.length-1;i++)if(a[i].v&&b[i].v&&a[i].v!==b[i].v&&b[i].p>=.9){bad.add(k);if(b[i].p>=VW_SURE)sure.add(k);break}
       break}});
-  [...bad].slice(0,2).forEach(k=>{const el=ws[k];if(!el.classList.contains("err"))el.classList.add("vw")});
+  /* a vowel heard surely as another is a mistake like a word said wrong: the word turns red and is counted (the
+     follow-along does not go back for it: the phrase is over by now). One heard less surely keeps the soft line */
+  [...bad].slice(0,2).forEach(k=>{const el=ws[k];if(el.classList.contains("err"))return;
+    if(sure.has(k)&&!notErr.has(mKey(el))&&!(LS.rw&&LS.rw.has(el))){el.classList.remove("vw");LS.why={el,h:"َ"};sErr(el)}else el.classList.add("vw")});
   ws.forEach((el,k)=>{if(el.classList.contains("vw")&&seen.has(k)&&!bad.has(k)&&k<ws.length-1)el.classList.remove("vw")});
 }
 natOn("Speech","phrase",d=>{if(!LS.on||!memo.follow)return;LS.ph.set(d.seq,LS.lit.splice(0));if(LS.ph.size>8)LS.ph.delete(LS.ph.keys().next().value)});
