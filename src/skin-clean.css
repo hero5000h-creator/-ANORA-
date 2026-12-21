@@ -189,6 +189,10 @@ html:root .sbx :is(#sbGo,.solid,[data-k="img"]){background:var(--k-on);color:var
 /* player captions: the wider face pushed «السابقة» past its button (Fold, Windows, big text) */
 html:root #player .cap{letter-spacing:0}
 html:root #player .ib{width:auto;min-width:40px}
+/* big text on a phone: six captions need the whole row. A button is as wide as its word (not 40 px each),
+   the bar's sides give back 8 px, and the words drop to 11 px (14 px after the zoom), so «السابقة» never runs into «التالية» */
+@media (max-width:480px){html:root.uzL #player .ib{min-width:0}html:root.uzL #app>.foot.playing{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}}
+@media (max-width:480px){html:root.uzL.phoneM #player .ib>.cap{font-size:11px}}
 html:root.uzL #player .cap{font-size:12px}
 html:root.uzL #player .cap{font-size:12px;letter-spacing:0}
 html:root.uzL .ptabs button{font-size:13px;letter-spacing:0;padding-inline:4px}
