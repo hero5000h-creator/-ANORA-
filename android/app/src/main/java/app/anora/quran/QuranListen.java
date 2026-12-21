@@ -1021,7 +1021,17 @@ public final class QuranListen {
                 // (the word after it must not be one just read said again: a reader going back over والحافظين
                 // is heard as والحافظات, the word after the one due, and the word due looks left out)
                 boolean nextAgain = false;
-                if (i + 1 < W) for (int k = Math.max(0, i - 3); k < i; k++) if (lookAlike(L.get(k).sp, L.get(i + 1).sp)) nextAgain = true;
+                // (closer than lookAlike: a list of like words, الحمدون السيحون ... الامرون, is not a reader going back)
+                if (i + 1 < W) for (int k = Math.max(0, i - 3); k < i; k++) { String o = L.get(k).sp, nx = L.get(i + 1).sp;
+                    if (o.equals(nx) || (Math.min(o.length(), nx.length()) >= 4 && lev(o, nx) <= Math.max(1, Math.min(o.length(), nx.length()) / 4))) nextAgain = true; }
+                // read past it and then back over it: between the word before and where the word due lines up
+                // (its second reading) the model wrote the word after it, with nothing like the word due before
+                // that: the reader passed over it (left out, or another word said in its place) and went back
+                if (DEBUG && r.end[i] < 0) System.out.printf("        omitpre i %d prev %d/%d nextNear %b nextEnd %d around %s nextAgain %b badP %d badN %d%n", i, i >= 1 ? r.start[i - 1] : -9, i >= 1 ? r.end[i - 1] : -9,
+                    nextNear, i + 1 < W ? r.end[i + 1] : -9, around, nextAgain, i >= 1 ? r.bad[i - 1] : -9, i + 1 < W ? r.bad[i + 1] : -9);
+                String rr = NEW_JUDGE ? rereadVerdict(lp, r, L, i, a0, prevIn) : null;
+                if (rr != null) verdict = rr;
+                else
                 if (!nextAgain && r.end[i] < 0 && prevIn && nextNear && g.tok.length >= 4 && b0 - a0 <= OMIT_GAP && vo == 0 && !around.contains(g.sp) && heardAs(g.sp, around) > allowed(g.sp)
                         && r.bad[i - 1] <= allowedBad(L.get(i - 1).tok.length) && r.bad[i + 1] <= allowedBad(L.get(i + 1).tok.length)) verdict = "-";
                 // left out, weighed as a whole: the word before and the word after it fit their stretch well side
@@ -1046,7 +1056,10 @@ public final class QuranListen {
                         && writtenThere(bh, fr)) verdict = "*" + bh;
                 // said wrong: a word heard there that fits it clearly better than the word due, with the word after it
                 // heard (the phrase's last word trails off now and then)
-                else if ((nextIn || (all && r.end[i] >= 0)) && !bh.isEmpty() && bfa <= SUB_FIT * bh.length()) {
+                // (a word the model wrote there whole by itself may fit its own frames a little less: the stretch is
+                // cut at the word due's end, and the word said in its place runs on: ازواجه for ازوجك)
+                else if ((nextIn || (all && r.end[i] >= 0)) && !bh.isEmpty() && (bfa <= SUB_FIT * bh.length()
+                        || (NEW_JUDGE && bfa <= 2 * SUB_FIT * bh.length() && java.util.Arrays.asList(fr.split(" ")).contains(bh)))) {
                     boolean close = lev(bh, g.sp) <= 1;
                     boolean un = g.sp.endsWith("\u064A\u0646") && bh.endsWith("\u0648\u0646");
                     double need = un ? SUB_UN : close ? (asr.fc ? FC_CLOSE : SUB_CLOSE) : SUB_FAR;
@@ -1126,7 +1139,9 @@ public final class QuranListen {
     /** h, heard in the place of the word due, could be the reader's slip (not the word itself in pieces, nor a word beside it) */
     private static boolean slipLike(String word, String h, List<Given> L, int i) {
         if (h.length() < 3 || h.equals(word) || word.startsWith(h) || h.startsWith(word)) return false;
-        if (heardAs(h, word) <= (h.length() >= 6 ? 1 : 0)) return false;          // a piece of the word itself
+        // a piece of the word itself (not a word as long as it with one letter changed: ازواجه for ازوجك, the
+        // ending's pronoun said wrong, is a slip)
+        if (heardAs(h, word) <= (h.length() >= 6 ? 1 : 0) && h.replace("\u0627", "").length() < word.replace("\u0627", "").length() + (h.length() >= 6 ? 0 : 1)) return false;
         if (heardAs(word, h) == 0) return false;                                   // the word itself, as heard
         for (int k = Math.max(0, i - 3); k < Math.min(L.size(), i + 4); k++) {
             if (k == i) continue;
@@ -1134,6 +1149,49 @@ public final class QuranListen {
             if (o.equals(h) || (o.length() >= 3 && (o.contains(h) || h.contains(o)))) return false;   // a repeat
         }
         return true;
+    }
+
+    /** frames (40 ms) of voice at least between the word before and the second reading of the word due */
+    static int RR_GAP = 20, RR_VO = 6;
+
+    /** the word due was passed over and read again after the word after it: "-" (left out) or "*word" (said in its
+     *  place), else null. A reader who goes back over words read right reads the word due itself first. */
+    private String rereadVerdict(float[][] lp, QuranAlign.Result r, List<Given> L, int i, int a0, boolean prevIn) {
+        if (!prevIn || r.end[i] < 0 || i + 1 >= L.size() || r.start[i] - a0 < RR_GAP) return null;
+        if (QuranAlign.voiced(lp, a0, r.start[i], QuranAsr.TOKEN_BLANK, QuranAsr.TOKEN_WORD) < RR_VO) return null;
+        String due = L.get(i).sp, nx = L.get(i + 1).sp;
+        if (nx.length() < 3) return null;
+        for (int k = Math.max(0, i - 3); k < i; k++) if (lookAlike(L.get(k).sp, nx)) return null;
+        String[] gw = QuranAsr.greedy(lp, a0, r.start[i]).trim().split(" ");
+        int at = -1;
+        for (int k = 0; k < gw.length; k++) {
+            String f = gw[k];
+            if (f.isEmpty()) continue;
+            if (f.equals(due) || lookAlike(f, due) || (f.length() >= 3 && (due.contains(f) || f.contains(due)))) return null;
+            if (f.length() >= 3 && (f.equals(nx) || lookAlike(f, nx))) { at = k; break; }
+        }
+        if (at < 0) return null;
+        // the reader read on past the word after it too (the word after that heard as well): one who goes back at
+        // once corrects himself, as a teacher would let pass (اعد لهم ... اعد الله لهم)
+        String n2 = i + 2 < L.size() ? L.get(i + 2).sp : null;
+        boolean on = false;
+        for (int k = at + 1; k < gw.length && !on; k++) {
+            String f = gw[k];
+            if (n2 != null) { on = f.equals(n2) || lookAlike(f, n2); continue; }
+            // (the word after that not given out yet: any word heard that is not a piece of the words before)
+            if (f.length() < 2 || due.contains(f)) continue;
+            boolean back = false;
+            for (int j = Math.max(0, i - 3); j < i; j++) if (L.get(j).sp.contains(f) || f.contains(L.get(j).sp)) back = true;
+            on = !back;
+        }
+        if (!on) return null;
+        String h = "";
+        for (int k = at - 1; k >= 0; k--) {
+            String f = gw[k];
+            if (f.length() >= 3 && !f.matches(".*(.)\\1\\1.*") && slipLike(due, f, L, i)) { h = f; break; }
+        }
+        if (DEBUG) System.out.printf("        reread %s [%s] -> %s%n", due, String.join(" ", gw), h.isEmpty() ? "-" : h);
+        return h.isEmpty() ? "-" : "*" + h;
     }
 
     /** h is (or holds, or is held in) a word the model wrote by itself in the stretch */
