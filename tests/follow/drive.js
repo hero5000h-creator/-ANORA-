@@ -60,5 +60,11 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
   /* a page turned at the very end lands after its pause */
   await p.waitForTimeout(1500);await sendBias();
   const st=await cmd("S");br.stdin.end();
+  /* FH_SHOT=file.png: end the follow-along as the reader does (the exit button) and photograph the summary */
+  if(process.env.FH_SHOT){if(process.env.FH_NIGHT)await p.evaluate(()=>document.querySelector('[data-paper="night"]').click());
+    await p.evaluate(()=>document.getElementById("mExit").click());await p.waitForTimeout(1500);await p.screenshot({path:process.env.FH_SHOT});
+    /* «راجع الأخطاء»: follows again from the first mistake's ayah */
+    if(process.env.FH_REV){await p.evaluate(()=>document.getElementById("ssRev").click());await p.waitForTimeout(2500);
+      console.error("REV",JSON.stringify(await p.evaluate(()=>{const F=window.__fh,M=F.memo(),q=F.deck()[0],ws=F.pageWords(q),n=M.rev.get(q)||0,w=ws[n];return{follow:!!(M.on&&M.follow),deck:F.deck(),next:w&&w.dataset.a+":"+w.dataset.w}})))}}
   fs.writeFileSync(OUT,JSON.stringify({case:C,dur:+t.toFixed(2),words,lit,red,uns,vw,holds,ev,stats:st.body.trim(),errs},null,0));
   await b.close();srv.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});

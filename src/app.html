@@ -2431,6 +2431,12 @@ html.uzL .rn small{white-space:normal;text-overflow:clip}
 #ecAgain{border:1px solid var(--line);color:var(--ink);padding:0 16px;font-weight:600}
 .sp-g[data-g="0"]{color:var(--orn)}.sp-g[data-g="3"]{color:var(--tj-md)}
 .sp-w{text-align:center}.sp-w small{font-family:var(--f-ui);font-size:13px;color:var(--muted)}
+/* «ملخّص التلاوة»: the accuracy, the stretch recited, and the mistakes as rows (tap opens the ayah) */
+.ss-p{font-variant-numeric:tabular-nums}.ss-m{font-family:var(--f-ui);font-size:17px;line-height:1.7}
+.ss-l{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;max-height:38vh;overflow-y:auto;overscroll-behavior:contain}
+.ss-r{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:48px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);text-align:start;color:var(--ink)}
+.ss-w{font-family:var(--f-quran);font-size:22px;line-height:1.6;color:var(--tj-md)}
+.ss-k{font-size:13px;color:var(--ink)}.ss-a{font-size:12px;color:var(--muted);white-space:nowrap}
 /* adhkar on the Fold: room for four cards, progress bars on one line */
 @media (min-width:900px){.az-in{max-width:780px}}
 .az-cat{grid-template-rows:auto 1fr auto}.az-cat .pb{align-self:end}
@@ -6407,6 +6413,9 @@ function qzRender(){
 $("qzBody").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="spAgain"){quizClose();setTimeout(spotStart,reduce?0:300);return}
+  if(b.id==="ssDone"){quizClose();return}
+  if(b.id==="ssRev"){const id=+b.dataset.sa;quizClose();setTimeout(()=>sessReview(id),reduce?0:300);return}
+  if(b.classList.contains("ss-r")){const id=+b.dataset.sa;quizClose();setTimeout(()=>{goTo(pOf(id));setTimeout(()=>openAyah(id),reduce?0:500)},reduce?0:300);return}
   if(b.id==="wdSee"){const id=+b.dataset.a;quizClose();setTimeout(()=>{goTo(pOf(id));setTimeout(()=>openAyah(id),reduce?0:500)},reduce?0:300);return}
   if(b.id==="wdKn"){const L=wknGet();if(!L.includes(b.dataset.k)){L.push(b.dataset.k);store.set("mushaf.wkn",JSON.stringify(L.slice(-3000)))}quizClose();toast(`أُضيفت إلى كلماتك، وتعرف الآن ${numW(L.length,"كلمة واحدة","كلمتين","كلمات","كلمة")}`);return}
   if(b.id==="ecAgain"||b.id==="ecNext"){const id=ECHO.a+(b.id==="ecNext"?1:0);quizClose();setTimeout(()=>echoStart(id),reduce?0:300);return}
@@ -6458,6 +6467,46 @@ function spotShow(x){const sh=$("quiz"),g=spotGrade(x),L=spotLog().slice(-10),go
     <p class="qz-p sp-w">سورة ${SUR[sOf(x.a)][0]} │ ${x.a===x.b?`الآية ${ar(aOf(x.a))}`:`الآيتان ${ar(aOf(x.a))} و${ar(aOf(x.b))}`}<br><small>${ar(x.n)} كلمة │ ${x.r?`${ar(x.r)} ${x.r===1?"خطأ":x.r===2?"خطآن":"أخطاء"}`:"بلا أخطاء"}</small></p>
     <div class="qz-f"><button class="kh-x" id="spSee" data-sp="${x.a}">افتح الموضع</button><button class="kh-go" id="spAgain">موضع ثانٍ</button></div>`;
   if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+
+/* «ملخّص التلاوة»: when the reader ends a follow-along, what was recited (from which ayah to which), how long,
+   how many words, the mistakes (left out, said as another word, said wrong and then put right) and the accuracy,
+   beside the session before. A tap on a mistake opens its ayah; «راجع الأخطاء» follows again from the first one.
+   Sessions kept: mushaf.sess, the last 60 ({d,s,n,e,a,b}). Spot tests and «استمع ثم ردّد» keep their own results. */
+const SESS={t:0,n:0,a:0,b:0,e:new Map(),k:new Set()};
+const sessLog=()=>{try{const v=JSON.parse(store.get("mushaf.sess")||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}};
+function sessStart(){SESS.t=Date.now();SESS.n=0;SESS.a=0;SESS.b=0;SESS.e=new Map();SESS.k=new Set()}
+/* the words recited, each once (a word read again after going back is not counted twice) */
+function sessWords(d,a){if(!SESS.t||!memo.last)return;let ws=[],i=-1;for(const q of deckPages()){ws=pageWords(q);i=ws.indexOf(memo.last);if(i>=0)break}
+  for(let j=Math.max(0,i-d+1);j<=i;j++)if(!isMk(ws[j]))SESS.k.add(mKey(ws[j]));SESS.n=SESS.k.size;
+  if(a>0){if(!SESS.a||a<SESS.a)SESS.a=a;if(a>SESS.b)SESS.b=a}}
+function sessErr(w){if(!SESS.t||!w.dataset.a)return;const k=mKey(w),y=LS.why&&LS.why.el===w?LS.why:null;LS.why=null;
+  if(!SESS.e.has(k))SESS.e.set(k,{a:+w.dataset.a,t:w.textContent,h:y?y.h:"",f:0})}
+const sessAcc=(n,e)=>n>0?Math.max(0,Math.round((n-e)*100/n)):0;
+function sessEnd(){const t=SESS.t;SESS.t=0;if(!t)return;
+  const s=Math.round((Date.now()-t)/1000),E=[...SESS.e.values()],e=E.length;
+  if(SESS.n<8||s<15)return;
+  const x={d:today(),s,n:SESS.n,e,a:SESS.a,b:SESS.b},L=sessLog(),prev=L.length?L[L.length-1]:null;L.push(x);store.set("mushaf.sess",JSON.stringify(L.slice(-60)));
+  setTimeout(()=>sessShow(x,E,prev),reduce?60:450)}
+function sessRange(a,b){if(!a)return"";const sa=sOf(a),sb=sOf(b);
+  return sa===sb?`سورة ${SUR[sa][0]} │ ${a===b?`الآية ${ar(aOf(a))}`:`من الآية ${ar(aOf(a))} إلى ${ar(aOf(b))}`}`:`من ${SUR[sa][0]} ${ar(aOf(a))} إلى ${SUR[sb][0]} ${ar(aOf(b))}`}
+function sessShow(x,E,prev){const sh=$("quiz"),acc=sessAcc(x.n,x.e),g=x.e===0?0:acc>=97?1:acc>=90?2:3;
+  const mins=x.s<60?`${ar(x.s)} ثانية`:numW(Math.round(x.s/60),"دقيقة واحدة","دقيقتان","دقائق","دقيقة");
+  const errs=x.e?numW(x.e,"خطأ واحد","خطآن","أخطاء","خطأً"):"بلا أخطاء";
+  $("qzTitle").textContent="ملخّص التلاوة";
+  $("qzMeta").textContent=prev&&prev.n?`دقّتك في الجلسة السابقة ${ar(sessAcc(prev.n,prev.e))}٪`:"";
+  E.sort((p,q)=>p.a-q.a);
+  const row=r=>`<button class="ss-r" data-sa="${r.a}"><span class="ss-w">${escH(r.t)}</span><span class="ss-k">${r.f?"قيلت خطأً ثم صُحّحت":r.h==="-"?"تُركت":r.h?`قيل: ${escH(r.h)}`:"قيلت خطأً"}</span><span class="ss-a">${escH(SUR[sOf(r.a)][0])} ${ar(aOf(r.a))}</span></button>`;
+  $("qzBody").innerHTML=`<div class="qz-s sp-g ss-p" data-g="${g}">${ar(acc)}٪</div>
+    <p class="kh-p" style="text-align:center">${x.e===0?"تلاوة بلا خطأ، ما شاء الله":g<=1?"دقة عالية، راجع ما أُشير إليه":g===2?"جيد، راجع هذه المواضع قبل أن تثبت":"تحتاج هذه المواضع إلى مراجعة بالنظر قبل التسميع"}</p>
+    <p class="qz-p sp-w ss-m">${escH(sessRange(x.a,x.b))}<br><small>${ar(x.n)} كلمة │ ${errs} │ ${mins}</small></p>
+    ${E.length?`<div class="ss-l">${E.slice(0,30).map(row).join("")}</div>`:""}
+    <div class="qz-f">${E.length?`<button class="kh-x" id="ssDone">تم</button><button class="kh-go" id="ssRev" data-sa="${E[0].a}">راجع الأخطاء</button>`:`<button class="kh-go" id="ssDone">تم</button>`}</div>`;
+  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+/* follow again from the ayah of the first mistake (its first word), as spot tests start */
+function sessReview(id){const p=pOf(id);if(memo.on)setMemo(false);goTo(p);let tries=0;
+  const go=()=>{const pg=cache.get(p);if((!pg||!deckPages().includes(p))&&++tries<40){setTimeout(go,100);return}if(!pg)return;
+    setFollow(true);const w=pageWords(p).find(y=>+y.dataset.a===id);if(w)followFromW(w);toast(`اقرأ من هنا: سورة ${SUR[sOf(id)][0]}، الآية ${ar(aOf(id))}`)};
+  setTimeout(go,reduce?0:300)}
 
 /* «استمع ثم ردّد»: the chosen reciter reads one ayah, then the microphone listens while the reader says it back
    with the page in front of them (follow-along limited to that ayah), then a result: how many of its words came
@@ -7061,9 +7110,9 @@ const pageWords=p=>{const el=cache.get(p),R=memo.range;return el?[...el.querySel
 /* words missed while reciting this session, shown in red; kept by key so a re-laid page keeps them */
 const LS={rec:null,on:false,used:0,miss:0,se:new Set(),fx:new Set(),un:new Set(),ms:new Set(),hold:null,lit:[],ph:new Map()};
 /* a word said wrong, now said right: the red goes, a thin line stays */
-function sFix(w){const k=mKey(w);LS.se.delete(k);LS.fx.add(k);w.classList.remove("err","vw");w.classList.add("fx")}
+function sFix(w){const k=mKey(w);LS.se.delete(k);LS.fx.add(k);w.classList.remove("err","vw");w.classList.add("fx");{const r=SESS.e.get(k);if(r)r.f=1}}
 function sErr(w){const k=mKey(w),fresh=!LS.se.has(k);LS.se.add(k);w.classList.add("err");
-  if(memo.follow){LS.lastErr=w;if(fresh){errLogAdd(w);errCue()}flHearShow(+w.dataset.a)}}
+  if(memo.follow){LS.lastErr=w;if(fresh){errLogAdd(w);errCue();sessErr(w)}flHearShow(+w.dataset.a)}}
 const mKey=w=>w.dataset.a+":"+(w.dataset.w||"");
 /* parsed once per stored value: a page repaint while following asked for these for every word (the mistake log
    is up to 800 entries, parsed again for each shaded word). Callers that change one save it right away. */
@@ -7168,7 +7217,7 @@ function flHearDone(quiet){clearTimeout(flH.t);const a=flH.au;flH.au=null;if(a){
 addEventListener("resize",flHearPlace);
 /* lazy: only the follow-along button (its page is laid out after the bar has risen, see setMemo); spot and echo pick a
    word of the new pages right after, so they lay them out at once */
-function setFollow(on,lazy){if(memo.on)setMemo(false,lazy);{const el=$("flPill");if(el)el.hidden=true}if(!on)return;memo.range=null;memo.follow=true;setMemo(true,lazy);micStart()}
+function setFollow(on,lazy){if(memo.on)setMemo(false,lazy);{const el=$("flPill");if(el)el.hidden=true}if(!on)return;memo.range=null;memo.follow=true;setMemo(true,lazy);sessStart();micStart()}
 $("bFollow").onclick=()=>{showPrefs(false);const on=!(memo.on&&memo.follow);setFollow(on,true);FIND.W=[];FIND.adv=0;FIND.on=on;
   if(on){toast("اقرأ من أي موضع في القرآن، وسأجد الآية وأتابعك");qSoon(qIxStep,700)}};
 /* Windows has no speech recogniser for the page: the tile would only say so */
@@ -7309,7 +7358,7 @@ $("mPeek").onclick=peekDue;
     if(!reduce)$("rcTx").animate([{opacity:.55},{opacity:1}],{duration:220,easing:"ease-out"});rcLens(true)};
   sc.addEventListener("touchend",end);sc.addEventListener("touchcancel",end)}
 addEventListener("resize",()=>{if(RC.on)setTimeout(()=>{if(!RC.on)return;$("rcIn").style.setProperty("--rz",rcSize()+"px");RC.lineY=-1;rcLens(true)},140)});
-$("mExit").onclick=()=>setMemo(false,true);
+$("mExit").onclick=()=>{const show=memo.on&&memo.follow&&!SPOT.on&&!SPOT.end&&!ECHO.on;setMemo(false,true);if(show)sessEnd()};
 $("mErr").onclick=()=>{const nx=deckPages().map(p=>cache.has(p)&&pageWords(p)[memo.rev.get(p)||0]).find(Boolean);
   if(nx){const E=mErrs();E.add(mKey(nx));store.set("mushaf.memoErr",JSON.stringify([...E]));
     /* a slip brings the page back tomorrow, whatever its old interval */
@@ -7549,7 +7598,7 @@ function judged(J){if(!memo.follow)return false;let back=false;
     /* "*heard": the word due was not heard at all and the recogniser wrote another word there that fits far better
        (a word said in its place, even one it spells unlike the mushaf: ابراهيم for ابرهيم) */
     const S=(m[4]||"")[0]==="*",H=(m[4]||"").replace(/^\*/,"").split("|").map(lexIn);
-    if((H[0]==="-"&&(errLvl()>0||m[3].length>=5))||(S&&strongSlip(H[0],m[3]))||H.some(h=>slipOk(h,m[3],true))){stopAt(el);back=true}}
+    if((H[0]==="-"&&(errLvl()>0||m[3].length>=5))||(S&&strongSlip(H[0],m[3]))||H.some(h=>slipOk(h,m[3],true))){LS.why={el,h:H[0]==="-"?"-":(H.find(h=>h!=="-"&&qLex().has(h))||"")};stopAt(el);back=true}}
   if(!back)rcRender();return back}
 const strongSlip=(h,t)=>!!h&&h!==t&&ck(h)!==ck(t)&&h.length>=(errLvl()===0?5:3)&&!t.startsWith(h)&&!h.startsWith(t);
 /* what the recogniser wrote in a word's place, as a word of the Quran: as it is, or the longest word of the Quran
@@ -7689,7 +7738,7 @@ function accAdd(s,n,e){if(!(s>=1&&s<=114))return;const A=accGet(),t=today(),S=A[
   for(const k in S)if(+k<t-120)delete S[k];store.set("mushaf.acc",JSON.stringify(A))}
 /* called as the follow-along paints: what moved on since the last paint was recited (a tap on a word or a jump resets the base) */
 function accTick(){if(!memo.on||!memo.follow)return;const n=memoSum(),d=LS.accB==null?0:n-LS.accB;LS.accB=n;
-  if(d>0&&d<40&&memo.last&&memo.last.dataset.a)accAdd(sOf(+memo.last.dataset.a)+1,d,0)}
+  if(d>0&&d<40&&memo.last&&memo.last.dataset.a){accAdd(sOf(+memo.last.dataset.a)+1,d,0);sessWords(d,+memo.last.dataset.a)}}
 function errLogAdd(w){if(memo.follow&&w.dataset.a)accAdd(sOf(+w.dataset.a)+1,0,1);const k=mKey(w),L=errLog(),r=L[k]||{n:0,a:+w.dataset.a};r.n++;r.d=today();r.t=w.textContent;L[k]=r;
   const ks=Object.keys(L);if(ks.length>800)ks.sort((x,y)=>L[x].d-L[y].d).slice(0,ks.length-800).forEach(x=>delete L[x]);store.set("mushaf.errLog",JSON.stringify(L));
   const E=mErrs();E.add(k);store.set("mushaf.memoErr",JSON.stringify([...E]));
@@ -7697,7 +7746,7 @@ function errLogAdd(w){if(memo.follow&&w.dataset.a)accAdd(sOf(+w.dataset.a)+1,0,1
     else if(memo.follow){r.pv={acc:1};store.set("mushaf.errLog",JSON.stringify(L))}}
 /* a red the reader says was no mistake: taken out of the history and of the words to revise */
 /* «ليس خطأً» also takes back what the red did: the page's review date and level, and the mistake in «دقّة تلاوتي» */
-function mistakeUndo(w){const k=mKey(w),L=errLog();if(L[k]){const pv=L[k].pv;delete L[k].pv;
+function mistakeUndo(w){const k=mKey(w),L=errLog();SESS.e.delete(k);if(L[k]){const pv=L[k].pv;delete L[k].pv;
     if(pv){if(pv.acc&&w.dataset.a)accAdd(sOf(+w.dataset.a)+1,0,-1);
       if(pv.p){const db=memo.db(),d=db[pv.p];if(d&&d.due===today()+1){d.due=pv.due;d.lv=pv.lv;memo.save(db)}}}
     if(--L[k].n<=0)delete L[k];store.set("mushaf.errLog",JSON.stringify(L))}
