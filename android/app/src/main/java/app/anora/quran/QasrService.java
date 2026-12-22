@@ -61,6 +61,7 @@ public class QasrService extends Service {
         void expect(String[] words, boolean back);
         void feed(float[] x, int n) throws Exception;
         void warm(int w);
+        default void close() {}
     }
 
     private static Engine engine(QuranAsr a, QuranListen.Out out, boolean old, boolean vowels) {
@@ -75,7 +76,10 @@ public class QasrService extends Service {
         }
         QuranTrack t = new QuranTrack(a, out);
         t.vowels = vowels;
+        // (a look takes its time on a thread of its own: the microphone's thread keeps the page's cursor moving)
+        t.async();
         return new Engine() {
+            public void close() { t.close(); }
             public void reset() { t.reset(); }
             public void expect(String[] w, boolean back) { t.expect(w, back); }
             public void feed(float[] x, int n) throws Exception { t.feed(x, n); }
@@ -451,6 +455,7 @@ public class QasrService extends Service {
         } finally {
             try { ar.stop(); } catch (Throwable ignored) {}
             ar.release();
+            l.close();
             if (listen == l) listen = null;
         }
     }
