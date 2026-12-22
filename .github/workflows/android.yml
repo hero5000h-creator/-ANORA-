@@ -70,6 +70,14 @@ jobs:
           else
             echo "::warning::ANORA_TEST_KEYSTORE_B64 secret is missing: this APK gets a one-off key and will not install over the previous build."
           fi
+      # the trial app (-Ptrial) keeps the throwaway key its first build made, so a pull request's next APK installs over
+      # the last one; it signs nothing else
+      - name: Keep the trial app's own key
+        if: github.event_name == 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: anora-trial-key-1
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug ${{ github.event_name == 'pull_request' && '-Ptrial' || '' }} --no-daemon
