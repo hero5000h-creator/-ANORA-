@@ -33,7 +33,7 @@ public class Bridge {
         byte[] raw = Files.readAllBytes(Paths.get(a[1]));
         short[] pcm = new short[raw.length / 2];
         ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm);
-        StringBuilder ev = new StringBuilder();
+        StringBuffer ev = new StringBuffer();          // (FH_ASYNC: the look's thread writes here too)
         // FH_HARAKAT=path: each phrase's vowels heard too (the phone's vowel check), sent as "P seq" then "V seq sym\tprob ..."
         String hp = System.getenv("FH_HARAKAT");
         app.anora.quran.HarakatAsr hk = hp == null || hp.isEmpty() ? null : new app.anora.quran.HarakatAsr(hp, 2);
@@ -43,7 +43,7 @@ public class Bridge {
         if (walk) { app.anora.quran.QuranTrack.DEBUG = QuranListen.DEBUG; app.anora.quran.QuranTrack.SIM_MS = QuranListen.SIM_MS; }
         QuranListen.Out sink = new QuranListen.Out() {
             public void heard(String t, boolean fin) {
-                ev.append("H ").append(fin ? 1 : 0).append(' ').append(t).append('\n');
+                ev.append("H " + (fin ? 1 : 0) + ' ' + t + '\n');
             }
 
             public void phrase(float[] w, int n) {
@@ -85,9 +85,13 @@ public class Bridge {
             jd = new app.anora.quran.Muaalem(new Net(mu), (id, p, said, sure) -> w.wrongVowel(id, p, said, sure));
             jd.debug = QuranListen.DEBUG;
             final app.anora.quran.Muaalem j = jd;
-            w.judge = q -> { try { j.ask(q); } catch (Exception e) { throw new RuntimeException(e); } };
+            w.judge = q -> { try { synchronized (j) { j.ask(q); } } catch (Exception e) { throw new RuntimeException(e); } };
         }
         long at = 0;
+        // FH_ASYNC=1: as on the phone, looks run on their own thread and the audio comes in at the speed it was said
+        final boolean live = w != null && System.getenv("FH_ASYNC") != null;
+        if (live) { w.async(); app.anora.quran.QuranTrack.SIM_MS = -1; app.anora.quran.QuranTrack.SLOW_MS = System.getenv("FH_DECODE_MS") == null ? 0 : QuranListen.SIM_MS; }
+        long clock = System.nanoTime();
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
         int pos = 0;
         long dec = 0, decN = 0;
@@ -104,22 +108,22 @@ public class Bridge {
                     if (k <= 0) { eof = true; break; }
                     for (int i = 0; i < k; i++) x[i] = pcm[pos + i] / 32768f;
                     long t0 = System.nanoTime();
-                    if (jd != null) jd.feed(x, k, at);
+                    if (jd != null) synchronized (jd) { jd.feed(x, k, at); }
                     at += k;
                     if (walk) w.feed(x, k); else l.feed(x, k);
                     dec += System.nanoTime() - t0;
                     pos += k;
                     n -= k;
+                    if (live) { clock += k * 1000000000L / 16000; long ms = (clock - System.nanoTime()) / 1000000; if (ms > 0) Thread.sleep(ms); else if (ms < -500) clock = System.nanoTime(); }
                 }
                 if (eof) {
                     // the recording is over: a second of quiet lets the last phrase end as it would on the phone
                     java.util.Arrays.fill(x, 0f);
-                    if (jd != null) jd.feed(x, x.length, at);
+                    if (jd != null) synchronized (jd) { jd.feed(x, x.length, at); }
                     at += x.length;
                     if (walk) w.feed(x, x.length); else l.feed(x, x.length);
                 }
-                out.print(ev);
-                ev.setLength(0);
+                synchronized (ev) { out.print(ev); ev.setLength(0); }
                 out.println(eof ? "EOF" : ".");
             } else if (c == 'E') {
                 boolean back = line.charAt(2) == '1';
