@@ -88,6 +88,8 @@ public final class QuranTrack {
         String subH;
         int subTick = -9;
         int okTick = -9;                                      // the last look in which the walk read it whole and well
+        boolean pre;                                          // "look at this word again" went out for it (a doubt not yet sure)
+        String note;                                          // a vowel heard nearly as another: not sure enough for a mistake
         long s = -1, e = -1;                                  // where it was last read (samples)
     }
 
@@ -618,6 +620,7 @@ public final class QuranTrack {
                 if (v != null && e.miss && !v.startsWith("*") && !twice[nEmit + 1]) v = null;
                 // (left out: said so at two looks running. One look may run a short word into the one before it: أعدّ الله)
                 if ("-".equals(v) && !omitTwice(w)) v = null;
+                if (v == null) doubt(verdict, 0, w);
                 if (v != null) {
                     done.append(done.length() > 0 ? " " : "").append('?').append(w.w);
                     nEmit++;
@@ -686,7 +689,7 @@ public final class QuranTrack {
             // (a word passed over with only one word read after it yet: weighed now, and again at the next look if nothing sure)
             boolean soon = m == null && e.miss && !stop && nEmit - 1 - i < 2;
             String v = m != null ? weighMiss(path, m, lp) : e.miss ? (soon ? weighMiss(path, e, lp) : null) : weighRead(path, e, lp, stop);
-            if (soon && "-".equals(v) && !omitTwice(w)) break;
+            if (soon && "-".equals(v) && !omitTwice(w)) { doubt(verdict, nEmit - 1 - i, w); break; }
             if ((!ready || soon) && v == null) break;
             // the word itself was read: its harakat, each weighed against the other two short vowels in its place
             if (v == null && vowels && m == null && !e.miss && e.whole && okRead(e)) {
@@ -695,11 +698,14 @@ public final class QuranTrack {
                 if (hv != null) v = "~" + hv;
             }
             // (another word seen in its place for the first time at this look: the next look says if it holds)
-            if (v == null && w.subTick == tickNo) break;
+            if (v == null && w.subTick == tickNo) { doubt(verdict, nEmit - 1 - i, w); break; }
             w.judged = true;
             lastJ = i;
             judged++;
             int after = nEmit - 1 - i;
+            // a doubt that did not hold is taken back; a vowel heard nearly as another stays as a note on the word
+            if (v == null && w.note != null && !w.pre) { verdict.append(verdict.length() > 0 ? " " : "").append('&').append(after).append(':').append(w.w).append(":~").append(w.note); notes++; }
+            else if (v == null && w.pre) verdict.append(verdict.length() > 0 ? " " : "").append('+').append(after).append(':').append(w.w);
             if (v != null) {
                 verdict.append(verdict.length() > 0 ? " " : "").append('^').append(after).append(':').append(w.w).append(':').append(v);
                 slips++;
@@ -731,6 +737,17 @@ public final class QuranTrack {
         if (done.length() > 0) out.heard("=" + done, true);
         if (verdict.length() > 0 || dur.length() > 0) out.heard("=" + verdict + (verdict.length() > 0 && dur.length() > 0 ? " " : "") + dur, true);
         return done.length() > 0 || verdict.length() > 0;
+    }
+
+    private int notes = 0;
+
+    /** A doubt about a word seen for the first time at this look (the next look says if it holds): the page may show "look at this word again". */
+    private void doubt(StringBuilder out, int after, W w) {
+        if (w.pre || w.subTick != tickNo) return;
+        w.pre = true;
+        notes++;
+        out.append(out.length() > 0 ? " " : "").append('&').append(after).append(':').append(w.w).append(':').append("-".equals(w.subH) ? "-" : "*");
+        if (DEBUG) System.out.println("      DOUBT " + w.w + " " + w.subH);
     }
 
     /** a word found left out at this look: was it found so at a look just before too? (noted, if not) */
@@ -828,6 +845,8 @@ public final class QuranTrack {
     private static final String SHORT = "\u064E\u064F\u0650";
     private static final float VW_M = envF("FT_VW_M", 4f), VW_LAST = envF("FT_VW_LAST", 2f), VW_ALT = envF("FT_VW_ALT", 3.5f);
     private static final int VW_JOIN = 5;
+    /** a vowel that wins by this much less than a mistake needs is kept as a note on the word */
+    private static final float VW_NOTE = envF("FT_VW_NOTE", 1.5f);
 
     private static float envF(String k, float d) {
         try { String v = System.getenv(k); return v == null ? d : Float.parseFloat(v); } catch (Exception x) { return d; }
@@ -879,7 +898,8 @@ public final class QuranTrack {
         String d = w.raw, bestS = null;
         int lastV = -1;
         for (int c = 0; c < d.length(); c++) if (SHORT.indexOf(d.charAt(c)) >= 0) lastV = c;
-        float best = -1e-3f;
+        float best = -1e-3f, bestN = -VW_NOTE;
+        w.note = null;
         for (int c = 0; c < d.length(); c++) {
             int v = SHORT.indexOf(d.charAt(c));
             // (a vowel held long by its own letter after it, as in قالوا, is not one a reader changes)
@@ -896,9 +916,11 @@ public final class QuranTrack {
                 if (DEBUG) System.out.printf("VW\t%s\t%d\t%d\t%d\t%b\t%.2f\t%.2f\t%.2f\t%.2f\t%d\t%d\t%d\t%s%n", d, c, o, c == lastV ? 1 : 0, join, sa - sd, sa - sd, -sd / q.length, -sd / q.length, b - a, q.length, tickNo, alt);
                 // (the word as heard must itself fit what was said: a stretch that fits neither says nothing)
                 if (sa - sd - needM > best && -sa <= VW_ALT * q.length) { best = sa - sd - needM; bestS = alt; }
+                else if (sa - sd - needM > bestN && -sa <= VW_ALT * q.length) { bestN = sa - sd - needM; w.note = alt; }
             }
         }
         if (DEBUG && bestS != null) System.out.printf("        vowel %s heard %s by %.1f (due fit %.1f)%n", d, bestS, best, -sd / w.full.length);
+        if (bestS != null) w.note = null;
         return bestS;
     }
 
@@ -919,12 +941,13 @@ public final class QuranTrack {
     /** Frames [a0, b0) heard again with a second or so either side: does `alt` still fit them better than `due` by `need`? */
     private boolean again(W w, String h, int a0, int b0, int[] due, int[] alt, float need) {
         float d = againBy(a0, b0, due, alt, need);
+        // (a second hearing that could not be made says nothing either way: only the same word found at two looks is as sure)
         if (d >= need) return true;
         // (the second hearing is cut short and may write the word badly: the same word found there at two looks
         // running, and the second hearing leaning the same way, is as sure)
         boolean seen = h.equals(w.subH) && w.subTick < tickNo && w.subTick >= tickNo - 3;
         if (!seen) { w.subH = h; w.subTick = tickNo; }
-        return seen && d >= need / 3;
+        return seen && (Float.isNaN(d) || d >= need / 3);
     }
 
     /** by how much `alt` fits frames [a0, b0) better than `due` when heard again with a second or so either side */
@@ -932,14 +955,14 @@ public final class QuranTrack {
         long s0 = Math.max(Math.max(hard, total - LONG), from + (long) (a0 * hopS) - RATE * 13 / 10);
         long s1 = Math.min(total, from + (long) (b0 * hopS) + RATE * 7 / 10);
         int n = (int) Math.min(buf2.length, s1 - s0);
-        if (n < RATE / 2) return 1e9f;
+        if (n < RATE / 2) return Float.NaN;
         for (int i = 0; i < n; i++) buf2[i] = longRing[(int) ((s0 + i) % LONG)];
         float[][] keepC = C;
         float[] keepCb = cb;
         boolean[] keepNb = nb;
         int keepT = T;
         double keepHop = hopS;
-        float ok = 1e9f;
+        float ok = Float.NaN;
         try {
             float[][] lp = asr.scores(buf2, n);
             if (lp != null && lp.length >= 3) {
@@ -953,7 +976,7 @@ public final class QuranTrack {
                 }
             }
         } catch (Exception ex) {
-            ok = 1e9f;
+            ok = Float.NaN;
         }
         C = keepC; cb = keepCb; nb = keepNb; T = keepT; hopS = keepHop;
         return ok;
