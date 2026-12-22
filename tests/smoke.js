@@ -2,7 +2,7 @@
    test build once: recitation that stops right after it starts. Run: node tests/smoke.js (after npm run build) */
 const {chromium}=require("playwright");const fs=require("fs"),path=require("path"),http=require("http");
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
-const SMOKE=require("./hook")(WWW,"smoke","window.__smk={shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),azDay:()=>azDay(),statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
+const SMOKE=require("./hook")(WWW,"smoke","window.__smk={shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),followTile:()=>followTile(),rm:()=>RM,rmStart:k=>rmStart(k),rc:()=>RC,bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),azDay:()=>azDay(),statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -273,7 +273,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
        pill, and reciting the whole page turns to the next one */
     {await p.keyboard.press("Escape");await p.waitForTimeout(400);
       await p.evaluate(()=>{document.getElementById("app").classList.remove("calm");document.getElementById("fPrefs").click()});await p.waitForTimeout(400);
-      await p.evaluate(()=>document.getElementById("bFollow").click());await p.waitForTimeout(900);
+      await p.evaluate(()=>__smk.followTile());await p.waitForTimeout(900);
       const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),app=document.getElementById("app"),c0=+localStorage.getItem("mushaf.last");
         const nx=()=>document.querySelector("#book .pg .nx");const a=nx();if(!a)return {err:"no cursor"};
         const faint=getComputedStyle(a.nextElementSibling.nextElementSibling).color,pg=a.closest(".pg");
@@ -299,7 +299,7 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     /* follow-along in large text: the words flow large, copy the page's state as they are recited, the lens sits on the
        word due; back returns to the page still following, and the page is not drawn underneath meanwhile */
     {await p.evaluate(()=>{document.getElementById("app").classList.remove("calm");document.getElementById("fPrefs").click()});await p.waitForTimeout(400);
-      await p.evaluate(()=>document.getElementById("bFollow").click());await p.waitForTimeout(900);
+      await p.evaluate(()=>__smk.followTile());await p.waitForTimeout(900);
       await p.evaluate(()=>document.getElementById("mBig").click());await p.waitForTimeout(900);
       const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),plain=t=>t.replace(/[ً-ٟۖ-ࣰۭ-ࣲـ]/g,"").replace(/ٰ/g,"ا").replace(/ٱ/g,"ا");
         const big=document.getElementById("rcBig"),on=!big.hidden&&big.getBoundingClientRect().height>0,under=getComputedStyle(document.getElementById("bookwrap")).visibility;
@@ -317,9 +317,30 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(r.back&&r.seen==="visible",`${name}: back from the large text returns to the page, still following ${JSON.stringify(r)}`);
       ok(r.narrow===0,`${name}: pages laid out while the page grew into the large text keep full-width lines (a page fitted while scaled up once came back a quarter wide) ${JSON.stringify(r)}`);
       await p.evaluate(()=>localStorage.setItem("mushaf.rcBig","0"));await p.keyboard.press("Escape");await p.waitForTimeout(400)}
+    /* «وضع التلاوة»: the tile opens its own screen (picker over the large text), follow fills the large words with the
+       voice, a word said as another brings the mistake card above the dock, and closing gives the page back */
+    {await p.evaluate(()=>{document.getElementById("app").classList.remove("calm");document.getElementById("fPrefs").click()});await p.waitForTimeout(400);
+      await p.evaluate(()=>document.getElementById("bFollow").click());await p.waitForTimeout(1300);
+      const vis=id=>{const e=document.getElementById(id);if(!e||e.hidden)return false;const r=e.getBoundingClientRect();return r.width>0&&r.top>=-1&&r.bottom<=innerHeight+1&&getComputedStyle(e).visibility!=="hidden"};
+      const r0=await p.evaluate(v=>{const vis=eval(v);return {rm:vis("rm"),pick:vis("rmPk"),big:vis("rcBig"),words:document.querySelectorAll("#rcTx .w").length,bar:getComputedStyle(document.querySelector("#app>.bar")).visibility}},vis.toString());
+      ok(r0.rm&&r0.pick&&r0.big&&r0.words>20&&r0.bar==="hidden",`${name}: «وضع التلاوة» opens its own screen, the picker over the large text ${JSON.stringify(r0)}`);
+      await lay(p,`${name}: recitation screen picker`);
+      const r=await p.evaluate(async v=>{const vis=eval(v),W=z=>new Promise(r=>setTimeout(r,z));__smk.rmStart("follow");await W(300);
+        const F={"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ئ":"ي","ؤ":"و","ة":"ه"},L="ءابتثجحخدذرزسشصضطظعغفقكلمنهوي",bare=t=>[...t].map(c=>F[c]||c).filter(c=>L.includes(c)).join("");
+        const RC=__smk.rc(),src=()=>{const c=RC.pairs.find(x=>x[1]===RC.cur);return c&&c[0]};const a=src();if(!a)return {err:"no cursor"};
+        const ws=[...a.closest(".pg").querySelectorAll(".lb [data-a][data-w]")],i0=ws.indexOf(a);
+        window.__L.Speechheard({text:ws.slice(i0,i0+4).map(w=>bare(w.textContent)).join(" "),final:true,engine:"q"});await W(300);
+        const moved=ws.indexOf(src())-i0,inked=RC.pairs.filter(x=>x[0]===ws[i0])[0][1].className.indexOf("hid")<0;
+        const i1=ws.indexOf(src()),swap=bare(ws[i1].textContent)==="السماء"?"الارض":"السماء";
+        window.__L.Speechheard({text:[swap,...ws.slice(i1+1,i1+4).map(w=>bare(w.textContent))].join(" "),final:true,engine:"q"});await W(400);
+        const card=vis("rmCard")&&!!document.querySelector("#rmCard [data-do]"),dock=vis("rmDock"),pick=vis("rmPk");
+        document.getElementById("rmX").click();await W(900);
+        return {moved,inked,card,dock,pick,gone:document.getElementById("rm").hidden&&!document.getElementById("app").classList.contains("rm")}},vis.toString());
+      ok(r.moved>=3&&r.inked&&r.dock&&!r.pick&&r.card&&r.gone,`${name}: on the recitation screen the large words fill with the voice, a slip brings its card, × gives the page back ${JSON.stringify(r)}`);
+      await p.evaluate(()=>{const q=document.getElementById("quiz");if(q&&!q.hidden)document.getElementById("ssDone")&&document.getElementById("ssDone").click()});await p.waitForTimeout(400)}
     /* the app's own Quran recogniser: bare Uthmani letters, a lit word from the partial, whole words in each final */
     {await p.evaluate(()=>{document.getElementById("app").classList.remove("calm");document.getElementById("fPrefs").click()});await p.waitForTimeout(400);
-      await p.evaluate(()=>document.getElementById("bFollow").click());await p.waitForTimeout(900);
+      await p.evaluate(()=>__smk.followTile());await p.waitForTimeout(900);
       const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),nx=()=>{const l=+localStorage.getItem("mushaf.last");return document.querySelector(`#book .pg[data-p="${l}"] .nx,#book .pg[data-p="${l+1}"] .nx`)};
         const F={"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ئ":"ي","ؤ":"و","ة":"ه"},L="ءابتثجحخدذرزسشصضطظعغفقكلمنهوي";
         const bare=t=>[...t].map(c=>F[c]||c).filter(c=>L.includes(c)).join("");
@@ -469,16 +490,16 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
          there and the follow-along goes on from the next word; words of the open page stop the looking */
       {const r=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),H=t=>window.__L.Speechheard({text:t,final:true,engine:"q"});
         const pg0=__smk.turn.cur(),id=__smk.SST[66]+1,ws=__smk.AW[id].map(w=>__smk.mk(w));
-        document.getElementById("bFollow").click();await W(700);const armed=__smk.find().on;
+        __smk.followTile();await W(700);const armed=__smk.find().on;
         H(ws.slice(0,3).join(" "));await W(150);H(ws.slice(3,6).join(" "));
         for(let g=0;g<40&&__smk.turn.cur()===pg0;g++)await W(100);await W(1200);
         const want=__smk.pOf(id),nx=document.querySelector(`#book .pg[data-p="${want}"] .nx`),at=nx?[+nx.dataset.a,+nx.dataset.w]:null,page=__smk.turn.cur();
-        document.getElementById("bFollow").click();await W(400);
+        __smk.followTile();await W(400);
         __smk.goTo(pg0);await W(900);
         /* reading the open page: no jump, and the looking stops */
-        document.getElementById("bFollow").click();await W(700);const pw=[...document.querySelectorAll(`#book .pg[data-p="${pg0}"] .lb [data-a][data-w]`)].slice(0,4).map(e=>__smk.mk(e.textContent));
+        __smk.followTile();await W(700);const pw=[...document.querySelectorAll(`#book .pg[data-p="${pg0}"] .lb [data-a][data-w]`)].slice(0,4).map(e=>__smk.mk(e.textContent));
         H(pw.join(" "));await W(500);const stay=__smk.turn.cur()===pg0,off=!__smk.find().on;
-        document.getElementById("bFollow").click();await W(400);
+        __smk.followTile();await W(400);
         return {armed,page,want,at,id,stay,off}});
       ok(r.armed&&(r.page===r.want||r.page+1===r.want)&&r.at&&r.at[0]===r.id&&r.at[1]===6,`${name}: follow-along finds the ayah from the voice and goes on from the next word ${JSON.stringify(r)}`);
       ok(r.stay&&r.off,`${name}: reading the open page stays there and stops looking elsewhere ${JSON.stringify(r)}`);}
