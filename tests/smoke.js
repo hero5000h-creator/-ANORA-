@@ -725,6 +725,8 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     await p.click("#bPrefs");await p.waitForTimeout(500);await p.click("#bHome");await p.waitForTimeout(500);await p.click("#sxSw");await p.click("#sxWb");await p.waitForTimeout(800);
     ok(await p.evaluate(()=>!document.getElementById("wb").hidden&&localStorage.getItem("mushaf.start")==="ask"),"start screen: switch off + «كلمة بكلمة» opens it and asks at every launch");
     await p.keyboard.press("Escape");await p.waitForTimeout(500);
+    ok(await p.evaluate(()=>document.getElementById("wb").hidden&&!document.getElementById("sx").hidden),"start screen: back from a section opened there returns to the start screen, not the mushaf");
+    await p.click('#sx [data-sx="q"]');await p.waitForTimeout(500);
     ok(await p.evaluate(()=>window.anoraBack()===true&&!document.getElementById("sx").hidden&&window.anoraBack()===false),"start screen: back on the bare page returns to it, and back there leaves");
     await p.click("#sxSky");await p.waitForTimeout(900);
     ok(await p.evaluate(()=>!document.getElementById("sky").hidden),"start screen: «سماء القرآن» card opens the sky");
