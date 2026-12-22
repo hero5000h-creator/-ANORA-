@@ -61,7 +61,7 @@ public class QasrService extends Service {
         void warm(int w);
     }
 
-    private static Engine engine(QuranAsr a, QuranListen.Out out, boolean old) {
+    private static Engine engine(QuranAsr a, QuranListen.Out out, boolean old, boolean vowels) {
         if (old) {
             QuranListen l = new QuranListen(a, out);
             return new Engine() {
@@ -72,6 +72,7 @@ public class QasrService extends Service {
             };
         }
         QuranTrack t = new QuranTrack(a, out);
+        t.vowels = vowels;
         return new Engine() {
             public void reset() { t.reset(); }
             public void expect(String[] w, boolean back) { t.expect(w, back); }
@@ -256,6 +257,8 @@ public class QasrService extends Service {
      */
     private void phrase(float[] a, int n, Thread me) {
         if (!checkVowels || thread != me) return;
+        // (the new engine weighs the harakat itself, word by word as they are read: no second hearing of the phrase)
+        if (!oldEngine) return;
         // a hot phone skips the vowel check (a second model, run after every phrase) until it cools down
         if (warm >= 2) return;
         int seq = ++phraseSeq;
@@ -380,7 +383,7 @@ public class QasrService extends Service {
             public void phrase(float[] x, int n) {
                 QasrService.this.phrase(x, n, me);
             }
-        }, oldEngine);
+        }, oldEngine, checkVowels);
         l.warm(warm);
         String[] ew = expectWords;
         if (ew != null) l.expect(ew, false);

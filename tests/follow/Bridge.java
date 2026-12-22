@@ -46,6 +46,7 @@ public class Bridge {
             }
 
             public void phrase(float[] w, int n) {
+                if (walk) return;                 // the walk engine weighs the harakat itself, word by word
                 if (hk == null && asr.fc && System.getenv("FH_VOWELS") != null) {
                     // the larger model hears the vowels itself (QasrService does the same on the phone)
                     int s = ++seq[0];
@@ -75,6 +76,7 @@ public class Bridge {
         };
         QuranListen l = walk ? null : new QuranListen(asr, sink);
         app.anora.quran.QuranTrack w = walk ? new app.anora.quran.QuranTrack(asr, sink) : null;
+        if (w != null) w.vowels = System.getenv("FH_VOWELS") != null;
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
         int pos = 0;
         long dec = 0, decN = 0;
