@@ -14,7 +14,8 @@ import java.nio.file.Paths;
  * stdin, one command a line:
  *   F n          feed the next n samples; every event the recogniser gives out is printed "H 0|1 text", then "."
  *                ("EOF" instead of "." once the recording is over)
- *   E 0|1 words  the page's words due next (tab separated), 1 = the page went back (a word said wrong)
+ *   E 0|1 words  the page's words due next (tab separated), 1 = the page went back (a word said wrong); after them,
+ *                when the page sends it, \u0003 and how each must sound (for the harakat judge)
  *   R            the reader starts over somewhere else (a tap)
  *   S            counters
  */
@@ -77,6 +78,16 @@ public class Bridge {
         QuranListen l = walk ? null : new QuranListen(asr, sink);
         app.anora.quran.QuranTrack w = walk ? new app.anora.quran.QuranTrack(asr, sink) : null;
         if (w != null) w.vowels = System.getenv("FH_VOWELS") != null;
+        // MU_NET="python tests/follow/muaalem_net.py <model dir>": the harakat judge too, its model run by that command
+        String mu = System.getenv("MU_NET");
+        app.anora.quran.Muaalem jd = null;
+        if (walk && w.vowels && mu != null && !mu.isEmpty()) {
+            jd = new app.anora.quran.Muaalem(new Net(mu), (id, p, said, m) -> w.wrongVowel(id, p, said));
+            jd.debug = QuranListen.DEBUG;
+            final app.anora.quran.Muaalem j = jd;
+            w.judge = q -> { try { j.ask(q); } catch (Exception e) { throw new RuntimeException(e); } };
+        }
+        long at = 0;
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, "UTF-8"));
         int pos = 0;
         long dec = 0, decN = 0;
@@ -93,6 +104,8 @@ public class Bridge {
                     if (k <= 0) { eof = true; break; }
                     for (int i = 0; i < k; i++) x[i] = pcm[pos + i] / 32768f;
                     long t0 = System.nanoTime();
+                    if (jd != null) jd.feed(x, k, at);
+                    at += k;
                     if (walk) w.feed(x, k); else l.feed(x, k);
                     dec += System.nanoTime() - t0;
                     pos += k;
@@ -101,6 +114,8 @@ public class Bridge {
                 if (eof) {
                     // the recording is over: a second of quiet lets the last phrase end as it would on the phone
                     java.util.Arrays.fill(x, 0f);
+                    if (jd != null) jd.feed(x, x.length, at);
+                    at += x.length;
                     if (walk) w.feed(x, x.length); else l.feed(x, x.length);
                 }
                 out.print(ev);
@@ -109,8 +124,14 @@ public class Bridge {
             } else if (c == 'E') {
                 boolean back = line.charAt(2) == '1';
                 String rest = line.length() > 4 ? line.substring(4) : "";
+                String[] sounds = null;
+                int cut = rest.indexOf('\u0003');
+                if (cut >= 0) {
+                    sounds = rest.substring(cut + 1).split("\t", -1);
+                    rest = rest.substring(0, cut);
+                }
                 String[] ws = rest.isEmpty() ? new String[0] : rest.split("\t");
-                if (walk) w.expect(ws, back); else l.expect(ws, back);
+                if (walk) w.expect(ws, sounds, back); else l.expect(ws, back);
                 out.println(".");
             } else if (c == 'R') {
                 if (walk) w.reset(); else l.reset();
@@ -118,8 +139,39 @@ public class Bridge {
             } else if (c == 'S') {
                 out.printf("S cpu_ms=%d aligned=%d suspects=%d slips=%d unsure=%d judged=%d cleared=%d byExpect=%d%n", dec / 1000000,
                     walk ? w.aligned : l.aligned, walk ? w.suspects : l.suspects, walk ? w.slips : l.slips, walk ? w.unsure : l.unsure, walk ? w.judged : l.judged, walk ? w.cleared : l.cleared, walk ? w.byExpect : l.byExpect);
+                if (jd != null) System.err.printf("judge: %d words, %d marked, %d not lined up, %d steps, %d ms a step%n", jd.judged, jd.marked, jd.unlined, jd.steps, jd.netNs / 1000000 / Math.max(1, jd.steps));
                 out.println(".");
             }
         }
+    }
+
+    /** The judge's model in another process (muaalem_net.py): a letter for what is asked, then the numbers. */
+    static final class Net implements app.anora.quran.Muaalem.Net {
+        private final java.io.DataOutputStream to;
+        private final java.io.DataInputStream from;
+
+        Net(String cmd) throws Exception {
+            Process p = new ProcessBuilder(cmd.split(" ")).redirectError(ProcessBuilder.Redirect.INHERIT).start();
+            Runtime.getRuntime().addShutdownHook(new Thread(p::destroy));
+            to = new java.io.DataOutputStream(new java.io.BufferedOutputStream(p.getOutputStream(), 1 << 16));
+            from = new java.io.DataInputStream(new java.io.BufferedInputStream(p.getInputStream(), 1 << 16));
+        }
+
+        private void run(char c, float[] in, float[] out) throws java.io.IOException {
+            ByteBuffer b = ByteBuffer.allocate(in.length * 4).order(ByteOrder.LITTLE_ENDIAN);
+            b.asFloatBuffer().put(in);
+            to.write(c);
+            to.write(b.array());
+            to.flush();
+            byte[] r = new byte[out.length * 4];
+            from.readFully(r);
+            ByteBuffer.wrap(r).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(out);
+        }
+
+        public void mel(float[] pcm, float[] mel) throws java.io.IOException { run('M', pcm, mel); }
+
+        public void step(float[] mel, float[] logits) throws java.io.IOException { run('S', mel, logits); }
+
+        public void reset() throws java.io.IOException { to.write('R'); }
     }
 }

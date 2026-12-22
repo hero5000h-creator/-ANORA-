@@ -1,8 +1,10 @@
 package app.anora.quran;
 
 import android.app.Service;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.MediaRecorder;
@@ -33,12 +35,13 @@ import java.util.Random;
  * the page in order, for follow-along).
  * Messages to the app: READY (arg1: 1 listening, 0 the model cannot run here, 2 no microphone),
  * HEARD (data: text, fin), ERROR (arg1: -2 the microphone stream ended), PHRASE (arg1: number, data: path, n:
- * the phrase's audio for the vowel check). VOWELS comes from HarakatService.
+ * the phrase's audio for the vowel check). VOWELS comes from HarakatService. JUDGED (data: ms, words, marked, fast):
+ * how the harakat judge (MuaalemService) did in the session just ended.
  */
 public class QasrService extends Service {
 
     static final int START = 1, STOP = 2, RESET = 3, EXPECT = 4;
-    static final int READY = 10, HEARD = 11, ERROR = 12, PHRASE = 13, VOWELS = 14;
+    static final int READY = 10, HEARD = 11, ERROR = 12, PHRASE = 13, VOWELS = 14, JUDGED = 15;
     static final String TAG = "qasr";
     static final String SELFTEST = "app.anora.quran.QASR_SELFTEST";
 
@@ -56,26 +59,28 @@ public class QasrService extends Service {
     /** the follow-along engine in use: the walk over the page's words (QuranTrack), or the older one (QuranListen) */
     private interface Engine {
         void reset();
-        void expect(String[] words, boolean back);
+        void expect(String[] words, String[] sounds, boolean back);
         void feed(float[] x, int n) throws Exception;
         void warm(int w);
     }
 
-    private static Engine engine(QuranAsr a, QuranListen.Out out, boolean old, boolean vowels) {
+    private Engine engine(QuranAsr a, QuranListen.Out out, boolean old, boolean vowels) {
+        track = null;
         if (old) {
             QuranListen l = new QuranListen(a, out);
             return new Engine() {
                 public void reset() { l.reset(); }
-                public void expect(String[] w, boolean back) { l.expect(w, back); }
+                public void expect(String[] w, String[] s, boolean back) { l.expect(w, back); }
                 public void feed(float[] x, int n) throws Exception { l.feed(x, n); }
                 public void warm(int w) { l.warm = w; }
             };
         }
         QuranTrack t = new QuranTrack(a, out);
         t.vowels = vowels;
+        track = t;
         return new Engine() {
             public void reset() { t.reset(); }
-            public void expect(String[] w, boolean back) { t.expect(w, back); }
+            public void expect(String[] w, String[] s, boolean back) { t.expect(w, s, back); }
             public void feed(float[] x, int n) throws Exception { t.feed(x, n); }
             public void warm(int w) { t.warm = w; }
         };
@@ -84,7 +89,94 @@ public class QasrService extends Service {
     private volatile Engine listen;
     private volatile boolean oldEngine = false;
     /** the words due next (follow-along); kept for a listener that starts after they came */
-    private volatile String[] expectWords = null;
+    private volatile String[] expectWords = null, expectSounds = null;
+
+    // ---- the harakat judge beside the listener (MuaalemService, a process of its own) ----
+    /** the follow-along engine it answers to */
+    private volatile QuranTrack track;
+    private volatile boolean askJudge = false;
+    private boolean judgeBound = false;
+    private Messenger judgeSvc;
+    /** set while the judge is ready and keeping up: the audio goes to it too */
+    private volatile Messenger judge;
+
+    private final ServiceConnection judgeConn = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder b) {
+            judgeSvc = new Messenger(b);
+            if (on && askJudge) judgeSend(MuaalemService.OPEN, 0, 0, null);
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            // its process ended: the engine weighs the harakat itself again
+            judge = null;
+            judgeSvc = null;
+            judgeUnbind();
+            // (Android writes down why a process ended a moment later)
+            new Handler(Looper.getMainLooper()).postDelayed(() -> MuaalemService.died(QasrService.this), 1200);
+        }
+    };
+
+    private void judgeOpen() {
+        judge = null;
+        if (!askJudge || oldEngine || !checkVowels || MuaalemService.crashes(this) > 1 || !MuaalemService.here(this)) return;
+        if (judgeSvc != null) {
+            judgeSend(MuaalemService.OPEN, 0, 0, null);
+            return;
+        }
+        if (judgeBound) return;
+        try {
+            judgeBound = bindService(new Intent(this, MuaalemService.class), judgeConn, Context.BIND_AUTO_CREATE);
+        } catch (Throwable e) {
+            Log.w(TAG, "harakat judge", e);
+        }
+    }
+
+    private void judgeUnbind() {
+        if (!judgeBound) return;
+        judgeBound = false;
+        try { unbindService(judgeConn); } catch (Throwable ignored) {}
+    }
+
+    private void judgeSend(int what, int a, int b, Bundle d) {
+        Messenger s = judgeSvc;
+        if (s == null) return;
+        Message m = Message.obtain(null, what, a, b);
+        m.replyTo = inbox;
+        if (d != null) m.setData(d);
+        try {
+            s.send(m);
+        } catch (RemoteException e) {
+            judge = null;
+        }
+    }
+
+    private void judgeAsk(Muaalem.Ask a) {
+        Bundle b = new Bundle();
+        b.putStringArray("ph", a.ph);
+        b.putLong("from", a.from);
+        b.putLong("end", a.end);
+        judgeSend(MuaalemService.ASK, a.id, a.k, b);
+    }
+
+    /** The listener's thread: the same audio for the judge. A hot phone rests it (a second model all along). */
+    private void judgeHear(short[] pcm, int n, long at) {
+        QuranTrack t = track;
+        if (t == null) return;
+        boolean use = judge != null && warm < 2;
+        if (use == (t.judge == null)) t.judge = use ? this::judgeAsk : null;
+        if (!use) return;
+        byte[] x = new byte[n * 2];
+        for (int i = 0; i < n; i++) {
+            x[2 * i] = (byte) pcm[i];
+            x[2 * i + 1] = (byte) (pcm[i] >> 8);
+        }
+        Bundle b = new Bundle();
+        b.putByteArray("x", x);
+        b.putLong("at", at);
+        judgeSend(MuaalemService.PCM, 0, 0, b);
+    }
     private volatile Thread thread;
     /** the phone's thermal status, as 0 (cool) .. 3 (very hot): the listener decodes less often when warm */
     private volatile int warm = 0;
@@ -125,7 +217,8 @@ public class QasrService extends Service {
     private final Messenger inbox = new Messenger(new Handler(Looper.getMainLooper(), m -> {
         switch (m.what) {
             case START:
-                checkVowels = m.arg1 == 1;
+                checkVowels = (m.arg1 & 1) != 0;
+                askJudge = (m.arg1 & 2) != 0;
                 oldEngine = m.arg2 == 1;
                 begin(m.replyTo);
                 return true;
@@ -135,12 +228,28 @@ public class QasrService extends Service {
             case RESET:
                 Engine l = listen;
                 if (l != null) l.reset();
+                judgeSend(MuaalemService.RESET, 0, 0, null);
                 return true;
             case EXPECT:
                 String[] w = m.getData().getStringArray("words");
+                expectSounds = m.getData().getStringArray("sounds");
                 expectWords = w;
                 Engine e = listen;
-                if (e != null) e.expect(w, m.getData().getBoolean("back", false));
+                if (e != null) e.expect(w, expectSounds, m.getData().getBoolean("back", false));
+                return true;
+            case MuaalemService.READY:
+                judge = m.arg1 == 1 && on ? judgeSvc : null;
+                return true;
+            case MuaalemService.SLOW:
+                Log.w(TAG, "harakat judge too slow on this phone");
+                judge = null;
+                return true;
+            case MuaalemService.WRONG:
+                QuranTrack t = track;
+                if (t != null && judge != null) t.wrongVowel(m.arg1, m.arg2, m.getData().getChar("said"));
+                return true;
+            case MuaalemService.STATS:
+                send(JUDGED, 0, m.getData());
                 return true;
             default:
                 return false;
@@ -161,6 +270,7 @@ public class QasrService extends Service {
     @Override
     public void onDestroy() {
         end();
+        judgeUnbind();
         super.onDestroy();
     }
 
@@ -325,6 +435,7 @@ public class QasrService extends Service {
         thermalOn();
         client = to;
         on = true;
+        judgeOpen();
         Thread t = new Thread(() -> run(Thread.currentThread()), "anora-qasr");
         t.setPriority(Thread.MAX_PRIORITY - 1);
         thread = t;
@@ -333,6 +444,8 @@ public class QasrService extends Service {
 
     private void end() {
         on = false;
+        judge = null;
+        judgeSend(MuaalemService.CLOSE, 0, 0, null);
         thermalOff();
         Thread t = thread;
         thread = null;
@@ -386,12 +499,13 @@ public class QasrService extends Service {
         }, oldEngine, checkVowels);
         l.warm(warm);
         String[] ew = expectWords;
-        if (ew != null) l.expect(ew, false);
+        if (ew != null) l.expect(ew, expectSounds, false);
         listen = l;
         // words that came in between are not lost
-        if (expectWords != ew && expectWords != null) l.expect(expectWords, false);
+        if (expectWords != ew && expectWords != null) l.expect(expectWords, expectSounds, false);
         short[] pcm = new short[rate / 10];
         float[] x = new float[pcm.length];
+        long at = 0;
         try {
             while (on && thread == me) {
                 int k = ar.read(pcm, 0, pcm.length);
@@ -400,6 +514,8 @@ public class QasrService extends Service {
                     continue;
                 }
                 for (int i = 0; i < k; i++) x[i] = pcm[i] / 32768f;
+                judgeHear(pcm, k, at);
+                at += k;
                 l.feed(x, k);
             }
             if (on && thread == me) send(ERROR, -2, null);

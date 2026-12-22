@@ -37,11 +37,31 @@ jobs:
       - name: Decode on ARM (stream, whole window, short input; 1 and 2 threads)
         run: |
           J=android/app/src/main/java/app/anora/quran
-          javac -encoding UTF-8 -cp ort.jar -d out $J/QuranAsr.java $J/QuranListen.java $J/QuranTrack.java $J/QuranAlign.java $J/HarakatAsr.java tests/qasr/Noise.java
+          javac -encoding UTF-8 -cp ort.jar -d out $J/QuranAsr.java $J/QuranListen.java $J/QuranTrack.java $J/Muaalem.java $J/QuranAlign.java $J/HarakatAsr.java tests/qasr/Noise.java
           # the model is kept in two parts (a repository file may not pass 100 MB), joined on the phone as here
           cat android/app/src/main/assets/qasr/model.onnx.* > model.onnx && cp android/app/src/main/assets/qasr/model.fb model.fb
           java -cp ort.jar:out Noise model.onnx | tee log.txt
           grep -q "QASR OK" log.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: The harakat judge's model on ARM (LiteRT, the app's version; fast and plain kernels)
+        run: |
+          v=$(grep -o 'litert:litert:[0-9.]*' android/app/build.gradle | cut -d: -f3)
+          pip install -q "ai-edge-litert==$v" 'numpy<2'
+          tools/muaalem.sh muaalem
+          python tests/qasr/muaalem_time.py muaalem
+      - name: LiteRT's phone library (page size, SME kernels)
+        run: |
+          v=$(grep -o 'litert:litert:[0-9.]*' android/app/build.gradle | cut -d: -f3)
+          curl -fsSL --retry 4 -o litert.aar "https://dl.google.com/dl/android/maven2/com/google/ai/edge/litert/litert/$v/litert-$v.aar"
+          mkdir -p lt && unzip -q -o litert.aar 'jni/arm64-v8a/*' -d lt
+          for f in lt/jni/arm64-v8a/*.so; do
+            echo "$f $(stat -c %s "$f") bytes, SME kernels: $(strings "$f" | grep -c 'sme' || true)"
+            # Google Play asks for libraries that load on phones with 16 KB memory pages
+            readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tee al.txt
+            if grep -q '0x1000$' al.txt; then echo "::warning::$f is not aligned for 16 KB pages"; fi
+          done
 
   emulator:
     runs-on: ubuntu-latest
@@ -59,6 +79,7 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run sync
+      - run: tools/muaalem.sh
       - name: Build a debug APK that also runs on the x86_64 emulator
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug -PqasrX86 --no-daemon

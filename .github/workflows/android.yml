@@ -46,6 +46,9 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run sync
+      # the harakat judge is on trial: the test APK carries its model, the store bundle (release.yml) does not
+      - name: Fetch the harakat judge's model
+        run: tools/muaalem.sh
       - name: Load the fixed test signing key
         env:
           KEY_B64: ${{ secrets.ANORA_TEST_KEYSTORE_B64 }}

@@ -274,6 +274,17 @@ public class SpeechPlugin extends Plugin {
     private boolean qVowels = false;
     /** the older follow-along engine asked for (a setting) */
     private boolean qOld = false;
+    /** the harakat judge (MuaalemService) wanted, once the reader has seen its notice */
+    private boolean qJudge = false;
+
+    /** Whether this build has the harakat judge, and whether it still runs on this phone (it crashed twice: no). */
+    @PluginMethod
+    public void judge(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("here", MuaalemService.here(getContext()));
+        o.put("works", MuaalemService.crashes(getContext()) < 2);
+        call.resolve(o);
+    }
 
     private void qExpect() {
         Messenger s = svc;
@@ -281,6 +292,7 @@ public class SpeechPlugin extends Plugin {
         Message m = Message.obtain(null, QasrService.EXPECT);
         Bundle b = new Bundle();
         b.putStringArray("words", expect);
+        b.putStringArray("sounds", sounds);
         b.putBoolean("back", expectBack);
         expectBack = false;
         m.setData(b);
@@ -294,7 +306,7 @@ public class SpeechPlugin extends Plugin {
     private void qSend(int what) {
         Messenger s = svc;
         if (s == null) return;
-        Message m = Message.obtain(null, what, what == QasrService.START && qVowels ? 1 : 0, what == QasrService.START && qOld ? 1 : 0);
+        Message m = Message.obtain(null, what, what == QasrService.START ? (qVowels ? 1 : 0) | (qJudge ? 2 : 0) : 0, what == QasrService.START && qOld ? 1 : 0);
         m.replyTo = inbox;
         try {
             s.send(m);
@@ -371,6 +383,16 @@ public class SpeechPlugin extends Plugin {
                 notifyListeners("vowels", o);
                 return true;
             }
+            case QasrService.JUDGED: {
+                Bundle b = m.getData();
+                JSObject o = new JSObject();
+                o.put("ms", b.getInt("ms"));
+                o.put("words", b.getInt("words"));
+                o.put("marked", b.getInt("marked"));
+                o.put("fast", b.getBoolean("fast"));
+                notifyListeners("judged", o);
+                return true;
+            }
             case QasrService.ERROR:
                 if (!qOn) return true;
                 qOn = false;
@@ -440,18 +462,24 @@ public class SpeechPlugin extends Plugin {
     }
     /** follow-along: the words due next on the page, in order, for the own Quran recogniser */
     private String[] expect = new String[0];
+    /** how each of them must sound (Quran phonetic script), for the harakat judge; empty: not known */
+    private String[] sounds = new String[0];
     /** the page went back (a word said wrong): the recogniser lines up only what is said from now on */
     private boolean expectBack = false;
 
     private void takeBias(PluginCall call) {
         JSArray nx = call.getArray("next", null);
         if (nx != null) {
-            ArrayList<String> e = new ArrayList<>();
+            JSArray sn = call.getArray("sounds", null);
+            ArrayList<String> e = new ArrayList<>(), so = new ArrayList<>();
             for (int k = 0; k < nx.length() && e.size() < 60; k++) {
                 String w = nx.optString(k, "");
-                if (!w.isEmpty()) e.add(w);
+                if (w.isEmpty()) continue;
+                e.add(w);
+                if (sn != null) so.add(sn.optString(k, ""));
             }
             expect = e.toArray(new String[0]);
+            sounds = so.toArray(new String[0]);
             if (call.getBoolean("back", false)) expectBack = true;
             main.post(this::qExpect);
         }
@@ -478,6 +506,7 @@ public class SpeechPlugin extends Plugin {
         offline = call.getBoolean("offline", false);
         qVowels = call.getBoolean("vowels", false);
         qOld = call.getBoolean("oldEngine", false);
+        qJudge = call.getBoolean("judge", false);
         quick = call.getBoolean("quick", false);
         if (getPermissionState("mic") != PermissionState.GRANTED) {
             requestPermissionForAlias("mic", call, "micAnswered");

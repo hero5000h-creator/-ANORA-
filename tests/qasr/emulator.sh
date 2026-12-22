@@ -15,6 +15,14 @@ for i in $(seq 1 120); do
   if adb logcat -d -s qasr:* | grep -q "selftest failed\|model failed"; then break; fi
   adb shell pidof $PKG >/dev/null || break
 done
+# the harakat judge's model (when this build carries it), in its own process
+mu=$(unzip -l "$APK" | grep -c assets/muaalem/model.tflite || true)
+if [ "$mu" != 0 ]; then
+  for i in $(seq 1 90); do
+    adb logcat -d -s muaalem:* | grep -q "selftest" && break
+    sleep 1
+  done
+fi
 adb logcat -d > "$OUT"
 adb logcat -d -b crash >> "$OUT"
 grep -a "qasr" "$OUT" | tail -20
@@ -22,6 +30,10 @@ main=$(adb shell pidof $PKG | tr -d '\r')
 asr=$(adb shell pidof $PKG:qasr | tr -d '\r')
 echo "main=$main qasr=$asr"
 [ -n "$ok" ] || { echo "::error::the recogniser self-test did not pass"; exit 1; }
+if [ "$mu" != 0 ]; then
+  grep -a "muaalem *:" "$OUT" | tail -8
+  grep -aq "muaalem *:.*selftest ok" "$OUT" || { echo "::error::the harakat judge self-test did not pass"; exit 1; }
+fi
 [ -n "$main" ] || { echo "::error::the app is not running after the self-test"; exit 1; }
 if [ -n "$asr" ]; then
   adb shell run-as $PKG kill -9 "$asr" || adb shell kill -9 "$asr" || true

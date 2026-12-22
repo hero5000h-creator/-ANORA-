@@ -51,6 +51,7 @@ public class MainActivity extends BridgeActivity {
         boolean ci = BuildConfig.CI_SELFTEST || (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (ci && getIntent() != null && getIntent().getBooleanExtra("qasrSelfTest", false)) {
             startService(new Intent(this, QasrService.class).setAction(QasrService.SELFTEST));
+            if (MuaalemService.here(this)) startService(new Intent(this, MuaalemService.class).setAction(MuaalemService.SELFTEST));
         }
         fixedTextZoom();
         immersive();

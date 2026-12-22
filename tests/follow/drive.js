@@ -23,12 +23,12 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
   const ctx=await b.newContext({viewport:C.viewport||{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();
   const errs=[];p.on("pageerror",e=>errs.push(e.message));if(process.env.FH_CONSOLE)p.on("console",m=>console.error("PAGE",m.text()));
   await p.addInitScript(o=>{localStorage.setItem("mushaf.last",String(o.page));localStorage.setItem("mushaf.hintN","9");localStorage.setItem("mushaf.easyQ","1");
-    localStorage.setItem("mushaf.vowels",o.vowels?"1":"0");localStorage.setItem("mushaf.madd","0");for(const [k,v] of Object.entries(o.store||{}))localStorage.setItem(k,v);
+    localStorage.setItem("mushaf.vowels",o.vowels?"1":"0");localStorage.setItem("mushaf.madd","0");if(o.judge)localStorage.setItem("mushaf.judge","1");for(const [k,v] of Object.entries(o.store||{}))localStorage.setItem(k,v);
     window.__L={};window.__bias=[];
     window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",convertFileSrc:u=>u,isPluginAvailable:()=>false,addListener:(pl,ev,fn)=>{window.__L[pl+ev]=fn},
-      nativePromise:(pl,m,a)=>{if(pl==="Speech"&&(m==="bias"||m==="start")&&a&&a.next)window.__bias.push({next:a.next,back:!!a.back});
+      nativePromise:(pl,m,a)=>{if(pl==="Speech"&&(m==="bias"||m==="start")&&a&&a.next)window.__bias.push({next:a.next,sounds:a.sounds,back:!!a.back});
         if(pl==="Speech"&&m==="reset")window.__bias.push({reset:true});
-        if(pl==="Speech"&&m==="start")return Promise.resolve({device:true,quran:true});return Promise.resolve({})}}},{page:C.page,store:C.store,vowels:!!process.env.FH_VOWELS});
+        if(pl==="Speech"&&m==="start")return Promise.resolve({device:true,quran:true});if(pl==="Speech"&&m==="judge")return Promise.resolve({here:!!o.judge,works:true});return Promise.resolve({})}}},{page:C.page,store:C.store,vowels:!!process.env.FH_VOWELS,judge:!!process.env.MU_NET});
   await p.goto(`http://localhost:${port}/follow.html`);await p.waitForTimeout(2500);
   if(C.firstKey){const [a,w]=C.firstKey.split(":").map(Number);C.page=await p.evaluate(([a,w])=>{const F=window.__fh;let q=F.pOf(a);
       for(let k=0;k<3;k++,q++){if(F.pageWords(q).some(e=>+e.dataset.a===a&&+e.dataset.w===w))return q}return F.pOf(a)},[a,w]);C.fromKey=C.firstKey;
@@ -40,7 +40,7 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
       for(let j=0;j+S.length<=ix.length;j++)if(S.every((s,k)=>F.mk(ws[ix[j+k]].textContent)===s)){at=ix[j];break}if(at==null)throw new Error("start not found: "+o.start)}
     if(at!=null){const w=F.pageWords(o.page)[at];if(w)F.followFromW(w)}},{page:C.page,from:C.from,start:C.start,fromKey:C.fromKey});
   await p.waitForTimeout(500);
-  const sendBias=async()=>{const B=await p.evaluate(()=>window.__bias.splice(0));for(const x of B){if(x.reset){await cmd("R");continue}await cmd("E "+(x.back?1:0)+" "+x.next.join("\t"))}};
+  const sendBias=async()=>{const B=await p.evaluate(()=>window.__bias.splice(0));for(const x of B){if(x.reset){await cmd("R");continue}await cmd("E "+(x.back?1:0)+" "+x.next.join("\t")+(x.sounds?"\u0003"+x.sounds.join("\t"):""))}};
   await sendBias();
   const lit={},red={},uns={},vw={},chk={},ev=[],holds=[];let t=0,last=-1;const STEP=1600;
   const snap=()=>p.evaluate(()=>{const F=window.__fh,M=F.memo(),L=F.LS(),o={lit:[],red:[],uns:[],vw:[],chk:[],hold:null,turn:false};

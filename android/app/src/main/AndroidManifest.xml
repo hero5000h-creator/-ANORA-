@@ -39,6 +39,12 @@
             android:process=":harakat"
             android:exported="false" />
 
+        <!-- the harakat judge beside the follow-along: LiteRT too is native code, so it is alone in its process -->
+        <service
+            android:name=".MuaalemService"
+            android:process=":muaalem"
+            android:exported="false" />
+
         <service
             android:name=".PlaybackService"
             android:exported="false"
