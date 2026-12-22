@@ -55,7 +55,7 @@ public final class Muaalem {
     private static final int KEEP = 375;                      // frames of scores kept (15 s)
     private static final int WINDOW = 150;                    // frames lined up at once at most (6 s)
     /** how much must be heard after the word's end before it is judged, and at most used */
-    static float AFTER = env("MU_AFTER", 0.6f), UPTO = env("MU_UPTO", 2f);
+    static float AFTER = env("MU_AFTER", 0.6f), UPTO = env("MU_UPTO", 1.5f);
     /** how much better the other vowel must fit (log probability) */
     static float SURE = env("MU_SURE", 10f);
     /** another vowel that fits better by this much, but not by SURE: a doubt, not a mistake */
@@ -221,14 +221,14 @@ public final class Muaalem {
             Ask a = it.next();
             if (a.end <= start) { it.remove(); continue; }     // said before this run of the model began
             if (heard < Math.ceil((a.end - start) / (double) FRAME + AFTER * 25)) continue;
-            if (judge(a, heard)) it.remove();
+            it.remove();
+            judge(a, heard);
         }
     }
 
     // ------------------------------------------------------------------ one word
 
-    /** false: the word after it was not heard yet, so where this one ends is not known; asked again at the next step */
-    private boolean judge(Ask a, int heard) {
+    private void judge(Ask a, int heard) {
         // the script of all the words, and the word's own place in it
         int n = 0, s0 = 0, s1 = 0;
         for (int i = 0; i < a.ph.length; i++) {
@@ -238,18 +238,17 @@ public final class Muaalem {
         }
         int[] seq = new int[n];
         n = 0;
-        for (String p : a.ph) for (int i = 0; i < p.length(); i++) if ((seq[n++] = id(p.charAt(i))) < 0) return true;
-        if (s1 <= s0) return true;
+        for (String p : a.ph) for (int i = 0; i < p.length(); i++) if ((seq[n++] = id(p.charAt(i))) < 0) return;
+        if (s1 <= s0) return;
         int endF = (int) ((a.end - start) / FRAME);
         int f1 = Math.min(heard, endF + Math.round(UPTO * 25));
         int f0 = Math.max(Math.max(lp0, f1 - WINDOW), (int) ((a.from - start) / FRAME) - 5);
-        if (f1 - f0 < 5) return true;
+        if (f1 - f0 < 5) return;
         float[][] L = new float[f1 - f0][];
         for (int f = f0; f < f1; f++) L[f - f0] = lp.get(f - lp0);
         int[][] at = line(L, seq);
-        if (heard < endF + UPTO * 25 && (at[s1 - 1] == null || (s1 < seq.length && at[s1] == null))) return false;
         judged++;
-        if (at[s0] == null || at[s1 - 1] == null) { unlined++; return true; }
+        if (at[s0] == null || at[s1 - 1] == null) { unlined++; return; }
         // the word's own frames: from the last sound before it to the first after it
         int b = 0, e = L.length - 1, next = L.length - 1;
         for (int i = s0 - 1; i >= 0; i--) if (at[i] != null) { b = at[i][1] + 1; break; }
@@ -283,10 +282,9 @@ public final class Muaalem {
             bv = tv;
         }
         if (debug) System.out.printf("  MU %s [%d-%d] of %d quiet %d due %.1f%s%n", a.ph[a.k], f0 + b, f0 + e, heard, quiet, due, bp < 0 ? "" : " WRONG at " + bp + " by " + (float) best);
-        if (bp < 0) return true;
+        if (bp < 0) return;
         if (best > SURE) marked++; else doubts++;
         out.wrong(a.id, bp, SHORT.charAt(bv), best > SURE);
-        return true;
     }
 
     /** The longest quiet between two moments, in ms (35 dB below the loud of the last seconds). */
