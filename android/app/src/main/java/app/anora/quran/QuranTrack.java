@@ -53,6 +53,8 @@ public final class QuranTrack {
     static float OMIT_LR = env("FT_OMIT_LR", 3.0f), OMIT_NB = 2.2f;
     static float OMIT_SURE = env("FT_OMIT_SURE", 8.0f);
     static int OMIT_VO = 3, OMIT_SPAN = 45, SUB_VO = 4;
+    static int OMIT_MIN = (int) env("FT_OMIT_MIN", 2);
+    static float OMIT_TINY = env("FT_OMIT_TINY", 8.0f);
     static float SUB_STRONG = env("FT_SUB", 15.0f), SUB_FIT = 1.0f;
     static float WITNESS = env("FT_WIT", 4.0f), WIT_FIT = 0.5f;
     static float CLOSE = env("FT_CLOSE", 12.0f), CLOSE_UN = 30.0f, CLOSE_HELD = 15.0f, CLOSE_LAST = 4.0f;
@@ -1001,7 +1003,11 @@ public final class QuranTrack {
         if (DEBUG) System.out.printf("        miss %s gap %d vo %d fr [%s]%n", w.w, b0 - a0, vo, fr);
         if (vo <= OMIT_VO) {
             if (head) return null;
-            if (w.tok.length < 3 || b0 - a0 > OMIT_SPAN) return null;
+            // (a word of two letters (من، لا، هم) is easily swallowed by its neighbours: it is only left out for sure,
+            // and with the words either side read strongly)
+            boolean tiny = w.tok.length < 3;
+            if (w.tok.length < OMIT_MIN || b0 - a0 > OMIT_SPAN) return null;
+            if (tiny && !(strongRead(pv) && strongRead(nx))) return null;
             // (not a reader going back: the word after it must not be one just read)
             for (int k = Math.max(0, m.k - 3); k < m.k; k++) if (same(E.get(k).sp, nw.sp)) return null;
             int x0 = Math.max(0, pv.t0 - 3), x1 = Math.min(T, nx.t1 + 4);
@@ -1009,6 +1015,7 @@ public final class QuranTrack {
             float fB = strict(x0, x1, ab), fA = strict(x0, x1, adb);
             if (DEBUG) System.out.printf("        omit %s A %.1f B %.1f%n", w.w, fA, fB);
             float mg = fA - fB;
+            if (tiny) return mg >= OMIT_TINY * w.tok.length && fB <= OMIT_NB * ab.length ? "-" : null;
             return mg >= OMIT_LR * w.tok.length && (fB <= OMIT_NB * ab.length || mg >= OMIT_SURE * w.tok.length) ? "-" : null;
         }
         if (vo < SUB_VO) return null;
