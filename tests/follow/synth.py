@@ -171,8 +171,13 @@ def build(model, AW, PG, SA, rec, page, nev, style, seed, maxsec=50):
     # events, spread out, never in the first five or last six words, never on a word of under four letters
     n = len(seq)
     slots = [i for i in range(5, n - 6) if len(seq[i][2]) >= 4]
-    rnd.shuffle(slots)
     kinds = (['sub', 'omit', 'rep', 'sub', 'rep', 'omit', 'sub'] * 3)[:nev]
+    # SYN_OMIT=short: only words left out, and only short ones (من، في، لا: two or three letters); SYN_OMIT=long: only
+    # words left out, of four letters or more
+    if os.environ.get('SYN_OMIT'):
+        kinds = ['omit'] * nev
+        if os.environ['SYN_OMIT'] == 'short': slots = [i for i in range(5, n - 6) if 2 <= len(seq[i][2]) <= 3]
+    rnd.shuffle(slots)
     ev, used = {}, []
     for kind in kinds:
         for i in slots:
