@@ -6499,7 +6499,7 @@ function sessShow(x,E,prev){const sh=$("quiz"),acc=sessAcc(x.n,x.e),g=x.e===0?0:
   $("qzTitle").textContent="ملخّص التلاوة";
   $("qzMeta").textContent=prev&&prev.n?`دقّتك في الجلسة السابقة ${ar(sessAcc(prev.n,prev.e))}٪`:"";
   E.sort((p,q)=>p.a-q.a);
-  const row=r=>`<button class="ss-r" data-sa="${r.a}"><span class="ss-w">${escH(r.t)}</span><span class="ss-k">${r.f?"قيلت خطأً ثم صُحّحت":r.h==="-"?"تُركت":r.h==="\u064E"?"حركة قُرئت على غير وجهها":r.h?`قيل: ${escH(r.h)}`:"قيلت خطأً"}</span><span class="ss-a">${escH(SUR[sOf(r.a)][0])} ${ar(aOf(r.a))}</span></button>`;
+  const row=r=>`<button class="ss-r" data-sa="${r.a}"><span class="ss-w">${escH(r.t)}</span><span class="ss-k">${r.f?"قيلت خطأً ثم صُحّحت":r.h==="-"?"تُركت":r.h[0]==="\u064E"?(r.h.length>1?`قُرئت: ${escH(r.h.slice(1))}`:"حركة قُرئت على غير وجهها"):r.h?`قيل: ${escH(r.h)}`:"قيلت خطأً"}</span><span class="ss-a">${escH(SUR[sOf(r.a)][0])} ${ar(aOf(r.a))}</span></button>`;
   $("qzBody").innerHTML=`<div class="qz-s sp-g ss-p" data-g="${g}">${ar(acc)}٪</div>
     <p class="kh-p" style="text-align:center">${x.e===0?"تلاوة بلا خطأ، ما شاء الله":g<=1?"دقة عالية، راجع ما أُشير إليه":g===2?"جيد، راجع هذه المواضع قبل أن تثبت":"تحتاج هذه المواضع إلى مراجعة بالنظر قبل التسميع"}</p>
     <p class="qz-p sp-w ss-m">${escH(sessRange(x.a,x.b))}<br><small>${ar(x.n)} كلمة │ ${errs} │ ${mins}</small></p>
@@ -7606,6 +7606,8 @@ function judged(J){if(!memo.follow)return false;let back=false;
     /* "-": the word was left out (the words before and after it were heard right next to each other) */
     /* "*heard": the word due was not heard at all and the recogniser wrote another word there that fits far better
        (a word said in its place, even one it spells unlike the mushaf: ابراهيم for ابرهيم) */
+    /* "~heard": the word was read but one of its harakat was said as another (the word as heard, harakat and all) */
+    if((m[4]||"")[0]==="~"){if(vowelsOn()){LS.why={el,h:"\u064E"+m[4].slice(1)};stopAt(el);back=true}continue}
     const S=(m[4]||"")[0]==="*",H=(m[4]||"").replace(/^\*/,"").split("|").map(lexIn);
     if((H[0]==="-"&&(errLvl()>0||m[3].length>=5))||(S&&strongSlip(H[0],m[3]))||H.some(h=>slipOk(h,m[3],true))){LS.why={el,h:H[0]==="-"?"-":(H.find(h=>h!=="-"&&qLex().has(h))||"")};stopAt(el);back=true}}
   if(!back)rcRender();return back}

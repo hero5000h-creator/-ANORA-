@@ -83,6 +83,10 @@ public final class QuranTrack {
         int[] tok;
         boolean judged;
         boolean unclear;
+        String raw;                                           // as the page writes it, harakat too
+        int[] full;                                           // the same in the model's own tokens
+        String subH;
+        int subTick = -9;
         int okTick = -9;                                      // the last look in which the walk read it whole and well
         long s = -1, e = -1;                                  // where it was last read (samples)
     }
@@ -141,6 +145,7 @@ public final class QuranTrack {
             W w = new W();
             w.w = m;
             w.sp = QuranListen.said(s);
+            w.raw = s;
             w.tok = QuranListen.toks(w.sp);
             if (w.tok.length == 0) continue;
             N.add(w);
@@ -161,20 +166,25 @@ public final class QuranTrack {
         // not go back says that word next)
         cont = -1;
         if (back && farRead >= 0 && !N.isEmpty()) {
-            for (int o = nEmit; o >= Math.max(0, nEmit - 8) && cont < 0; o--) {
+            for (int o = Math.min(nEmit, E.size() - 1); o >= Math.max(0, nEmit - 16) && cont < 0; o--) {
                 int m = 0;
                 while (m < 3 && o + m < E.size() && m < N.size() && E.get(o + m).w.equals(N.get(m).w)) m++;
-                if (m == Math.min(3, Math.min(N.size(), E.size() - o)) && m > 0 && farRead + 1 - o > 0 && farRead + 1 - o < Math.min(N.size(), 9)) cont = farRead + 1 - o;
+                if (m == Math.min(3, Math.min(N.size(), E.size() - o)) && m > 0 && farRead + 1 - o > 0 && farRead + 1 - o < Math.min(N.size(), 14)) cont = farRead + 1 - o;
             }
         }
+        // (a slow phone hears a word a second after it was said: what the reader said after the last word read,
+        // before the page went back, is theirs too, and is lined up with the word they had got to)
+        long saidTo = back && cont >= 0 && farAt >= Math.max(hard, total - RATE * 5) && farAt <= total ? farAt : total;
+        if (DEBUG && back) System.out.printf("   BACK cont %d farRead %d nEmit %d saidTo -%.2f s%n", cont, farRead, nEmit, (total - saidTo) / (double) RATE);
         farRead = -1;
+        farAt = -1;
         E.clear();
         E.addAll(N);
         nEmit = 0;
         p0 = 0;
         // (the page went back: only what is said from now on is lined up; else the last moments count too)
-        anchor = back ? total : Math.max(since, Math.min(anchor, total));
-        if (back) since = total;
+        anchor = back ? saidTo : Math.max(since, Math.min(anchor, total));
+        if (back) since = saidTo;
         backList = back;
         if (!back && anchor < total - RATE * 3) anchor = Math.max(since, total - RATE * 3);
         lastProgress = total;
@@ -272,6 +282,7 @@ public final class QuranTrack {
         for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((from + i) % LONG)];
         long t0 = System.nanoTime();
         float[][] lp = asr.scores(buf, n);
+        F63 = asr.fc ? asr.full63 : null;
         decodeMs = (System.nanoTime() - t0) / 1_000_000;
         step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));
         if (lp == null || lp.length < 3) return;
@@ -559,6 +570,7 @@ public final class QuranTrack {
     private int faNow = 0;
     /** the furthest word read in the last look; after the page went back: the word the reader was about to say (or -1) */
     private int farRead = -1, cont = -1;
+    private long farAt = -1;
 
     /** Words the walk has passed are given out; words passed over long enough ago are weighed. true: something went out. */
     private boolean give(List<Ev> path, boolean pause, boolean stop, float[][] lp) {
@@ -568,7 +580,7 @@ public final class QuranTrack {
         Ev end = path.isEmpty() ? null : path.get(path.size() - 1);
         int before = nEmit;
         // (not the word at the very end of the audio: the model may write a word before it is all said)
-        for (Ev e : path) if (!e.miss && e.whole && e.k > farRead && (e != end || T - 1 - e.t1 >= 8)) farRead = e.k;
+        for (Ev e : path) if (!e.miss && e.whole && e.k > farRead && (e != end || T - 1 - e.t1 >= 8)) { farRead = e.k; farAt = from + (long) ((e.t1 + 1) * hopS); }
         tickNo++;
         // what the walk read whole and well in this look and in the one before it too: one look alone may take a
         // wrong turn (the last frames are heard least well), so anything out of the ordinary waits for two
@@ -604,6 +616,8 @@ public final class QuranTrack {
                 && (e.miss || (e.whole && !okRead(e)))) {
                 String v = e.miss ? weighMiss(path, e, lp) : weighRead(path, e, lp, stop);
                 if (v != null && e.miss && !v.startsWith("*") && !twice[nEmit + 1]) v = null;
+                // (left out: said so at two looks running. One look may run a short word into the one before it: أعدّ الله)
+                if ("-".equals(v) && !omitTwice(w)) v = null;
                 if (v != null) {
                     done.append(done.length() > 0 ? " " : "").append('?').append(w.w);
                     nEmit++;
@@ -672,7 +686,16 @@ public final class QuranTrack {
             // (a word passed over with only one word read after it yet: weighed now, and again at the next look if nothing sure)
             boolean soon = m == null && e.miss && !stop && nEmit - 1 - i < 2;
             String v = m != null ? weighMiss(path, m, lp) : e.miss ? (soon ? weighMiss(path, e, lp) : null) : weighRead(path, e, lp, stop);
+            if (soon && "-".equals(v) && !omitTwice(w)) break;
             if ((!ready || soon) && v == null) break;
+            // the word itself was read: its harakat, each weighed against the other two short vowels in its place
+            if (v == null && vowels && m == null && !e.miss && e.whole && okRead(e)) {
+                Ev nx = i + 1 < nEmit ? lastOf(path, i + 1) : null;
+                String hv = vowel(w, e, nx != null && !nx.miss && nx.t0 > e.t1 ? nx : null);
+                if (hv != null) v = "~" + hv;
+            }
+            // (another word seen in its place for the first time at this look: the next look says if it holds)
+            if (v == null && w.subTick == tickNo) break;
             w.judged = true;
             lastJ = i;
             judged++;
@@ -708,6 +731,13 @@ public final class QuranTrack {
         if (done.length() > 0) out.heard("=" + done, true);
         if (verdict.length() > 0 || dur.length() > 0) out.heard("=" + verdict + (verdict.length() > 0 && dur.length() > 0 ? " " : "") + dur, true);
         return done.length() > 0 || verdict.length() > 0;
+    }
+
+    /** a word found left out at this look: was it found so at a look just before too? (noted, if not) */
+    private boolean omitTwice(W w) {
+        if ("-".equals(w.subH) && w.subTick < tickNo && w.subTick >= tickNo - 3) return true;
+        if (!"-".equals(w.subH) || w.subTick != tickNo) { w.subH = "-"; w.subTick = tickNo; }
+        return false;
     }
 
     /** word i passed over in the walk with words after it read before the reader came back to it: that event */
@@ -789,24 +819,127 @@ public final class QuranTrack {
         float fd = strict(a0, b0, w.tok), fh = strict(a0, b0, QuranListen.toks(h));
         if (DEBUG) System.out.printf("        sub %s due %.1f %s %.1f%n", w.w, fd, h, fh);
         if (!(fd - fh >= SUB_STRONG && fh <= SUB_FIT * h.length())) return null;
-        return again(a0, b0, w.tok, QuranListen.toks(h), SUB_STRONG / 2) ? "*" + h : null;
+        return again(w, h, a0, b0, w.tok, QuranListen.toks(h), SUB_STRONG / 2) ? "*" + h : null;
+    }
+
+    /** whether harakat are weighed too (the reader's setting) */
+    public volatile boolean vowels = true;
+    private float[][] F63;                                    // the model's own scores at this look, harakat too
+    private static final String SHORT = "\u064E\u064F\u0650";
+    private static final float VW_M = envF("FT_VW_M", 4f), VW_LAST = envF("FT_VW_LAST", 2f), VW_ALT = envF("FT_VW_ALT", 3.5f);
+    private static final int VW_JOIN = 5;
+
+    private static float envF(String k, float d) {
+        try { String v = System.getenv(k); return v == null ? d : Float.parseFloat(v); } catch (Exception x) { return d; }
+    }
+
+    private static int[] fullToks(String s) {
+        int n = 0;
+        int[] o = new int[s.length()];
+        for (int i = 0; i < s.length(); i++) { int t = QuranAsr.fullToken(s.charAt(i)); if (t > 0) o[n++] = t; }
+        return java.util.Arrays.copyOf(o, n);
+    }
+
+    /** how well the letters and harakat q fit frames [a, b) of the model's own scores (the best way through) */
+    private float fit63(int a, int b, int[] q) {
+        int S = 2 * q.length + 1, B = QuranAsr.FULL_BLANK;
+        float NEG = -1e30f;
+        float[] p = new float[S], n = new float[S];
+        java.util.Arrays.fill(p, NEG);
+        p[0] = F63[a][B];
+        if (S > 1) p[1] = F63[a][q[0]];
+        for (int t = a + 1; t < b; t++) {
+            float[] f = F63[t];
+            for (int x = 0; x < S; x++) {
+                float best = p[x];
+                if (x > 0 && p[x - 1] > best) best = p[x - 1];
+                if (x > 1 && (x & 1) == 1 && q[x / 2] != q[x / 2 - 1] && p[x - 2] > best) best = p[x - 2];
+                n[x] = best <= NEG ? NEG : best + f[(x & 1) == 1 ? q[x / 2] : B];
+            }
+            float[] y = p; p = n; n = y;
+        }
+        return S > 1 ? Math.max(p[S - 1], p[S - 2]) : p[0];
+    }
+
+    /**
+     * A word read: one of its short vowels said as another (the word as heard, harakat and all), or null. Each fatha,
+     * damma and kasra is changed for the other two in turn, and the word so written must fit what was heard there
+     * far better than the word as the page has it. The last vowel must win by more unless the next word was read
+     * right after it (a reader who stops on a word drops its last vowel, rightly).
+     */
+    private String vowel(W w, Ev e, Ev nx) {
+        if (F63 == null || w.raw == null || F63.length < T) return null;
+        if (w.full == null) w.full = fullToks(w.raw);
+        if (w.full.length < 3) return null;
+        int a = Math.max(0, e.t0 - 2), b = Math.min(T, e.t1 + 4);
+        if (nx != null) b = Math.min(b, nx.t0 + 1);
+        if (b - a < w.full.length / 2 + 2) return null;
+        float sd = fit63(a, b, w.full);
+        boolean join = nx != null && nx.t0 - e.t1 <= VW_JOIN;
+        String d = w.raw, bestS = null;
+        int lastV = -1;
+        for (int c = 0; c < d.length(); c++) if (SHORT.indexOf(d.charAt(c)) >= 0) lastV = c;
+        float best = -1e-3f;
+        for (int c = 0; c < d.length(); c++) {
+            int v = SHORT.indexOf(d.charAt(c));
+            // (a vowel held long by its own letter after it, as in قالوا, is not one a reader changes)
+            if (v < 0 || longVowel(d, c)) continue;
+            // (the hamza written under its alif is only ever said with a kasra)
+            if (c > 0 && d.charAt(c - 1) == '\u0625') continue;
+            // (the last vowel of a word the reader may have stopped on must win by more)
+            float needM = c == lastV && !join ? VW_M + VW_LAST : VW_M;
+            for (int o = 0; o < 3; o++) {
+                if (o == v) continue;
+                String alt = d.substring(0, c) + SHORT.charAt(o) + d.substring(c + 1);
+                int[] q = fullToks(alt);
+                float sa = fit63(a, b, q);
+                if (DEBUG) System.out.printf("VW\t%s\t%d\t%d\t%d\t%b\t%.2f\t%.2f\t%.2f\t%.2f\t%d\t%d\t%d\t%s%n", d, c, o, c == lastV ? 1 : 0, join, sa - sd, sa - sd, -sd / q.length, -sd / q.length, b - a, q.length, tickNo, alt);
+                // (the word as heard must itself fit what was said: a stretch that fits neither says nothing)
+                if (sa - sd - needM > best && -sa <= VW_ALT * q.length) { best = sa - sd - needM; bestS = alt; }
+            }
+        }
+        if (DEBUG && bestS != null) System.out.printf("        vowel %s heard %s by %.1f (due fit %.1f)%n", d, bestS, best, -sd / w.full.length);
+        return bestS;
+    }
+
+    /** the short vowel at c is followed by the letter that holds it long (alif, waw or ya with no haraka of its own) */
+    private static boolean longVowel(String d, int c) {
+        int j = c + 1;
+        while (j < d.length() && (d.charAt(j) == '\u0651' || d.charAt(j) == '\u0653')) j++;
+        if (j >= d.length()) return false;
+        char x = d.charAt(j);
+        if (x == '\u0670') return true;
+        if ("\u0627\u0649\u0648\u064A".indexOf(x) < 0) return false;
+        char y = j + 1 < d.length() ? d.charAt(j + 1) : ' ';
+        return SHORT.indexOf(y) < 0 && "\u0652\u064B\u064C\u064D\u0651".indexOf(y) < 0;
     }
 
     private final float[] buf2 = new float[RATE * 8];
 
     /** Frames [a0, b0) heard again with a second or so either side: does `alt` still fit them better than `due` by `need`? */
-    private boolean again(int a0, int b0, int[] due, int[] alt, float need) {
+    private boolean again(W w, String h, int a0, int b0, int[] due, int[] alt, float need) {
+        float d = againBy(a0, b0, due, alt, need);
+        if (d >= need) return true;
+        // (the second hearing is cut short and may write the word badly: the same word found there at two looks
+        // running, and the second hearing leaning the same way, is as sure)
+        boolean seen = h.equals(w.subH) && w.subTick < tickNo && w.subTick >= tickNo - 3;
+        if (!seen) { w.subH = h; w.subTick = tickNo; }
+        return seen && d >= need / 3;
+    }
+
+    /** by how much `alt` fits frames [a0, b0) better than `due` when heard again with a second or so either side */
+    private float againBy(int a0, int b0, int[] due, int[] alt, float need) {
         long s0 = Math.max(Math.max(hard, total - LONG), from + (long) (a0 * hopS) - RATE * 13 / 10);
         long s1 = Math.min(total, from + (long) (b0 * hopS) + RATE * 7 / 10);
         int n = (int) Math.min(buf2.length, s1 - s0);
-        if (n < RATE / 2) return true;
+        if (n < RATE / 2) return 1e9f;
         for (int i = 0; i < n; i++) buf2[i] = longRing[(int) ((s0 + i) % LONG)];
         float[][] keepC = C;
         float[] keepCb = cb;
         boolean[] keepNb = nb;
         int keepT = T;
         double keepHop = hopS;
-        boolean ok = true;
+        float ok = 1e9f;
         try {
             float[][] lp = asr.scores(buf2, n);
             if (lp != null && lp.length >= 3) {
@@ -816,11 +949,11 @@ public final class QuranTrack {
                 if (x1 - x0 >= 2) {
                     float fd = strict(x0, x1, due), fh = strict(x0, x1, alt);
                     if (DEBUG) System.out.printf("        again due %.1f alt %.1f need %.1f [%s]%n", fd, fh, need, QuranAsr.greedy(lp, x0, x1).trim());
-                    ok = fd - fh >= need;
+                    ok = fd - fh;
                 }
             }
         } catch (Exception ex) {
-            ok = true;
+            ok = 1e9f;
         }
         C = keepC; cb = keepCb; nb = keepNb; T = keepT; hopS = keepHop;
         return ok;
@@ -865,7 +998,7 @@ public final class QuranTrack {
         }
         // (the model can hear a word otherwise from one start of the audio to another: the stretch is heard once
         // more by itself, and the other word must win there too)
-        if (bh != null && !again(a0, b0, w.tok, QuranListen.toks(bh.startsWith("*") ? bh.substring(1) : bh), bn / 2)) return null;
+        if (bh != null && !again(w, bh, a0, b0, w.tok, QuranListen.toks(bh.startsWith("*") ? bh.substring(1) : bh), bn / 2)) return null;
         return bh;
     }
 

@@ -192,6 +192,16 @@ public final class QuranAsr implements AutoCloseable {
         return out;
     }
 
+    /** the FastConformer's own scores at the last call of scores(): a row per frame over its 63 tokens, harakat too (blank last) */
+    public float[][] full63;
+    public static final int FULL_BLANK = FC_N - 1;
+
+    /** a character's place among the FastConformer's tokens, or -1 (not one it writes) */
+    public static int fullToken(char c) {
+        int i = FC_VOCAB.indexOf(c);
+        return i >= 0 && i < FC_N - 1 ? i : -1;
+    }
+
     private float[][] fcScores(float[] wave, int n) throws Exception {
         float[][] F = fcFeats(wave, n);
         int t = F[0].length;
@@ -208,6 +218,7 @@ public final class QuranAsr implements AutoCloseable {
                 Object lens = r.get(1).getValue();
                 if (lens instanceof long[]) len = (int) Math.min(len, ((long[]) lens)[0]);
                 float[][] out = new float[len][WORD + 1];
+                full63 = len == lp[0].length ? lp[0] : java.util.Arrays.copyOf(lp[0], len);
                 for (int f = 0; f < len; f++) {
                     float[] src = lp[0][f], dst = out[f];
                     // log of the summed probabilities of the tokens folded into each
