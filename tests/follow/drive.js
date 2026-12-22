@@ -42,9 +42,9 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
   await p.waitForTimeout(500);
   const sendBias=async()=>{const B=await p.evaluate(()=>window.__bias.splice(0));for(const x of B){if(x.reset){await cmd("R");continue}await cmd("E "+(x.back?1:0)+" "+x.next.join("\t"))}};
   await sendBias();
-  const lit={},red={},uns={},vw={},chk={},ev=[],holds=[];let t=0,last=-1;const STEP=1600;
-  const snap=()=>p.evaluate(()=>{const F=window.__fh,M=F.memo(),L=F.LS(),o={lit:[],red:[],uns:[],vw:[],chk:[],hold:null,turn:false};
-    for(const q of F.deck()){const ws=F.pageWords(q),n=M.rev.get(q)||0;ws.forEach((w,i)=>{if(F.isMk(w))return;const k=w.dataset.a+":"+w.dataset.w;if(i<n)o.lit.push(k);if(w.classList.contains("err"))o.red.push(k);if(w.classList.contains("uns"))o.uns.push(k);if(w.classList.contains("vw"))o.vw.push(k);if(w.classList.contains("chk"))o.chk.push(k);if(w===L.hold)o.hold=k})}
+  const lit={},red={},uns={},vw={},chk={},pv={},ev=[],holds=[];let t=0,last=-1;const STEP=1600;
+  const snap=()=>p.evaluate(()=>{const F=window.__fh,M=F.memo(),L=F.LS(),o={lit:[],red:[],uns:[],vw:[],chk:[],pv:[],hold:null,turn:false};
+    for(const q of F.deck()){const ws=F.pageWords(q),n=M.rev.get(q)||0;ws.forEach((w,i)=>{if(F.isMk(w))return;const k=w.dataset.a+":"+w.dataset.w;if(i<n)o.lit.push(k);if(w.classList.contains("err"))o.red.push(k);if(w.classList.contains("uns"))o.uns.push(k);if(w.classList.contains("vw"))o.vw.push(k);if(w.classList.contains("chk"))o.chk.push(k);if(w.classList.contains("pv"))o.pv.push(k);if(w===L.hold)o.hold=k})}
     return o});
   for(;;){const r=await cmd("F "+STEP);t+=STEP/16000;
     for(const line of r.body.split("\n")){
@@ -54,7 +54,7 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
       const m=/^H ([01]) (.*)$/.exec(line);if(!m)continue;ev.push([+t.toFixed(2),+m[1],m[2]]);
       await p.evaluate(([f,x])=>{const h=window.__L.Speechheard;h&&h({text:x,final:f==="1",engine:"q"})},[m[1],m[2]])}
     await p.waitForTimeout(5);await sendBias();
-    const s=await snap();for(const k of s.lit)if(!(k in lit))lit[k]=+t.toFixed(2);for(const k of s.red)if(!(k in red))red[k]=+t.toFixed(2);for(const k of s.uns)if(!(k in uns))uns[k]=+t.toFixed(2);for(const k of s.vw)if(!(k in vw))vw[k]=+t.toFixed(2);for(const k of s.chk)if(!(k in chk))chk[k]=+t.toFixed(2);
+    const s=await snap();for(const k of s.lit)if(!(k in lit))lit[k]=+t.toFixed(2);for(const k of s.red)if(!(k in red))red[k]=+t.toFixed(2);for(const k of s.uns)if(!(k in uns))uns[k]=+t.toFixed(2);for(const k of s.vw)if(!(k in vw))vw[k]=+t.toFixed(2);for(const k of s.chk)if(!(k in chk))chk[k]=+t.toFixed(2);for(const k of s.pv)if(!(k in pv))pv[k]=+t.toFixed(2);
     if(process.env.FH_DEBUG)console.error(t.toFixed(1),JSON.stringify(await p.evaluate(()=>window.__fh.deck())),s.lit.length,s.red);if(s.hold!==last){holds.push([+t.toFixed(2),s.hold]);last=s.hold}
     if(r.eof)break}
   /* a page turned at the very end lands after its pause */
@@ -66,5 +66,5 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
     /* «راجع الأخطاء»: follows again from the first mistake's ayah */
     if(process.env.FH_REV){await p.evaluate(()=>document.getElementById("ssRev").click());await p.waitForTimeout(2500);
       console.error("REV",JSON.stringify(await p.evaluate(()=>{const F=window.__fh,M=F.memo(),q=F.deck()[0],ws=F.pageWords(q),n=M.rev.get(q)||0,w=ws[n];return{follow:!!(M.on&&M.follow),deck:F.deck(),next:w&&w.dataset.a+":"+w.dataset.w}})))}}
-  fs.writeFileSync(OUT,JSON.stringify({case:C,dur:+t.toFixed(2),words,lit,red,uns,vw,chk,holds,ev,stats:st.body.trim(),errs},null,0));
+  fs.writeFileSync(OUT,JSON.stringify({case:C,dur:+t.toFixed(2),words,lit,red,uns,vw,chk,pv,holds,ev,stats:st.body.trim(),errs},null,0));
   await b.close();srv.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
