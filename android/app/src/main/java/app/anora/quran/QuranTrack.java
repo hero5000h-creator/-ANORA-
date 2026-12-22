@@ -66,14 +66,22 @@ public final class QuranTrack {
     private final float[] longRing = new float[LONG];
     private final float[] buf = new float[LONG];
     private long hard = 0;                                    // nothing before this sample is heard at all (a new start)
-    private long total = 0, since = 0, lastDecode = 0, lastVoice = -1, phraseFrom = -1;
-    private int step = STEP, quiet = 0, hopN = 0;
+    private long total = 0, since = 0, lastVoice = -1, phraseFrom = -1;
+    private volatile long lastDecode = 0;
+    private volatile int step = STEP;
+    private int quiet = 0, hopN = 0;
+    /* Two clocks. `fed` is the microphone's: every sample that came in. `total` is the look's: the audio as far as
+       the look now running hears it. With no worker (replays, the self-test) the two are one. With a worker
+       (async(): the phone) a look takes its time on its own thread while the microphone's thread goes on counting
+       voice and moving the provisional cursor, so the page does not stand still for as long as a look takes. */
+    private volatile long fed = 0;
     private double floor = 0.003;
     private final float[] hop = new float[HOP];
     private final boolean[] loudAt = new boolean[LONG / HOP];   // each 10 ms of the last seconds: voice or quiet
     public long decodeMs = 0;
     public static boolean DEBUG = false;
     public static long SIM_MS = -1;
+    public static long SLOW_MS = 0;
     public volatile int warm = 0;
     public int aligned = 0, suspects = 0, slips = 0, unsure = 0, judged = 0, cleared = 0, byExpect = 0;
 
@@ -120,7 +128,6 @@ public final class QuranTrack {
     }
 
     private void doReset() {
-        resetAsked = false;
         since = total;
         hard = total;
         anchor = total;
@@ -129,10 +136,82 @@ public final class QuranTrack {
         E.clear();
         nEmit = 0;
         p0 = 0;
-        phraseFrom = -1;
-        lastVoice = -1;
-        quiet = 0;
-        lastEnd = -1; saidN = 0; pvHold = true; pv = 0; pace = 0;
+        lastEnd = -1; saidN = 0; pace = 0;
+        pvS = null;
+    }
+
+    // ------------------------------------------------------------------ the look on its own thread
+
+    private volatile Thread work;
+    private final Object q = new Object();
+    private boolean qTick, qPause, qStop, qReset;
+    private long qAt, qResetAt, qPhFrom = -1, qPhTo;
+    private volatile boolean busy;
+    private volatile Throwable failed;
+
+    /** Looks run on a thread of their own from now on (the phone). close() ends it. */
+    public void async() {
+        if (work != null) return;
+        Thread t = new Thread(this::loop, "anora-look");
+        t.setDaemon(true);
+        work = t;
+        t.start();
+    }
+
+    public void close() {
+        Thread t = work;
+        work = null;
+        if (t != null) t.interrupt();
+    }
+
+    private void loop() {
+        Thread me = Thread.currentThread();
+        while (work == me) {
+            boolean t, p, s, r;
+            long at, ra, pf, pt;
+            synchronized (q) {
+                while (!qTick && !qReset) {
+                    busy = false;
+                    try { q.wait(); } catch (InterruptedException e) { return; }
+                }
+                t = qTick; p = qPause; s = qStop; r = qReset; at = qAt; ra = qResetAt; pf = qPhFrom; pt = qPhTo;
+                qTick = qPause = qStop = qReset = false;
+                qPhFrom = -1;
+            }
+            try {
+                if (r) { total = ra; doReset(); }
+                if (t && !(r && at < ra)) {
+                    total = at;
+                    tick(p, s);
+                    if (pf >= 0) phraseOut(pf, pt);
+                }
+            } catch (Throwable e) {
+                failed = e;
+                return;
+            }
+        }
+    }
+
+    /** A look is due: here and now with no worker; else the worker takes it (one waits at most, the latest). */
+    private void look(boolean pause, boolean stop, long phFrom, long phTo) throws Exception {
+        if (work == null) {
+            tick(pause, stop);
+            if (phFrom >= 0) phraseOut(phFrom, phTo);
+            return;
+        }
+        synchronized (q) {
+            qTick = true; qPause |= pause; qStop |= stop; qAt = fed;
+            if (phFrom >= 0) { qPhFrom = phFrom; qPhTo = phTo; }
+            busy = true;
+            q.notify();
+        }
+    }
+
+    private void phraseOut(long from, long to) {
+        int n = (int) (to - from);
+        if (n <= RATE / 2 || n > buf.length) return;
+        for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((from + i) % LONG)];
+        out.phrase(buf, n);
     }
 
     private void takeExpect() {
@@ -189,7 +268,7 @@ public final class QuranTrack {
         anchor = back ? saidTo : Math.max(since, Math.min(anchor, total));
         if (back) since = saidTo;
         backList = back;
-        if (back) { lastEnd = -1; saidN = 0; pvHold = true; pv = 0; }
+        if (back) { lastEnd = -1; saidN = 0; pvS = null; }
         if (!back && anchor < total - RATE * 3) anchor = Math.max(since, total - RATE * 3);
         lastProgress = total;
     }
@@ -205,10 +284,21 @@ public final class QuranTrack {
     }
 
     public void feed(float[] x, int len) throws Exception {
-        if (resetAsked) doReset();
+        if (failed != null) throw new Exception(failed);
+        if (resetAsked) {
+            resetAsked = false;
+            phraseFrom = -1;
+            lastVoice = -1;
+            quiet = 0;
+            if (work == null) { total = fed; doReset(); }
+            else synchronized (q) { qReset = true; qResetAt = fed; qTick = qPause = qStop = false; qPhFrom = -1; busy = true; q.notify(); }
+        }
+        final boolean own = work == null;
+        long f = fed;
         for (int i = 0; i < len; i++) {
-            longRing[(int) (total % LONG)] = x[i];
-            total++;
+            longRing[(int) (f % LONG)] = x[i];
+            fed = ++f;
+            if (own) total = f;
             hop[hopN++] = x[i];
             if (hopN == HOP) {
                 frame();
@@ -218,34 +308,34 @@ public final class QuranTrack {
     }
 
     public void flush() throws Exception {
-        if (lastVoice >= 0) tick(true, true);
+        if (lastVoice >= 0) look(true, true, -1, 0);
     }
 
     private void frame() throws Exception {
+        final long now = fed;
         double e = 0;
         for (float v : hop) e += v * v;
         double rms = Math.sqrt(e / HOP);
         floor = rms < floor ? floor * 0.9 + rms * 0.1 : floor * 0.998 + rms * 0.002;
         boolean loud = rms > Math.max(floor * 2.5, 0.003);
-        loudAt[(int) (((total - 1) / HOP) % loudAt.length)] = loud;
+        loudAt[(int) (((now - 1) / HOP) % loudAt.length)] = loud;
         if (loud) {
-            if (phraseFrom < 0) phraseFrom = Math.max(0, total - RATE * 3 / 10);
+            if (phraseFrom < 0) phraseFrom = Math.max(0, now - RATE * 3 / 10);
             quiet = 0;
-            lastVoice = total;
+            lastVoice = now;
         } else quiet++;
         ahead(loud);
         if ((quiet == PAUSE || quiet == STOP) && lastVoice >= 0) {
-            tick(true, quiet == STOP);
+            long from = -1, to = 0;
             if (quiet == STOP && phraseFrom >= 0) {
-                long from = Math.max(phraseFrom, Math.max(0, total - LONG)), to = Math.min(total, lastVoice + RATE * 3 / 10);
-                int n = (int) (to - from);
-                for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((from + i) % LONG)];
+                from = Math.max(phraseFrom, Math.max(0, now - LONG));
+                to = Math.min(now, lastVoice + RATE * 3 / 10);
                 phraseFrom = -1;
-                if (n > RATE / 2) out.phrase(buf, n);
             }
+            look(true, quiet == STOP, from, to);
             return;
         }
-        if (lastVoice >= 0 && quiet < PAUSE && total - lastDecode >= Math.max(step, WARM_STEP[Math.max(0, Math.min(3, warm))])) tick(false, false);
+        if (lastVoice >= 0 && quiet < PAUSE && !busy && now - lastDecode >= Math.max(step, WARM_STEP[Math.max(0, Math.min(3, warm))])) look(false, false, -1, 0);
     }
 
     // ------------------------------------------------------------------ the word being said now
@@ -259,19 +349,36 @@ public final class QuranTrack {
     private static final float PV_CAP = envF("FT_PV_CAP", 2f);
     private static final int PV_TAIL = (int) envF("FT_PV_TAIL", 30);   // voice after a word's last letter that is still that word (10 ms)
     private static final boolean PV_ON = envF("FT_PV", 1) > 0;
+    /** What the microphone's thread needs to know of the last look, whole and never changed once given. */
+    private static final class Pv {
+        int[] len;                                            // letters of the next words due
+        double pace;                                          // letters per 10 ms of voice; 0: not known yet
+        long lastEnd, progressAt;                             // where the last word given out ended; when one last went out
+        boolean hold;
+    }
+    private volatile Pv pvS;
+    private Pv pvSeen;
     private int pv = 0, pvSent = 0, pvLoud = 0;
-    private double pace = 0;                                  // letters per 10 ms of voice; 0: not known yet
-    private boolean pvHold = true;
+    private boolean pvForce;
+    private double pace = 0;
     private long busyTo = 0;                                  // (replays) the look that began before this is still running
 
     private void ahead(boolean loud) {
         if (!PV_ON) return;
-        if (loud) pvLoud++;
+        final long now = fed;
+        Pv s = pvS;
+        if (s != pvSeen) {
+            // a look ended: the page has moved, so the count starts again from the new last word
+            pvSeen = s;
+            pv = 0;
+            pvForce = true;
+            pvLoud = s == null || s.hold ? 0 : voice(s.lastEnd, now);
+        } else if (loud) pvLoud++;
         int n = 0;
-        if (!pvHold && pace > 0 && lastEnd >= 0 && nEmit < E.size() && total - lastProgress <= RATE * 3 && quiet < PAUSE) {
-            double said = Math.max(0, pvLoud - PV_TAIL) * pace, cum = 0;
-            while (n < PV_LEASH && nEmit + n < E.size()) {
-                int len = E.get(nEmit + n).w.length();
+        if (s != null && !s.hold && s.pace > 0 && now - s.progressAt <= RATE * 3 && quiet < PAUSE) {
+            double said = Math.max(0, pvLoud - PV_TAIL) * s.pace, cum = 0;
+            while (n < s.len.length) {
+                int len = s.len[n];
                 if (said < cum + Math.min(PV_CAP, len * PV_IN)) break;
                 cum += len;
                 n++;
@@ -279,7 +386,9 @@ public final class QuranTrack {
             if (n < pv) n = pv;                               // it does not step back between two looks
         }
         pv = n;
-        if (pv != pvSent && total >= busyTo) { pvSent = pv; out.heard("=>" + pv, false); }
+        if (now < busyTo) return;
+        if (pvForce ? pv > 0 || pvSent > 0 : pv != pvSent) { pvSent = pv; out.heard("=>" + pv, false); }
+        pvForce = false;
     }
 
     private final long[][] said = new long[8][3];             // the last words read well: letters, from, to
@@ -297,7 +406,6 @@ public final class QuranTrack {
             r[0] = w.w.length(); r[1] = w.s; r[2] = w.e;
         }
         if (marked) lastEnd = -1;
-        if (nEmit > before || marked) pv = 0;
         int n = Math.min(saidN, said.length), letters = 0;
         long s = Long.MAX_VALUE, e = -1;
         for (int i = 0; i < n; i++) { letters += said[i][0]; s = Math.min(s, said[i][1]); e = Math.max(e, said[i][2]); }
@@ -305,8 +413,14 @@ public final class QuranTrack {
             int v = voice(s, e);
             if (v >= 30) { double p = letters / (double) v; pace = pace > 0 ? pace * 0.5 + p * 0.5 : p; }
         }
-        pvHold = lastEnd < 0 || total - lastEnd > LONG - RATE || nEmit >= E.size();
-        pvLoud = pvHold ? 0 : voice(lastEnd, total);
+        Pv p = new Pv();
+        p.hold = lastEnd < 0 || total - lastEnd > LONG - RATE * 2 || nEmit >= E.size();
+        p.len = new int[p.hold ? 0 : Math.min(PV_LEASH, E.size() - nEmit)];
+        for (int i = 0; i < p.len.length; i++) p.len[i] = E.get(nEmit + i).w.length();
+        p.pace = pace;
+        p.lastEnd = lastEnd;
+        p.progressAt = lastProgress;
+        pvS = p;
     }
 
     private int voice(long a, long b) {
@@ -356,6 +470,7 @@ public final class QuranTrack {
         long t0 = System.nanoTime();
         float[][] lp = asr.scores(buf, n);
         F63 = asr.fc ? asr.full63 : null;
+        if (SLOW_MS > 0 && work != null) Thread.sleep(SLOW_MS);    // (replays: a look as slow as on a weak phone)
         decodeMs = (System.nanoTime() - t0) / 1_000_000;
         step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));
         if (lp == null || lp.length < 3) return;
@@ -808,7 +923,6 @@ public final class QuranTrack {
         if (done.length() > 0) out.heard("=" + done, true);
         if (verdict.length() > 0 || dur.length() > 0) out.heard("=" + verdict + (verdict.length() > 0 && dur.length() > 0 ? " " : "") + dur, true);
         paceNow(before, verdict.length() > 0);
-        if (pvSent != 0 && pv == 0) { pvSent = 0; out.heard("=>0", false); }
         return done.length() > 0 || verdict.length() > 0;
     }
 
@@ -1207,6 +1321,7 @@ public final class QuranTrack {
         for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((f + i) % LONG)];
         long t0 = System.nanoTime();
         float[][] lp = asr.scores(buf, n);
+        if (SLOW_MS > 0 && work != null) Thread.sleep(SLOW_MS);    // (replays: a look as slow as on a weak phone)
         decodeMs = (System.nanoTime() - t0) / 1_000_000;
         step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));
         if (lp == null) return;
