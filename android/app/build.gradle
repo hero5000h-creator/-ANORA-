@@ -28,7 +28,7 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    buildFeatures { buildConfig = true }
+    buildFeatures { buildConfig = true; resValues = true }
     signingConfigs {
         /* one fixed key for the test APK, so each new build installs over the old one.
            It comes from CI secrets (ANORA_TEST_KEYSTORE_B64 / _PASSWORD, see android.yml), never from the repo. */
@@ -55,6 +55,13 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            /* a pull request's APK (-Ptrial) is an app of its own on the phone, beside the real one: nothing has to be
+               uninstalled to try it, and the reader's bookmarks and notes stay where they are */
+            if (project.hasProperty('trial')) {
+                applicationIdSuffix ".trial"
+                resValue "string", "app_name", "أنورا تجريبي"
+                resValue "string", "title_activity_main", "أنورا تجريبي"
+            }
         }
         release {
             if (System.getenv("ANORA_KEYSTORE")) signingConfig signingConfigs.release
