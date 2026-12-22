@@ -76,8 +76,18 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: anora-trial-key-1
+          path: ~/anora-trial
+          key: anora-trial-key-2
+      - name: Sign the trial app with it
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ -z "$ANORA_TEST_KEYSTORE" ]; then
+            K="$HOME/anora-trial/trial.jks"
+            mkdir -p "$HOME/anora-trial"
+            [ -f "$K" ] || keytool -genkeypair -keystore "$K" -storepass android -keypass android -alias anora-test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ANORA trial"
+            echo "ANORA_TEST_KEYSTORE=$K" >> "$GITHUB_ENV"
+            echo "ANORA_TEST_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+          fi
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug ${{ github.event_name == 'pull_request' && '-Ptrial' || '' }} --no-daemon
