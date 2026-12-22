@@ -37,7 +37,9 @@ import java.util.Random;
  */
 public class QasrService extends Service {
 
-    static final int START = 1, STOP = 2, RESET = 3, EXPECT = 4;
+    static final int START = 1, STOP = 2, RESET = 3, EXPECT = 4, CLIP = 6;
+    /** CLIPPED (arg1: the number of the request, data: wav): the last seconds heard, for the reader's own reading on a mistake card */
+    static final int CLIPPED = 20;
     static final int READY = 10, HEARD = 11, ERROR = 12, PHRASE = 13, VOWELS = 14;
     static final String TAG = "qasr";
     static final String SELFTEST = "app.anora.quran.QASR_SELFTEST";
@@ -136,6 +138,12 @@ public class QasrService extends Service {
             case STOP:
                 end();
                 return true;
+            case CLIP: {
+                Bundle b = new Bundle();
+                b.putByteArray("wav", clip(m.arg1));
+                send(CLIPPED, m.arg2, b);
+                return true;
+            }
             case RESET:
                 Engine l = listen;
                 if (l != null) l.reset();
@@ -345,6 +353,39 @@ public class QasrService extends Service {
         }
     }
 
+    // ---- the tape: the last 30 s heard, kept so a mistake card can play the reader's own reading back ----
+    private final short[] tape = new short[QuranAsr.RATE * 30];
+    private long tapeN = 0;
+
+    private void tapeAdd(short[] pcm, int k) {
+        synchronized (tape) {
+            int at = (int) (tapeN % tape.length);
+            int a = Math.min(k, tape.length - at);
+            System.arraycopy(pcm, 0, tape, at, a);
+            if (a < k) System.arraycopy(pcm, a, tape, 0, k - a);
+            tapeN += k;
+        }
+    }
+
+    /** the last ms of the tape as a 16 kHz mono 16-bit WAV (just a header when nothing was heard) */
+    private byte[] clip(int ms) {
+        int rate = QuranAsr.RATE;
+        short[] out;
+        synchronized (tape) {
+            int n = (int) Math.min(tapeN, Math.min(tape.length, (long) rate * Math.max(500, Math.min(10000, ms)) / 1000));
+            out = new short[n];
+            long from = tapeN - n;
+            for (int i = 0; i < n; i++) out[i] = tape[(int) ((from + i) % tape.length)];
+        }
+        int len = out.length * 2;
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(44 + len).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        b.put(new byte[]{'R', 'I', 'F', 'F'}).putInt(36 + len).put(new byte[]{'W', 'A', 'V', 'E', 'f', 'm', 't', ' '})
+            .putInt(16).putShort((short) 1).putShort((short) 1).putInt(rate).putInt(rate * 2).putShort((short) 2).putShort((short) 16)
+            .put(new byte[]{'d', 'a', 't', 'a'}).putInt(len);
+        for (short v : out) b.putShort(v);
+        return b.array();
+    }
+
     private void run(Thread me) {
         QuranAsr a = model(this);
         if (thread != me || !on) return;
@@ -404,6 +445,7 @@ public class QasrService extends Service {
                     continue;
                 }
                 for (int i = 0; i < k; i++) x[i] = pcm[i] / 32768f;
+                tapeAdd(pcm, k);
                 l.feed(x, k);
             }
             if (on && thread == me) send(ERROR, -2, null);

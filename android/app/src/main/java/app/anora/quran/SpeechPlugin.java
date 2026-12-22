@@ -371,6 +371,16 @@ public class SpeechPlugin extends Plugin {
                 notifyListeners("vowels", o);
                 return true;
             }
+            case QasrService.CLIPPED: {
+                PluginCall c = clips.remove(m.arg1);
+                if (c == null) return true;
+                byte[] w = m.getData() == null ? null : m.getData().getByteArray("wav");
+                if (w == null || w.length <= 44) { c.reject("empty", "empty"); return true; }
+                JSObject o = new JSObject();
+                o.put("wav", android.util.Base64.encodeToString(w, android.util.Base64.NO_WRAP));
+                c.resolve(o);
+                return true;
+            }
             case QasrService.ERROR:
                 if (!qOn) return true;
                 qOn = false;
@@ -430,6 +440,30 @@ public class SpeechPlugin extends Plugin {
         bound = false;
         svc = null;
         try { getContext().unbindService(conn); } catch (Throwable ignored) {}
+    }
+
+    /** «تلاوتك» on a mistake card: the last seconds the own Quran recogniser heard, as WAV (base64). Only with that
+     *  recogniser (the system one keeps no audio for us); rejects when it is not listening. */
+    private final java.util.HashMap<Integer, PluginCall> clips = new java.util.HashMap<>();
+    private int clipNo = 0;
+
+    @PluginMethod
+    public void clip(PluginCall call) {
+        int ms = call.getInt("ms", 4000);
+        main.post(() -> {
+            Messenger s = svc;
+            if (s == null || !qOn) { call.reject("none", "none"); return; }
+            int id = ++clipNo;
+            clips.put(id, call);
+            try {
+                s.send(Message.obtain(null, QasrService.CLIP, ms, id));
+            } catch (RemoteException e) {
+                clips.remove(id);
+                call.reject("none", "none");
+                return;
+            }
+            main.postDelayed(() -> { PluginCall c = clips.remove(id); if (c != null) c.reject("late", "late"); }, 3000);
+        });
     }
 
     /** The reader starts again from another word (a tap on the page): forget what was heard so far. */
