@@ -10,3 +10,6 @@ android/local.properties
 # Graphify code map (local, rebuilt by tools/graph.sh)
 graphify-out/
 .graphify-src/
+
+# The harakat judge model, fetched by tools/muaalem.sh
+android/app/src/main/assets/muaalem/

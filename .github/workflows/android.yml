@@ -46,6 +46,9 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run sync
+      # the harakat judge is on trial: the test APK carries its model, the store bundle (release.yml) does not
+      - name: Fetch the harakat judge's model
+        run: tools/muaalem.sh
       - name: Load the fixed test signing key
         env:
           KEY_B64: ${{ secrets.ANORA_TEST_KEYSTORE_B64 }}
@@ -67,9 +70,29 @@ jobs:
           else
             echo "::warning::ANORA_TEST_KEYSTORE_B64 secret is missing: this APK gets a one-off key and will not install over the previous build."
           fi
+      # the trial app (-Ptrial) keeps the throwaway key its first build made, so a pull request's next APK installs over
+      # the last one; it signs nothing else
+      - name: Keep the trial app's own key
+        if: github.event_name == 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: ~/anora-trial
+          key: anora-trial-key-2
+      - name: Sign the trial app with it
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ -z "$ANORA_TEST_KEYSTORE" ]; then
+            K="$HOME/anora-trial/trial.jks"
+            mkdir -p "$HOME/anora-trial"
+            [ -f "$K" ] || keytool -genkeypair -keystore "$K" -storepass android -keypass android -alias anora-test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ANORA trial"
+            echo "ANORA_TEST_KEYSTORE=$K" >> "$GITHUB_ENV"
+            echo "ANORA_TEST_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+          fi
       - name: Build debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleDebug ${{ github.event_name == 'pull_request' && '-Ptrial' || '' }} --no-daemon
+      - name: The APK's name on the phone
+        run: $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2 dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -m3 '^package\|^application-label:'
       # the store build (release type, lint checks) is built unsigned on every run too, so a problem that only
       # shows in the Play bundle is caught here and not on launch day; the signed one comes from release.yml
       - name: Check the Play Store bundle builds

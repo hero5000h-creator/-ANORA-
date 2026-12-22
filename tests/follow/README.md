@@ -13,3 +13,9 @@ Needs node + Playwright, Java 17+, Python 3 with numpy/onnxruntime, and the ONNX
 - `FH_OLDV=1` replays with the judge as it was before the round 55 verdicts (omission weighed as a whole, strong and two-witness substitutions), to compare.
 - `score.py <out dir> [-v] [--json f]` prints lag, late, lost, early, caught mistakes, false reds and faults per 100 words.
 - `FH_SHOT=file.png` ends the follow-along with the exit button after the recording and photographs «ملخّص التلاوة» (`FH_NIGHT=1` in the night paper; `FH_REV=1` then taps «راجع الأخطاء» and prints where the follow-along starts again).
+
+## With the harakat judge
+
+`tools/muaalem.sh /tmp/mu`, a Python with `ai-edge-litert` and `numpy`, then
+`FH_VOWELS=1 MU_NET="python tests/follow/muaalem_net.py /tmp/mu" tests/follow/run.sh <set> <out>`.
+The Java (`Muaalem.java`) is the phone's; only the two networks run in Python. `MU_SURE`, `MU_DOUBT`, `MU_AFTER` change its limits.

@@ -101,6 +101,8 @@ public final class QuranTrack {
         boolean pre;                                          // "look at this word again" went out for it (a doubt not yet sure)
         String note;                                          // a vowel heard nearly as another: not sure enough for a mistake
         long s = -1, e = -1;                                  // where it was last read (samples)
+        String ph;                                            // how it must sound (phonetic script), or null
+        boolean ayahEnd;                                      // the last word of its ayah (read as a stop)
     }
 
     private final List<W> E = new ArrayList<>();
@@ -126,7 +128,81 @@ public final class QuranTrack {
 
     /** The words due next on the page, from the next one due. back: the page went back (a word said wrong). */
     public void expect(String[] words, boolean back) {
-        expectNew = new Object[] { words == null ? new String[0] : words.clone(), back };
+        expect(words, null, back);
+    }
+
+    /** sounds: how each word must sound, in the Quran phonetic script (the last word of an ayah ends in "."; "" or
+     *  a null list: not known), for the harakat judge beside this engine. */
+    public void expect(String[] words, String[] sounds, boolean back) {
+        expectNew = new Object[] { words == null ? new String[0] : words.clone(), back, sounds };
+    }
+
+    // ---- the harakat judge that listens beside this engine (Muaalem), when there is one ----
+
+    public interface Judge {
+        void ask(Muaalem.Ask a);
+    }
+
+    /** null: the harakat are weighed here, with this engine's own model (vowel) */
+    public volatile Judge judge;
+    private static final class Asked {
+        final W w;
+        final int id;
+        final String ph;
+
+        Asked(W w, int id, String ph) { this.w = w; this.id = id; this.ph = ph; }
+    }
+    private final List<Asked> asked = new ArrayList<>();
+    private final java.util.concurrent.ConcurrentLinkedQueue<Object[]> wrong = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private int askNo = 0;
+
+    /** The judge's answer (any thread): the symbol at pos of the word asked about was said as another vowel (sure), or
+     *  nearly so (a quiet note on the word). */
+    public void wrongVowel(int id, int pos, char said, boolean sure) {
+        wrong.add(new Object[] { id, pos, said, sure });
+    }
+
+    /** Asks the judge about word i, read at e (null: not a word it can judge). */
+    private boolean ask(int i) {
+        Judge j = judge;
+        W w = E.get(i);
+        if (j == null || w.ph == null || w.s < 0 || w.e <= w.s) return false;
+        if (w.ayahEnd) return true;                           // (read as a stop or read on: both are right)
+        // the words read just before it, one after the other, as far as five seconds back
+        int a = i;
+        while (a > 0 && i - a < 12) {
+            W p = E.get(a - 1), q = E.get(a);
+            if (p.ph == null || p.unclear || p.s < 0 || p.s >= q.s || q.s - p.e > RATE * 2 || p.s < w.e - RATE * 5) break;
+            a--;
+        }
+        int b = i + 1;
+        while (b < E.size() && b <= i + 3 && E.get(b).ph != null) b++;
+        Muaalem.Ask k = new Muaalem.Ask();
+        k.id = ++askNo;
+        k.k = i - a;
+        k.ph = new String[b - a];
+        for (int x = a; x < b; x++) k.ph[x - a] = E.get(x).ph;
+        k.from = E.get(a).s;
+        k.end = w.e;
+        asked.add(new Asked(w, k.id, w.ph));
+        if (asked.size() > 24) asked.remove(0);
+        j.ask(k);
+        return true;
+    }
+
+    /** What the judge found goes out as a mistake on its word, if the page still follows the same list of words. */
+    private void answers() {
+        for (Object[] o; (o = wrong.poll()) != null; ) {
+            Asked a = null;
+            for (Asked x : asked) if (x.id == (Integer) o[0]) a = x;
+            int i = a == null ? -1 : E.indexOf(a.w);
+            if (i < 0 || i >= nEmit) continue;
+            boolean sure = (Boolean) o[3];
+            if (sure) slips++; else notes++;
+            String h = Muaalem.heard(a.w.raw, a.ph, (Integer) o[1], (Character) o[2]);
+            if (DEBUG) System.out.println("      VERDICT (harakat) " + a.w.w + " " + h);
+            out.heard((sure ? "=^" : "=&") + (nEmit - 1 - i) + ":" + a.w.w + ":~" + h, true);
+        }
     }
 
     private void doReset() {
@@ -136,6 +212,7 @@ public final class QuranTrack {
         freeFrom = total;
         lastProgress = total;
         E.clear();
+        asked.clear();
         nEmit = 0;
         p0 = 0;
         lastEnd = -1; saidN = 0; pace = 0;
@@ -146,7 +223,7 @@ public final class QuranTrack {
 
     private volatile Thread work;
     private final Object q = new Object();
-    private boolean qTick, qPause, qStop, qReset;
+    private boolean qTick, qPause, qStop, qReset, qWrong;
     private long qAt, qResetAt, qPhFrom = -1, qPhTo;
     private volatile boolean busy;
     private volatile Throwable failed;
@@ -172,16 +249,17 @@ public final class QuranTrack {
             boolean t, p, s, r;
             long at, ra, pf, pt;
             synchronized (q) {
-                while (!qTick && !qReset) {
+                while (!qTick && !qReset && !qWrong) {
                     busy = false;
                     try { q.wait(); } catch (InterruptedException e) { return; }
                 }
                 t = qTick; p = qPause; s = qStop; r = qReset; at = qAt; ra = qResetAt; pf = qPhFrom; pt = qPhTo;
-                qTick = qPause = qStop = qReset = false;
+                qTick = qPause = qStop = qReset = qWrong = false;
                 qPhFrom = -1;
             }
             try {
                 if (r) { total = ra; doReset(); }
+                if (!wrong.isEmpty()) answers();
                 if (t && !(r && at < ra)) {
                     total = at;
                     tick(p, s);
@@ -222,8 +300,11 @@ public final class QuranTrack {
         expectNew = null;
         String[] words = (String[]) x[0];
         boolean back = (Boolean) x[1];
+        String[] sounds = (String[]) x[2];
+        int at = -1;
         List<W> N = new ArrayList<>();
         for (String s : words) {
+            at++;
             String m = QuranListen.mk(s);
             if (m.isEmpty()) continue;
             W w = new W();
@@ -232,6 +313,9 @@ public final class QuranTrack {
             w.raw = s;
             w.tok = QuranListen.toks(w.sp);
             if (w.tok.length == 0) continue;
+            String ph = sounds != null && at < sounds.length ? sounds[at] : null;
+            if (ph != null && ph.endsWith(".")) { w.ayahEnd = true; ph = ph.substring(0, ph.length() - 1); }
+            if (ph != null && !ph.isEmpty()) w.ph = ph;
             N.add(w);
         }
         if (!back && !E.isEmpty() && !N.isEmpty()) {
@@ -240,6 +324,11 @@ public final class QuranTrack {
                 int m = 0;
                 while (m < 3 && k + m < E.size() && m < N.size() && E.get(k + m).w.equals(N.get(m).w)) m++;
                 if (m == Math.min(3, Math.min(N.size(), E.size() - k)) && m > 0) {
+                    // (how the words sound may come after the words: the page reads its table when following starts)
+                    for (int i = 0; i < N.size() && k + i < E.size(); i++) {
+                        W o = E.get(k + i), q = N.get(i);
+                        if (o.ph == null && q.ph != null && o.w.equals(q.w)) { o.ph = q.ph; o.ayahEnd = q.ayahEnd; }
+                    }
                     for (int i = E.size() - k; i < N.size(); i++) E.add(N.get(i));
                     trim();
                     return;
@@ -297,6 +386,11 @@ public final class QuranTrack {
         }
         final boolean own = work == null;
         long f = fed;
+        // (the judge's answers are given out by whoever owns the list of words: the look's thread, where there is one)
+        if (!wrong.isEmpty()) {
+            if (own) answers();
+            else synchronized (q) { qWrong = true; q.notify(); }
+        }
         for (int i = 0; i < len; i++) {
             longRing[(int) (f % LONG)] = x[i];
             fed = ++f;
@@ -880,7 +974,7 @@ public final class QuranTrack {
             if (soon && "-".equals(v) && !omitTwice(w)) { doubt(verdict, nEmit - 1 - i, w); break; }
             if ((!ready || soon) && v == null) break;
             // the word itself was read: its harakat, each weighed against the other two short vowels in its place
-            if (v == null && vowels && m == null && !e.miss && e.whole && okRead(e)) {
+            if (v == null && vowels && m == null && !e.miss && e.whole && okRead(e) && (judge == null || w.subTick != tickNo) && !ask(i)) {
                 Ev nx = i + 1 < nEmit ? lastOf(path, i + 1) : null;
                 String hv = vowel(w, e, nx != null && !nx.miss && nx.t0 > e.t1 ? nx : null);
                 if (hv != null) v = "~" + hv;
