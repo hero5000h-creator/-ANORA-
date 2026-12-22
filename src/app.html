@@ -1137,6 +1137,8 @@ html.lite #rcTx .w.nx{transform:none}
 :root:is([data-paper="night"],[data-paper="black"]) #app.rm #rcTx .w.nx{color:#e0b660}
 #app.rm #rcTx .w.err{color:#b3402c}
 #app.rm #rcTx .w.msh{color:#c9731a}
+/* the provisional cursor (.pv, the engine thinks the reader is on this word): a soft gold before it is sure */
+#app.rm #rcTx .w.hid.pv{color:color-mix(in srgb,#b98522 55%,transparent)}
 #app.rm #rcTx .w.out{color:color-mix(in srgb,var(--ink) 18%,transparent)}
 #app.rm #rcLens{background:color-mix(in srgb,#e7cc8c 26%,var(--paper));box-shadow:0 .14em .45em -.22em rgba(120,84,20,.35),0 0 0 1px color-mix(in srgb,#c79a45 30%,transparent) inset}
 :root:is([data-paper="night"],[data-paper="black"]) #app.rm #rcLens{background:color-mix(in srgb,#c79a45 16%,var(--paper));box-shadow:0 .14em .45em -.2em rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,#c79a45 30%,transparent) inset}
