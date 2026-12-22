@@ -82,7 +82,7 @@ public class Bridge {
         String mu = System.getenv("MU_NET");
         app.anora.quran.Muaalem jd = null;
         if (walk && w.vowels && mu != null && !mu.isEmpty()) {
-            jd = new app.anora.quran.Muaalem(new Net(mu), (id, p, said, m) -> w.wrongVowel(id, p, said));
+            jd = new app.anora.quran.Muaalem(new Net(mu), (id, p, said, sure) -> w.wrongVowel(id, p, said, sure));
             jd.debug = QuranListen.DEBUG;
             final app.anora.quran.Muaalem j = jd;
             w.judge = q -> { try { j.ask(q); } catch (Exception e) { throw new RuntimeException(e); } };

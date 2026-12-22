@@ -146,9 +146,10 @@ public final class QuranTrack {
     private final java.util.concurrent.ConcurrentLinkedQueue<Object[]> wrong = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private int askNo = 0;
 
-    /** The judge's answer (any thread): the symbol at pos of the word asked about was said as another vowel. */
-    public void wrongVowel(int id, int pos, char said) {
-        wrong.add(new Object[] { id, pos, said });
+    /** The judge's answer (any thread): the symbol at pos of the word asked about was said as another vowel (sure), or
+     *  nearly so (a quiet note on the word). */
+    public void wrongVowel(int id, int pos, char said, boolean sure) {
+        wrong.add(new Object[] { id, pos, said, sure });
     }
 
     /** Asks the judge about word i, read at e (null: not a word it can judge). */
@@ -186,10 +187,11 @@ public final class QuranTrack {
             for (Asked x : asked) if (x.id == (Integer) o[0]) a = x;
             int i = a == null ? -1 : E.indexOf(a.w);
             if (i < 0 || i >= nEmit) continue;
-            slips++;
+            boolean sure = (Boolean) o[3];
+            if (sure) slips++; else notes++;
             String h = Muaalem.heard(a.w.raw, a.ph, (Integer) o[1], (Character) o[2]);
             if (DEBUG) System.out.println("      VERDICT (harakat) " + a.w.w + " " + h);
-            out.heard("=^" + (nEmit - 1 - i) + ":" + a.w.w + ":~" + h, true);
+            out.heard((sure ? "=^" : "=&") + (nEmit - 1 - i) + ":" + a.w.w + ":~" + h, true);
         }
     }
 

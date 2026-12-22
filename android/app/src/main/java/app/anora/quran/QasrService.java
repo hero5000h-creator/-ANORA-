@@ -246,7 +246,7 @@ public class QasrService extends Service {
                 return true;
             case MuaalemService.WRONG:
                 QuranTrack t = track;
-                if (t != null && judge != null) t.wrongVowel(m.arg1, m.arg2, m.getData().getChar("said"));
+                if (t != null && judge != null) t.wrongVowel(m.arg1, m.arg2, m.getData().getChar("said"), m.getData().getBoolean("sure"));
                 return true;
             case MuaalemService.STATS:
                 send(JUDGED, 0, m.getData());

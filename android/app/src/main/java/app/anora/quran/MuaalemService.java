@@ -218,9 +218,10 @@ public class MuaalemService extends Service {
                     client = m.replyTo;
                     LiteRt n = net(this);
                     late = 0;
-                    judge = n == null ? null : new Muaalem(n, (id, pos, said, margin) -> {
+                    judge = n == null ? null : new Muaalem(n, (id, pos, said, sure) -> {
                         Bundle b = new Bundle();
                         b.putChar("said", said);
+                        b.putBoolean("sure", sure);
                         send(WRONG, id, pos, b);
                     });
                     send(READY, n == null ? 0 : 1, 0, null);
@@ -303,7 +304,7 @@ public class MuaalemService extends Service {
                     if (n == null) {
                         Log.e(TAG, "selftest: model failed to load");
                     } else {
-                        Muaalem j = new Muaalem(n, (id, pos, said, margin) -> {});
+                        Muaalem j = new Muaalem(n, (id, pos, said, sure) -> {});
                         java.util.Random r = new java.util.Random(1);
                         float[] x = new float[1600];
                         for (int c = 0; c < 60; c++) {

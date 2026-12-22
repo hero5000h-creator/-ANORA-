@@ -33,8 +33,8 @@ public final class Muaalem {
     }
 
     public interface Out {
-        /** pos: which symbol of the word was said as another; said: the vowel heard there */
-        void wrong(int id, int pos, char said, float margin);
+        /** pos: which symbol of the word was said as another; said: the vowel heard there; sure: a mistake, else a doubt */
+        void wrong(int id, int pos, char said, boolean sure);
     }
 
     /** A word read, to be judged once enough was heard after it. */
@@ -58,6 +58,8 @@ public final class Muaalem {
     static float AFTER = env("MU_AFTER", 0.6f), UPTO = env("MU_UPTO", 1.5f);
     /** how much better the other vowel must fit (log probability) */
     static float SURE = env("MU_SURE", 10f);
+    /** another vowel that fits better by this much, but not by SURE: a doubt, not a mistake */
+    static float DOUBT = env("MU_DOUBT", 5f);
     /** quiet after the word (ms) from which its last vowel is not judged: the reader stopped on it */
     private static final int STOPPED = 200;
     private static final int IDLE = RATE * 5 / 2, LEAD = RATE * 3 / 10;
@@ -78,7 +80,7 @@ public final class Muaalem {
     private final Net net;
     private final Out out;
     public boolean debug = false;
-    public int judged = 0, marked = 0, unlined = 0, steps = 0;
+    public int judged = 0, marked = 0, doubts = 0, unlined = 0, steps = 0;
     public long netNs = 0;
 
     // ---- the audio not yet heard by the model ----
@@ -257,7 +259,7 @@ public final class Muaalem {
         int[] w = Arrays.copyOfRange(seq, s0, s1);
         double due = fit(X, w);
         int quiet = quietMs(start + (long) (f0 + at[s1 - 1][1]) * FRAME, start + (long) (f0 + next) * FRAME);
-        double best = SURE;
+        double best = DOUBT;
         int bp = -1, bv = 0;
         for (int p = 0; p < w.length; p++) {
             int v = SHORT.indexOf(a.ph[a.k].charAt(p));
@@ -274,15 +276,15 @@ public final class Muaalem {
             if (top <= best) continue;
             int[] none = new int[w.length - 1];
             for (int i = 0, j = 0; i < w.length; i++) if (i != p) none[j++] = w[i];
-            if (fit(X, none) - due >= SURE) continue;
+            if (fit(X, none) - due >= (top > SURE ? SURE : DOUBT)) continue;
             best = top;
             bp = p;
             bv = tv;
         }
         if (debug) System.out.printf("  MU %s [%d-%d] of %d quiet %d due %.1f%s%n", a.ph[a.k], f0 + b, f0 + e, heard, quiet, due, bp < 0 ? "" : " WRONG at " + bp + " by " + (float) best);
         if (bp < 0) return;
-        marked++;
-        out.wrong(a.id, bp, SHORT.charAt(bv), (float) best);
+        if (best > SURE) marked++; else doubts++;
+        out.wrong(a.id, bp, SHORT.charAt(bv), best > SURE);
     }
 
     /** The longest quiet between two moments, in ms (35 dB below the loud of the last seconds). */
@@ -301,12 +303,13 @@ public final class Muaalem {
     }
 
     /** First and last frame of each symbol on the best way through (null: not on it). The way may begin and end
-     *  anywhere in the script: the frames can cut a word in two at either edge. */
+     *  anywhere in the script: the frames can cut a word in two at either edge. A short vowel is taken as any of the
+     *  three here: held to the due one, the way would sooner end before a word said wrong than pass through it. */
     static int[][] line(float[][] L, int[] seq) {
         int T = L.length, S = 2 * seq.length + 1;
         double[] d = new double[S], c = new double[S];
         byte[][] bp = new byte[T][S];
-        for (int s = 0; s < S; s++) d[s] = L[0][(s & 1) == 1 ? seq[s / 2] : 0];
+        for (int s = 0; s < S; s++) d[s] = at(L[0], (s & 1) == 1 ? seq[s / 2] : 0);
         for (int t = 1; t < T; t++) {
             for (int s = 0; s < S; s++) {
                 double m = d[s];
@@ -314,7 +317,7 @@ public final class Muaalem {
                 if (s > 0 && d[s - 1] > m) { m = d[s - 1]; k = 1; }
                 if (s > 2 && (s & 1) == 1 && seq[s / 2] != seq[s / 2 - 1] && d[s - 2] > m) { m = d[s - 2]; k = 2; }
                 bp[t][s] = k;
-                c[s] = m + L[t][(s & 1) == 1 ? seq[s / 2] : 0];
+                c[s] = m + at(L[t], (s & 1) == 1 ? seq[s / 2] : 0);
             }
             double[] x = d; d = c; c = x;
         }
@@ -329,6 +332,12 @@ public final class Muaalem {
             s -= bp[t][s];
         }
         return at;
+    }
+
+    private static final int VOWEL = id(SHORT.charAt(0));     // the three follow one another
+
+    private static float at(float[] p, int k) {
+        return k >= VOWEL && k < VOWEL + 3 ? Math.max(p[VOWEL], Math.max(p[VOWEL + 1], p[VOWEL + 2])) : p[k];
     }
 
     /** log probability that exactly these symbols were said in these frames (all ways summed) */
