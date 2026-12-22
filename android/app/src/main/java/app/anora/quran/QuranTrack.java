@@ -132,6 +132,7 @@ public final class QuranTrack {
         phraseFrom = -1;
         lastVoice = -1;
         quiet = 0;
+        lastEnd = -1; saidN = 0; pvHold = true; pv = 0; pace = 0;
     }
 
     private void takeExpect() {
@@ -188,6 +189,7 @@ public final class QuranTrack {
         anchor = back ? saidTo : Math.max(since, Math.min(anchor, total));
         if (back) since = saidTo;
         backList = back;
+        if (back) { lastEnd = -1; saidN = 0; pvHold = true; pv = 0; }
         if (!back && anchor < total - RATE * 3) anchor = Math.max(since, total - RATE * 3);
         lastProgress = total;
     }
@@ -231,6 +233,7 @@ public final class QuranTrack {
             quiet = 0;
             lastVoice = total;
         } else quiet++;
+        ahead(loud);
         if ((quiet == PAUSE || quiet == STOP) && lastVoice >= 0) {
             tick(true, quiet == STOP);
             if (quiet == STOP && phraseFrom >= 0) {
@@ -243,6 +246,73 @@ public final class QuranTrack {
             return;
         }
         if (lastVoice >= 0 && quiet < PAUSE && total - lastDecode >= Math.max(step, WARM_STEP[Math.max(0, Math.min(3, warm))])) tick(false, false);
+    }
+
+    // ------------------------------------------------------------------ the word being said now
+
+    /* Between two looks the page would stand still for as long as a look takes. The reader's own pace (letters per
+       second of voice, from the last words read) says how far they have probably got since the last word given out:
+       ">n" lights the next n words in a lighter tier, never as said. It is held on a short leash, stands still on
+       quiet, and every look puts it right. */
+    private static final int PV_LEASH = (int) envF("FT_PV_LEASH", 1);
+    private static final float PV_IN = envF("FT_PV_IN", 0.3f);  // this far into a word (of its letters) it lights
+    private static final float PV_CAP = envF("FT_PV_CAP", 2f);
+    private static final int PV_TAIL = (int) envF("FT_PV_TAIL", 30);   // voice after a word's last letter that is still that word (10 ms)
+    private static final boolean PV_ON = envF("FT_PV", 1) > 0;
+    private int pv = 0, pvSent = 0, pvLoud = 0;
+    private double pace = 0;                                  // letters per 10 ms of voice; 0: not known yet
+    private boolean pvHold = true;
+    private long busyTo = 0;                                  // (replays) the look that began before this is still running
+
+    private void ahead(boolean loud) {
+        if (!PV_ON) return;
+        if (loud) pvLoud++;
+        int n = 0;
+        if (!pvHold && pace > 0 && lastEnd >= 0 && nEmit < E.size() && total - lastProgress <= RATE * 3 && quiet < PAUSE) {
+            double said = Math.max(0, pvLoud - PV_TAIL) * pace, cum = 0;
+            while (n < PV_LEASH && nEmit + n < E.size()) {
+                int len = E.get(nEmit + n).w.length();
+                if (said < cum + Math.min(PV_CAP, len * PV_IN)) break;
+                cum += len;
+                n++;
+            }
+            if (n < pv) n = pv;                               // it does not step back between two looks
+        }
+        pv = n;
+        if (pv != pvSent && total >= busyTo) { pvSent = pv; out.heard("=>" + pv, false); }
+    }
+
+    private final long[][] said = new long[8][3];             // the last words read well: letters, from, to
+    private int saidN = 0;
+    private long lastEnd = -1;                                // where the last word given out ended; -1: not known
+
+    /** After a look: the pace from the last words read, and the voice since the last word given out. */
+    private void paceNow(int before, boolean marked) {
+        if (!PV_ON) return;
+        for (int k = before; k < nEmit; k++) {
+            W w = E.get(k);
+            lastEnd = w.e;
+            if (w.s < 0 || w.e < 0 || w.unclear) continue;
+            long[] r = said[saidN++ % said.length];
+            r[0] = w.w.length(); r[1] = w.s; r[2] = w.e;
+        }
+        if (marked) lastEnd = -1;
+        if (nEmit > before || marked) pv = 0;
+        int n = Math.min(saidN, said.length), letters = 0;
+        long s = Long.MAX_VALUE, e = -1;
+        for (int i = 0; i < n; i++) { letters += said[i][0]; s = Math.min(s, said[i][1]); e = Math.max(e, said[i][2]); }
+        if (nEmit > before && n >= 3 && e - s > RATE / 2 && e - s < RATE * 20 && total - s < LONG - RATE) {
+            int v = voice(s, e);
+            if (v >= 30) { double p = letters / (double) v; pace = pace > 0 ? pace * 0.5 + p * 0.5 : p; }
+        }
+        pvHold = lastEnd < 0 || total - lastEnd > LONG - RATE || nEmit >= E.size();
+        pvLoud = pvHold ? 0 : voice(lastEnd, total);
+    }
+
+    private int voice(long a, long b) {
+        int v = 0;
+        for (long f = Math.max(0, a / HOP); f * HOP < b; f++) if (loudAt[(int) (f % loudAt.length)]) v++;
+        return v;
     }
 
     // ------------------------------------------------------------------ one look at the audio
@@ -258,6 +328,7 @@ public final class QuranTrack {
 
     private void tick(boolean pause, boolean stop) throws Exception {
         lastDecode = total;
+        if (SIM_MS >= 0) busyTo = total + SIM_MS * RATE / 1000;
         takeExpect();
         if (E.isEmpty()) { free(pause); return; }
         if (anchor < since) anchor = since;
@@ -736,6 +807,8 @@ public final class QuranTrack {
         }
         if (done.length() > 0) out.heard("=" + done, true);
         if (verdict.length() > 0 || dur.length() > 0) out.heard("=" + verdict + (verdict.length() > 0 && dur.length() > 0 ? " " : "") + dur, true);
+        paceNow(before, verdict.length() > 0);
+        if (pvSent != 0 && pv == 0) { pvSent = 0; out.heard("=>0", false); }
         return done.length() > 0 || verdict.length() > 0;
     }
 
