@@ -1083,6 +1083,17 @@ html.lite #rcTx .w.nx{transform:none}
 .rm-t{flex:1;min-width:0;display:grid;line-height:1.45}
 .rm-t b{font-size:16px;font-weight:700}.rm-t small{font-size:13px;color:var(--muted)}
 .rm-w{font-family:var(--f-quran);font-size:26px;line-height:1.6;white-space:nowrap}
+.rm-b.rm-b3{grid-template-columns:1fr 1fr 1fr}
+.rm-n{flex:none;font:700 40px/1 var(--f-ui);color:#b98522;min-width:34px;text-align:center}
+.rm-dl{flex:none;display:grid;gap:8px;font-size:12.5px;color:var(--muted)}
+.rm-dl span{display:flex;align-items:center;gap:6px}.rm-dl i{display:block;width:22px;height:4px;border-radius:2px;background:#d98324}.rm-dl .g i{background:#3f8a5c}
+.rm-ds{display:flex;gap:5px;margin-top:6px}
+.rm-ds i{flex:1;max-width:30px;height:5px;border-radius:3px;background:color-mix(in srgb,#d98324 20%,transparent);overflow:hidden;position:relative}
+.rm-ds i::after{content:"";position:absolute;inset:0;background:#d98324;transform-origin:100% 50%;transform:scaleX(0)}
+#rmCard.fill .rm-ds i::after{transform:scaleX(1);transition:transform var(--hk,280ms) linear;transition-delay:calc(var(--i) * var(--hk,280ms))}
+#rmCard.good .rm-ds i::after{background:#3f8a5c;transform:scaleX(1);transition:none}
+#rmCard.short .rm-ds i::after{transform:scaleX(1);transition:none}#rmCard.short .rm-ds i:nth-child(n+3)::after{transform:scaleX(0)}
+@media (prefers-reduced-motion:reduce){#rmCard.fill .rm-ds i::after{transition:none}}
 .rm-w.e{color:#b3402c}.rm-w.m{color:#c9731a}
 .rm-s{all:unset;box-sizing:border-box;flex:none;min-height:44px;padding:0 18px;border-radius:14px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:600;cursor:pointer;display:grid;place-items:center}
 .rm-s.q{background:none;color:var(--muted);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
@@ -7479,7 +7490,7 @@ function rmVowelSay(mus,heard){const cl=s=>{const o=[];for(const c of String(s||
 const rmPair=s=>{const p=RC.pairs.find(x=>x[0]===s||x[1]===s);return p||null};
 function rmCurId(){const c=RC.cur&&rmPair(RC.cur);if(c)return +c[0].dataset.a;
   for(const p of deckPages()){const w=pageWords(p)[memo.rev.get(p)||0]||pageWords(p)[0];if(w&&w.dataset.a)return +w.dataset.a}return 0}
-function rmPaint(){if(!RM.on)return;if(RC.on&&RC.cur&&!RC.cur.closest(".rcCarry"))rcLens(false);const id=rmCurId(),k=RM.k||"follow",lis=k==="listen"||(k==="echo"&&ECHO.ph==="listen");
+function rmPaint(){if(!RM.on)return;rmMaddGuide();if(RC.on&&RC.cur&&!RC.cur.closest(".rcCarry"))rcLens(false);const id=rmCurId(),k=RM.k||"follow",lis=k==="listen"||(k==="echo"&&ECHO.ph==="listen");
   $("rmTi").textContent=RM.pick?"وضع التلاوة":RM_T[k];
   $("rmSub").textContent=id?`سورة ${SUR[sOf(id)][0]} · ${RM.pick?"من ":""}الآية ${ar(aOf(id))}`:"";
   const a=$("rmAct");a.hidden=RM.pick||k==="echo";a.textContent=k==="listen"?`السرعة ×${ar(+store.get("mushaf.rate")||1)}`:RM.hide?"أظهر الآيات":"أخفِ الآيات";
@@ -7499,7 +7510,7 @@ function rmOpen(){showPrefs(false);if(RM.on)return;quizClose();if(memo.on)setMem
 function rmPick(on){RM.pick=on;const s=$("rmPk");if(on){s.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add("on")));
     s.querySelectorAll(".rk").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.k===(RM.last||"follow"))));setTimeout(()=>{const b=s.querySelector('.rk[aria-checked="true"]');if(b)b.focus({preventScroll:true})},60)}
   else{s.classList.remove("on");setTimeout(()=>{if(!RM.pick)s.hidden=true},reduce?0:260)}$("rm").classList.toggle("pk",on);rmPaint()}
-function rmStart(k){if(!RM.on)return;RM.k=k;RM.last=k;store.set("mushaf.rmK",k);rmPick(false);rmNote(null);clearInterval(RM.lt);RM.lt=0;RM.lw=null;
+function rmStart(k){if(!RM.on)return;RM.k=k;RM.last=k;RM.mw=null;store.set("mushaf.rmK",k);rmPick(false);rmNote(null);clearInterval(RM.lt);RM.lt=0;RM.lw=null;
   RM.hide=k==="hide";flHidePaint();paintMemo();sessStart();
   if(k==="follow"||k==="hide"){FIND.W=[];FIND.adv=0;FIND.on=true;micStart()}
   else if(k==="listen"){micStop();rmListen(rmCurId())}
@@ -7531,22 +7542,50 @@ function rmAyahDone(){if(RM.k==="echo"&&ECHO.on&&ECHO.ph==="listen"&&player.id==
 /* the card above the dock: one at a time; a newer mistake takes its place */
 function rmNote(n){const c=$("rmCard");RM.note=n;clearTimeout(RM.nt);
   if(!n){if(!c.hidden){c.classList.remove("on");setTimeout(()=>{if(!RM.note)c.hidden=true},reduce?0:220)}return}
-  c.dataset.k=n.k;c.innerHTML=n.h;c.hidden=false;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");
+  c.dataset.k=n.k;c.classList.remove("fill","good","short");c.innerHTML=n.h;c.hidden=false;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");
   c.querySelectorAll("[data-do]").forEach(b=>b.onclick=e=>{e.stopPropagation();rmDo(b.dataset.do,n.w)});
   if(n.k==="madd")RM.nt=setTimeout(()=>{if(RM.note===n)rmNote(null)},6000)}
 function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNote(null)}
   else if(d==="hear"&&w){flH.id=+w.dataset.a;flHearPlay()}
+  else if(d==="mine"&&w)rmPlayMine(w);
   else if(d==="no"&&w){LS.lastErr=w;markNotErr(w);rmNote(null)}
   else if(d==="x")rmNote(null)}
 const rmQ=t=>`<q>${escH(t)}</q>`;
+/* the madd in a word (U+0653): its kind and how many harakat it takes in Hafs from ash-Shatibiyya */
+const RM_NUM=["","حركة","حركتان","ثلاث حركات","أربع حركات","خمس حركات","ست حركات"];
+function rmMaddKind(t){t=String(t||"");const i=t.indexOf("\u0653");if(i<0)return null;
+  const base=c=>!!RM_LN[c],rest=[...t.slice(i+1)];let j=0;while(j<rest.length&&!base(rest[j]))j++;
+  if(j>=rest.length)return{t:"مدّ منفصل",c:4,s:"أربع حركات أو خمس"};
+  if("ءأإؤئ".includes(rest[j]))return{t:"مدّ متّصل",c:4,s:"أربع حركات أو خمس"};
+  return{t:"مدّ لازم",c:6,s:"ست حركات"}}
+/* the word due holds a madd: its card comes up as the reader reaches it (unless a mistake card is open), its line fills
+   at a steady pace of harakat as a guide, and when the engine has timed the word the line says if the madd was full */
+function rmMaddGuide(){if(!RM.on||RM.pick||!(RM.k==="follow"||RM.k==="hide")||!LS.on)return;const c=RC.cur&&rmPair(RC.cur);const w=c&&c[0];
+  if(!w||w===RM.mw)return;RM.mw=w;if(RM.note&&RM.note.k!=="mg"&&RM.note.k!=="madd")return;
+  const m=rmMaddKind(w.textContent);if(!m||(RM.k==="hide"&&w.classList.contains("hid"))){if(RM.note&&RM.note.k==="mg")rmNote(null);return}
+  rmNote({k:"mg",w,h:`<div class="rm-r"><b class="rm-n">${ar(m.c)}</b><div class="rm-t"><b>${m.t}: ${m.s}</b><small>أكمل المدّ حتى يمتلئ الخط</small><span class="rm-ds">${Array.from({length:m.c},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</span></div></div>`});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$("rmCard");if(RM.note&&RM.note.w===w)c.classList.add("fill")}))}
+/* the engine timed a madd word (maddCheck): full turns the line green, short leaves it half and says so */
+function rmMaddJudged(el,full){if(!RM.on)return;if(RM.note&&RM.note.k==="mg"&&RM.note.w===el){const c=$("rmCard");c.classList.remove("fill");c.classList.add(full?"good":"short");
+    if(!full)c.querySelector(".rm-t small").textContent="قصّرت المدّ، أطِله حتى يمتلئ الخط";RM.nt=setTimeout(()=>{if(RM.note&&RM.note.w===el)rmNote(null)},full?1800:5000)}
+  else if(!full)rmOnMadd(el)}
+/* «تلاوتك»: the last seconds the recogniser heard, taken when a mistake comes up (the app's own recogniser only) */
+RM.clips=new Map();
+function rmClipFor(w){if(!LS.nat||!w||!w.dataset.a)return;const k=mKey(w);
+  setTimeout(()=>{nat("Speech","clip",{ms:4500}).then(r=>{if(!r||!r.wav)return;RM.clips.set(k,"data:audio/wav;base64,"+r.wav);
+    if(RM.clips.size>20)RM.clips.delete(RM.clips.keys().next().value);
+    if(RM.note&&RM.note.w===w&&(RM.note.k==="vow"||RM.note.k==="word"||RM.note.k==="err"))rmNote(rmErrNote(w))}).catch(()=>{})},700)}
+function rmPlayMine(w){const u=w&&RM.clips.get(mKey(w));if(!u)return;if(RM.au){RM.au.pause();RM.au=null}
+  const was=LS.on;if(was)micStop();if(player.on)setPlaying(false);const a=new Audio(u);RM.au=a;
+  const done=()=>{if(RM.au!==a)return;RM.au=null;if(was&&RM.on&&!LS.on)micStart();rmPaint()};a.onended=done;a.onerror=done;a.play().catch(done)}
 function rmErrNote(w){if(!w||!w.dataset.a)return null;const r=SESS.e.get(mKey(w)),h=r&&r.h||"",t=w.textContent.trim();
-  const btn=`<div class="rm-b"><button data-do="hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>القارئ</button><button data-do="no" class="q">ليس خطأً</button></div>`;
+  const mine=RM.clips.has(mKey(w)),btn=`<div class="rm-b${mine?" rm-b3":""}"><button data-do="hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>القارئ</button>${mine?`<button data-do="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12l9.5-6z"/></svg>تلاوتك</button>`:""}<button data-do="no" class="q">ليس خطأً</button></div>`;
   if(h==="-")return{k:"skip",w,h:`<div class="rm-r"><div class="rm-t"><b>تجاوزت كلمة</b><small>وما زلتُ أتابعك</small></div><span class="rm-w e">${escH(t)}</span><button class="rm-s" data-do="back">ارجع إليها</button></div>`};
   if(h[0]==="\u064E"&&h.length>1){const hw=h.slice(1),v=rmVowelSay(t,hw);
     return{k:"vow",w,h:`<div class="rm-t"><b>${escH(v?v.t:"حركة قُرئت على غير وجهها")}</b><small>${escH(v?v.h:"راجع حركات الكلمة")}</small></div><div class="rm-c"><div class="no"><small>ما سمعته</small>${rmQ(hw)}</div><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`}}
   if(h&&h[0]!=="\u064E")return{k:"word",w,h:`<div class="rm-t"><b>قرأتَ كلمة أخرى</b><small>المس «القارئ» لتسمع الصواب</small></div><div class="rm-c"><div class="no"><small>ما سمعته</small>${rmQ(h)}</div><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`};
   return{k:"err",w,h:`<div class="rm-t"><b>راجع هذه الكلمة</b><small>لم تُقرأ كما في المصحف</small></div><div class="rm-c"><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`}}
-function rmOnErr(w){if(!RM.on)return;const n=rmErrNote(w);if(n)rmNote(n)}
+function rmOnErr(w){if(!RM.on)return;const n=rmErrNote(w);if(n)rmNote(n);rmClipFor(w)}
 function rmOnMadd(w){if(!RM.on)return;rmNote({k:"madd",w,h:`<div class="rm-r"><div class="rm-t"><b>مدّ لم يأخذ حقّه</b><small>أطِل المدّ في هذه الكلمة</small></div><span class="rm-w m">${escH(w.textContent.trim())}</span><button class="rm-s q" data-do="x">حسناً</button></div>`})}
 /* a tap on a marked word opens its card; on another word the follow-along starts again from it (as before) */
 function rmTap(w){if(!RM.on)return false;if(w.classList.contains("err")){const n=rmErrNote(w);if(n){rmNote(n);return true}}
@@ -7554,7 +7593,7 @@ function rmTap(w){if(!RM.on)return false;if(w.classList.contains("err")){const n
 /* leaving: the large text goes back into the page, and a follow-along long enough shows its summary */
 function rmClose(){if(!RM.on)return;const show=memo.on&&memo.follow&&(RM.k==="follow"||RM.k==="hide");
   rmChrome(false);if(ECHO.on)echoStop();if(player.on||!$("player").hidden)stopPlay();setMemo(false,true);if(show)sessEnd();else SESS.t=0}
-function rmChrome(on){if(on)return;RM.on=false;RM.pick=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
+function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}RM.mw=null;RM.on=false;RM.pick=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
   $("app").classList.remove("rm");document.documentElement.classList.remove("rmo");const r=$("rm");r.hidden=true;r.classList.remove("lis","pk");$("rmPk").hidden=true;$("rmPk").classList.remove("on");flHidePaint()}
 $("rmX").onclick=()=>{if(RM.pick&&!RM.k){rmChrome(false);setMemo(false,true);return}rmClose()};
 $("rmPk").addEventListener("click",e=>{const b=e.target.closest(".rk");if(b){$("rmPk").querySelectorAll(".rk").forEach(x=>x.setAttribute("aria-checked",String(x===b)));RM.last=b.dataset.k;return}
@@ -7961,7 +8000,8 @@ function maddCheck(D){if(!memo.follow||!maddOn())return;const R=[];
     const n=mk(el.textContent).length;if(n<2)continue;R.push({el,rate:+m[3]/n,madd:/\u0653/.test(el.textContent),ms:+m[3]})}
   const plain=R.filter(x=>!x.madd).map(x=>x.rate).sort((a,b)=>a-b);if(plain.length<3)return;const med=plain[plain.length>>1];
   for(const x of R){if(!x.madd||x.ms<120)continue;const k=mKey(x.el);
-    if(x.rate<med*1.15){if(!LS.ms.has(k)){LS.ms.add(k);x.el.classList.add("msh");if(RM.on)rmOnMadd(x.el);else if(!LS.msT){LS.msT=1;toast(`أطِل المدّ في «${x.el.textContent.trim()}»`)}}}
+    if(RM.on)rmMaddJudged(x.el,x.rate>=med*1.15);
+    if(x.rate<med*1.15){if(!LS.ms.has(k)){LS.ms.add(k);x.el.classList.add("msh");if(!RM.on&&!LS.msT){LS.msT=1;toast(`أطِل المدّ في «${x.el.textContent.trim()}»`)}}}
     else if(LS.ms.has(k)){LS.ms.delete(k);x.el.classList.remove("msh")}}}
 $("bEs").setAttribute("aria-checked",String(errStop()));$("bEb").setAttribute("aria-checked",String(errBuzz()));$("bFe").setAttribute("aria-checked",String(newEngine()));elPaint();
 $("bEs").onclick=e=>{e.stopPropagation();const on=!errStop();store.set("mushaf.errStop",on?"1":"0");$("bEs").setAttribute("aria-checked",String(on));toast(on?"الخطأ يوقف المتابعة حتى تصحّحه":"الخطأ يبقى أحمر والمتابعة تستمر")};
