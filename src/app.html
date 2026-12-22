@@ -986,6 +986,7 @@ html[data-theme=dark] #app.memo.follow{--fl:color-mix(in srgb,var(--ink) 70%,#8f
 #app.memo.follow #book .lb [data-a].hear{transition:color .25s,opacity .25s;color:var(--ink)!important;opacity:1!important;-webkit-text-fill-color:currentColor}
 @media (prefers-reduced-motion:reduce){#wlB{transition:none}}
 #app.memo.follow #book .lb [data-a].hid.nx *{color:var(--ink)}
+#app.memo.follow:not(.flhide) #book .lb [data-a].hid.pv:not(.err),#app.memo.follow:not(.flhide) #book .lb [data-a].hid.pv:not(.err) *,#app:not(.flhide) #rcTx .w.hid.pv:not(.err){color:color-mix(in srgb,var(--fl) 58%,transparent);transition:color .12s}
 :root:is([data-paper="night"],[data-paper="black"]) #app.memo.follow{--flp:color-mix(in srgb,#5b8cff 30%,transparent)}
 #app.follow #memo .mb.step:not(#mReset),#app.follow #memo .rate{display:none}
 #memo .mb.fo{display:none}#app.follow #memo #mHide,#app.follow.flhide #memo #mPeek{display:inline-flex;align-items:center}
@@ -7161,7 +7162,7 @@ function revealAyah(id){
 }
 function setMemo(on,lazy){if(on)contHide();
   if(!on&&LS.on)micStop();
-  memo.on=on;memo.rev.clear();memo.last=null;if(!on){FIND.on=false;FIND.W=[]}LS.ms.clear();LS.msT=0;LS.accB=null;LS.se.clear();LS.fx.clear();LS.un.clear();if(LS.ck){LS.ck.forEach((v,e)=>e.classList.remove("chk"));LS.ck=null}LS.hold=null;if(!on){memo.range=null;memo.follow=false;flHearHide()}
+  memo.on=on;memo.rev.clear();memo.last=null;if(!on){FIND.on=false;FIND.W=[]}LS.ms.clear();LS.msT=0;LS.accB=null;LS.se.clear();LS.fx.clear();LS.un.clear();if(LS.ck){LS.ck.forEach((v,e)=>e.classList.remove("chk"));LS.ck=null}document.querySelectorAll("#book .pv").forEach(e=>e.classList.remove("pv"));LS.hold=null;if(!on){memo.range=null;memo.follow=false;flHearHide()}
   if(on){stopPlay();closeAyah();hideHint();setCalm(false)}
   if(!on)footOut($("memo"));$("app").classList.toggle("msw",!!(on&&lazy&&!reduce&&memo.follow));$("app").classList.toggle("memo",on);$("app").classList.toggle("mhint",on&&memo.hint&&!memo.follow);$("app").classList.toggle("follow",on&&!!memo.follow);$("bFollow").setAttribute("aria-pressed",String(on&&!!memo.follow));$("mExit").setAttribute("aria-label",memo.follow?"إنهاء تتبّع التلاوة":"إنهاء وضع الحفظ");$("mReset").textContent=memo.follow?"من البداية":"أخفِ";$("mReset").setAttribute("aria-label",memo.follow?"ابدأ الصفحة من أولها":"أخفِ الصفحة من جديد");$("mHint").setAttribute("aria-pressed",String(memo.hint));$("memo").hidden=!on;document.querySelector(".foot").classList.toggle("memo-on",on);
   $("bMemo").setAttribute("aria-pressed",String(on&&!memo.follow));
@@ -7259,7 +7260,7 @@ function followFrom(x,y){const el=document.elementFromPoint(x,y),w=el&&el.closes
 function followFromW(w){if(setMemo.fin){/* a word of the pages being replaced: the same word of the new ones */
     const p=[...cache].find(([,e])=>e.contains(w)),i=p?pageWords(p[0]).indexOf(w):-1;setMemo.flush();if(!w.isConnected){w=i>=0&&pageWords(p[0])[i];if(!w)return}}
   const ps=deckPages();let seen=false;for(const p of ps){const ws=pageWords(p),i=ws.indexOf(w);if(i>=0){memo.rev.set(p,i);seen=true}else memo.rev.set(p,seen?0:ws.length)}
-  if(!seen)return;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh,#book .chk").forEach(x=>x.classList.remove("msh","chk"));LS.ck=null;LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;LS.rw=null;LS.tail=null;if(LS.nat)nat("Speech","reset").catch(()=>{});document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
+  if(!seen)return;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh,#book .chk,#book .pv").forEach(x=>x.classList.remove("msh","chk","pv"));LS.ck=null;LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;LS.rw=null;LS.tail=null;if(LS.nat)nat("Speech","reset").catch(()=>{});document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
   if(LS.nat)nat("Speech","bias",{words:biasWords(),...nextDue()}).catch(()=>{})}
 /* the page (or both pages) recited: turn on, after a breath so the last word is seen coloured */
 function followNext(){if(followNext.t||SPOT.end||ECHO.ph==="say"||ECHO.ph==="show")return;const ps=deckPages(),last=ps[ps.length-1];
@@ -7287,7 +7288,7 @@ function rcBuild(carry){const tx=$("rcTx"),ps=deckPages(),f=document.createDocum
       else if(w.textContent.indexOf("۝")>=0){const a=mk("am"),b=document.createElement("b");b.textContent=w.textContent.replace("۝","");a.appendChild(b);f.appendChild(a);f.appendChild(document.createTextNode(" "))}})});
   let L=$("rcLens");if(!L){L=document.createElement("i");L.id="rcLens";L.setAttribute("aria-hidden","true");L.className="off"}
   tx.textContent="";tx.appendChild(L);tx.appendChild(f)}
-const rcCls=s=>{const c=s.classList;return "w"+(c.contains("hid")?" hid":"")+(c.contains("nx")?" nx":"")+(c.contains("err")?" err":"")+(c.contains("fx")?" fx":"")+(c.contains("serr")?" serr":"")+(c.contains("sus")?" sus":"")+(c.contains("uns")?" uns":"")+(c.contains("chk")?" chk":"")};
+const rcCls=s=>{const c=s.classList;return "w"+(c.contains("hid")?" hid":"")+(c.contains("nx")?" nx":"")+(c.contains("err")?" err":"")+(c.contains("fx")?" fx":"")+(c.contains("serr")?" serr":"")+(c.contains("sus")?" sus":"")+(c.contains("uns")?" uns":"")+(c.contains("chk")?" chk":"")+(c.contains("pv")?" pv":"")};
 function rcSync(){let cur=null;
   for(const [s,m] of RC.pairs){const c=s.classList,k=rcCls(s);
     if(m.className!==k)m.className=k;if(!cur&&c.contains("nx"))cur=m}
@@ -7524,7 +7525,7 @@ function heardOnPage(words,fin,q,sure){const key=q?mk:sk;
 /* A word said wrong while following: it turns red, and the place goes back two words before it (the ayah-end
    markers are not counted), which go faint again to be read once more; the follow-along waits there until the red
    word is said right. */
-function stopAt(el){el.classList.remove("chk");
+function stopAt(el){el.classList.remove("chk");pvShow(0);
   /* "don't go on until it is fixed" off: the word turns red and the follow-along goes on past it */
   if(!errStop()){sErr(el);const nx=hiddenNext(60),i=nx.findIndex(x=>x[1]===el);if(i>=0){for(let q=0;q<=i;q++){revealNext(nx[q][0]);LS.lit.push(nx[q][1])}skipMarks()}
     if(LS.nat)nat("Speech","bias",{words:biasWords(),...nextDue()}).catch(()=>{});return}
@@ -7564,7 +7565,11 @@ function holdPast(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textConten
    - "!heard": something else said in the place of the word due: red, and the place goes back two words (stopAt);
    - partial "~word": the word due sounds unlike itself; a second hearing decides (orange, in doubt).
    Each event replaces the doubt shown before it. */
-function alHeard(ws,fin){{const D=ws.filter(w=>w[0]==="%");if(D.length){ws=ws.filter(w=>w[0]!=="%");const slip=ws.some(w=>w[0]==="^");if(!slip)try{maddCheck(D)}catch(e){}if(!ws.length)return}}LS.al=true;if(FIND.on&&ws.some(w=>/^[!?~]?[^\^+&]/.test(w))){FIND.on=false;FIND.W=[]}document.querySelectorAll("#book .sus").forEach(w=>w.classList.remove("sus"));
+/* ">n" from the recogniser between two looks: the reader is probably n words past the last word lit (their own
+   pace says so). Those words take a lighter tint and nothing else: not lit, not counted, not judged. */
+function pvShow(n){const old=document.querySelectorAll("#book .pv");if(!old.length&&!n)return;old.forEach(w=>w.classList.remove("pv"));
+  if(n>0&&memo.follow&&!LS.hold&&!FIND.on)hiddenNext(Math.min(n,3)).forEach(x=>x[1].classList.add("pv"));rcRender()}
+function alHeard(ws,fin){if(ws.length===1&&ws[0][0]===">"){pvShow(+ws[0].slice(1)||0);return}{const D=ws.filter(w=>w[0]==="%");if(D.length){ws=ws.filter(w=>w[0]!=="%");const slip=ws.some(w=>w[0]==="^");if(!slip)try{maddCheck(D)}catch(e){}if(!ws.length)return}}LS.al=true;if(FIND.on&&ws.some(w=>/^[!?~]?[^\^+&]/.test(w))){FIND.on=false;FIND.W=[]}document.querySelectorAll("#book .sus").forEach(w=>w.classList.remove("sus"));
   /* the whole phrase weighed at the reader's pause: "^n:word:heard|heard" a word given out n words back was said
      wrong (another word fits the audio clearly better), "+n:word" a word not heard clearly fits well after all */
   const J=ws.filter(w=>w[0]==="^"||w[0]==="+"||w[0]==="&");if(J.length){ws=ws.filter(w=>w[0]!=="^"&&w[0]!=="+"&&w[0]!=="&");if(!ws.length){judged(J);return}}
