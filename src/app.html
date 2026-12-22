@@ -1032,6 +1032,111 @@ html.lite #rcTx .w.nx{transform:none}
 @media (prefers-reduced-motion:reduce){#rcLens,#rcTx .w{transition:none}#rcTx .w.nx{transform:none}}
 /* the page lies hidden under the large text (no layer kept for it) */
 #app.rcH #bookwrap{visibility:hidden}
+/* «وضع التلاوة»: its own screen over the large text. The page's bars step away; a header (mode, place, a gold hairline
+   of progress), the text in large continuous lines, and a floating dock with the gold microphone. */
+#rm{position:fixed;inset:0;z-index:21;pointer-events:none;direction:rtl;color:var(--ink);font-family:var(--f-ui);--rmT:calc(62px + env(safe-area-inset-top,0px));--rmG:#c79a45}
+#rm[hidden]{display:none}
+#rm>*{pointer-events:auto}
+#app.rm>.bar,#app.rm>.foot{visibility:hidden}
+#app.rm #rcBig{position:fixed;inset:var(--rmT,62px) 0 0 0;z-index:20}
+#app.rm #flHear,#app.rm #flPill,#app.rm #cont{display:none!important}
+#app.rm #rcIn{padding-top:18vh;padding-bottom:60vh}
+#rmTop{position:absolute;top:0;left:0;right:0;height:var(--rmT);box-sizing:border-box;padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;background:var(--paper)}
+.rm-x{all:unset;box-sizing:border-box;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer}
+.rm-x svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.rm-h{flex:1;min-width:0;display:grid;line-height:1.35}
+.rm-h b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-h small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-chip{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer;white-space:nowrap}
+.rm-chip[hidden]{display:none}
+.rm-chip svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rm-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--rmG) 14%,var(--paper));border-color:color-mix(in srgb,var(--rmG) 45%,transparent)}
+#rmBar{position:absolute;left:0;right:0;bottom:-3px;height:3px;background:color-mix(in srgb,var(--gold) 16%,transparent)}
+#rmBar>i{display:block;height:100%;background:linear-gradient(270deg,#c9a24d,#e7cc8c);transform-origin:100% 50%;transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+/* the dock */
+#rmDock{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:620px;min-height:68px;box-sizing:border-box;border-radius:26px;display:flex;align-items:center;gap:14px;padding:8px 14px 8px 16px;
+  background:color-mix(in srgb,var(--paper) 84%,#fff);box-shadow:0 10px 34px rgba(60,42,12,.18),inset 0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
+#rm.pk #rmDock{transform:translateY(130%);opacity:0;pointer-events:none}
+#rmMic{all:unset;position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 35% 28%,#f5e2b4,#c79a45 62%,#8f6a26);box-shadow:0 0 0 5px color-mix(in srgb,#d7ae5c 22%,transparent),0 0 0 10px color-mix(in srgb,#d7ae5c 9%,transparent)}
+#rmMic svg{grid-area:1/1;width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#rmMic .pl{fill:#fff;stroke:none}#rmMic .pa,#rmMic .pl,#rmMic.pl .mi{display:none}
+#rmMic.pl .pl{display:block}#rm.lis #rmMic.pl .pl{display:none}#rm.lis #rmMic.pl .pa{display:block}
+#rm.lis #rmMic:not(.pl)::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid color-mix(in srgb,#d7ae5c 55%,transparent);animation:rmRing 1.8s ease-out infinite}
+@keyframes rmRing{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
+.rm-d{flex:1;min-width:0;display:grid}
+.rm-d small{font-size:12.5px;color:var(--muted)}
+.rm-d q{quotes:none;font-family:var(--f-quran);font-size:21px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+#rmWave{flex:none;display:flex;align-items:center;gap:3px;height:34px;opacity:.35;transition:opacity .3s}
+#rmWave i{width:3px;height:8px;border-radius:2px;background:var(--rmG)}
+#rm.lis #rmWave{opacity:1}
+#rm.lis #rmWave i{animation:rmWv 1.1s ease-in-out infinite}
+#rmWave i:nth-child(2){animation-delay:-.2s}#rmWave i:nth-child(3){animation-delay:-.5s}#rmWave i:nth-child(4){animation-delay:-.1s}#rmWave i:nth-child(5){animation-delay:-.7s}#rmWave i:nth-child(6){animation-delay:-.35s}#rmWave i:nth-child(7){animation-delay:-.85s}#rmWave i:nth-child(8){animation-delay:-.25s}#rmWave i:nth-child(9){animation-delay:-.6s}
+@keyframes rmWv{0%,100%{height:8px}50%{height:30px}}
+#rm.sd #rmWave{display:none}
+@media (max-width:380px){#rmWave{display:none}}
+/* the card above the dock */
+#rmCard{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:620px;box-sizing:border-box;border-radius:24px;padding:14px 16px;
+  background:color-mix(in srgb,var(--paper) 88%,#fff);box-shadow:0 10px 34px rgba(60,42,12,.18),inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent);opacity:0;transform:translateY(10px);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}
+#rmCard.on{opacity:1;transform:none}
+#rmCard[hidden]{display:none}
+#rm.pk #rmCard{display:none}
+.rm-r{display:flex;align-items:center;gap:12px}
+.rm-t{flex:1;min-width:0;display:grid;line-height:1.45}
+.rm-t b{font-size:16px;font-weight:700}.rm-t small{font-size:13px;color:var(--muted)}
+.rm-w{font-family:var(--f-quran);font-size:26px;line-height:1.6;white-space:nowrap}
+.rm-w.e{color:#b3402c}.rm-w.m{color:#c9731a}
+.rm-s{all:unset;box-sizing:border-box;flex:none;min-height:44px;padding:0 18px;border-radius:14px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:600;cursor:pointer;display:grid;place-items:center}
+.rm-s.q{background:none;color:var(--muted);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.rm-c{display:flex;gap:10px;margin:12px 0}
+.rm-c div{flex:1;border-radius:16px;padding:8px 12px 6px;text-align:center;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.rm-c small{display:block;font-size:12px;color:var(--muted)}
+.rm-c q{quotes:none;display:block;font-family:var(--f-quran);font-size:30px;line-height:1.75}
+.rm-c .no q{color:#b3402c}.rm-c .ok{border-color:color-mix(in srgb,#3f8a5c 45%,transparent)}.rm-c .ok q{color:#2f7a4d}
+.rm-b{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.rm-b button{all:unset;box-sizing:border-box;min-height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer}
+.rm-b button.q{border:0;color:var(--muted)}
+.rm-b svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* the picker */
+#rmPk{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:620px;box-sizing:border-box;border-radius:28px;padding:18px 14px 12px;
+  background:color-mix(in srgb,var(--paper) 90%,#fff);box-shadow:0 14px 44px rgba(60,42,12,.22),inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent);transform:translateY(24px);opacity:0;transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .24s}
+#rmPk.on{transform:none;opacity:1}
+#rmPk[hidden]{display:none}
+#rmPk h3{margin:0 10px 10px;font-size:19px;font-weight:700}
+#rmPk{max-height:calc(100% - var(--rmT) - 20px);overflow-y:auto;overscroll-behavior:contain}
+@media (orientation:landscape) and (max-height:560px){#rmPk [role="radiogroup"]{display:grid;grid-template-columns:1fr 1fr;gap:4px}#rmPk .rk{margin:0;padding:6px 10px}#rmPk .rk i{width:38px;height:38px}#rmPk h3{margin-bottom:6px;font-size:17px}#rmGo{padding:6px 12px 2px}#rmGo i{width:48px;height:48px}#rmPk{padding-top:12px}}
+.rk{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:10px 12px;margin-bottom:4px;border-radius:18px;border:1.5px solid transparent;cursor:pointer;position:relative}
+.rk[aria-checked="true"]{background:color-mix(in srgb,var(--rmG) 11%,var(--paper));border-color:color-mix(in srgb,var(--rmG) 60%,transparent)}
+.rk[aria-checked="true"]::after{content:"";position:absolute;left:18px;top:50%;width:12px;height:6px;border:solid #b98522;border-width:0 0 2px 2px;transform:translateY(-70%) rotate(-45deg)}
+.rk i,#rmGo i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.rk[aria-checked="true"] i{color:#b98522}
+.rk svg,#rmGo svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rk span,#rmGo span{flex:1;min-width:0;display:grid;line-height:1.45}
+.rk b,#rmGo b{font-size:16.5px;font-weight:700}.rk small,#rmGo small{font-size:13px;color:var(--muted)}
+#rmGo{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:12px 12px 8px;margin-top:6px;cursor:pointer}
+#rmGo i{width:58px;height:58px;border-radius:50%;color:#fff;background:radial-gradient(circle at 35% 28%,#f5e2b4,#c79a45 62%,#8f6a26);box-shadow:0 0 0 6px color-mix(in srgb,#d7ae5c 22%,transparent),0 0 0 12px color-mix(in srgb,#d7ae5c 9%,transparent);margin-inline-end:6px}
+#rmGo svg{width:26px;height:26px;stroke-width:1.9}
+/* from memory: the words to come are soft bars the width of the word */
+#app.rm.flhide #rcTx .w.hid{position:relative;color:transparent;-webkit-text-stroke:0}
+#app.rm.flhide #rcTx .w.hid::after{content:"";position:absolute;inset:.5em .1em .36em;border-radius:.24em;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#app.rm.flhide #rcTx .w.hid.pkw{color:var(--tj-md)}#app.rm.flhide #rcTx .w.hid.pkw::after{display:none}
+/* the screen's own colours: recited words in ink, the word due in gold, words outside the ayah being repeated faint */
+#app.rm #rcTx .w{color:var(--ink)}
+#app.rm #rcTx .w.hid{color:color-mix(in srgb,var(--ink) 26%,transparent)}
+#app.rm #rcTx .w.nx{color:#b98522}
+:root:is([data-paper="night"],[data-paper="black"]) #app.rm #rcTx .w.nx{color:#e0b660}
+#app.rm #rcTx .w.err{color:#b3402c}
+#app.rm #rcTx .w.msh{color:#c9731a}
+#app.rm #rcTx .w.out{color:color-mix(in srgb,var(--ink) 18%,transparent)}
+#app.rm #rcLens{background:color-mix(in srgb,#e7cc8c 26%,var(--paper));box-shadow:0 .14em .45em -.22em rgba(120,84,20,.35),0 0 0 1px color-mix(in srgb,#c79a45 30%,transparent) inset}
+:root:is([data-paper="night"],[data-paper="black"]) #app.rm #rcLens{background:color-mix(in srgb,#c79a45 16%,var(--paper));box-shadow:0 .14em .45em -.2em rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,#c79a45 30%,transparent) inset}
+/* night */
+:root:is([data-paper="night"],[data-paper="black"]) #rmDock,:root:is([data-paper="night"],[data-paper="black"]) #rmCard,:root:is([data-paper="night"],[data-paper="black"]) #rmPk{background:color-mix(in srgb,var(--paper) 88%,#fff 6%);box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent)}
+:root:is([data-paper="night"],[data-paper="black"]) .rm-c .ok q{color:#7fc79b}
+:root:is([data-paper="night"],[data-paper="black"]) .rm-c .no q,:root:is([data-paper="night"],[data-paper="black"]) .rm-w.e{color:#e58570}
+:root:is([data-paper="night"],[data-paper="black"]) .rm-s:not(.q){background:#e9e2d2;color:#1c1d1f}
+/* wide screens (Fold open, tablet, landscape): the dock and cards stay a column wide in the middle */
+@media (prefers-reduced-motion:reduce){#rm *{transition:none!important;animation:none!important}}
+html.lite #rm.lis #rmWave i,html.lite #rm.lis #rmMic::after{animation:none}
 #mBig svg{width:22px;height:22px}
 #app:not(.follow) #mBig{display:none}
 #mBig[aria-pressed="true"]{background:var(--sel);color:var(--orn)}
@@ -3096,7 +3201,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <button class="qt" id="bBook" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg><span>علامة الصفحة</span></button>
         <button class="qt" id="bFlow" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5.5h16M4 10h16M4 14.5h16M4 19h9"/><path d="M17.5 17v4M15.5 19h4"/></svg><span>خط كبير</span></button>
         <button class="qt" id="bMemo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6c1.6 0 3 .5 4.2 1.2M21 12s-3.5 6-9 6c-1.6 0-3-.5-4.2-1.2M4 20L20 4"/></svg><span>وضع الحفظ</span></button>
-        <button class="qt" id="bFollow" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.8 10.8a6.2 6.2 0 0 0 12.4 0M12 17v2"/><path d="M3.5 21.2h7" opacity=".45"/><path d="M13.5 21.2h7"/></svg><span>تتبّع التلاوة</span></button>
+        <button class="qt" id="bFollow" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.8 10.8a6.2 6.2 0 0 0 12.4 0M12 17v2"/><path d="M3.5 21.2h7" opacity=".45"/><path d="M13.5 21.2h7"/></svg><span>وضع التلاوة</span></button>
         <button class="qt qp" id="bInk" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M5 19l1.1-4.4L16 4.7a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8l-9.9 9.9z"/><path d="M14 6.7l3.3 3.3M4 21h9"/></svg><span>الكتابة بالقلم</span></button>
         <button class="qt qp" id="bAdhkar"><svg viewBox="0 0 24 24"><circle cx="12.0" cy="14.5" r="1.25"/><circle cx="8.5" cy="13.4" r="1.25"/><circle cx="6.4" cy="10.4" r="1.25"/><circle cx="6.4" cy="6.8" r="1.25"/><circle cx="8.5" cy="3.8" r="1.25"/><circle cx="12.0" cy="2.7" r="1.25"/><circle cx="15.5" cy="3.8" r="1.25"/><circle cx="17.6" cy="6.8" r="1.25"/><circle cx="17.6" cy="10.4" r="1.25"/><circle cx="15.5" cy="13.4" r="1.25"/><path d="M12 15.8v1.4M12 19.6l-1.8 2.4M12 19.6v2.6M12 19.6l1.8 2.4"/><circle cx="12" cy="18.4" r="1.1"/></svg><span>الأذكار</span></button>
         <button class="qt adv qp" id="bAuto" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6.5 4.5h8l3 3v12h-11z"/><path d="M14.5 4.5v3h3"/><path d="M10 11.5l4 2.5-4 2.5z"/></svg><span>تقليب تلقائي</span></button>
@@ -3231,6 +3336,24 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
     <button id="zoomR" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/></svg><span>الصفحة كاملة</span></button>
     <div class="hint" id="hint"><span class="hsw" aria-hidden="true"><svg viewBox="0 0 26 18"><path d="M3 9h20M17 3l6 6-6 6"/></svg></span>اسحب لتقلب الصفحة │ اضغط مطوّلاً على آية لتفسيرها</div>
   </main>
+  <section id="rm" hidden aria-label="وضع التلاوة">
+    <header id="rmTop"><button id="rmX" class="rm-x" aria-label="إغلاق وضع التلاوة"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="rm-h"><b id="rmTi">وضع التلاوة</b><small id="rmSub"></small></div><button id="rmAct" class="rm-chip" aria-pressed="false">أخفِ الآيات</button><i id="rmBar" aria-hidden="true"><i></i></i></header>
+    <div id="rmCard" hidden role="status" aria-live="polite"></div>
+    <div id="rmDock"><button id="rmMic" aria-label="ابدأ التلاوة"><svg class="mi" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M8.5 6v12l9.5-6z"/></svg></button>
+      <div class="rm-d"><small id="rmLab">أتابع تلاوتك</small><q id="rmHeard"></q></div>
+      <i id="rmWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>
+      <button id="rmSide" class="rm-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span>ذكّرني</span></button></div>
+    <div id="rmPk" hidden role="dialog" aria-label="كيف تريد أن تقرأ؟"><h3>كيف تريد أن تقرأ؟</h3>
+      <div role="radiogroup">
+      <button class="rk" role="radio" data-k="follow" aria-checked="true"><i><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></i><span><b>اقرأ وأنا أتابعك</b><small>النص ظاهر، ويمتلئ الحبر مع صوتك</small></span></button>
+      <button class="rk" role="radio" data-k="hide" aria-checked="false"><i><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6c1.6 0 3 .5 4.2 1.2M21 12s-3.5 6-9 6c-1.6 0-3-.5-4.2-1.2M4 20L20 4"/></svg></i><span><b>سمّع من حفظك</b><small>الآيات مخفية، وتظهر كلما قرأت</small></span></button>
+      <button class="rk" role="radio" data-k="echo" aria-checked="false"><i><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-4.9M5 4v3.5h3.5"/></svg></i><span><b>استمع ثم ردّد</b><small>آية من القارئ، ثم آية منك</small></span></button>
+      <button class="rk" role="radio" data-k="listen" aria-checked="false"><i><svg viewBox="0 0 24 24"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></i><span><b>استمع فقط</b><small>تتبّع القارئ كلمة بكلمة</small></span></button>
+      </div>
+      <button id="rmGo"><span><b>المس وابدأ التلاوة</b><small>صوتك يبقى على جهازك</small></span><i><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></i></button>
+    </div>
+  </section>
   <section id="deck" aria-label="تفسير الصفحة"><div class="dk-h"><span id="dkTitle">تفسير الصفحة</span><span>التفسير الميسّر</span></div><div id="deckList"></div></section>
   <footer class="foot">
     <button class="ib fthumb" id="fIndex" aria-label="الفهرس"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
@@ -6432,7 +6555,7 @@ $("qzBody").addEventListener("click",e=>{
   if(b.classList.contains("ss-r")){const id=+b.dataset.sa;quizClose();setTimeout(()=>{goTo(pOf(id));setTimeout(()=>openAyah(id),reduce?0:500)},reduce?0:300);return}
   if(b.id==="wdSee"){const id=+b.dataset.a;quizClose();setTimeout(()=>{goTo(pOf(id));setTimeout(()=>openAyah(id),reduce?0:500)},reduce?0:300);return}
   if(b.id==="wdKn"){const L=wknGet();if(!L.includes(b.dataset.k)){L.push(b.dataset.k);store.set("mushaf.wkn",JSON.stringify(L.slice(-3000)))}quizClose();toast(`أُضيفت إلى كلماتك، وتعرف الآن ${numW(L.length,"كلمة واحدة","كلمتين","كلمات","كلمة")}`);return}
-  if(b.id==="ecAgain"||b.id==="ecNext"){const id=ECHO.a+(b.id==="ecNext"?1:0);quizClose();setTimeout(()=>echoStart(id),reduce?0:300);return}
+  if(b.id==="ecAgain"||b.id==="ecNext"){const id=ECHO.a+(b.id==="ecNext"?1:0);quizClose();if(RM.on){setTimeout(()=>{if(RM.on)rmEcho(id)},reduce?0:300);return}setTimeout(()=>echoStart(id),reduce?0:300);return}
   if(b.id==="spSee"){const id=+b.dataset.sp;quizClose();setTimeout(()=>{goTo(pOf(id));setTimeout(()=>openAyah(id),reduce?0:500)},reduce?0:300);return}
   if(b.dataset.qs){QZ.scope=b.dataset.qs;qzRender();return}
   if(b.id==="qzGo"){const pool=qzPool(QZ.scope);QZ.qs=qzMake(pool);QZ.i=0;QZ.ok=0;QZ.wrong=[];if(!QZ.qs.length){toast("لا تكفي الآيات هنا لاختبار، اختر نطاقاً أوسع");QZ.qs=[]}qzRender();return}
@@ -6793,7 +6916,7 @@ function pStop(){cancelAnimationFrame(player.raf);clearTimeout(player.tT)}
 function pNext(f,ms){pStop();if(ms>120)player.tT=setTimeout(f,Math.min(250,ms-80));else player.raf=requestAnimationFrame(f)}
 function pBarTo(f){f=Math.min(1,Math.max(0,f||0));const b=$("pBar"),v=Math.round(f*500)/500;if(b._f===v)return;
   b.classList.toggle("jmp",!(v>(b._f||0))||v-(b._f||0)>.25);b._f=v;b.style.transform=`scaleX(${v})`}
-function ayahDone(){if(skyPA&&player.id===skyPA){if(skyAll&&skyAll.q&&skyAll.k<skyAll.L.length-1){skyAllPlay(skyAll.k+1,true);return}skyStopListen();return}if(ECHO.on&&ECHO.ph==="listen"&&player.id===ECHO.a){echoSay();return}if(wbPlay&&wbRep&&wbOpen&&!wbAuto&&player.id===wbA){wbAyahEnd();return}const id=player.id,n=nextPlay();if(!n){stopPlay();return}
+function ayahDone(){if(RM.on&&rmAyahDone())return;if(skyPA&&player.id===skyPA){if(skyAll&&skyAll.q&&skyAll.k<skyAll.L.length-1){skyAllPlay(skyAll.k+1,true);return}skyStopListen();return}if(ECHO.on&&ECHO.ph==="listen"&&player.id===ECHO.a){echoSay();return}if(wbPlay&&wbRep&&wbOpen&&!wbAuto&&player.id===wbA){wbAyahEnd();return}const id=player.id,n=nextPlay();if(!n){stopPlay();return}
   /* repeating to memorise: a silence as long as the ayah, for the student to say it back */
   if(rep.on&&rep.gap&&player.on){const g=seg(id),d=Math.min(30000,Math.max(1500,g?g.end-g.start:ayahDur(id)));
     player.seg=null;pStop();AU.pause();clearTimeout(player.gapT);$("pTitle").textContent="دورك: ردّدها…";
@@ -7126,7 +7249,7 @@ const LS={rec:null,on:false,used:0,miss:0,se:new Set(),fx:new Set(),un:new Set()
 /* a word said wrong, now said right: the red goes, a thin line stays */
 function sFix(w){const k=mKey(w);LS.se.delete(k);LS.fx.add(k);w.classList.remove("err","vw","chk");w.classList.add("fx");{const r=SESS.e.get(k);if(r)r.f=1}}
 function sErr(w){const k=mKey(w),fresh=!LS.se.has(k);LS.se.add(k);w.classList.add("err");
-  if(memo.follow){LS.lastErr=w;if(fresh){errLogAdd(w);errCue();sessErr(w)}flHearShow(+w.dataset.a)}}
+  if(memo.follow){LS.lastErr=w;if(fresh){errLogAdd(w);errCue();sessErr(w);if(RM.on)rmOnErr(w)}flHearShow(+w.dataset.a)}}
 const mKey=w=>w.dataset.a+":"+(w.dataset.w||"");
 /* parsed once per stored value: a page repaint while following asked for these for every word (the mistake log
    is up to 800 entries, parsed again for each shaded word). Callers that change one save it right away. */
@@ -7151,7 +7274,7 @@ function paintMemo(){
   {const act=memoAct();deckPages().forEach(p=>{if(p!==act&&cache.has(p))cache.get(p).querySelectorAll(".nx").forEach(w=>w.classList.remove("nx"))})}
   const ps=deckPages(),db=memo.db(),r=db[ps[0]];
   $("mTitle").textContent=memo.range?(memo.range.from===memo.range.to?(ECHO.ph==="say"?"ردّد: ":"")+repRef(memo.range.from):`${repRef(memo.range.from)}–${ar(aOf(memo.range.to))}`):(ps.length>1?`الصفحتان ${ar(ps[0])}–${ar(ps[1])}`:`صفحة ${ar(ps[0])}`);
-  if(memo.follow){try{accTick()}catch(e){}$("memo").classList.remove("done");$("mSub").textContent=LS.on?micMsg():"اضغط الميكروفون واقرأ، أو المس كلمة لتبدأ منها";flPill();rcRender();if(left===0)followNext();return}
+  if(memo.follow){try{accTick()}catch(e){}$("memo").classList.remove("done");$("mSub").textContent=LS.on?micMsg():"اضغط الميكروفون واقرأ، أو المس كلمة لتبدأ منها";flPill();rcRender();rmPaint();if(left===0)followNext();return}
   $("memo").classList.toggle("done",left===0);
   $("mSub").textContent=left===0?(memo.range?"كيف كان حفظك لهذا المقطع؟":"كيف كان حفظك لهذه الصفحة؟"):LS.on?"أسمعك… اقرأ من حفظك":r?`المراجعة رقم ${ar(r.n+1)} │ المس لكشف الكلمة التالية`:"المس لكشف الكلمة التالية، ومطوّلاً لكشف الآية";
 }
@@ -7173,7 +7296,7 @@ function setMemo(on,lazy){if(on)contHide();
   /* a plain tap on the memorise button: the page's new size (the bars take their own room) is laid out after the bars
      have shown. Done inside the tap it held the press a quarter of a second on a slow Fold; the book then glides to its
      new size (resize's r0). Flows that pick a word right after (follow-along, «اختبرني بصوتي») need the new pages now */
-  const fin=()=>{$("app").classList.remove("msw");const c0=cache;resize();if(cache===c0)paintMemo();/* new pages: resize painted them */if(memo.on&&memo.follow&&rcWant())requestAnimationFrame(()=>{if(memo.on&&memo.follow)rcSet(true,"fade")})};
+  const fin=()=>{$("app").classList.remove("msw");const c0=cache;resize();if(cache===c0)paintMemo();/* new pages: resize painted them */if(memo.on&&memo.follow&&(rcWant()||RM.on))requestAnimationFrame(()=>{if(memo.on&&memo.follow)rcSet(true,RM.on&&RM.pick?"zoom":"fade")})};
   /* deferred: laid out once the bar has risen (or the leaving one has gone, about a third of a second), so the page's
      rebuild never lands among the frames of that motion. Anything that reads the page's words before then (a word
      heard, a word tapped) lays it out first (setMemo.flush), so no reference to a word of the old pages is kept */
@@ -7232,7 +7355,9 @@ addEventListener("resize",flHearPlace);
 /* lazy: only the follow-along button (its page is laid out after the bar has risen, see setMemo); spot and echo pick a
    word of the new pages right after, so they lay them out at once */
 function setFollow(on,lazy){if(memo.on)setMemo(false,lazy);{const el=$("flPill");if(el)el.hidden=true}if(!on)return;memo.range=null;memo.follow=true;setMemo(true,lazy);sessStart();micStart()}
-$("bFollow").onclick=()=>{showPrefs(false);const on=!(memo.on&&memo.follow);setFollow(on,true);FIND.W=[];FIND.adv=0;FIND.on=on;
+$("bFollow").onclick=()=>{if(!(memo.on&&memo.follow)){rmOpen();return}followTile()};
+/* the follow-along on the page itself (the tile did this before «وضع التلاوة»; a pinch in on that screen comes back here) */
+function followTile(){showPrefs(false);const on=!(memo.on&&memo.follow);setFollow(on,true);FIND.W=[];FIND.adv=0;FIND.on=on;
   if(on){toast("اقرأ من أي موضع في القرآن، وسأجد الآية وأتابعك");qSoon(qIxStep,700)}};
 /* Windows has no speech recogniser for the page: the tile would only say so */
 if(PLAT==="electron")$("bFollow").hidden=true;
@@ -7273,9 +7398,10 @@ function followNext(){if(followNext.t||SPOT.end||ECHO.ph==="say"||ECHO.ph==="sho
    (one element, moved with transform), recited words take the reading colour, and the text rolls up by itself
    so the reading line stays a little above the middle. Pinch in (or the button) to go back to the page.
    The page stays the source of truth: the large words only copy its classes after each step. */
+const RM={on:false,pick:false,k:"",last:store.get("mushaf.rmK")||"follow",hide:false,note:null,iv:0,lt:0,lw:null};
 const RC={on:false,key:"",pgs:[],pairs:[],cur:null,uy:0,lineY:-1,z:+store.get("mushaf.rcz")||0};
 const rcWant=()=>store.get("mushaf.rcBig")==="1";
-function rcSize(){if(RC.z)return Math.max(28,Math.min(120,RC.z));const w=$("rcSc").clientWidth||innerWidth;return Math.round(Math.max(34,Math.min(80,w*.09)))}
+function rcSize(){if(RC.z)return Math.max(28,Math.min(120,RC.z));const w=$("rcSc").clientWidth||innerWidth;return Math.round(Math.max(34,Math.min(80,RM.on?Math.min(w*.115,($("rcSc").clientHeight||innerHeight)*.13):w*.09)))}
 function rcBuild(carry){const tx=$("rcTx"),ps=deckPages(),f=document.createDocumentFragment(),mk=(c,t)=>{const e=document.createElement("span");e.className=c;if(t!=null)e.textContent=t;return e};
   RC.pairs=[];RC.lineY=-1;RC.pgs=ps.map(p=>cache.get(p));
   if(carry&&carry.length){const c=mk("rcCarry");carry.forEach(n=>c.appendChild(n));f.appendChild(c)}
@@ -7288,7 +7414,7 @@ function rcBuild(carry){const tx=$("rcTx"),ps=deckPages(),f=document.createDocum
       else if(w.textContent.indexOf("۝")>=0){const a=mk("am"),b=document.createElement("b");b.textContent=w.textContent.replace("۝","");a.appendChild(b);f.appendChild(a);f.appendChild(document.createTextNode(" "))}})});
   let L=$("rcLens");if(!L){L=document.createElement("i");L.id="rcLens";L.setAttribute("aria-hidden","true");L.className="off"}
   tx.textContent="";tx.appendChild(L);tx.appendChild(f)}
-const rcCls=s=>{const c=s.classList;return "w"+(c.contains("hid")?" hid":"")+(c.contains("nx")?" nx":"")+(c.contains("err")?" err":"")+(c.contains("fx")?" fx":"")+(c.contains("serr")?" serr":"")+(c.contains("sus")?" sus":"")+(c.contains("uns")?" uns":"")+(c.contains("chk")?" chk":"")+(c.contains("pv")?" pv":"")};
+const rcCls=s=>{const c=s.classList,R=memo.range,a=+s.dataset.a;return "w"+(R&&a&&(a<R.from||a>R.to)?" out":"")+(c.contains("msh")?" msh":"")+(c.contains("hid")?" hid":"")+(c.contains("nx")?" nx":"")+(c.contains("err")?" err":"")+(c.contains("fx")?" fx":"")+(c.contains("serr")?" serr":"")+(c.contains("sus")?" sus":"")+(c.contains("uns")?" uns":"")+(c.contains("chk")?" chk":"")+(c.contains("pv")?" pv":"")};
 function rcSync(){let cur=null;
   for(const [s,m] of RC.pairs){const c=s.classList,k=rcCls(s);
     if(m.className!==k)m.className=k;if(!cur&&c.contains("nx"))cur=m}
@@ -7343,9 +7469,117 @@ function rcSet(on,how){on=!!on;if(on===RC.on)return;const el=$("rcBig"),bw=$("bo
   Bg.animate([{opacity:getComputedStyle(Bg).opacity},{opacity:0}],{duration:dur*.8,easing:"ease-in",fill:"forwards"});
   bw.animate([{transform:pageTo(r0,r1,f),opacity:0},{opacity:.9,offset:.55},{transform:getComputedStyle(bw).transform,opacity:1}],{duration:dur,easing:ease})}
 $("mBig").onclick=()=>{const on=!RC.on;store.set("mushaf.rcBig",on?"1":"0");rcSet(on,"zoom")};
+/* ---------- «وضع التلاوة»: the recitation screen ----------
+   One screen of its own over the large text (the follow-along's large view, RC): a header with the mode, the place
+   and a hairline of progress, the text in large continuous lines, and a dock at the bottom with the gold microphone,
+   the words just recited and a waveform. Four ways in, picked on a sheet when it opens: follow (the text shows and
+   fills with the voice), from memory (words to come are bars), listen then repeat (one ayah from the reciter, then the
+   reader's turn), listen only (the reciter, the word due riding in the lens). The engine is the follow-along's own:
+   this screen only shows it. Mistakes come up as a card above the dock (a word left out, a harakah, another word, a
+   madd too short); a tap on a marked word opens its card again. Closing shows the session summary. */
+const RM_T={follow:"وضع التلاوة",hide:"تسميع من الحفظ",echo:"استمع ثم ردّد",listen:"استمع فقط"};
+const RM_LN={"ء":"الهمزة","ا":"الألف","أ":"الهمزة","إ":"الهمزة","آ":"الهمزة","ٱ":"الألف","ب":"الباء","ت":"التاء","ة":"التاء","ث":"الثاء","ج":"الجيم","ح":"الحاء","خ":"الخاء","د":"الدال","ذ":"الذال","ر":"الراء","ز":"الزاي","س":"السين","ش":"الشين","ص":"الصاد","ض":"الضاد","ط":"الطاء","ظ":"الظاء","ع":"العين","غ":"الغين","ف":"الفاء","ق":"القاف","ك":"الكاف","ل":"اللام","م":"الميم","ن":"النون","ه":"الهاء","و":"الواو","ؤ":"الهمزة","ي":"الياء","ى":"الألف","ئ":"الهمزة"};
+const RM_HV={"\u064E":"مفتوحة","\u064F":"مضمومة","\u0650":"مكسورة","\u0652":"ساكنة","\u06E1":"ساكنة","\u064B":"منوّنة بالفتح","\u064C":"منوّنة بالضم","\u064D":"منوّنة بالكسر"};
+/* the first letter whose harakah differs between the mushaf's word and the one heard: «القاف مضمومة» / «سُمعت مفتوحة» */
+function rmVowelSay(mus,heard){const cl=s=>{const o=[];for(const c of String(s||"")){if(RM_LN[c]){o.push({b:c,v:""})}else if(o.length&&RM_HV[c])o[o.length-1].v+=c}return o};
+  const a=cl(mus),b=cl(heard);if(!a.length||a.length!==b.length)return null;
+  for(let i=0;i<a.length;i++){const x=a[i].v.slice(-1),y=b[i].v.slice(-1);if(x!==y&&(x||y))return{t:`${RM_LN[a[i].b]} ${x?RM_HV[x]:"بلا حركة"}`,h:y?`سُمعت ${RM_HV[y]}`:"سُمعت بلا حركة"}}return null}
+const rmPair=s=>{const p=RC.pairs.find(x=>x[0]===s||x[1]===s);return p||null};
+function rmCurId(){const c=RC.cur&&rmPair(RC.cur);if(c)return +c[0].dataset.a;
+  for(const p of deckPages()){const w=pageWords(p)[memo.rev.get(p)||0]||pageWords(p)[0];if(w&&w.dataset.a)return +w.dataset.a}return 0}
+function rmPaint(){if(!RM.on)return;if(RC.on&&RC.cur&&!RC.cur.closest(".rcCarry"))rcLens(false);const id=rmCurId(),k=RM.k||"follow",lis=k==="listen"||(k==="echo"&&ECHO.ph==="listen");
+  $("rmTi").textContent=RM.pick?"وضع التلاوة":RM_T[k];
+  $("rmSub").textContent=id?`سورة ${SUR[sOf(id)][0]} · ${RM.pick?"من ":""}الآية ${ar(aOf(id))}`:"";
+  const a=$("rmAct");a.hidden=RM.pick||k==="echo";a.textContent=k==="listen"?`السرعة ×${ar(+store.get("mushaf.rate")||1)}`:RM.hide?"أظهر الآيات":"أخفِ الآيات";
+  a.setAttribute("aria-pressed",String(k!=="listen"&&RM.hide));
+  {let n=0,t=0;deckPages().forEach(p=>{const L=pageWords(p).length;t+=L;n+=Math.min(L,memo.rev.get(p)||0)});$("rmBar").firstChild.style.transform=`scaleX(${t?(n/t).toFixed(3):0})`}
+  const on=lis?player.on:LS.on,m=$("rmMic");$("rm").classList.toggle("lis",!!on);m.classList.toggle("pl",lis);
+  m.setAttribute("aria-label",lis?(on?"إيقاف مؤقت":"متابعة الاستماع"):on?"إيقاف الاستماع إليك":"ابدأ التلاوة");
+  $("rmLab").textContent=lis?(k==="echo"?`القارئ يتلو الآية ${ar(aOf(ECHO.a||id))}`:(RECS[reciter]||"القارئ")):k==="echo"&&ECHO.ph==="say"?`دورك الآن: ردّد الآية ${ar(aOf(ECHO.a))}`:!on?"المس الميكروفون لتبدأ":k==="hide"?"أتابع تسميعك":"أتابع تلاوتك";
+  {const i=RC.cur?RC.pairs.findIndex(x=>x[1]===RC.cur):RC.pairs.length,ws=RC.pairs.slice(0,Math.max(0,i)).filter(x=>!x[0].classList.contains("hid")).slice(-4).map(x=>x[0].textContent);
+    const h=lis&&RC.cur?[rmPair(RC.cur)[0].textContent]:ws;$("rmHeard").textContent=h.length?h.join(" "):"اقرأ من أي موضع، وسأجد الآية"}
+  const s=$("rmSide");s.hidden=!(k==="hide"||k==="listen"||k==="echo");$("rm").classList.toggle("sd",!s.hidden);
+  s.querySelector("span").textContent=k==="hide"?"ذكّرني":k==="listen"?"دوري":"أعدها لي";s.dataset.k=k}
+function rmOpen(){showPrefs(false);if(RM.on)return;quizClose();if(memo.on)setMemo(false);if(player.on||!$("player").hidden)stopPlay();
+  RM.on=true;RM.pick=true;RM.k="";RM.hide=false;RM.note=null;$("app").classList.add("rm");document.documentElement.classList.add("rmo");$("rm").hidden=false;flHidePaint();
+  memo.range=null;memo.follow=true;setMemo(true);/* the large text comes in from the page (rcSet "zoom", see setMemo) */
+  rmPick(true);clearInterval(RM.iv);RM.iv=setInterval(rmPaint,500);rmPaint()}
+function rmPick(on){RM.pick=on;const s=$("rmPk");if(on){s.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add("on")));
+    s.querySelectorAll(".rk").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.k===(RM.last||"follow"))));setTimeout(()=>{const b=s.querySelector('.rk[aria-checked="true"]');if(b)b.focus({preventScroll:true})},60)}
+  else{s.classList.remove("on");setTimeout(()=>{if(!RM.pick)s.hidden=true},reduce?0:260)}$("rm").classList.toggle("pk",on);rmPaint()}
+function rmStart(k){if(!RM.on)return;RM.k=k;RM.last=k;store.set("mushaf.rmK",k);rmPick(false);rmNote(null);clearInterval(RM.lt);RM.lt=0;RM.lw=null;
+  RM.hide=k==="hide";flHidePaint();paintMemo();sessStart();
+  if(k==="follow"||k==="hide"){FIND.W=[];FIND.adv=0;FIND.on=true;micStart()}
+  else if(k==="listen"){micStop();rmListen(rmCurId())}
+  else if(k==="echo")rmEcho(rmCurId());
+  rmPaint()}
+/* the reciter's word, from the word timings, carried into the lens: the words before it take the reading colour */
+function rmListen(id){if(!id)return;memo.range=null;rmFollowAyah(id);playFrom(id);clearInterval(RM.lt);RM.lt=setInterval(rmListenTick,110)}
+function rmFollowAyah(id){for(const p of deckPages()){const w=pageWords(p).find(x=>+x.dataset.a===id);if(w){followFromW(w);RC.uy=0;return true}}return false}
+function rmListenTick(){if(!RM.on||!player.on||!memo.on)return;const id=player.id;
+  if(!(reciter in WTD)){if(!RM.wt){RM.wt=1;wtLoad(reciter).finally(()=>{RM.wt=0})}return}
+  const T=wlTimes(id);if(!T||!T.length){if(!HPH)hphGet();return}
+  const t=AU.currentTime*1000;let i=0;while(i+1<T.length&&t>=T[i+1])i++;
+  for(const p of deckPages()){const w=pageWords(p).find(x=>+x.dataset.a===id&&+x.dataset.w===i);if(w){if(w!==RM.lw){RM.lw=w;followFromW(w);RC.uy=0;rmPaint()}return}}}
+/* «استمع ثم ردّد» on this screen: the reciter reads the ayah in the lens, then the reader's turn on the same ayah */
+function rmEcho(id){if(!(id>=1&&id<=NA))return;micStop();rmNote(null);ECHO.n=ECHO.a===id?ECHO.n+1:1;Object.assign(ECHO,{on:true,a:id,ph:"listen",t:0});
+  store.set("mushaf.echoLast",String(id));rmListen(id);rmPaint()}
+function rmEchoSay(){const id=ECHO.a;ECHO.ph="say";clearInterval(RM.lt);RM.lt=0;stopPlay();
+  memo.range={from:id,to:id};const w=pageWords(pOf(id))[0];if(!w){memo.range=null;echoStop();return}
+  followFromW(w);RC.uy=0;ECHO.t=Date.now();micStart();rmPaint();clearInterval(ECHO.iv);ECHO.iv=setInterval(rmEchoTick,400)}
+function rmEchoTick(){if(!RM.on||ECHO.ph!=="say"||!memo.range){clearInterval(ECHO.iv);ECHO.iv=0;return}
+  const id=ECHO.a,p=pOf(id),ws=pageWords(p);if(!ws.length||(memo.rev.get(p)||0)<ws.length)return;
+  const ks=new Set(ws.map(mKey)),cnt=S=>[...S].filter(k=>ks.has(k)).length;
+  const bad=ws.map(w=>LS.se.has(mKey(w))?2:LS.fx.has(mKey(w))?1:LS.un.has(mKey(w))?3:LS.ms.has(mKey(w))?4:0);
+  const res={a:id,n:ws.length,r:cnt(LS.se)+cnt(LS.fx),u:cnt(LS.un),s:Math.round((Date.now()-ECHO.t)/1000),d:today(),k:ECHO.n};
+  const tx=ws.map(w=>w.textContent.replace(/[۝۞۩٠-٩]/g,"").trim());clearInterval(ECHO.iv);ECHO.iv=0;ECHO.ph="show";micStop();
+  const L=echoLog();L.push(res);store.set("mushaf.echo",JSON.stringify(L.slice(-100)));rmPaint();
+  setTimeout(()=>{if(RM.on){memo.range=null;echoShow(res,tx,bad)}},reduce?100:900)}
+function rmAyahDone(){if(RM.k==="echo"&&ECHO.on&&ECHO.ph==="listen"&&player.id===ECHO.a){rmEchoSay();return true}return false}
+/* the card above the dock: one at a time; a newer mistake takes its place */
+function rmNote(n){const c=$("rmCard");RM.note=n;clearTimeout(RM.nt);
+  if(!n){if(!c.hidden){c.classList.remove("on");setTimeout(()=>{if(!RM.note)c.hidden=true},reduce?0:220)}return}
+  c.dataset.k=n.k;c.innerHTML=n.h;c.hidden=false;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");
+  c.querySelectorAll("[data-do]").forEach(b=>b.onclick=e=>{e.stopPropagation();rmDo(b.dataset.do,n.w)});
+  if(n.k==="madd")RM.nt=setTimeout(()=>{if(RM.note===n)rmNote(null)},6000)}
+function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNote(null)}
+  else if(d==="hear"&&w){flH.id=+w.dataset.a;flHearPlay()}
+  else if(d==="no"&&w){LS.lastErr=w;markNotErr(w);rmNote(null)}
+  else if(d==="x")rmNote(null)}
+const rmQ=t=>`<q>${escH(t)}</q>`;
+function rmErrNote(w){if(!w||!w.dataset.a)return null;const r=SESS.e.get(mKey(w)),h=r&&r.h||"",t=w.textContent.trim();
+  const btn=`<div class="rm-b"><button data-do="hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>القارئ</button><button data-do="no" class="q">ليس خطأً</button></div>`;
+  if(h==="-")return{k:"skip",w,h:`<div class="rm-r"><div class="rm-t"><b>تجاوزت كلمة</b><small>وما زلتُ أتابعك</small></div><span class="rm-w e">${escH(t)}</span><button class="rm-s" data-do="back">ارجع إليها</button></div>`};
+  if(h[0]==="\u064E"&&h.length>1){const hw=h.slice(1),v=rmVowelSay(t,hw);
+    return{k:"vow",w,h:`<div class="rm-t"><b>${escH(v?v.t:"حركة قُرئت على غير وجهها")}</b><small>${escH(v?v.h:"راجع حركات الكلمة")}</small></div><div class="rm-c"><div class="no"><small>ما سمعته</small>${rmQ(hw)}</div><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`}}
+  if(h&&h[0]!=="\u064E")return{k:"word",w,h:`<div class="rm-t"><b>قرأتَ كلمة أخرى</b><small>المس «القارئ» لتسمع الصواب</small></div><div class="rm-c"><div class="no"><small>ما سمعته</small>${rmQ(h)}</div><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`};
+  return{k:"err",w,h:`<div class="rm-t"><b>راجع هذه الكلمة</b><small>لم تُقرأ كما في المصحف</small></div><div class="rm-c"><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`}}
+function rmOnErr(w){if(!RM.on)return;const n=rmErrNote(w);if(n)rmNote(n)}
+function rmOnMadd(w){if(!RM.on)return;rmNote({k:"madd",w,h:`<div class="rm-r"><div class="rm-t"><b>مدّ لم يأخذ حقّه</b><small>أطِل المدّ في هذه الكلمة</small></div><span class="rm-w m">${escH(w.textContent.trim())}</span><button class="rm-s q" data-do="x">حسناً</button></div>`})}
+/* a tap on a marked word opens its card; on another word the follow-along starts again from it (as before) */
+function rmTap(w){if(!RM.on)return false;if(w.classList.contains("err")){const n=rmErrNote(w);if(n){rmNote(n);return true}}
+  if(w.classList.contains("msh")){rmOnMadd(w);return true}return false}
+/* leaving: the large text goes back into the page, and a follow-along long enough shows its summary */
+function rmClose(){if(!RM.on)return;const show=memo.on&&memo.follow&&(RM.k==="follow"||RM.k==="hide");
+  rmChrome(false);if(ECHO.on)echoStop();if(player.on||!$("player").hidden)stopPlay();setMemo(false,true);if(show)sessEnd();else SESS.t=0}
+function rmChrome(on){if(on)return;RM.on=false;RM.pick=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
+  $("app").classList.remove("rm");document.documentElement.classList.remove("rmo");const r=$("rm");r.hidden=true;r.classList.remove("lis","pk");$("rmPk").hidden=true;$("rmPk").classList.remove("on");flHidePaint()}
+$("rmX").onclick=()=>{if(RM.pick&&!RM.k){rmChrome(false);setMemo(false,true);return}rmClose()};
+$("rmPk").addEventListener("click",e=>{const b=e.target.closest(".rk");if(b){$("rmPk").querySelectorAll(".rk").forEach(x=>x.setAttribute("aria-checked",String(x===b)));RM.last=b.dataset.k;return}
+  if(e.target.closest("#rmGo"))rmStart(RM.last||"follow")});
+$("rmPk").addEventListener("dblclick",e=>{const b=e.target.closest(".rk");if(b)rmStart(b.dataset.k)});
+$("rmAct").onclick=()=>{if(RM.k==="listen"){const R=[1,1.25,1.5,.75],r=+store.get("mushaf.rate")||1,n=R[(R.indexOf(r)+1)%R.length]||1;store.set("mushaf.rate",String(n));setRate(n);rmPaint();return}
+  RM.hide=!RM.hide;flHidePaint();rasterDirtyLazy();rmPaint();toast(RM.hide?"الآيات القادمة مخفية: سمّع من حفظك":"الآيات ظاهرة")};
+$("rmMic").onclick=()=>{if(RM.pick){rmStart(RM.last||"follow");return}const k=RM.k;
+  if(k==="listen"||(k==="echo"&&ECHO.ph==="listen")){setPlaying(!player.on);rmPaint();return}
+  if(k==="echo"&&ECHO.ph!=="say"){rmEcho(ECHO.a||rmCurId());return}
+  if(LS.on)micStop();else micStart();rmPaint()};
+$("rmSide").onclick=()=>{const k=RM.k;if(k==="hide")peekDue();
+  else if(k==="listen"){clearInterval(RM.lt);RM.lt=0;stopPlay();RM.k="follow";sessStart();micStart();toast("دورك: أكمل من الكلمة المضيئة")}
+  else if(k==="echo")rmEcho(ECHO.a||rmCurId());rmPaint()};
 /* «إخفاء»: in follow-along the words to come are hidden, not faint, so the page tests what you hold by heart.
    «لمحة» shows the word due for two seconds and counts it as a mistake (kept in the mistake history, page back tomorrow) */
-const flHideOn=()=>store.get("mushaf.flHide")==="1";
+const flHideOn=()=>RM.on?RM.hide:store.get("mushaf.flHide")==="1";
 function flHidePaint(){const on=flHideOn();$("app").classList.toggle("flhide",on);$("mHide").setAttribute("aria-pressed",String(on))}
 flHidePaint();
 $("mHide").onclick=()=>{store.set("mushaf.flHide",flHideOn()?"0":"1");flHidePaint();rasterDirtyLazy();toast(flHideOn()?"الكلمات القادمة مخفية، و«لمحة» تكشف الكلمة وتُحسب خطأً":"الكلمات القادمة باهتة")};
@@ -7356,7 +7590,7 @@ function peekDue(){const w=deckPages().map(p=>cache.has(p)&&pageWords(p)[memo.re
   toast("حُسبت خطأً، وستعود إليك الصفحة غداً");return w}
 $("mPeek").onclick=peekDue;
 {const sc=$("rcSc"),In=$("rcIn");let P=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  sc.addEventListener("click",e=>{const m=e.target.closest&&e.target.closest("#rcTx .w");if(!m)return;const pr=RC.pairs.find(x=>x[1]===m);if(pr){followFromW(pr[0]);RC.uy=0}});
+  sc.addEventListener("click",e=>{const m=e.target.closest&&e.target.closest("#rcTx .w");if(!m)return;const pr=RC.pairs.find(x=>x[1]===m);if(pr){if(rmTap(pr[0]))return;followFromW(pr[0]);RC.uy=0}});
   sc.addEventListener("touchstart",e=>{RC.uy=performance.now();if(e.touches.length!==2)return;const t=e.touches,ib=In.getBoundingClientRect();
     P={d0:Math.max(20,dist(t)),s:1};In.getAnimations().forEach(a=>a.cancel());In.style.transformOrigin=`${((t[0].clientX+t[1].clientX)/2-ib.left).toFixed(1)}px ${((t[0].clientY+t[1].clientY)/2-ib.top).toFixed(1)}px`},{passive:true});
   sc.addEventListener("touchmove",e=>{RC.uy=performance.now();if(!P||e.touches.length<2)return;if(e.cancelable)e.preventDefault();
@@ -7364,7 +7598,7 @@ $("mPeek").onclick=peekDue;
     /* pinching in: the page shows through as the large text lets go */
     const o=P.s<1?Math.max(0,1-(1-P.s)*2.2):1;$("rcBg").style.opacity=o.toFixed(2);$("app").classList.toggle("rcH",o>=1)},{passive:false});
   const end=e=>{if(!P||e.touches.length>=2)return;const g=P;P=null;
-    if(g.s<.8){store.set("mushaf.rcBig","0");rcSet(false,"pinch");return}
+    if(g.s<.8){store.set("mushaf.rcBig","0");if(RM.on){if(RM.k!=="follow"&&RM.k!=="hide"){rmClose();return}rmChrome(false)}rcSet(false,"pinch");return}
     $("app").classList.add("rcH");$("rcBg").style.opacity="";
     const w=RC.cur,y0=w&&w.getBoundingClientRect().top,z=Math.round(Math.max(28,Math.min(120,rcSize()*g.s)));
     In.style.transform="";if(Math.abs(g.s-1)<.04)return;RC.z=z;store.set("mushaf.rcz",String(z));In.style.setProperty("--rz",z+"px");
@@ -7760,7 +7994,7 @@ function maddCheck(D){if(!memo.follow||!maddOn())return;const R=[];
     const n=mk(el.textContent).length;if(n<2)continue;R.push({el,rate:+m[3]/n,madd:/\u0653/.test(el.textContent),ms:+m[3]})}
   const plain=R.filter(x=>!x.madd).map(x=>x.rate).sort((a,b)=>a-b);if(plain.length<3)return;const med=plain[plain.length>>1];
   for(const x of R){if(!x.madd||x.ms<120)continue;const k=mKey(x.el);
-    if(x.rate<med*1.15){if(!LS.ms.has(k)){LS.ms.add(k);x.el.classList.add("msh");if(!LS.msT){LS.msT=1;toast(`أطِل المدّ في «${x.el.textContent.trim()}»`)}}}
+    if(x.rate<med*1.15){if(!LS.ms.has(k)){LS.ms.add(k);x.el.classList.add("msh");if(RM.on)rmOnMadd(x.el);else if(!LS.msT){LS.msT=1;toast(`أطِل المدّ في «${x.el.textContent.trim()}»`)}}}
     else if(LS.ms.has(k)){LS.ms.delete(k);x.el.classList.remove("msh")}}}
 $("bEs").setAttribute("aria-checked",String(errStop()));$("bEb").setAttribute("aria-checked",String(errBuzz()));$("bFe").setAttribute("aria-checked",String(newEngine()));elPaint();
 $("bEs").onclick=e=>{e.stopPropagation();const on=!errStop();store.set("mushaf.errStop",on?"1":"0");$("bEs").setAttribute("aria-checked",String(on));toast(on?"الخطأ يوقف المتابعة حتى تصحّحه":"الخطأ يبقى أحمر والمتابعة تستمر")};
