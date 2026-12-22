@@ -2,7 +2,7 @@
    test build once: recitation that stops right after it starts. Run: node tests/smoke.js (after npm run build) */
 const {chromium}=require("playwright");const fs=require("fs"),path=require("path"),http=require("http");
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
-const SMOKE=require("./hook")(WWW,"smoke","window.__smk={shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),followTile:()=>followTile(),rm:()=>RM,rmStart:k=>rmStart(k),rc:()=>RC,bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),azDay:()=>azDay(),statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
+const SMOKE=require("./hook")(WWW,"smoke","window.__smk={rmMaddKind:t=>rmMaddKind(t),shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),followTile:()=>followTile(),rm:()=>RM,rmStart:k=>rmStart(k),rc:()=>RC,bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),azDay:()=>azDay(),statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -317,14 +317,23 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(r.back&&r.seen==="visible",`${name}: back from the large text returns to the page, still following ${JSON.stringify(r)}`);
       ok(r.narrow===0,`${name}: pages laid out while the page grew into the large text keep full-width lines (a page fitted while scaled up once came back a quarter wide) ${JSON.stringify(r)}`);
       await p.evaluate(()=>localStorage.setItem("mushaf.rcBig","0"));await p.keyboard.press("Escape");await p.waitForTimeout(400)}
-    /* «وضع التلاوة»: the tile opens its own screen (picker over the large text), follow fills the large words with the
-       voice, a word said as another brings the mistake card above the dock, and closing gives the page back */
-    {await p.evaluate(()=>{document.getElementById("app").classList.remove("calm");document.getElementById("fPrefs").click()});await p.waitForTimeout(400);
-      await p.evaluate(()=>document.getElementById("bFollow").click());await p.waitForTimeout(1300);
+    /* «وضع التلاوة»: a screen of its own. The tile opens its home (nothing of the mushaf shows), a surah begins the
+       recitation there, follow fills the large words with the voice, a word said as another brings the mistake card, ×
+       leads back to the home, and × there gives the mushaf back on the page it was left on */
+    {const last0=await p.evaluate(()=>localStorage.getItem("mushaf.last"));
+      await p.evaluate(()=>{document.getElementById("app").classList.remove("calm");document.getElementById("fPrefs").click()});await p.waitForTimeout(400);
+      await p.evaluate(()=>document.getElementById("bFollow").click());await p.waitForTimeout(900);
       const vis=id=>{const e=document.getElementById(id);if(!e||e.hidden)return false;const r=e.getBoundingClientRect();return r.width>0&&r.top>=-1&&r.bottom<=innerHeight+1&&getComputedStyle(e).visibility!=="hidden"};
-      const r0=await p.evaluate(v=>{const vis=eval(v);return {rm:vis("rm"),pick:vis("rmPk"),big:vis("rcBig"),words:document.querySelectorAll("#rcTx .w").length,bar:getComputedStyle(document.querySelector("#app>.bar")).visibility}},vis.toString());
-      ok(r0.rm&&r0.pick&&r0.big&&r0.words>20&&r0.bar==="hidden",`${name}: «وضع التلاوة» opens its own screen, the picker over the large text ${JSON.stringify(r0)}`);
-      await lay(p,`${name}: recitation screen picker`);
+      const r0=await p.evaluate(v=>{const vis=eval(v);return {home:vis("rmHm"),dock:vis("rmDock"),surahs:document.querySelectorAll("#rmSl button").length,page:getComputedStyle(document.getElementById("bookwrap")).visibility,bar:getComputedStyle(document.querySelector("#app>.bar")).visibility}},vis.toString());
+      ok(r0.home&&!r0.dock&&r0.surahs===114&&r0.page==="hidden"&&r0.bar==="hidden",`${name}: «وضع التلاوة» opens a home of its own, without the mushaf ${JSON.stringify(r0)}`);
+      await lay(p,`${name}: recitation home`);
+      const f=await p.evaluate(()=>{const q=document.getElementById("rmQ"),n=v=>{q.value=v;q.dispatchEvent(new Event("input"));return [...document.querySelectorAll("#rmSl b")].map(b=>b.textContent)};const r={name:n("الكهف"),num:n("٣٦")};r.ta=n("سورة البقره");r.no=n("ققق").length===0&&!!document.getElementById("rmNo").textContent;n("");return r});
+      ok(f.name.length===1&&f.num.length===1&&f.num[0].includes("يس")&&f.ta.length===1&&f.no,`${name}: the recitation home finds a surah by name and by number ${JSON.stringify(f)}`);
+      await p.evaluate(()=>document.querySelector('#rmSl [data-s="54"]').click());await p.waitForTimeout(1600);
+      const md=await p.evaluate(()=>["يَٰٓأَيُّهَا","أُو۟لَٰٓئِكَ","قَالُوٓا۟","يسٓ","الٓمٓ","ٱلضَّآلِّينَ","جَآءَ"/* the mushaf never uses the composed U+0622 */].map(w=>(__smk.rmMaddKind(w.replace(/\u0622/g,"\u0627\u0653"))||{}).t).join());
+      ok(md==="مدّ منفصل,مدّ متّصل,مدّ منفصل,مدّ لازم,مدّ لازم,مدّ لازم,مدّ متّصل",`${name}: each madd is called by its right name ${md}`);
+      const g=await p.evaluate(()=>({on:document.getElementById("app").classList.contains("follow"),big:!document.getElementById("rcBig").hidden,sub:document.getElementById("rmSub").textContent,last:localStorage.getItem("mushaf.last")}));
+      ok(g.on&&g.big&&g.sub.includes("الرحمن")&&g.last===last0,`${name}: a surah chosen there begins at its first ayah and leaves the mushaf's own place alone ${JSON.stringify(g)}`);
       const r=await p.evaluate(async v=>{const vis=eval(v),W=z=>new Promise(r=>setTimeout(r,z));__smk.rmStart("follow");await W(300);
         const F={"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ئ":"ي","ؤ":"و","ة":"ه"},L="ءابتثجحخدذرزسشصضطظعغفقكلمنهوي",bare=t=>[...t].map(c=>F[c]||c).filter(c=>L.includes(c)).join("");
         const RC=__smk.rc(),src=()=>{const c=RC.pairs.find(x=>x[1]===RC.cur);return c&&c[0]};const a=src();if(!a)return {err:"no cursor"};
@@ -333,10 +342,12 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         const moved=ws.indexOf(src())-i0,inked=RC.pairs.filter(x=>x[0]===ws[i0])[0][1].className.indexOf("hid")<0;
         const i1=ws.indexOf(src()),swap=bare(ws[i1].textContent)==="السماء"?"الارض":"السماء";
         window.__L.Speechheard({text:[swap,...ws.slice(i1+1,i1+4).map(w=>bare(w.textContent))].join(" "),final:true,engine:"q"});await W(400);
-        const card=vis("rmCard")&&!!document.querySelector("#rmCard [data-do]"),dock=vis("rmDock"),pick=vis("rmPk");
-        document.getElementById("rmX").click();await W(900);
-        return {moved,inked,card,dock,pick,gone:document.getElementById("rm").hidden&&!document.getElementById("app").classList.contains("rm")}},vis.toString());
-      ok(r.moved>=3&&r.inked&&r.dock&&!r.pick&&r.card&&r.gone,`${name}: on the recitation screen the large words fill with the voice, a slip brings its card, × gives the page back ${JSON.stringify(r)}`);
+        const card=vis("rmCard")&&!!document.querySelector("#rmCard [data-do]"),dock=vis("rmDock"),home0=vis("rmHm");
+        document.getElementById("rmX").click();await W(900);const home=vis("rmHm");
+        {const q=document.getElementById("quiz");if(!q.hidden){const d=document.getElementById("ssDone");if(d)d.click();await W(500)}}
+        document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));await W(500);
+        return {moved,inked,card,dock,home0,home,last:localStorage.getItem("mushaf.last"),page:getComputedStyle(document.getElementById("bookwrap")).visibility,gone:document.getElementById("rm").hidden&&!document.getElementById("app").classList.contains("rm")}},vis.toString());
+      ok(r.moved>=3&&r.inked&&r.dock&&!r.home0&&r.card&&r.home&&r.gone&&r.page==="visible"&&r.last===last0,`${name}: on the recitation screen the large words fill with the voice, a slip brings its card, × leads to its home and back gives the mushaf its page ${JSON.stringify(r)}`);
       await p.evaluate(()=>{const q=document.getElementById("quiz");if(q&&!q.hidden)document.getElementById("ssDone")&&document.getElementById("ssDone").click()});await p.waitForTimeout(400)}
     /* the app's own Quran recogniser: bare Uthmani letters, a lit word from the partial, whole words in each final */
     {await p.evaluate(()=>{document.getElementById("app").classList.remove("calm");document.getElementById("fPrefs").click()});await p.waitForTimeout(400);
