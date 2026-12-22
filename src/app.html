@@ -1057,8 +1057,8 @@ html.lite #rcTx .w.nx{transform:none}
 #rmDock{position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:620px;min-height:68px;box-sizing:border-box;border-radius:24px;display:flex;align-items:center;gap:12px;padding:8px 16px;
   background:color-mix(in srgb,var(--paper) 84%,#fff);box-shadow:0 10px 34px rgba(60,42,12,.18),inset 0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
 #rmMic{all:unset;position:relative;flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 35% 28%,#f5e2b4,#c79a45 62%,#8f6a26);box-shadow:0 0 0 5px color-mix(in srgb,#d7ae5c 22%,transparent)}
-#rmMic svg{grid-area:1/1;width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#rmMic .pl{fill:#fff;stroke:none}#rmMic .pa,#rmMic .pl,#rmMic.pl .mi{display:none}
+#rmMic svg{grid-area:1/1;width:24px;height:24px;stroke:#3a2a08;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#rmMic .pl{fill:#3a2a08;stroke:none}#rmMic .pa,#rmMic .pl,#rmMic.pl .mi{display:none}
 #rmMic.pl .pl{display:block}#rm.lis #rmMic.pl .pl{display:none}#rm.lis #rmMic.pl .pa{display:block}
 #rm.lis #rmMic:not(.pl)::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid color-mix(in srgb,#d7ae5c 55%,transparent);animation:rmRing 1.8s ease-out infinite}
 @keyframes rmRing{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
@@ -1108,12 +1108,14 @@ html.lite #rcTx .w.nx{transform:none}
 /* a phone on its side: the dock and the card stand in a column at the side, so a mistake's card never covers the word it is about */
 @media (orientation:landscape) and (max-height:560px){#app.rm #rcBig{left:calc(40% + env(safe-area-inset-left,0px));box-shadow:0 0 0 100vmax var(--paper)}
   #rmDock,#rmCard{right:auto;margin:0;width:calc(40% - 24px)}#app.rm #rcIn{padding-top:12vh}#rmCard{max-height:calc(100% - var(--rmT) - 100px);overflow-y:auto}}
+html.uzL :is(#rmHm .rh-sc,#rmHm .rh-top>*){zoom:var(--uz,1)}/* while reciting the words come first: the bars grow by a step at most */html.uzL :is(#rmTop>:not(#rmBar),#rmDock>*,#rmCard>*){zoom:min(var(--uz,1),1.15)}
+#rmLab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the four ways to read */
 .rk{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:4px;border-radius:16px;border:1.5px solid transparent;cursor:pointer;position:relative}
 .rk[aria-checked="true"]{background:color-mix(in srgb,var(--rmG) 11%,var(--paper));border-color:color-mix(in srgb,var(--rmG) 60%,transparent)}
 .rk[aria-checked="true"]::after{content:"";position:absolute;left:16px;top:50%;width:12px;height:6px;border:solid #b98522;border-width:0 0 2px 2px;transform:translateY(-70%) rotate(-45deg)}
 .rk i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.rk[aria-checked="true"] i{color:#b98522}
+.rk[aria-checked="true"] i{color:#8f6a26}:root:is([data-paper="night"],[data-paper="black"]) .rk[aria-checked="true"] i{color:#e0b660}
 .rk svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rk span{flex:1;min-width:0;display:grid;line-height:1.45}
 .rk b{font-size:16px;font-weight:600}.rk small{font-size:13px;color:var(--muted)}
@@ -1130,9 +1132,10 @@ html.lite #rcTx .w.nx{transform:none}
 .rh-cont span{flex:1;min-width:0;display:grid;gap:2px}
 .rh-cont small{font-size:13px;color:var(--muted)}
 .rh-cont b{font-size:20px;font-weight:600;font-family:var(--f-display)}
-.rh-cont em{font-style:normal;font-family:var(--f-quran);font-size:20px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ink) 70%,transparent)}
-.rh-cont i{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#f5e2b4,#c79a45 62%,#8f6a26);box-shadow:0 0 0 6px color-mix(in srgb,#d7ae5c 20%,transparent)}
-.rh-cont svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round}
+.rh-cont em{font-style:normal;font-family:var(--f-quran);font-size:20px;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.rh-cont .nw{all:unset;white-space:nowrap}html.uzL .rh-cont .nw{display:block}html.uzL .rh-cont .sp{display:none}
+.rh-cont>i{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#f5e2b4,#c79a45 62%,#8f6a26);box-shadow:0 0 0 6px color-mix(in srgb,#d7ae5c 20%,transparent)}
+.rh-cont svg{width:26px;height:26px;stroke:#3a2a08;fill:none;stroke-width:1.9;stroke-linecap:round}
 .rh-modes{display:grid;gap:4px}#rmModes .rk{margin:0;padding-inline-end:40px}
 @media (min-width:600px){.rh-modes{grid-template-columns:1fr 1fr}.rh-sl{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}#rmHm .rh-sc>*{max-width:840px}}
 .rh-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px;border-radius:16px;border:1px solid var(--line);cursor:pointer}
@@ -1146,6 +1149,7 @@ html.lite #rcTx .w.nx{transform:none}
 .rh-ac span{display:grid;font-size:14px;line-height:1.6}.rh-ac small{font-size:13px;color:var(--muted)}
 .rh-sp{display:block;width:100%;height:48px;margin-top:8px;border-bottom:1px solid var(--line)}
 .rh-sp polyline{fill:none;stroke:var(--rmG);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rh-pv{margin-block:8px 0;font-size:13px;color:var(--muted)}.rh-pv[hidden]{display:none}
 .rh-none{margin:0;padding:16px;border-radius:16px;font-size:14px;color:var(--muted);background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .rh-q{display:block;box-sizing:border-box;width:100%;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--paper));color:var(--ink);font:inherit;font-size:15px}
 .rh-sl{list-style:none;padding:0;margin:8px auto 0}
@@ -1153,7 +1157,7 @@ html.lite #rcTx .w.nx{transform:none}
 .rh-sl .n{flex:none;width:32px;height:32px;display:grid;place-items:center;font-size:13px;color:var(--muted);background:var(--o-num) center/contain no-repeat}
 .rh-sl q{quotes:none;font-family:var(--f-quran);font-size:20px;line-height:1.7}
 .rh-sl .t{flex:1;min-width:0;display:grid}.rh-sl .t b{font-family:var(--f-display);font-size:18px;font-weight:600;line-height:1.4}.rh-sl .t small{font-size:12px;color:var(--muted)}
-.rh-sl .a{flex:none;font-size:13px;font-weight:600;padding:4px 8px;border-radius:999px;color:#8f6a26;background:color-mix(in srgb,#d6aa56 16%,transparent)}
+.rh-sl .a{flex:none;font-size:13px;font-weight:600;padding:4px 8px;border-radius:999px;color:#6d4e17;background:color-mix(in srgb,#d6aa56 16%,transparent)}
 :root:is([data-paper="night"],[data-paper="black"]) .rh-sl .a{color:#e0b660}
 #rm.rmH.in #rmHm{animation:rhIn .32s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rhIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -3397,7 +3401,8 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <header class="rh-top"><button id="rmHx" class="rm-x" aria-label="إغلاق وضع التلاوة"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div class="rm-h"><b>وضع التلاوة</b></div></header>
       <div class="rh-sc">
-        <button id="rmCont" class="rh-cont"><span><small>تابِع من حيث توقّفت</small><b id="rmCb"></b><em id="rmCq"></em></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></i></button>
+        <button id="rmCont" class="rh-cont"><span><small id="rmCl">تابِع من حيث توقّفت</small><b id="rmCb"></b><em id="rmCq"></em></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></i></button>
+        <p id="rmPv" class="rh-pv">يُعالَج صوتك على جهازك ولا يُرسل إلى أي مكان</p>
         <h3 class="rh-h">كيف تريد أن تقرأ؟</h3>
         <div class="rh-modes" id="rmModes" role="radiogroup" aria-label="طريقة القراءة">
         <button class="rk" role="radio" data-k="follow" aria-checked="true"><i><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></i><span><b>اقرأ وأنا أتابعك</b><small>النص ظاهر، ويمتلئ الحبر مع صوتك</small></span></button>
@@ -3405,13 +3410,13 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <button class="rk" role="radio" data-k="echo" aria-checked="false"><i><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-4.9M5 4v3.5h3.5"/></svg></i><span><b>استمع ثم ردّد</b><small>آية من القارئ، ثم آية منك</small></span></button>
         <button class="rk" role="radio" data-k="listen" aria-checked="false"><i><svg viewBox="0 0 24 24"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></i><span><b>استمع فقط</b><small>تتبّع القارئ كلمة بكلمة</small></span></button>
         </div>
-        <button id="rmFind" class="rh-row"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5"/></svg></i><span><b>اقرأ من أي موضع</b><small>ابدأ التلاوة، وسأعرف الآية وأتابعك منها</small></span></button>
+        <button id="rmFind" class="rh-row"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></i><span><b>اقرأ من أي موضع</b><small>ابدأ التلاوة، وسأعرف الآية وأتابعك منها</small></span></button>
         <section class="rh-rec" aria-labelledby="rmRecH"><h3 class="rh-h" id="rmRecH">سجلّي</h3><div id="rmRec"></div></section>
         <section id="rmErrS" aria-labelledby="rmErrH" hidden><h3 class="rh-h" id="rmErrH">كلمات تحتاج إلى مراجعة</h3><ol id="rmErrL" class="rh-sl"></ol></section>
         <button id="rmWd" class="rh-row" hidden></button>
         <h3 class="rh-h">السور</h3>
         <input id="rmQ" class="rh-q" type="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="ابحث عن سورة" autocomplete="off">
-        <ol id="rmSl" class="rh-sl"></ol>
+        <p id="rmNo" class="rh-pv" role="status"></p><ol id="rmSl" class="rh-sl"></ol>
       </div>
     </div>
   </section>
@@ -6588,7 +6593,7 @@ function quizOpen(){
 }
 /* Escape and the Android back button close the quiz (back used to send the app away with the quiz still open) */
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("quiz").hidden&&$("quiz").classList.contains("on")){e.stopImmediatePropagation();quizClose()}},true);
-function quizClose(){const sh=$("quiz");if(sh.hidden)return;sh.classList.remove("on");if($("sheet").hidden)$("ascrim").hidden=true;setTimeout(()=>{if(!sh.classList.contains("on"))sh.hidden=true},reduce?0:340)}
+function quizClose(){const sh=$("quiz");if(sh.hidden)return;if(RM.on&&RM.hm&&sh.contains(document.activeElement))$("rmHm").focus({preventScroll:true});sh.classList.remove("on");if($("sheet").hidden)$("ascrim").hidden=true;setTimeout(()=>{if(!sh.classList.contains("on"))sh.hidden=true},reduce?0:340)}
 function qzRender(){
   const b=$("qzBody"),m=$("qzMeta"),has=Object.keys(memo.db()).length>0;
   if(!QZ.qs.length){if(QZ.scope==="m"&&!has)QZ.scope="s";
@@ -6615,8 +6620,8 @@ $("qzBody").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="spAgain"){quizClose();setTimeout(spotStart,reduce?0:300);return}
   if(b.id==="ssDone"){quizClose();return}
-  if(b.id==="ssRev"){const id=+b.dataset.sa;quizClose();if(RM.on){setTimeout(()=>{if(RM.on)rmBegin(id,"follow")},reduce?0:300);return}setTimeout(()=>sessReview(id),reduce?0:300);return}
-  if(b.classList.contains("ss-r")){const id=+b.dataset.sa;quizClose();setTimeout(()=>{goTo(pOf(id));setTimeout(()=>openAyah(id),reduce?0:500)},reduce?0:300);return}
+  if(b.id==="ssRev"){const id=+b.dataset.sa;quizClose();if(RM.on){setTimeout(()=>{if(RM.on)rmBegin(id,"follow",true)},reduce?0:300);return}setTimeout(()=>sessReview(id),reduce?0:300);return}
+  if(b.classList.contains("ss-r")){const id=+b.dataset.sa;quizClose();rmLeave();setTimeout(()=>{goTo(pOf(id));setTimeout(()=>openAyah(id),reduce?0:500)},reduce?0:300);return}
   if(b.id==="wdSee"){const id=+b.dataset.a;quizClose();rmLeave();setTimeout(()=>{goTo(pOf(id));setTimeout(()=>openAyah(id),reduce?0:500)},reduce?0:300);return}
   if(b.id==="wdKn"){const L=wknGet();if(!L.includes(b.dataset.k)){L.push(b.dataset.k);store.set("mushaf.wkn",JSON.stringify(L.slice(-3000)))}quizClose();toast(`أُضيفت إلى كلماتك، وتعرف الآن ${numW(L.length,"كلمة واحدة","كلمتين","كلمات","كلمة")}`);return}
   if(b.id==="ecAgain"||b.id==="ecNext"){const id=ECHO.a+(b.id==="ecNext"?1:0);quizClose();if(RM.on){setTimeout(()=>{if(RM.on)rmEcho(id)},reduce?0:300);return}setTimeout(()=>echoStart(id),reduce?0:300);return}
@@ -6702,7 +6707,8 @@ function sessShow(x,E,prev){const sh=$("quiz"),acc=sessAcc(x.n,x.e),g=x.e===0?0:
     <p class="qz-p sp-w ss-m">${escH(sessRange(x.a,x.b))}<br><small>${ar(x.n)} كلمة │ ${errs} │ ${mins}</small></p>
     ${E.length?`<div class="ss-l">${E.slice(0,30).map(row).join("")}</div>`:""}
     <div class="qz-f">${E.length?`<button class="kh-x" id="ssDone">تم</button><button class="kh-go" id="ssRev" data-sa="${E[0].a}">راجع الأخطاء</button>`:`<button class="kh-go" id="ssDone">تم</button>`}</div>`;
-  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}
+  if(RM.on)$("ssDone").focus({preventScroll:true})}
 /* follow again from the ayah of the first mistake (its first word), as spot tests start */
 function sessReview(id){const p=pOf(id);if(memo.on)setMemo(false);goTo(p);let tries=0;
   const go=()=>{const pg=cache.get(p);if((!pg||!deckPages().includes(p))&&++tries<40){setTimeout(go,100);return}if(!pg)return;
@@ -7449,7 +7455,7 @@ function followFrom(x,y){const el=document.elementFromPoint(x,y),w=el&&el.closes
 function followFromW(w){if(setMemo.fin){/* a word of the pages being replaced: the same word of the new ones */
     const p=[...cache].find(([,e])=>e.contains(w)),i=p?pageWords(p[0]).indexOf(w):-1;setMemo.flush();if(!w.isConnected){w=i>=0&&pageWords(p[0])[i];if(!w)return}}
   const ps=deckPages();let seen=false;for(const p of ps){const ws=pageWords(p),i=ws.indexOf(w);if(i>=0){memo.rev.set(p,i);seen=true}else memo.rev.set(p,seen?0:ws.length)}
-  if(!seen)return;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh,#book .chk,#book .pv").forEach(x=>x.classList.remove("msh","chk","pv"));LS.ck=null;LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;LS.rw=null;LS.tail=null;if(LS.nat)nat("Speech","reset").catch(()=>{});document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
+  if(!seen)return;if(RM.on)RM.hs=w;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh,#book .chk,#book .pv").forEach(x=>x.classList.remove("msh","chk","pv"));LS.ck=null;LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;LS.rw=null;LS.tail=null;if(LS.nat)nat("Speech","reset").catch(()=>{});document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
   if(LS.nat)nat("Speech","bias",{words:biasWords(),...nextDue()}).catch(()=>{})}
 /* the page (or both pages) recited: turn on, after a breath so the last word is seen coloured */
 function followNext(){if(followNext.t||SPOT.end||ECHO.ph==="say"||ECHO.ph==="show")return;const ps=deckPages(),last=ps[ps.length-1];
@@ -7541,7 +7547,7 @@ $("mBig").onclick=()=>{const on=!RC.on;store.set("mushaf.rcBig",on?"1":"0");rcSe
    reader's turn), listen only (the reciter, the word due riding in the lens). The engine is the follow-along's own:
    this screen only shows it. Mistakes come up as a card above the dock (a word left out, a harakah, another word, a
    madd too short); a tap on a marked word opens its card again. Closing shows the session summary. */
-const RM_T={follow:"وضع التلاوة",hide:"تسميع من الحفظ",echo:"استمع ثم ردّد",listen:"استمع فقط"};
+const RM_T={follow:"وضع التلاوة",hide:"سمّع من حفظك",echo:"استمع ثم ردّد",listen:"استمع فقط"};
 const RM_LN={"ء":"الهمزة","ا":"الألف","أ":"الهمزة","إ":"الهمزة","آ":"الهمزة","ٱ":"الألف","ب":"الباء","ت":"التاء","ة":"التاء","ث":"الثاء","ج":"الجيم","ح":"الحاء","خ":"الخاء","د":"الدال","ذ":"الذال","ر":"الراء","ز":"الزاي","س":"السين","ش":"الشين","ص":"الصاد","ض":"الضاد","ط":"الطاء","ظ":"الظاء","ع":"العين","غ":"الغين","ف":"الفاء","ق":"القاف","ك":"الكاف","ل":"اللام","م":"الميم","ن":"النون","ه":"الهاء","و":"الواو","ؤ":"الهمزة","ي":"الياء","ى":"الألف","ئ":"الهمزة"};
 const RM_HV={"\u064E":"مفتوحة","\u064F":"مضمومة","\u0650":"مكسورة","\u0652":"ساكنة","\u06E1":"ساكنة","\u064B":"منوّنة بالفتح","\u064C":"منوّنة بالضم","\u064D":"منوّنة بالكسر"};
 /* the first letter whose harakah differs between the mushaf's word and the one heard: «القاف مضمومة» / «سُمعت مفتوحة» */
@@ -7563,22 +7569,25 @@ function rmPaint(){if(!RM.on||RM.hm)return;rmKeep();rmMaddGuide();{const i=rmCur
   {let n=0,t=0;deckPages().forEach(p=>{const L=pageWords(p).length;t+=L;n+=Math.min(L,memo.rev.get(p)||0)});$("rmBar").firstChild.style.transform=`scaleX(${t?(n/t).toFixed(3):0})`}
   const on=lis?player.on:LS.on,m=$("rmMic");$("rm").classList.toggle("lis",!!on);m.classList.toggle("pl",lis);
   m.setAttribute("aria-label",lis?(on?"إيقاف مؤقت":"متابعة الاستماع"):on?"إيقاف الاستماع إليك":"ابدأ التلاوة");
-  $("rmLab").textContent=lis?(k==="echo"?`القارئ يتلو الآية ${ar(aOf(ECHO.a||id))}`:(RECS[reciter]||"القارئ")):k==="echo"&&ECHO.ph==="say"?`دورك الآن: ردّد الآية ${ar(aOf(ECHO.a))}`:!on?"المس الميكروفون لتبدأ":k==="hide"?"أتابع تسميعك":"أتابع تلاوتك";
-  {const i=RC.cur?RC.pairs.findIndex(x=>x[1]===RC.cur):RC.pairs.length,ws=RC.pairs.slice(0,Math.max(0,i)).filter(x=>!x[0].classList.contains("hid")).slice(-4).map(x=>x[0].textContent);
-    const h=lis&&RC.cur?[rmPair(RC.cur)[0].textContent]:ws;$("rmHeard").textContent=h.length?h.join(" "):k==="echo"?"اقرأ الآية بصوتك":"اقرأ من أي موضع، وسأجد الآية"}
+  $("rmLab").textContent=lis?(k==="echo"?`القارئ: الآية ${ar(aOf(ECHO.a||id))}`:(RECS[reciter]||"القارئ")):k==="echo"&&ECHO.ph==="say"?`دورك: الآية ${ar(aOf(ECHO.a))}`:!on?"المس الميكروفون":k==="hide"?"أتابع تسميعك":"أتابع تلاوتك";
+  {const i=RC.cur?RC.pairs.findIndex(x=>x[1]===RC.cur):RC.pairs.length,h0=RM.hs?RC.pairs.findIndex(x=>x[0]===RM.hs):-1,ws=RC.pairs.slice(Math.max(0,h0),Math.max(0,i)).filter(x=>!x[0].classList.contains("hid")).slice(-4).map(x=>x[0].textContent);
+    const h=lis&&RC.cur?[rmPair(RC.cur)[0].textContent]:ws;$("rmHeard").textContent=h.length?h.join(" "):k==="echo"?"اقرأ بصوتك":"اقرأ من أي موضع، وسأجد الآية"}
   const s=$("rmSide");s.hidden=!(k==="hide"||k==="listen"||k==="echo");$("rm").classList.toggle("sd",!s.hidden);
-  s.querySelector("span").textContent=k==="hide"?"ذكّرني":k==="listen"?"دوري":"أعدها لي";s.dataset.k=k}
+  s.querySelector("span").textContent=k==="hide"?"ذكّرني":k==="listen"?"دوري":"أعدها لي";if(s.dataset.k!==k)s.querySelector("svg").innerHTML=k==="listen"?'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>':k==="echo"?'<path d="M5 12a7 7 0 1 0 2-4.9M5 4v3.5h3.5"/>':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>';s.dataset.k=k}
 /* the screen's home: a screen of its own (like word by word and the adhkar), opened from the start screen or the menu;
    the mushaf lies unseen under it. Its × leads back where it was opened from */
-function rmHome(){showPrefs(false);contHide();if(!RM.on){if(memo.on)setMemo(false);if(player.on||!$("player").hidden)stopPlay();RM.on=true;RM.back=cur}
-  RM.k="";RM.hm=true;RM.hide=false;rmNote(null);const r=$("rm");$("app").classList.add("rm");document.documentElement.classList.add("rmo");$("app").setAttribute("aria-hidden","true");
+/* what lies under the screen is out of reach of touch, keys and TalkBack: 1 all of it (home), 2 all but the large text, 0 none */
+function rmInert(n){["#app>.bar","#stage","#app>.foot","#deck"].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=!!n&&!(n===2&&q==="#stage")})}
+function rmHome(){showPrefs(false);contHide();if(!RM.on){if(memo.on)setMemo(false);if(player.on||!$("player").hidden)stopPlay();RM.on=true;RM.back=cur;sxFrom=""}
+  RM.k="";RM.hm=true;RM.hide=false;rmNote(null);const r=$("rm");$("app").classList.add("rm");document.documentElement.classList.add("rmo");rmInert(1);try{azNudgeHide()}catch(e){}
   r.hidden=false;r.classList.add("rmH");r.classList.remove("lis");$("rmHm").hidden=false;flHidePaint();rmHomeFill();
   if(!reduce){r.classList.remove("in");void r.offsetWidth;r.classList.add("in")}$("rmHm").focus({preventScroll:true})}
 const rmLastId=()=>{const v=+store.get("mushaf.rmLast");return v>=1&&v<=NA?v:pStart(Math.max(1,Math.min(NP,cur)))};
 const rmAcc=s=>{const S=accGet()[s];if(!S)return -1;let n=0,e=0;for(const k in S){n+=S[k][0];e+=S[k][1]}return n>=20?sessAcc(n,e):-1};
 function rmHomeFill(){const id=rmLastId(),k=RM.last||"follow";
-  $("rmCb").textContent=`سورة ${SUR[sOf(id)][0]} │ الآية ${ar(aOf(id))}`;$("rmCq").textContent=(AW[id]||[]).slice(0,6).map(qY).join(" ");
-  $("rmModes").querySelectorAll(".rk").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.k===k)));
+  $("rmCb").innerHTML=`<i class="nw">سورة ${escH(SUR[sOf(id)][0])}</i><i class="nw sp"> │ </i><i class="nw">الآية ${ar(aOf(id))}</i>`;$("rmCq").textContent=(AW[id]||[]).slice(0,6).map(qY).join(" ");
+  $("rmModes").querySelectorAll(".rk").forEach(b=>{b.setAttribute("aria-checked",String(b.dataset.k===k));b.tabIndex=b.dataset.k===k?0:-1});
+  $("rmCl").textContent=store.get("mushaf.rmLast")?"تابِع من حيث توقّفت":"ابدأ من موضعك في المصحف";/* said only where it is so: the app's own recogniser on the phone, never the device's service it may fall back to */$("rmPv").hidden=!(PLAT==="android"&&NATIVE&&newEngine()&&!LS.fb);
   /* the record: accuracy of the last sessions (mushaf.sess) and its line, the days in a row */
   {const L=sessLog(),t=today(),R=$("rmRec");
     if(!L.length)R.innerHTML='<p class="rh-none">بعد أول تلاوة تظهر هنا دقّتك وأيامك المتتالية</p>';
@@ -7586,7 +7595,7 @@ function rmHomeFill(){const id=rmLastId(),k=RM.last||"follow";
       const days=new Set(L.map(x=>x.d));let st=0;for(let d=days.has(t)?t:t-1;days.has(d);d--)st++;
       /* the line's floor is just under its lowest session, so a change is seen; right to left, as the page reads */
       const lo=Math.min(...acc),fl=Math.max(0,Math.min(90,lo-4)),X=i=>100-i*100/(acc.length-1),Y=v=>44-(v-fl)*40/(100-fl);
-      R.innerHTML=`<div class="rh-ac"><b>${ar(avg)}٪</b><span>دقّتك في ${l7.length===1?"آخر تلاوة":l7.length===2?"آخر تلاوتين":`آخر ${numW(l7.length,"","","تلاوات","تلاوة")}`}<small>${st?numW(st,"يوم واحد","يومان متتاليان","أيام متتالية","يوماً متتالياً"):"لم تتلُ اليوم بعد"}</small></span></div>${acc.length>2?`<svg class="rh-sp" viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><polyline points="${acc.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/></svg>`:""}`}}
+      R.innerHTML=`<div class="rh-ac"><b>${ar(avg)}٪</b><span>دقّتك في ${l7.length===1?"آخر تلاوة":l7.length===2?"آخر تلاوتين":`آخر ${numW(l7.length,"","","تلاوات","تلاوة")}`}<small>${st>=100&&st%100<3?`${ar(st)} يوم متتالٍ`:st?numW(st,"يوم واحد","يومان متتاليان","أيام متتالية","يوماً متتالياً"):"لم تتلُ اليوم بعد"}</small></span></div>${acc.length>2?`<svg class="rh-sp" viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><polyline points="${acc.map((v,i)=>X(i).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/></svg>`:""}`}}
   /* the words mistaken most, by ayah (mushaf.errLog): a tap recites again from there */
   {const by=new Map();Object.values(errLog()).forEach(r=>{if(!r||!r.a)return;const x=by.get(r.a)||{a:r.a,n:0,d:0,w:[]};x.n+=r.n||1;x.d=Math.max(x.d,r.d||0);if(r.t)x.w.push(r.t);by.set(r.a,x)});
     const E=[...by.values()].sort((x,y)=>y.n-x.n||y.d-x.d).slice(0,3);$("rmErrS").hidden=!E.length;
@@ -7596,22 +7605,22 @@ function rmHomeFill(){const id=rmLastId(),k=RM.last||"follow";
     b.innerHTML=`<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5M9 8.5h6"/></svg></i><span><b>كلمة اليوم: <q>${escH(x[1])}</q></b><small>${escH(x[2].length>60?x[2].slice(0,58)+"…":x[2])}</small></span>`;
     b.hidden=false;b.onclick=()=>wdShow(x)},()=>{b.hidden=true})}catch(e){b.hidden=true}}
   rmList()}
-function rmList(){const q=($("rmQ").value||"").trim(),qn=q.replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآٱ]/g,"ا"),dig=+String(q).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
-  const nm=x=>x.replace(/[أإآٱ]/g,"ا");
-  $("rmSl").innerHTML=SUR.map((x,i)=>[x,i]).filter(([x,i])=>!q||(dig?i+1===dig:nm(x[0]).includes(qn))).map(([x,i])=>{const a=rmAcc(i+1);
-    return `<li><button data-s="${i}"><span class="n">${ar(i+1)}</span><span class="t"><b>${escH(x[0])}</b><small>${x[2]?"مكية":"مدنية"} │ ${numW(x[1],"آية واحدة","آيتان","آيات","آية")}</small></span>${a>=0?`<span class="a" title="دقّتك في هذه السورة">${ar(a)}٪</span>`:""}</button></li>`}).join("")}
+function rmList(){const nm=x=>x.replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي"),
+    q=nm(($("rmQ").value||"").trim()).replace(/^سوره\s+/,""),dig=+q.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
+  $("rmSl").innerHTML=SUR.map((x,i)=>[x,i]).filter(([x,i])=>!q||(dig?i+1===dig:nm(x[0]).includes(q))).map(([x,i])=>{const a=rmAcc(i+1);
+    return `<li><button data-s="${i}"><span class="n">${ar(i+1)}</span><span class="t"><b>${escH(x[0])}</b><small>${x[2]?"مكية":"مدنية"} │ ${numW(x[1],"آية واحدة","آيتان","آيات","آية")}</small></span>${a>=0?`<span class="a" role="img" aria-label="دقّتك ${ar(a)}٪">${ar(a)}٪</span>`:""}</button></li>`}).join("");$("rmNo").textContent=$("rmSl").firstChild?"":"لا توجد سورة بهذا الاسم أو الرقم"}
 /* begin at an ayah: the mushaf goes there unseen, the follow-along starts from its first word, the large text shows it */
-function rmBegin(id,k){id=+id||1;if(id<1||id>NA)id=1;k=k||RM.last||"follow";const p=pOf(id),r=$("rm"),t=mode==="spread"?(p%2?p:p-1):p;RM.hm=false;RM.w=null;RM.md="";
-  r.classList.remove("rmH","in");$("rmHm").hidden=true;$("app").removeAttribute("aria-hidden");let tries=0;
+function rmBegin(id,k,once){id=+id||1;if(id<1||id>NA)id=1;k=k||RM.last||"follow";const p=pOf(id),r=$("rm"),t=mode==="spread"?(p%2?p:p-1):p;RM.hm=false;RM.w=null;RM.md="";
+  r.classList.remove("rmH","in");$("rmHm").hidden=true;rmInert(2);let tries=0;
   const go=()=>{if(!RM.on||RM.hm)return;if(cur!==t&&!busy)jumpTurn(t);const pg=cache.get(p);if((!pg||!deckPages().includes(p))&&++tries<40){setTimeout(go,100);return}if(!pg){rmHome();return}
     if(!(memo.on&&memo.follow)){memo.range=null;memo.follow=true;setMemo(true)}
     const w=pageWords(p).find(y=>+y.dataset.a===id);if(w)followFromW(w);rcSet(true,"fade");
-    clearInterval(RM.iv);RM.iv=setInterval(rmPaint,500);rmStart(k)};
+    clearInterval(RM.iv);RM.iv=setInterval(rmPaint,500);rmStart(k,once)};
   go()}
 /* leave: the mushaf comes back at the page it was left on */
-function rmLeave(){if(!RM.on)return;rmSessStop();SESS.t=0;const b=RM.back,t=mode==="spread"?(b%2?b:b-1):b;RM.back=0;rmChrome(false);if(b&&t!==cur)jumpTurn(t);$("app").removeAttribute("aria-hidden");setCalm(false)}
-function rmExit(){if(!RM.on)return;rmLeave();sxRet("rm")}
-function rmStart(k){if(!RM.on)return;RM.k=k;RM.last=k;RM.mw=null;store.set("mushaf.rmK",k);rmNote(null);clearInterval(RM.lt);RM.lt=0;RM.lw=null;
+function rmLeave(){if(!RM.on)return;rmSessStop();SESS.t=0;const b=RM.back,t=mode==="spread"?(b%2?b:b-1):b;RM.back=0;rmChrome(false);if(b&&t!==cur)jumpTurn(t);rmInert(0);setCalm(false)}
+function rmExit(){if(!RM.on)return;rmLeave();const b=sxRet("rm")?$("sxRm"):[$("fPrefs"),$("bPrefs")].find(x=>x&&x.getClientRects().length);if(b)setTimeout(()=>{if(!RM.on)b.focus({preventScroll:true})},300)}
+function rmStart(k,once){if(!RM.on)return;RM.k=k;RM.mw=null;if(!once){RM.last=k;store.set("mushaf.rmK",k)}{const c=RC.cur&&rmPair(RC.cur);RM.hs=c&&c[0]}$("rmMic").focus({preventScroll:true});rmNote(null);clearInterval(RM.lt);RM.lt=0;RM.lw=null;
   RM.hide=k==="hide";flHidePaint();paintMemo();sessStart();
   if(k==="follow"||k==="hide"){FIND.W=[];FIND.adv=0;FIND.on=true;micStart()}
   else if(k==="listen"){micStop();rmListen(rmCurId())}
@@ -7630,7 +7639,7 @@ function rmEcho(id){if(!(id>=1&&id<=NA))return;micStop();rmNote(null);ECHO.n=ECH
   store.set("mushaf.echoLast",String(id));rmListen(id);rmPaint()}
 function rmEchoSay(){const id=ECHO.a;ECHO.ph="say";clearInterval(RM.lt);RM.lt=0;stopPlay();
   memo.range={from:id,to:id};const w=pageWords(pOf(id))[0];if(!w){memo.range=null;echoStop();return}
-  followFromW(w);RC.uy=0;ECHO.t=Date.now();micStart();rmPaint();clearInterval(ECHO.iv);ECHO.iv=setInterval(rmEchoTick,400)}
+  followFromW(w);RM.hs=w;RC.uy=0;ECHO.t=Date.now();micStart();rmPaint();clearInterval(ECHO.iv);ECHO.iv=setInterval(rmEchoTick,400)}
 function rmEchoTick(){if(!RM.on||ECHO.ph!=="say"||!memo.range){clearInterval(ECHO.iv);ECHO.iv=0;return}
   const id=ECHO.a,p=pOf(id),ws=pageWords(p);if(!ws.length||(memo.rev.get(p)||0)<ws.length)return;
   const ks=new Set(ws.map(mKey)),cnt=S=>[...S].filter(k=>ks.has(k)).length;
@@ -7652,16 +7661,26 @@ function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNot
   else if(d==="no"&&w){LS.lastErr=w;markNotErr(w);rmNote(null)}
   else if(d==="x")rmNote(null)}
 const rmQ=t=>`<q>${escH(t)}</q>`;
-/* the madd in a word (U+0653): its kind and how many harakat it takes in Hafs from ash-Shatibiyya */
+/* the madd in a word (U+0653): its kind and how many harakat it takes in Hafs from ash-Shatibiyya. The mushaf writes most
+   hamzas as a mark (U+0654) on their letter, and ends some words in an alif that is not read (council r56) */
 const RM_NUM=["","حركة","حركتان","ثلاث حركات","أربع حركات","خمس حركات","ست حركات"];
 function rmMaddKind(t){t=String(t||"");const i=t.indexOf("\u0653");if(i<0)return null;
-  const base=c=>!!RM_LN[c],rest=[...t.slice(i+1)];let j=0;while(j<rest.length&&!base(rest[j]))j++;
-  if(j>=rest.length)return{t:"مدّ منفصل",c:4,s:"أربع حركات أو خمس"};
-  if("ءأإؤئ".includes(rest[j]))return{t:"مدّ متّصل",c:4,s:"أربع حركات أو خمس"};
-  return{t:"مدّ لازم",c:6,s:"ست حركات"}}
+  const HZ="\u0621\u0623\u0624\u0625\u0626\u0654\u0655",B=/[\u0621-\u063A\u0641-\u064A\u0671]/,
+    M={t:"مدّ منفصل",c:4,s:"أربع حركات أو خمس"},T={t:"مدّ متّصل",c:4,s:"أربع حركات أو خمس"},L={t:"مدّ لازم",c:6,s:"ست حركات"};
+  /* the maddah stands on a consonant: a letter of the surah openings */
+  if(!/[\u0627\u0648\u064A\u0649\u0670\u06E5\u06E6\u06E7\u08F3\u08F0-\u08F2]/.test(t[i-1]))return L;
+  let k=M;const r=t.slice(i+1);
+  for(let j=0;j<r.length;j++){const c=r[j];if(HZ.includes(c)){k=T;break}if(!B.test(c))continue;
+    let m=j+1,h=false;while(m<r.length&&!B.test(r[m])){if(r[m]==="\u0654"||r[m]==="\u0655")h=true;m++}
+    if(h){k=T;break}
+    if(c==="\u0627"&&(r[j+1]==="\u06DF"||m>=r.length))continue;/* a silent alif */
+    k=L;break}
+  /* يا and ها joined to the next word in writing only */
+  if(k===T&&/^[^\u0621-\u064A]*((?:\u0627\u0654|[\u0648\u0641])[\u064B-\u0652]*)?[\u064A\u0647]\u064E\u0670\u0653/.test(t))k=M;
+  return k}
 /* the word due holds a madd: its card comes up as the reader reaches it (unless a mistake card is open), its line fills
    at a steady pace of harakat as a guide, and when the engine has timed the word the line says if the madd was full */
-function rmMaddGuide(){if(!RM.on||RM.hm||!(RM.k==="follow"||RM.k==="hide")||!LS.on)return;const c=RC.cur&&rmPair(RC.cur);const w=c&&c[0];
+function rmMaddGuide(){if(RM.on&&!LS.on&&RM.note&&RM.note.k==="mg")rmNote(null);if(!RM.on||RM.hm||!(RM.k==="follow"||RM.k==="hide")||!LS.on)return;const c=RC.cur&&rmPair(RC.cur);const w=c&&c[0];
   if(!w||w===RM.mw)return;RM.mw=w;if(RM.note&&RM.note.k!=="mg"&&RM.note.k!=="madd")return;
   const m=rmMaddKind(w.textContent);if(!m||(RM.k==="hide"&&w.classList.contains("hid"))){if(RM.note&&RM.note.k==="mg")rmNote(null);return}
   rmNote({k:"mg",w,h:`<div class="rm-r"><b class="rm-n">${ar(m.c)}</b><div class="rm-t"><b>${m.t}: ${m.s}</b><small>أكمل المدّ حتى يمتلئ الخط</small><span class="rm-ds">${Array.from({length:m.c},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</span></div></div>`});
@@ -7700,17 +7719,17 @@ function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}RM.mw=null
   RM.hm=false;$("app").classList.remove("rm");document.documentElement.classList.remove("rmo");const r=$("rm");r.hidden=true;r.classList.remove("lis","rmH","in");$("rmHm").hidden=true;flHidePaint()}
 $("rmX").onclick=()=>rmClose();
 $("rmHx").onclick=()=>rmExit();
-$("rmModes").addEventListener("click",e=>{const b=e.target.closest(".rk");if(!b)return;$("rmModes").querySelectorAll(".rk").forEach(x=>x.setAttribute("aria-checked",String(x===b)));RM.last=b.dataset.k;store.set("mushaf.rmK",b.dataset.k)});
+$("rmModes").addEventListener("click",e=>{const b=e.target.closest(".rk");if(!b)return;$("rmModes").querySelectorAll(".rk").forEach(x=>{x.setAttribute("aria-checked",String(x===b));x.tabIndex=x===b?0:-1});RM.last=b.dataset.k;store.set("mushaf.rmK",b.dataset.k)});
 $("rmCont").onclick=()=>rmBegin(rmLastId(),RM.last);
-$("rmFind").onclick=()=>rmBegin(rmLastId(),"follow");
+$("rmFind").onclick=()=>rmBegin(rmLastId(),"follow",true);
 $("rmSl").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)rmBegin(SUR[+b.dataset.s][3],RM.last)});
-$("rmErrL").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b)rmBegin(+b.dataset.e,RM.last==="hide"?"hide":"follow")});
+$("rmErrL").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b)rmBegin(+b.dataset.e,RM.last==="hide"?"hide":"follow",true)});
 $("rmQ").addEventListener("input",()=>rmList());
 /* back (Escape, the Android back button): from reciting to the screen's home, from the home out */
-document.addEventListener("keydown",e=>{if(!RM.on||$("quiz").classList.contains("on"))return;
+document.addEventListener("keydown",e=>{if(!RM.on||$("quiz").classList.contains("on")||!$("jdBox").hidden)return;
   if(e.key==="Escape"){e.stopImmediatePropagation();e.preventDefault();rmClose();return}
-  /* on the home the keys belong to it: the page under it never turns; the arrows walk the four ways */
-  if(RM.hm&&e.key!=="Tab"){e.stopPropagation();const c=document.activeElement&&document.activeElement.closest("#rmModes .rk"),d={ArrowDown:1,ArrowLeft:1,ArrowUp:-1,ArrowRight:-1}[e.key];
+  /* the keys belong to this screen: the page under it never turns; on the home the arrows walk the four ways */
+  if(e.key!=="Tab"){e.stopPropagation();const c=RM.hm&&document.activeElement&&document.activeElement.closest("#rmModes .rk"),d={ArrowDown:1,ArrowLeft:1,ArrowUp:-1,ArrowRight:-1}[e.key];
     if(c&&d){e.preventDefault();const L=[...$("rmModes").children],n=L[(L.indexOf(c)+d+L.length)%L.length];n.click();n.focus()}}},true);
 $("rmAct").onclick=()=>{if(RM.k==="listen"){const R=[1,1.25,1.5,.75],r=+store.get("mushaf.rate")||1,n=R[(R.indexOf(r)+1)%R.length]||1;store.set("mushaf.rate",String(n));setRate(n);rmPaint();return}
   RM.hide=!RM.hide;flHidePaint();rasterDirtyLazy();rmPaint()};
@@ -7719,7 +7738,7 @@ $("rmMic").onclick=()=>{const k=RM.k;
   if(k==="echo"&&ECHO.ph!=="say"){rmEcho(ECHO.a||rmCurId());return}
   if(LS.on)micStop();else micStart();rmPaint()};
 $("rmSide").onclick=()=>{const k=RM.k;if(k==="hide")peekDue();
-  else if(k==="listen"){clearInterval(RM.lt);RM.lt=0;stopPlay();RM.k="follow";sessStart();micStart();toast("دورك: أكمل من الكلمة المضيئة")}
+  else if(k==="listen"){clearInterval(RM.lt);RM.lt=0;stopPlay();RM.k="follow";{const c=RC.cur&&rmPair(RC.cur);RM.hs=c&&c[0]}sessStart();micStart();toast("دورك: أكمل من الكلمة المضيئة")}
   else if(k==="echo")rmEcho(ECHO.a||rmCurId());rmPaint()};
 /* «إخفاء»: in follow-along the words to come are hidden, not faint, so the page tests what you hold by heart.
    «لمحة» shows the word due for two seconds and counts it as a mistake (kept in the mistake history, page back tomorrow) */
@@ -8244,7 +8263,7 @@ natOn("Speech","phrase",d=>{if(!LS.on||!memo.follow)return;LS.ph.set(d.seq,LS.li
 natOn("Speech","vowels",d=>{if(!LS.on||!memo.follow)return;const ws=LS.ph.get(d.seq);LS.ph.delete(d.seq);if(!ws)return;
   if(d.u){try{vowelCheckU(ws,d.sym||[],d.prob||[])}catch(e){}return}
   hphGet().then(()=>{try{vowelCheck(ws,d.sym||[],d.prob||[])}catch(e){}})});
-natOn("Speech","error",d=>{if(!LS.on)return;const c=d&&d.code;if(c===9){micStop();toast("اسمح للتطبيق باستعمال الميكروفون من إعدادات الجهاز")}else if(c===-2){micStop();toast("انقطع الاستماع، اضغط الميكروفون لتكمل")}else if(c===-3){LS.q=false;LS.done=0;$("mSub").textContent=micMsg();toast(d.again?"توقف محرّك القرآن لأن الجهاز احتاج إلى الذاكرة، فأكملنا بمحرّك Google. وسيعود للعمل في المرة القادمة":(d.why&&console.warn("qasr fallback: "+String(d.why).slice(0,200)),"لم يعمل محرّك القرآن على هذا الجهاز، فأكملنا بمحرّك Google"))}else if(c===100)toast("لا يوجد اتصال بالإنترنت، وسأواصل الاستماع إليك من الجهاز نفسه");else if(c===12||c===13)toast("للاستماع بدون إنترنت حمّل اللغة العربية من إعدادات Google ← التعرّف على الكلام بلا إنترنت");else if(c===2||c===4)toast("الاستماع يحتاج إنترنت أو حزمة العربية بدون إنترنت من Google")});
+natOn("Speech","error",d=>{if(!LS.on)return;const c=d&&d.code;if(c===9){micStop();toast("اسمح للتطبيق باستعمال الميكروفون من إعدادات الجهاز")}else if(c===-2){micStop();toast("انقطع الاستماع، اضغط الميكروفون لتكمل")}else if(c===-3){LS.q=false;LS.fb=true;LS.done=0;$("mSub").textContent=micMsg();toast(d.again?"توقف محرّك القرآن لأن الجهاز احتاج إلى الذاكرة، فأكملنا بمحرّك Google. وسيعود للعمل في المرة القادمة":(d.why&&console.warn("qasr fallback: "+String(d.why).slice(0,200)),"لم يعمل محرّك القرآن على هذا الجهاز، فأكملنا بمحرّك Google"))}else if(c===100)toast("لا يوجد اتصال بالإنترنت، وسأواصل الاستماع إليك من الجهاز نفسه");else if(c===12||c===13)toast("للاستماع بدون إنترنت حمّل اللغة العربية من إعدادات Google ← التعرّف على الكلام بلا إنترنت");else if(c===2||c===4)toast("الاستماع يحتاج إنترنت أو حزمة العربية بدون إنترنت من Google")});
 function micStart(){if(jdAsk())return;LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
   /* the Quran word list for telling a slip from a garbled word: built while the reader starts, not at the first slip */
   if(memo.follow&&!QLX&&!QLB)qSoon(qLexStep,700);
@@ -9466,7 +9485,7 @@ $("bAz").onclick=()=>azOpenUI();$("fAz").onclick=()=>azOpenUI();
 /* which timely category is still waiting today (morning, evening or sleep), if any */
 function azDue(){const k=azNowCat();if(!k||k==="sal")return null;const c=AZ_CATS.find(x=>x.k===k),p=azSt.get().p[k];return azItems(c).every(x=>azDoneN(x,p))?null:c}
 function azMarkDue(){const c=azDue();[$("bAz"),$("fAz")].forEach(b=>{b.classList.toggle("due",!!c);b.setAttribute("aria-label",c?`الأذكار │ حان وقت ${c.name}`:"الأذكار")})}
-function azNudgeShow(){const c=azDue(),n=$("azNudge");if(!c||azOpen||zoom.s>1)return;const key=azDay()+c.k;if(store.get("mushaf.azNudge")===key)return;store.set("mushaf.azNudge",key);
+function azNudgeShow(){const c=azDue(),n=$("azNudge");if(!c||azOpen||RM.on||zoom.s>1)return;const key=azDay()+c.k;if(store.get("mushaf.azNudge")===key)return;store.set("mushaf.azNudge",key);
   hideHint();$("azNudgeT").textContent=`حان وقت ${c.name}`;n.classList.remove("off");n.hidden=false;clearTimeout(azNudgeShow.t);azNudgeShow.t=setTimeout(azNudgeHide,30000)}
 function azNudgeHide(){const n=$("azNudge");if(n.hidden)return;n.classList.add("off");setTimeout(()=>{n.hidden=true},reduce?0:360)}
 $("azNudge").addEventListener("pointerdown",e=>e.stopPropagation());
@@ -10521,7 +10540,7 @@ window.anoraBack=()=>{try{
   {const m=$("msTip");if(m&&!m.hidden&&m.classList.contains("on")){msTipHide();return true}}
   if(suOn){if(suPickClose());else if(!$("recPick").hidden)rpClose();else if(suI)suGo(suI-1);else return false;return true}
   if(sxOn)return false;
-  if(RM.on&&!$("quiz").classList.contains("on")){rmClose();backLast="";return true}
+  if(RM.on&&!$("quiz").classList.contains("on")&&$("jdBox").hidden){rmClose();backLast="";return true}
   for(const id in backFrom){const open=id==="quiz"||id==="sheet"?$(id).classList.contains("on"):vis(id);
     if(!open){delete backFrom[id];continue}
     const go=backFrom[id];delete backFrom[id];document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
