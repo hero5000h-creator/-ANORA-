@@ -8688,7 +8688,7 @@ const azSt={get(){let d=jget("mushaf.az",{});const t=azDay();if(d.d!==t){const k
 let azOpen=false,azCat=null,azI=0,azList=[],azCount=0,azPh=0,azAnim=null,azRaf=0;
 function azQText(q){const [s,a,b]=q,si=s-1,from=a||1,to=b||SUR[si][1];let h=a?`<span class="bas">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</span><br>`:`<span class="bas">${AZ_BAS}</span><br>`;
   for(let k=from;k<=to;k++){const id=SST[si]+k-1;h+=AW[id].map(w=>escH(qY(w.replace(/[۞۩]/g,"")))).filter(Boolean).join(" ")+` <span class="an">۝${ar(k)}</span> `}return h}
-function azOpenUI(){if(azOpen)return;azOpen=true;showPrefs(false);const z=$("az");z.hidden=false;z.classList.add("in");$("app").setAttribute("aria-hidden","true");azHome();clearTimeout(azOpenUI.t);z.classList.remove("out");$("azSky").classList.remove("lit");
+function azOpenUI(){if(azOpen)return;azOpen=true;sxFrom="";showPrefs(false);const z=$("az");z.hidden=false;z.classList.add("in");$("app").setAttribute("aria-hidden","true");azHome();clearTimeout(azOpenUI.t);z.classList.remove("out");$("azSky").classList.remove("lit");
   /* the sky is painted after the screen has started to open, then fades in: painting it first held the opening */
   azOpenUI.t=setTimeout(()=>{if(!azOpen||root.dataset.theme==="light")return;/* by day the screen is paper: no sky to draw */azSky();$("azSky").classList.add("lit")},reduce?0:180);try{history.replaceState(null,"","#adhkar")}catch(e){}}
 function azClose(){azOpen=false;try{qbClose()}catch(e){}setTimeout(()=>{try{azMarkDue()}catch(e){}},0);clearTimeout(azOpenUI.t);{const z=$("az");if(reduce||z.hidden)z.hidden=true;else{z.classList.remove("in");z.classList.add("out");azOpenUI.t=setTimeout(()=>{if(!azOpen){z.hidden=true;z.classList.remove("out")}},240)}}$("app").removeAttribute("aria-hidden");azSkyMsg({stop:1});cancelAnimationFrame(azRaf);try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
@@ -9041,7 +9041,7 @@ $("azFree").addEventListener("click",e=>{const b=e.target.closest(".az-chip");if
   run.addEventListener("pointerup",end);run.addEventListener("pointercancel",end);
 }
 document.addEventListener("keydown",e=>{if(!azOpen)return;e.stopPropagation();
-  if(e.key==="Escape"){if(!$("azQb").hidden){qbClose();return}if(!$("azCity").hidden){ptCityClose();return}if(!$("azPS").hidden){softHide($("azPS"));ptCard();return}if(!$("azList").hidden){softHide($("azList"));return}azCat?azHome():azClose();return}
+  if(e.key==="Escape"){if(!$("azQb").hidden){qbClose();return}if(!$("azCity").hidden){ptCityClose();return}if(!$("azPS").hidden){softHide($("azPS"));ptCard();return}if(!$("azList").hidden){softHide($("azList"));return}azCat?azHome():(azClose(),sxRet("az"));return}
   if(!azCat)return;if(e.key===" "||e.key==="Enter"){/* a focused button (back, list, text size) is pressed, not counted */if(e.target.closest&&e.target.closest("button,a,input,select")&&e.target.id!=="azRing")return;e.preventDefault();azTap()}else if(e.key==="ArrowLeft")azNext(1);else if(e.key==="ArrowRight")azNext(-1)},true);
 addEventListener("resize",()=>{if(!azOpen)return;azSky();if(azCat)azBeadsInit()});
 $("bAdhkar").onclick=()=>azOpenUI();
@@ -9395,7 +9395,7 @@ function wbKick(){const now=performance.now();wbKickT=now;
 function wbHalt(){cancelAnimationFrame(wbRaf);clearTimeout(wbFT);wbRaf=wbFT=0}
 function wbProg(){const i=Math.max(0,Math.min(wbN,wbI+1));$("wbBar").style.transform=`scaleX(${wbN?(i/wbN).toFixed(4):0})`;$("wbCnt").textContent=wbI<0?"":`${ar(i)} / ${ar(wbN)}`;
   $("wbPrev").disabled=wbI<=0}
-function wbOpenUI(id){id=+id||1;if(id<1||id>NA)id=1;const cs=getComputedStyle(root);WB_UZ=Math.min(1.4,Math.max(1,parseFloat(cs.getPropertyValue("--uz"))||1));WB_QF=cs.getPropertyValue("--f-quran").trim()||"serif";
+function wbOpenUI(id){sxFrom="";id=+id||1;if(id<1||id>NA)id=1;const cs=getComputedStyle(root);WB_UZ=Math.min(1.4,Math.max(1,parseFloat(cs.getPropertyValue("--uz"))||1));WB_QF=cs.getPropertyValue("--f-quran").trim()||"serif";
   /* no forced layout here: the screen is shown (or turned from its way out) by the class alone, azOut to azIn restarts by name */
   const fresh=!wbOpen;if(!wbOpen){wbOpen=true;try{showPrefs(false)}catch(e){}const z=$("wb");clearTimeout(wbClose.t);z.classList.remove("out");z.hidden=false;z.classList.add("in");$("app").setAttribute("aria-hidden","true")}
   /* the word data loads once the screen has come in (the intro gives it seconds before the first word needs it; wbReady asks for it sooner when needed) */
@@ -9482,7 +9482,7 @@ function wbSummary(){const z=$("wb");clearTimeout(wbAutoT);wbHalt();wbI=wbN;z.cl
 function wbClose(){if(!wbOpen)return;if(wbPlay)wbListenStop(true);wbOpen=false;wbGen++;clearTimeout(wbAutoT);clearTimeout(wbIntroT);wbHalt();wbCur=wbPrev=null;
   const z=$("wb");if(reduce)z.hidden=true;else{z.classList.remove("in");z.classList.add("out");clearTimeout(wbClose.t);wbClose.t=setTimeout(()=>{if(!wbOpen){z.hidden=true;z.classList.remove("out")}},240)}
   if(!azOpen)$("app").removeAttribute("aria-hidden")}
-$("wbX").onclick=wbClose;
+$("wbX").onclick=()=>{wbClose();sxRet("wb")};
 $("wbNext").onclick=()=>wbGo(wbI+1);$("wbPrev").onclick=()=>wbGo(wbI-1);
 /* ---- listening: the reciter reads the ayah and the words move with him ----
    The ayah's own place in the surah recording comes from the reciter's timings; inside the ayah each word gets
@@ -9572,7 +9572,7 @@ $("wb").addEventListener("click",e=>{if(!wbOpen||performance.now()-wbSwiped<450)
     if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&wbI>=0&&wbI<wbN){wbSwiped=performance.now();wbGo(wbI+(dx>0?1:-1))}});
   el.addEventListener("pointercancel",()=>{pd=null})}
 document.addEventListener("keydown",e=>{if(!wbOpen)return;e.stopPropagation();
-  if(e.key==="Escape"){wbClose();return}
+  if(e.key==="Escape"){wbClose();sxRet("wb");return}
   if(e.key===" "||e.key==="Enter"){if(e.target.closest&&e.target.closest("button"))return;e.preventDefault();wbGo(wbI+1)}
   else if(e.key==="ArrowLeft")wbGo(wbI+1);else if(e.key==="ArrowRight")wbGo(wbI-1)},true);
 /* with no word on it yet (the intro) the picture is only marked to be sized: its canvas is made when the first word comes */
@@ -9779,7 +9779,7 @@ function skyNextI(from){const L=QSKY.list;for(let i=0;i<L.length;i++){const k=(f
 function skyLearn(){const s=QSKY.list[skyFoc];if(!s)return;if(skyL.has(s.k)){skyL.delete(s.k);skySave();skyLearnUI();skyMeter();skyKick();return}
   skyL.add(s.k);skySave();skyLearnUI();skyFlash=performance.now();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
   skyMeter();skyKick();clearTimeout(skyLearn.t);skyLearn.t=setTimeout(()=>{if(skyOn&&skyFoc>=0&&QSKY.list[skyFoc]===s){skyBack();skyCap(skyL.size===1?"أضاءت أول نجمة في سمائك":"أضاءت نجمة جديدة في سمائك",3000)}},reduce?300:1100)}
-function skyOpen(r){if(skyOn)return;skyOn=true;try{showPrefs(false)}catch(e){}const z=$("sky");clearTimeout(skyClose.t);z.classList.remove("out","foc");z.hidden=false;z.classList.add("in");$("app").setAttribute("aria-hidden","true");
+function skyOpen(r){if(skyOn)return;skyOn=true;sxFrom="";try{showPrefs(false)}catch(e){}const z=$("sky");clearTimeout(skyClose.t);z.classList.remove("out","foc");z.hidden=false;z.classList.add("in");$("app").setAttribute("aria-hidden","true");
   skyFoc=-1;skyFam=[];$("skyFam").innerHTML="";Object.assign(skyCam,{x:0,y:0,s:1,fz:0});skyTw.on=false;skyPrevCam=null;skyGl=null;skyAmp=0;skyFlash=0;skyMineOn=false;$("skyMine").setAttribute("aria-pressed","false");
   $("skySub").textContent="كل جذر في القرآن نجمة";$("skyN").textContent="";$("skyCov").textContent="…";
   wdData().then(()=>{if(!skyOn)return;skyBuild();skyT0=performance.now();skySize();skyMeter();
@@ -9831,7 +9831,7 @@ $("skyLearn").onclick=skyLearn;
 $("skyOn").onclick=()=>{const k=skyNextI(skyFoc);if(k<0)return;skyFocus(k)};
 $("skyNext").onclick=()=>{if(!QSKY)return;const k=skyNextI(-1);if(k<0){skyCap("أضأت كل نجوم القرآن");return}skyFocus(k)};
 $("skyMine").onclick=()=>{if(!QSKY)return;skyMineOn=!skyMineOn;$("skyMine").setAttribute("aria-pressed",String(skyMineOn));if(skyMineOn&&!skyL.size)skyCap("لم تُضئ نجمة بعد");skyKick()};
-$("skyX").onclick=skyClose;
+$("skyX").onclick=()=>{skyClose();sxRet("sky")};
 /* search in the sky (Mn 2026-12-15 «اضف خيار البحث داخل سماء القران»): a word as the Quran writes it (with or
    without its harakat, with its prefixes), its dictionary form, or the root's letters lead to its star, and the word
    is then picked round the star with its ayah. Words with no root (من، في، إنّ) have no star. */
@@ -9869,7 +9869,7 @@ $("skySrI").addEventListener("input",()=>{clearTimeout(skySrRun.t);skySrRun.t=se
 $("skySrI").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const b=$("skySrL").querySelector("button");if(b)b.click();else skySrRun()}});
 $("skySrL").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;const r=+b.dataset.r,l=+b.dataset.l,i=QSKY.list.findIndex(x=>x.r===r);if(i<0)return;
   skySrClose();skyFocus(i);skyLem=l;for(const x of $("skyFam").children)x.setAttribute("aria-pressed",String(+x.dataset.l===l));skyEx(l)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&skyOn){e.stopImmediatePropagation();if(skySrClose());else if(skyAllClose());else if(skyFoc>=0)skyBack();else skyClose()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&skyOn){e.stopImmediatePropagation();if(skySrClose());else if(skyAllClose());else if(skyFoc>=0)skyBack();else{skyClose();sxRet("sky")}}},true);
 try{new ResizeObserver(()=>{if(skyOn&&QSKY)skySize()}).observe($("sky"))}catch(e){addEventListener("resize",()=>{if(skyOn&&QSKY)skySize()})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&skyOn)skyKick()});
 $("bSky").onclick=()=>skyOpen();
@@ -9881,6 +9881,10 @@ $("bSky").onclick=()=>skyOpen();
    a new install sees them until a default is set. The mushaf is laid out underneath, so «القرآن الكريم» is instant.
    Widgets, notifications and #adhkar links never stop here. */
 const SX_M=["ask","q","az","wb","sky"];let sxOn=false;
+/* the section opened from the start screen: «رجوع» (or its close ×) leads back to the start screen, not to the mushaf.
+   Opening a section any other way clears it; the mushaf buttons inside a section still go to the mushaf. (var: read by the open functions) */
+var sxFrom="";
+function sxRet(k){if(!k||sxFrom!==k)return false;sxFrom="";sxShow();return true}
 function sxMode(){const m=store.get("mushaf.start");return SX_M.includes(m)?m:(hadLast||store.get("mushaf.sxSeen")?"q":"ask")}
 function sxMark(){const m=sxMode();document.querySelectorAll("[data-start].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.start===m)))}
 function sxWbId(){return selA||pStart(Math.max(1,Math.min(NP,cur)))}
@@ -9903,7 +9907,8 @@ function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").
   if(k==="az"){azOpenUI();const dc=azDue();if(dc)azStart(dc.k)}
   else if(k==="wb")wbOpenUI(sxWbId());
   else if(k==="sky")skyOpen();
-  else setCalm(false)}
+  else setCalm(false);
+  if(k==="az"||k==="wb"||k==="sky")sxFrom=k}
 /* at launch: true when the start screen (or the chosen section) took the first look, so the continue card stays away */
 /* Windows: a jump-list command the app was opened with runs once the start screens are up (set in the Windows block) */
 let winBoot=null;
