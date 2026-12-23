@@ -4406,7 +4406,7 @@ function layoutIdle(){
   /* nor while a view transition fades (vtN): the main thread looks idle then, but a page built under the fade stalls it */
   if(LZ){const i=ns.indexOf(LZ.p);if(i<0)lzDrop();else ns.splice(i,1)}
   const one=()=>{if(!ns.length&&!LZ){ready();return}if(flip||down||busy||document.documentElement.classList.contains("vtN")||performance.now()<(resize.gl||0)){layoutIdle.t=setTimeout(one,300);return}
-    if(LZ){if(lzStep())get(LZ.p)}else{const n=ns.shift();if(n<=2)get(n);else lzStart(n)}layoutIdle.t=setTimeout(nx,16)},
+    if(LZ){if(cache.has(LZ.p))lzDrop();else if(lzStep())get(LZ.p)}else{const n=ns.shift();/* built meanwhile (a turn, a jump): never a second copy */if(!cache.has(n)){if(n<=2)get(n);else lzStart(n)}}layoutIdle.t=setTimeout(nx,16)},
     nx=()=>window.requestIdleCallback?requestIdleCallback(one,{timeout:600}):one();
   layoutIdle.t=setTimeout(nx,160);
 }
