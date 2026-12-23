@@ -34,8 +34,8 @@ import java.util.Random;
  * Messages from the app: START (replyTo = where to send), STOP, RESET, EXPECT (data: words, the words due next on
  * the page in order, for follow-along).
  * Messages to the app: READY (arg1: 1 listening, 0 the model cannot run here, 2 no microphone),
- * HEARD (data: text, fin), ERROR (arg1: -2 the microphone stream ended), PHRASE (arg1: number, data: path, n:
- * the phrase's audio for the vowel check). VOWELS comes from HarakatService. JUDGED (data: ms, words, marked, fast):
+ * HEARD (data: text, fin), ERROR (arg1: -2 the microphone stream ended), PHRASE (arg1: number: a phrase
+ * ended, older engine). VOWELS: the phrase's harakat as the FastConformer wrote them. JUDGED (data: ms, words, marked, fast):
  * how the harakat judge (MuaalemService) did in the session just ended.
  */
 public class QasrService extends Service {
@@ -49,7 +49,7 @@ public class QasrService extends Service {
 
     private static QuranAsr asr;
     private static boolean failed = false;
-    /** follow-along: each phrase's audio is handed on for the vowel check (HarakatService, a process of its own) */
+    /** follow-along (older engine): each phrase is heard again for its harakat */
     private volatile boolean checkVowels = false;
     private volatile int phraseSeq = 0;
     /** the larger model's vowel check, one phrase at a time, beside the listener */
@@ -379,10 +379,7 @@ public class QasrService extends Service {
         return copiedFile(ctx, asset, name).getAbsolutePath();
     }
 
-    /**
-     * A phrase ended: its audio is written (16-bit) to a file, and the app is told; the app hands the file to the
-     * vowel check, in its own process. Each file is deleted once heard.
-     */
+    /** A phrase ended (older engine): the FastConformer hears it again whole for its harakat (VOWELS). */
     private void phrase(float[] a, int n, Thread me) {
         if (!checkVowels || thread != me) return;
         // (the new engine weighs the harakat itself, word by word as they are read: no second hearing of the phrase)
@@ -415,25 +412,8 @@ public class QasrService extends Service {
             });
             return;
         }
-        // a file per phrase (64 names in turn): with only four, a vowel check four phrases behind read newer audio
-        // and marked the vowels of the wrong words
-        File f = new File(getCacheDir(), "phrase-" + (seq % 64) + ".pcm");
-        byte[] buf = new byte[n * 2];
-        for (int i = 0; i < n; i++) {
-            int v = Math.max(-32768, Math.min(32767, Math.round(a[i] * 32767f)));
-            buf[2 * i] = (byte) v;
-            buf[2 * i + 1] = (byte) (v >> 8);
-        }
-        try (OutputStream out = new FileOutputStream(f)) {
-            out.write(buf);
-        } catch (Throwable e) {
-            Log.e(TAG, "phrase audio", e);
-            return;
-        }
-        Bundle b = new Bundle();
-        b.putString("path", f.getAbsolutePath());
-        b.putInt("n", n);
-        send(PHRASE, seq, b);
+        // (a model that does not write the harakat itself: the phrase is not checked again; the separate vowel check
+        // of earlier versions, HarakatService, and its model are gone)
     }
 
     private void send(int what, int arg1, Bundle data) {

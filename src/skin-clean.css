@@ -185,7 +185,7 @@ html:root .tg[aria-checked="true"]::before{color:var(--k-ink)}
 html:root #jprog,html:root.phoneM #jprog{height:2px;bottom:-1px;background:var(--k-mut);opacity:.45}
 html:root .sdScope>i{top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:999px;background:var(--k-sel);box-shadow:none}
 html:root #drawer b,html:root .sdP b{font-weight:600;font-size:16px}
-html:root .sbx :is(#sbGo,.solid,[data-k="img"]){background:var(--k-on);color:var(--k-ontx);border-color:var(--k-on)}
+html:root .sbx :is(.solid,[data-k="img"]){background:var(--k-on);color:var(--k-ontx);border-color:var(--k-on)}
 /* player captions: the wider face pushed «السابقة» past its button (Fold, Windows, big text) */
 html:root #player .cap{letter-spacing:0}
 html:root #player .ib{width:auto;min-width:40px}
