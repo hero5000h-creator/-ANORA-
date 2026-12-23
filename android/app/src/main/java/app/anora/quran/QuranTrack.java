@@ -466,7 +466,8 @@ public final class QuranTrack {
     private long seen = 0;
     private int rest = 0;                                     // the quiet already looked at: 1 a pause, 2 the end of the phrase
 
-    /** Over a streaming model: a look whenever it has written more, and at a pause once it has heard as far as that. */
+    /** Over a streaming model: a look whenever it has written more (less often on a phone that is getting hot), and at a
+     *  pause once it has heard as far as that. */
     private void listened(long now) throws Exception {
         if (lastVoice < 0) return;
         if (quiet == 0) rest = 0;
@@ -478,7 +479,7 @@ public final class QuranTrack {
             rest = r;
             seen = end;
             look(true, r == 2, -1, 0);
-        } else if (rest == 0 && end > seen && !busy && now - lastDecode >= RATE / 10) {
+        } else if (rest == 0 && end > seen && !busy && now - lastDecode >= (warm > 0 ? WARM_STEP[Math.min(3, warm)] : RATE / 10)) {
             seen = end;
             look(false, false, -1, 0);
         }
