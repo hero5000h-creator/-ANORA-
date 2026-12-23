@@ -767,6 +767,13 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
      shares with its twin shows the twin, over an ayah's end mark shows where it stands; a finger tap still shows none of them */
   {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
     await p.addInitScript(()=>{for(const [k,v] of Object.entries({"mushaf.setup":"1","mushaf.intro":"1","mushaf.hintN":"9","mushaf.start":"q","mushaf.last":"50"}))localStorage.setItem(k,v)});
+    /* TEMP DIAG (PR 192): who removes the twin word */
+    p.on("console",m=>{if(m.text().startsWith("RMV"))console.log(m.text())});
+    await p.addInitScript(()=>{const chk=(n,how)=>{try{if(n&&n.nodeType===1&&(n.id==="smkTw"||n.querySelector&&n.querySelector("#smkTw")))console.log("RMV "+how+" "+(n.className||n.tagName)+" "+new Error().stack.split("\n").slice(2,9).join(" | "))}catch(e){}};
+      const R=Element.prototype.remove;Element.prototype.remove=function(){chk(this,"remove");return R.call(this)};const RC=Node.prototype.removeChild;Node.prototype.removeChild=function(c){chk(c,"removeChild");return RC.call(this,c)};
+      const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(Element.prototype,"innerHTML",{set(v){chk(this,"innerHTML");return d.set.call(this,v)},get(){return d.get.call(this)}});
+      const RW=Element.prototype.replaceWith;Element.prototype.replaceWith=function(...a){chk(this,"replaceWith");return RW.apply(this,a)};
+      const ap=Element.prototype.append;new MutationObserver(L=>L.forEach(m=>m.removedNodes.forEach(n=>chk(n,"mutation-removed")))).observe(document,{subtree:true,childList:true})});
     await p.goto(`http://localhost:${port}/smoke.html`);await p.waitForTimeout(3000);
     const tip=id=>p.evaluate(id=>{const e=document.getElementById(id);return e&&!e.hidden&&e.classList.contains("on")?e.textContent:""},id);
     const ctr=sel=>p.evaluate(sel=>{const e=typeof sel==="string"?document.querySelector(sel):null;const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},sel);
@@ -780,6 +787,7 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     const tw=await p.evaluate(()=>{const w=[...document.querySelectorAll("#book .pg .lb>span[data-a][data-w]")].find(w=>{const r=w.getBoundingClientRect();
       return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===w&&window.__smk.mutTwin(+w.dataset.a,+w.dataset.w)});if(w)w.id="smkTw";return !!w});
     if(tw){await hov("#smkTw");ok((await tip("msTip")).includes("تتشابه"),"Air view: pen over a word the ayah shares with its twin shows the twin");await leave();
+      console.log("DIAG",await p.evaluate(()=>({tw:!!document.getElementById("smkTw"),pnum:document.getElementById("pnum").textContent,pages:[...document.querySelectorAll("#book>.pg")].map(e=>e.dataset.p+":"+e.className).join(" "),app:document.getElementById("app").className,html:document.documentElement.className})));
       const [x,y]=await ctr("#smkTw");await p.touchscreen.tap(x,y);await p.waitForTimeout(700);ok(!(await tip("msTip")),"Air view: a finger tap with the colours off shows no twin")}
     else ok(false,"Air view: a twin word in view to test");
     ok(!errs.length,`Air view: no page errors ${errs.join(" | ")}`);await ctx.close()}
