@@ -30,7 +30,7 @@ import androidx.core.content.ContextCompat;
 public class PlaybackService extends Service {
 
     static PlaybackService inst;
-    static final String TOGGLE = "app.anora.quran.TOGGLE", STOP = "app.anora.quran.STOP", NEXT = "app.anora.quran.NEXT", PREV = "app.anora.quran.PREV", CH = "recitation";
+    static final String TOGGLE = "app.anora.quran.TOGGLE", STOP = "app.anora.quran.STOP", QUIT = "app.anora.quran.QUIT", NEXT = "app.anora.quran.NEXT", PREV = "app.anora.quran.PREV", CH = "recitation";
     private String title = "أنورا", text = "";
     private boolean playing = true, noisyOn = false;
     private PowerManager.WakeLock wl;
@@ -132,6 +132,7 @@ public class PlaybackService extends Service {
         if (NEXT.equals(a)) { act("next"); return START_NOT_STICKY; }
         if (PREV.equals(a)) { act("prev"); return START_NOT_STICKY; }
         if (STOP.equals(a)) { act("stop"); return START_NOT_STICKY; }
+        if (QUIT.equals(a)) { stopSelf(); return START_NOT_STICKY; }
         if (i != null) {
             title = i.getStringExtra("title") != null ? i.getStringExtra("title") : title;
             text = i.getStringExtra("text") != null ? i.getStringExtra("text") : text;

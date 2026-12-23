@@ -3,4 +3,11 @@
      keeps the backup under the 25 MB limit, so bookmarks, notes and the khatma are always saved. -->
 <full-backup-content>
     <exclude domain="file" path="audio" />
+        <!-- the recogniser's model is copied out of the app itself: it alone is far past the 25 MB limit and would
+             stop the whole backup; the two small files hold this phone's own crash notes -->
+        <exclude domain="file" path="qasr-3.onnx" />
+        <exclude domain="file" path="qasr-3.onnx.tmp" />
+        <exclude domain="file" path="qasr-3.fb" />
+        <exclude domain="sharedpref" path="speech.xml" />
+        <exclude domain="sharedpref" path="muaalem.xml" />
 </full-backup-content>

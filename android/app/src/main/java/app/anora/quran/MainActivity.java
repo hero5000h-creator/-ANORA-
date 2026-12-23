@@ -45,7 +45,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DisplayPlugin.class);
         super.onCreate(savedInstanceState);
         inst = this;
-        fromWidget(getIntent());
+        /* reopened from Recents after the system closed the app: the widget's old tap is not played again */
+        if (savedInstanceState == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) fromWidget(getIntent());
         // CI only: run the own recogniser once on noise in its process (adb: --ez qasrSelfTest true); debug builds,
         // and the R8-shrunk check build (-PciSelfTest), never a store build
         boolean ci = BuildConfig.CI_SELFTEST || (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;

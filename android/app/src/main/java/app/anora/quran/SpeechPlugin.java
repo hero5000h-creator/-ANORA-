@@ -206,8 +206,11 @@ public class SpeechPlugin extends Plugin {
     /** Whether the last exitReason() found the record of how the process ended. */
     private boolean reasonFound = false;
 
-    /** A crash of the recogniser itself, not the system ending it; no record counts as a crash (the safe side). */
+    /** A crash of the recogniser itself, not the system ending it; no record counts as a crash (the safe side).
+     *  Before Android 11 there is never a record: the system closing a large process for memory must not turn
+     *  the recogniser off for good, so there it is always tried again. */
     private boolean crashed(String why) {
+        if (Build.VERSION.SDK_INT < 30) return false;
         return !reasonFound || why == null || why.startsWith("crash") || why.startsWith("anr");
     }
 
@@ -340,6 +343,8 @@ public class SpeechPlugin extends Plugin {
                     fellBack("load " + why + " " + Build.MODEL, false);
                 } else {
                     qOn = false;
+                    main.removeCallbacks(unbindLater);
+                    main.postDelayed(unbindLater, 60000);
                     if (c != null) c.reject("mic", "mic");
                     else emitError(-2);
                 }
@@ -406,6 +411,8 @@ public class SpeechPlugin extends Plugin {
             case QasrService.ERROR:
                 if (!qOn) return true;
                 qOn = false;
+                main.removeCallbacks(unbindLater);
+                main.postDelayed(unbindLater, 60000);
                 emitError(m.arg1);
                 return true;
             default:
@@ -512,10 +519,10 @@ public class SpeechPlugin extends Plugin {
                 e.add(w);
                 if (sn != null) so.add(sn.optString(k, ""));
             }
-            expect = e.toArray(new String[0]);
-            sounds = so.toArray(new String[0]);
-            if (call.getBoolean("back", false)) expectBack = true;
-            main.post(this::qExpect);
+            /* set on the main thread, where they are read: a call right after another could clear «back» */
+            final String[] e2 = e.toArray(new String[0]), s2 = so.toArray(new String[0]);
+            final boolean bk = call.getBoolean("back", false);
+            main.post(() -> { expect = e2; sounds = s2; if (bk) expectBack = true; qExpect(); });
         }
         JSArray a = call.getArray("words", null);
         if (a == null) return;

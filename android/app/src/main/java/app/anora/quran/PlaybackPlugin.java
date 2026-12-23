@@ -60,7 +60,11 @@ public class PlaybackPlugin extends Plugin {
     @PluginMethod
     public void stop(PluginCall call) {
         keepPageAwake(false);
-        getContext().stopService(new Intent(getContext(), PlaybackService.class));
+        /* a stop right after a start: the service has not shown its notification yet, and ending it now makes
+           Android close the app; it is asked to end itself, which waits for that start */
+        android.content.Context c = getContext();
+        if (PlaybackService.inst != null) c.stopService(new Intent(c, PlaybackService.class));
+        else try { c.startService(new Intent(c, PlaybackService.class).setAction(PlaybackService.QUIT)); } catch (Exception ignored) { }
         call.resolve();
     }
 
