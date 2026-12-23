@@ -10852,9 +10852,13 @@ window.anoraBack=()=>{try{
 root.dir="rtl";root.lang="ar";
 /* the paper's grain and fibres are SVG noise filters: drawn once into small pictures, so a page never has to run the
    filter again when it is painted (every turn, every zoom step, at the phone's full pixel density) */
-function bakeTex(){const cs=getComputedStyle(root);["--grain","--fiber"].forEach(v=>{const m=/url\(\s*"(data:image\/svg\+xml[^"]*)"/.exec(cs.getPropertyValue(v));if(!m)return;
-  const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth||180;c.height=im.naturalHeight||180;c.getContext("2d").drawImage(im,0,0);
-    c.toBlob(b=>{if(b)root.style.setProperty(v,`url(${URL.createObjectURL(b)})`)},"image/png")}catch(e){}};im.src=m[1]})}
+/* (perf 2026-12-23) both pictures are written to the root together: each write restyled the whole app (about 100 ms on a
+   weak phone), and they came twice a few seconds after every start */
+function bakeTex(){const cs=getComputedStyle(root),out={};
+  const V=["--grain","--fiber"].map(v=>[v,/url\(\s*"(data:image\/svg\+xml[^"]*)"/.exec(cs.getPropertyValue(v))]).filter(x=>x[1]);let left=V.length;
+  const fin=()=>{if(--left>0)return;Object.keys(out).forEach(v=>root.style.setProperty(v,`url(${out[v]})`))};
+  V.forEach(([v,m])=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth||180;c.height=im.naturalHeight||180;c.getContext("2d").drawImage(im,0,0);
+    c.toBlob(b=>{if(b)out[v]=URL.createObjectURL(b);fin()},"image/png");return}catch(e){}fin()};im.onerror=fin;im.src=m[1]})}
 function start(){if(started)return;started=true;liteSet();liteProbe();setTimeout(()=>{(window.requestIdleCallback||setTimeout)(bakeTex)},2500);
   {const pp=store.get("mushaf.paper");setPaper(["light","sepia","night","black","sky","auto"].includes(pp)?pp:"light")}
   setWarm(store.get("mushaf.warm"));$("bWake").setAttribute("aria-checked",String(wakeOn));$("bSnd").setAttribute("aria-checked",String(sndOn));$("bBuzz").setAttribute("aria-checked",String(buzzOn));wake();
