@@ -46,7 +46,6 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run sync
-      # the harakat judge is on trial: the test APK carries its model, the store bundle (release.yml) does not
       - name: Fetch the harakat judge's model
         run: tools/muaalem.sh
       - name: Load the fixed test signing key
@@ -100,6 +99,8 @@ jobs:
         env:
           ANORA_MINIFY: "1"
         run: ./gradlew bundleRelease --no-daemon
+      - name: What a phone gets from the bundle (the judge's model, download size)
+        run: tools/ci/bundle-check.sh android/app/build/outputs/bundle/release/app-release.aab arm64-v8a "$RUNNER_TEMP/play"
       - uses: actions/upload-artifact@v4
         with:
           name: anora-debug-apk
@@ -178,6 +179,8 @@ jobs:
           cache: gradle
       - run: npm ci
       - run: npm run sync
+      - name: Fetch the harakat judge's model
+        run: tools/muaalem.sh
       # this check build only: let the probe reach the web view (devtools) and see the plugins' own log lines
       - name: Open the web view to the plugin probe
         run: |
@@ -190,7 +193,7 @@ jobs:
         env:
           ANORA_MINIFY: "1"
         # x86_64 too, so the recogniser (ONNX Runtime) also runs shrunk on the emulator
-        run: chmod +x gradlew && ./gradlew assembleRelease -PqasrX86 -PciSelfTest --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleRelease bundleRelease -PqasrX86 -PciSelfTest --no-daemon
       - name: Sign it with a throwaway key
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/r8.jks" -storepass r8check -keypass r8check -alias r8 \
@@ -199,6 +202,9 @@ jobs:
           "$BT/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/r8.jks" --ks-pass pass:r8check --out "$RUNNER_TEMP/r8.apk" "$RUNNER_TEMP/aligned.apk"
           cp "$RUNNER_TEMP/r8.apk" r8.apk
+          # and the same app as Google Play would send it: the APKs made from the bundle, not one APK
+          tools/ci/bundle-check.sh android/app/build/outputs/bundle/release/app-release.aab x86_64 "$RUNNER_TEMP/play" "$RUNNER_TEMP/r8.jks" r8check r8
+          cp -r "$RUNNER_TEMP/play/splits" play-splits
       # Play Console's "DEX code optimization" vital: how much code R8 renamed, and which packages keep rules hold back
       - name: DEX code report
         run: |
@@ -217,7 +223,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: bash tools/ci/r8-check.sh r8.apk && bash tests/qasr/emulator.sh r8.apk
+          script: bash tools/ci/r8-check.sh r8.apk && bash tests/qasr/emulator.sh r8.apk && bash tests/qasr/emulator.sh play-splits/*.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -65,6 +65,9 @@ jobs:
       - name: Smoke test
         run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium && node tests/smoke.js
       - run: npx cap sync android
+      # the harakat judge («المعلّم»): its licence allows no advertisement of any kind in an app that carries it (NOTICE.md)
+      - name: Fetch the harakat judge's model
+        run: tools/muaalem.sh
       - name: Build the signed APK (GitHub download)
         working-directory: android
         env:
@@ -95,6 +98,8 @@ jobs:
           # R8 for the Play bundle only (Play asks for code optimisation); the APK above is built without it
           ANORA_MINIFY: "1"
         run: ./gradlew bundleRelease --no-daemon
+      - name: What a phone gets from the bundle (the judge's model, download size)
+        run: tools/ci/bundle-check.sh android/app/build/outputs/bundle/release/app-release.aab arm64-v8a "$RUNNER_TEMP/play"
       - name: Keep the R8 mapping (to read Play crash reports)
         uses: actions/upload-artifact@v4
         with:

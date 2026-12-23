@@ -32,7 +32,11 @@
 # name through JNI, so they must stay exactly as they are
 -keep class ai.onnxruntime.** { *; }
 
+# LiteRT (the harakat judge): the same, its native library reads and sets fields of these classes by name
+-keep class org.tensorflow.lite.** { *; }
+
 -dontwarn ai.onnxruntime.**
+-dontwarn org.tensorflow.lite.**
 -dontwarn org.apache.cordova.**
 -dontwarn com.getcapacitor.**
 -dontwarn io.ionic.**
