@@ -7665,10 +7665,10 @@ function glideBox(el,x,y,w,h,jump,ms,ez){let from=null;const b=el._bx;
 addEventListener("resize",()=>{if(memo.follow)setTimeout(flPill,120)});
 /* a tap on a word: start (again) from that word */
 function followFrom(x,y){const el=document.elementFromPoint(x,y),w=el&&el.closest&&el.closest(".lb [data-a]");if(w)followFromW(w)}
-function followFromW(w){if(setMemo.fin){/* a word of the pages being replaced: the same word of the new ones */
+function followFromW(w,keep){if(setMemo.fin){/* a word of the pages being replaced: the same word of the new ones */
     const p=[...cache].find(([,e])=>e.contains(w)),i=p?pageWords(p[0]).indexOf(w):-1;setMemo.flush();if(!w.isConnected){w=i>=0&&pageWords(p[0])[i];if(!w)return}}
   const ps=deckPages();let seen=false;for(const p of ps){const ws=pageWords(p),i=ws.indexOf(w);if(i>=0){memo.rev.set(p,i);seen=true}else memo.rev.set(p,seen?0:ws.length)}
-  if(!seen)return;if(RM.on)RM.hs=w;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh,#book .chk,#book .pv").forEach(x=>x.classList.remove("msh","chk","pv"));LS.ck=null;LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;LS.rw=null;LS.tail=null;if(LS.nat)nat("Speech","reset").catch(()=>{});document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
+  if(!seen)return;if(RM.on)RM.hs=w;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh,#book .chk,#book .pv").forEach(x=>x.classList.remove("msh","chk","pv"));LS.ck=null;if(!keep){LS.se.clear();LS.fx.clear();LS.un.clear()}LS.hold=null;LS.rw=null;LS.tail=null;LS.mv=null;if(LS.nat)nat("Speech","reset").catch(()=>{});if(!keep)document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
   if(LS.nat)nat("Speech","bias",{words:biasWords(),...nextDue()}).catch(()=>{})}
 /* the page (or both pages) recited: turn on, after a breath so the last word is seen coloured */
 function followNext(){if(followNext.t||SPOT.end||ECHO.ph==="say"||ECHO.ph==="show")return;const ps=deckPages(),last=ps[ps.length-1];
@@ -8129,7 +8129,31 @@ function findFeed(words){if(!FIND.on)return false;
   setTimeout(go,reduce?0:250);return true}
 const memoSum=()=>{let n=0;memo.rev.forEach(v=>n+=v);return n};
 /* sure: the page's own words, lined up by the recogniser with what was said (nothing to second-guess) */
+/* Following along, the recogniser lost the place and says what it heard (QuranTrack.lost): the reader went back to an
+   ayah read before, or left the rest and went on from an ayah further down. The words are looked up around the place
+   due (some two pages either side); when they fit one place there and no other, the follow-along goes to it. A step
+   back of a few words, or ahead within what the page reaches by itself, moves nothing here. Marks made stay. */
+const MOVE={W:[],t:0};
+function moveFeed(words,hint){const now=Date.now();if(now-MOVE.t>20000)MOVE.W=[];if(!hint)MOVE.t=now;
+  const N=words.map(mk).filter(w=>w.length>1);if(!hint)MOVE.W=MOVE.W.concat(N).slice(-12);const W=hint?N:MOVE.W;if(W.length<3)return false;
+  const nx=hiddenNext(1)[0]||(()=>{const B=shownBefore(1);return B.length?[0,B[0]]:null})();if(!nx)return false;
+  const X=qIndex(),id0=+nx[1].dataset.a,w0=+nx[1].dataset.w;let a=0,b=X.ids.length;while(a<b){const m=a+b>>1;X.ids[m]<id0?a=m+1:b=m}
+  let g0=a;while(g0<X.ids.length&&X.ids[g0]===id0&&X.wi[g0]<w0)g0++;
+  const lo=Math.max(0,g0-500),hi=Math.min(X.ws.length,g0+500),by=new Map();
+  for(let i=0;i+1<W.length;i++){const P=X.bg.get(ck(W[i])+" "+ck(W[i+1]));if(!P)continue;
+    for(const g of P){if(g<lo||g>=hi)continue;const st=align(W.slice(i),X.ws.slice(g,g+(W.length-i)*2+4));if(!st.length)continue;
+      const n=st.reduce((s,x)=>s+x[3],0),l=st[st.length-1],end=g+l[2]+l[3];if(!(by.get(end)>=n))by.set(end,n)}}
+  const R=[...by].sort((x,y)=>y[1]-x[1]);if(!R.length)return false;const [g,n]=R[0];
+  if(n<3||R.some(([e,m])=>Math.abs(e-g)>3&&m>=n-1))return false;
+  /* where the page gets by itself: a few words back (the reader reads up to the place again), or just ahead */
+  if(g>g0-7&&g<=g0+LOOK*2)return false;
+  const gi=Math.min(g,X.ids.length-1),id=X.ids[gi],wi=g<X.ids.length?X.wi[gi]:AW[id].length-1,p=pOf(id);MOVE.W=[];let tries=0;
+  const go=()=>{const pg=cache.get(p);if((!pg||!deckPages().includes(p))&&++tries<40){setTimeout(go,100);return}if(!pg||!memo.on||!memo.follow)return;
+    const w=pg.querySelector(`.lb [data-a="${id}"][data-w="${wi}"]`)||pageWords(p).find(x=>+x.dataset.a===id);if(!w)return;
+    followFromW(w,true)};
+  if(deckPages().includes(p))go();else{goTo(p);setTimeout(go,reduce?0:250)}return true}
 function heardWords(words,fin,q,sure){setMemo.flush();
+  if(memo.follow&&q&&fin&&!sure&&LS.al&&!FIND.on&&!LS.hold&&moveFeed(words))return;
   if(!FIND.on||!memo.follow)return heardOnPage(words,fin,q,sure);
   if(fin&&!sure&&findFeed(words))return;/* while it may still be another place, nothing on this page turns red (nor goes in the mistakes log) */
   const n0=memoSum(),al=LS.al;LS.al=true;try{heardOnPage(words,fin,q,sure)}finally{LS.al=al}
@@ -8248,7 +8272,8 @@ function holdPast(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textConten
    pace says so). Those words take a lighter tint and nothing else: not lit, not counted, not judged. */
 function pvShow(n){const old=document.querySelectorAll("#book .pv");if(!old.length&&!n)return;old.forEach(w=>w.classList.remove("pv"));
   if(n>0&&memo.follow&&!LS.hold&&!FIND.on)hiddenNext(Math.min(n,3)).forEach(x=>x[1].classList.add("pv"));rcRender()}
-function alHeard(ws,fin){if(ws.length===1&&ws[0][0]===">"){pvShow(+ws[0].slice(1)||0);return}{const D=ws.filter(w=>w[0]==="%");if(D.length){ws=ws.filter(w=>w[0]!=="%");const slip=ws.some(w=>w[0]==="^");if(!slip)try{maddCheck(D)}catch(e){}if(!ws.length)return}}LS.al=true;if(FIND.on&&ws.some(w=>/^[!?~]?[^\^+&]/.test(w))){FIND.on=false;FIND.W=[]}document.querySelectorAll("#book .sus").forEach(w=>w.classList.remove("sus"));
+function alHeard(ws,fin){/* "@ words": the recogniser is not sure of the place and says what it heard, for the page to look the place up (moveFeed) */
+  if(ws[0]==="@"){if(memo.follow&&!LS.hold&&!FIND.on)moveFeed(ws.slice(1),true);return}if(ws.length===1&&ws[0][0]===">"){pvShow(+ws[0].slice(1)||0);return}{const D=ws.filter(w=>w[0]==="%");if(D.length){ws=ws.filter(w=>w[0]!=="%");const slip=ws.some(w=>w[0]==="^");if(!slip)try{maddCheck(D)}catch(e){}if(!ws.length)return}}LS.al=true;if(FIND.on&&ws.some(w=>/^[!?~]?[^\^+&]/.test(w))){FIND.on=false;FIND.W=[]}document.querySelectorAll("#book .sus").forEach(w=>w.classList.remove("sus"));
   /* the whole phrase weighed at the reader's pause: "^n:word:heard|heard" a word given out n words back was said
      wrong (another word fits the audio clearly better), "+n:word" a word not heard clearly fits well after all */
   const J=ws.filter(w=>w[0]==="^"||w[0]==="+"||w[0]==="&");if(J.length){ws=ws.filter(w=>w[0]!=="^"&&w[0]!=="+"&&w[0]!=="&");if(!ws.length){judged(J);return}}
