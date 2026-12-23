@@ -35,6 +35,9 @@
 # LiteRT (the harakat judge): the same, its native library reads and sets fields of these classes by name
 -keep class org.tensorflow.lite.** { *; }
 
+# Quran Lab's listener (src/lab, in builds that have its key): LabHook makes it by name
+-keep class app.anora.quran.Lab { <init>(); }
+
 -dontwarn ai.onnxruntime.**
 -dontwarn org.tensorflow.lite.**
 -dontwarn org.apache.cordova.**

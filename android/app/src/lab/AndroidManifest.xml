@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in a build that was given a Quran Lab key (see build.gradle). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- the SDK is for Android 8 and later; on older phones it is never touched (Lab.here) -->
+    <uses-sdk tools:overrideLibrary="ai.quranlab.tajweedformer" />
+    <application>
+        <!-- in the app's own process: the SDK asks the reader about sharing in the app's window, and it must be able to -->
+        <service
+            android:name=".LabService"
+            android:exported="false" />
+    </application>
+</manifest>

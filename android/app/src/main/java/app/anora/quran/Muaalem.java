@@ -80,6 +80,18 @@ public final class Muaalem {
     private final Net net;
     private final Out out;
     public boolean debug = false;
+    /** its frames of scores as they are written, for an engine that follows by them (Sounds); null: nobody asks */
+    public Rows rows = null;
+
+    public interface Rows {
+        /** p: log probabilities (symbolOf says of what), at: the sample the frame begins at */
+        void row(float[] p, long at);
+    }
+
+    /** the phonetic symbol of a number of the model, or 0 (nothing said) */
+    public static char symbolOf(int id) {
+        return id >= 2 && id - 2 < SYMBOLS.length() ? SYMBOLS.charAt(id - 2) : 0;
+    }
     public int judged = 0, marked = 0, doubts = 0, unlined = 0, steps = 0;
     public long netNs = 0;
 
@@ -193,7 +205,11 @@ public final class Muaalem {
             Arrays.fill(in, 0f);
             for (int f = w; f < MF; f++) for (int k = 0; k < 80; k++) in[k * MF + f] = mel[(f - w) * 80 + k];
             net.step(in, raw);
-            for (int f = 0; f < STEP_FRAMES; f++) lp.add(logSoftmax(raw, f * V));
+            for (int f = 0; f < STEP_FRAMES; f++) {
+                float[] p = logSoftmax(raw, f * V);
+                if (rows != null) rows.row(p, start + (long) (lp0 + lp.size()) * FRAME);
+                lp.add(p);
+            }
             while (lp.size() > KEEP) { lp.remove(0); lp0++; }
             int adv = done == 0 ? FIRST - OVL : CF;
             melN -= adv;

@@ -75,8 +75,11 @@ public class Bridge {
                 }
             }
         };
+        // FH_SOUNDS=1 (with MU_NET): the walk goes by what a streaming model of sounds writes. The harakat judge's model
+        // stands in for it here: the same kind of model, though it writes only every 520 ms
+        final app.anora.quran.Sounds snd = walk && System.getenv("FH_SOUNDS") != null ? new app.anora.quran.Sounds() : null;
         QuranListen l = walk ? null : new QuranListen(asr, sink);
-        app.anora.quran.QuranTrack w = walk ? new app.anora.quran.QuranTrack(asr, sink) : null;
+        app.anora.quran.QuranTrack w = walk ? (snd == null ? new app.anora.quran.QuranTrack(asr, sink) : new app.anora.quran.QuranTrack(snd, sink)) : null;
         if (w != null) w.vowels = System.getenv("FH_VOWELS") != null;
         // MU_NET="python tests/follow/muaalem_net.py <model dir>": the harakat judge too, its model run by that command
         String mu = System.getenv("MU_NET");
@@ -84,8 +87,9 @@ public class Bridge {
         if (walk && w.vowels && mu != null && !mu.isEmpty()) {
             jd = new app.anora.quran.Muaalem(new Net(mu), (id, p, said, sure) -> w.wrongVowel(id, p, said, sure));
             jd.debug = QuranListen.DEBUG;
+            if (snd != null) jd.rows = new StandIn(snd);
             final app.anora.quran.Muaalem j = jd;
-            w.judge = q -> { try { synchronized (j) { j.ask(q); } } catch (Exception e) { throw new RuntimeException(e); } };
+            if (snd == null) w.judge = q -> { try { synchronized (j) { j.ask(q); } } catch (Exception e) { throw new RuntimeException(e); } };
         }
         long at = 0;
         // FH_ASYNC=1: as on the phone, looks run on their own thread and the audio comes in at the speed it was said
@@ -146,6 +150,31 @@ public class Bridge {
                 if (jd != null) System.err.printf("judge: %d words, %d marked, %d not lined up, %d steps, %d ms a step%n", jd.judged, jd.marked, jd.unlined, jd.steps, jd.netNs / 1000000 / Math.max(1, jd.steps));
                 out.println(".");
             }
+        }
+    }
+
+    /** The judge's rows as rows of sounds. It writes a doubled or held letter again and again; a model of sounds once. */
+    static final class StandIn implements app.anora.quran.Muaalem.Rows {
+        private final app.anora.quran.Sounds to;
+        private int held = -1;
+
+        StandIn(app.anora.quran.Sounds to) { this.to = to; }
+
+        public void row(float[] p, long at) {
+            double[] s = new double[app.anora.quran.Sounds.N];
+            for (int k = 0; k < p.length; k++) {
+                char c = app.anora.quran.Muaalem.symbolOf(k);
+                int t = c == 0 ? 0 : app.anora.quran.Sounds.column(c);
+                s[Math.max(0, t)] += Math.exp(p[k]);
+            }
+            int b = 0;
+            for (int k = 1; k < s.length; k++) if (s[k] > s[b]) b = k;
+            boolean vowel = b >= app.anora.quran.Sounds.A && b <= app.anora.quran.Sounds.U;
+            if (b != 0 && b == held && !vowel) { s[0] += s[b]; s[b] = 0; }
+            else if (b != 0) held = b;
+            float[] r = new float[s.length];
+            for (int k = 0; k < r.length; k++) r[k] = (float) Math.max(-30, Math.log(s[k]));
+            to.add(r, null, at);
         }
     }
 

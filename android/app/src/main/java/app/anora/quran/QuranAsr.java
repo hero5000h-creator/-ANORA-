@@ -378,6 +378,11 @@ public final class QuranAsr implements AutoCloseable {
 
     public static final int TOKEN_BLANK = BLANK, TOKEN_WORD = WORD;
 
+    /** The bare letter of a token between the blank and the word separator. */
+    static char letter(int token) {
+        return LETTERS.charAt(token - 1);
+    }
+
     @Override
     public void close() {
         try { session.close(); } catch (Exception ignored) {}

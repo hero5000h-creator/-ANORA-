@@ -19,3 +19,7 @@ Needs node + Playwright, Java 17+, Python 3 with numpy/onnxruntime, and the ONNX
 `tools/muaalem.sh /tmp/mu`, a Python with `ai-edge-litert` and `numpy`, then
 `FH_VOWELS=1 MU_NET="python tests/follow/muaalem_net.py /tmp/mu" tests/follow/run.sh <set> <out>`.
 The Java (`Muaalem.java`) is the phone's; only the two networks run in Python. `MU_SURE`, `MU_DOUBT`, `MU_AFTER` change its limits.
+
+## Walking over sounds (the trial's engine)
+
+`FH_SOUNDS=1` beside the line above makes `QuranTrack` walk over rows of sounds (`Sounds.java`) instead of the app's own recogniser. The rows come from the harakat judge's networks as a stand-in, which is weaker than a streaming model (it writes every 520 ms, with no ends of words). It tests our walk, not Quran Lab's model: their licence (NPL-1.3, section 15) puts conditions on a model of ours that is benchmarked against theirs, so the two are not scored side by side.
