@@ -1019,7 +1019,7 @@ html[data-theme=dark] #app.memo.follow{--fl:color-mix(in srgb,var(--ink) 70%,#8f
 #rcTx .w.fx:not(.err){background:linear-gradient(color-mix(in srgb,var(--tj-md) 70%,transparent),color-mix(in srgb,var(--tj-md) 70%,transparent)) left 80%/100% .045em no-repeat}
 #rcTx .am{display:inline-grid;place-items:center;width:1.05em;height:1.05em;vertical-align:-.12em;margin:0 .1em;background:var(--o-num) center/contain no-repeat;color:var(--orn);-webkit-text-stroke:0}
 #rcTx .am b{font:600 .34em/1 var(--f-ui)}
-#rcTx .rh{display:flex;justify-content:center;align-items:center;height:1.3em;margin:.5em auto .1em;max-width:15em;background:var(--o-head) center/100% 100% no-repeat;font:600 .42em/1 var(--f-display);color:var(--orn);-webkit-text-stroke:0}
+#rcTx .rh{display:flex;justify-content:center;align-items:center;height:2.3em;margin:.6em auto .2em;max-width:20em;padding:0 5.4em;box-sizing:border-box;white-space:nowrap;background:var(--o-head) center/100% 100% no-repeat;font:600 .42em/1 var(--f-display);color:var(--orn);-webkit-text-stroke:0}
 #rcTx .rb{display:block;font-family:var(--f-quran);font-size:.62em;line-height:2;color:color-mix(in srgb,var(--ink) 70%,transparent);-webkit-text-stroke:0}
 #rcTx .rp{display:flex;align-items:center;gap:8px;margin:.3em 0;font:600 14px/1.6 var(--f-ui);color:var(--muted);-webkit-text-stroke:0}
 #rcTx .rp::before,#rcTx .rp::after{content:"";flex:1;height:1px;background:var(--rule)}
@@ -1094,10 +1094,55 @@ html.lite #rcTx .w.nx{transform:none}
 #rmCard.good .rm-ds i::after{background:#3f8a5c;transform:scaleX(1);transition:none}
 #rmCard.short .rm-ds i::after{transform:scaleX(1);transition:none}#rmCard.short .rm-ds i:nth-child(n+3)::after{transform:scaleX(0)}
 @media (prefers-reduced-motion:reduce){#rmCard.fill .rm-ds i::after{transition:none}}
-.rm-tj{align-items:flex-start}.rm-tj .rm-w{flex:none;align-self:center;quotes:none;font-size:30px}.rm-tj .rm-n{align-self:center}
-.rm-tl{flex:1;min-width:0;display:grid;gap:8px}
-.rm-tr{display:grid;line-height:1.5;padding-inline-start:12px;border-inline-start:3px solid var(--c)}
-.rm-tr b{font-size:16px;font-weight:600;color:var(--c)}.rm-tr small{font-size:14px;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.rm-tj{align-items:center}
+.rm-tl{flex:1;min-width:0;display:grid;gap:10px}
+.rm-tr{display:flex;align-items:center;gap:12px;line-height:1.4;min-width:0}
+.rm-tt{flex:1;min-width:0;display:grid}
+.rm-tt>b{font-size:22px;font-weight:700;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-tt .cu{font-size:17px;color:var(--ink)}.rm-tt .hw{display:none;margin-top:4px;font-size:15px;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+#rmCard.more .hw{display:block}
+.rm-tj.two .rm-tl{grid-template-columns:1fr 1fr;gap:12px}.rm-tj.two .tjv{width:44px;height:44px;border-radius:13px}.rm-tj.two .tjv svg{inset:-2px}.rm-tj.two .rm-tt>b{font-size:19px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}.rm-tj.two .cu{font-size:15px}.rm-tj.two .rm-tr{gap:8px}
+#rmCard.more .rm-tj.two .rm-tl{grid-template-columns:1fr}
+:root{--tjs2:#77736a}:root[data-theme="dark"]{--tjs2:#a8a49b}
+.rm-tj .rm-ds i{background:color-mix(in srgb,var(--c) 22%,transparent)}.rm-tj .rm-ds i::after{background:var(--c)}
+.rm-ms .rm-ml,.rm-ms .rm-mk{display:none}#rmCard.more .rm-ms .rm-ml{display:grid}#rmCard.more .rm-ms .rm-mk{display:flex}#rmCard.more .rm-mo{display:none}.rm-mo{font-size:13px}
+#rcTx .w i{font-style:normal}#rcTx .w i[data-c="md"]{color:var(--tj-md)}#rcTx .w i[data-c="gh"]{color:var(--tj-gh)}#rcTx .w i[data-c="qa"]{color:var(--tj-qa)}#rcTx .w i[data-c="s"]{color:var(--tjs2)}
+#app.rm #rcLens.tj,:root:is([data-paper="night"],[data-paper="black"]) #app.rm #rcLens.tj{box-shadow:inset 0 0 0 2.5px var(--c),0 .14em .45em -.22em rgba(0,0,0,.4)}
+#rcLens .rtg{position:absolute;bottom:calc(100% + 2px);inset-inline-start:8px;height:26px;padding:0 11px;border-radius:13px;background:color-mix(in srgb,var(--c) 86%,#000);color:#fff;font:700 15px/26px var(--f-ui);white-space:nowrap;-webkit-text-stroke:0;animation:rtgIn .16s cubic-bezier(.2,.8,.2,1) both}
+:root[data-theme="dark"] #rcLens .rtg{color:#14161b;background:var(--c)}
+@media (min-width:700px){#rcLens .rtg{font:700 19px/32px var(--f-ui);height:32px;border-radius:16px}}
+@keyframes rtgIn{from{opacity:0;transform:translateY(4px) scale(.92)}to{opacity:1;transform:none}}
+/* the rule's picture, in the rule's own colour. Each plays three times and comes to rest on a frame that still says the rule;
+   light motion and reduced motion show that frame alone */
+.tjv{flex:none;position:relative;width:56px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c);display:grid;place-items:center;overflow:hidden}
+.tjv svg{position:absolute;inset:4px;width:48px;height:48px;overflow:visible}
+.tjv svg *{transform-box:fill-box;transform-origin:center;animation-iteration-count:3!important}
+.tjv .d{fill:currentColor}.tjv .r,.tjv .o,.tjv .e,.tjv .lp,.tjv .wv{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tjv .r{opacity:0;animation:tjRing 1.6s cubic-bezier(.2,.6,.3,1)}.tjv .r1{opacity:.4;transform:scale(2)}.tjv .r2{animation-delay:.4s}
+@keyframes tjRing{0%{opacity:.8;transform:scale(1)}55%,100%{opacity:0;transform:scale(3.2)}}
+.v-md .wv{stroke-width:2.6;stroke-dasharray:100;animation:tjWave calc(var(--n,4) * var(--hk,280ms) / .7) linear}
+.tjv svg .wv,.v-iq b{animation-iteration-count:2!important}
+@keyframes tjWave{0%{stroke-dashoffset:100}70%,100%{stroke-dashoffset:0}}
+.v-ik .o{stroke-dasharray:3 4;opacity:.75}.v-ik .vl{opacity:.2;animation:tjVeil 1.6s ease-in-out}
+@keyframes tjVeil{0%{opacity:1}30%,100%{opacity:.2}}
+.v-ig .r{animation-delay:.55s}.v-ig .r2{animation-delay:.95s}
+.v-ig .m1,.v-in .m1{opacity:.35;transform:translateX(-5px);animation:tjM1 1.6s cubic-bezier(.5,0,.2,1)}.v-ig .m2,.v-in .m2{transform:translateX(7px) scale(1.3);animation:tjM2 1.6s cubic-bezier(.5,0,.2,1)}
+@keyframes tjM1{0%,9%{opacity:1;transform:none}36%,100%{opacity:.35;transform:translateX(-5px)}}
+@keyframes tjM2{0%,9%{transform:none}36%,100%{transform:translateX(7px) scale(1.3)}}
+.v-iq b{position:absolute;inset:0;display:grid;place-items:center;font:700 28px/1 var(--f-quran);margin:0;animation-iteration-count:3!important}
+.v-iq .l1{opacity:.3;transform:translateX(14px) scale(.6);animation:tjL1 1.8s ease-in-out}.v-iq .l2{transform:translateX(-5px);animation:tjL2 1.8s ease-in-out}
+@keyframes tjL1{0%,8%{opacity:1;transform:none}38%,100%{opacity:.3;transform:translateX(14px) scale(.6)}}
+@keyframes tjL2{0%,10%{opacity:0;transform:translateY(8px) scale(.8)}40%,100%{opacity:1;transform:translateX(-5px)}}
+.v-ms .r{animation-delay:.5s}.v-ms .r2{animation-delay:.9s}.v-ms .r1{transform:scale(1.8)}
+.v-ms .up{transform:translateY(2px);animation:tjUp 1.6s ease-in-out}.v-ms .dn{transform:translateY(-2px);animation:tjDn 1.6s ease-in-out}
+@keyframes tjUp{0%{transform:translateY(-4px)}30%,100%{transform:translateY(2px)}}
+@keyframes tjDn{0%{transform:translateY(4px)}30%,100%{transform:translateY(-2px)}}
+.tjv .bn{animation:tjBn 1.2s cubic-bezier(.3,0,.3,1)}.tjv .bk{animation-name:tjBk}.tjv .e{opacity:.8;stroke-width:2.5;animation:tjEcho 1.2s ease-out}.tjv .e2{opacity:.5;animation-delay:.08s}
+@keyframes tjBn{0%,100%{transform:none}22%{transform:translateY(-7px)}44%{transform:none}58%{transform:translateY(-2px)}72%{transform:none}}
+@keyframes tjBk{0%,100%{transform:none}22%{transform:translateY(-13px)}44%{transform:none}60%{transform:translateY(-5px)}76%{transform:none}}
+@keyframes tjEcho{0%,40%{opacity:.15;transform:scaleX(.5)}50%{opacity:1;transform:scaleX(1.15)}100%{opacity:.8;transform:none}}
+@media (prefers-reduced-motion:reduce){.tjv *,#rcLens .rtg{animation:none!important}}
+html.lite .tjv *{animation:none!important}
 .rm-w i{font-style:normal}.rm-w i[data-c="md"]{color:var(--tj-md)}.rm-w i[data-c="gh"]{color:var(--tj-gh)}.rm-w i[data-c="qa"]{color:var(--tj-qa)}.rm-w i[data-c="s"]{color:var(--tj-s)}
 .rm-mk{display:flex;align-items:center;gap:8px;font-size:13px}.rm-mk i{width:16px;border-bottom:2px dotted var(--ms1)}
 @media (max-height:780px){.rm-ml q{font-size:20px;line-height:1.75}}
@@ -1215,7 +1260,7 @@ html.lite #rm.rmH.in .rh-sc>*{animation:none}
 #app.rm #rcLens{background:color-mix(in srgb,#e7cc8c 26%,var(--paper));box-shadow:0 .14em .45em -.22em rgba(120,84,20,.35),0 0 0 1px color-mix(in srgb,#c79a45 30%,transparent) inset}
 :root:is([data-paper="night"],[data-paper="black"]) #app.rm #rcLens{background:color-mix(in srgb,#c79a45 16%,var(--paper));box-shadow:0 .14em .45em -.2em rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,#c79a45 30%,transparent) inset}
 /* night */
-:root:is([data-paper="night"],[data-paper="black"]) #rmDock,:root:is([data-paper="night"],[data-paper="black"]) #rmCard{background:color-mix(in srgb,var(--paper) 88%,#fff 6%);box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent)}
+:root:is([data-paper="night"],[data-paper="black"]) #rmDock,:root:is([data-paper="night"],[data-paper="black"]) #rmCard{background:color-mix(in srgb,var(--paper) 94%,#fff);box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent)}
 :root:is([data-paper="night"],[data-paper="black"]) .rm-c .ok q{color:#7fc79b}
 :root:is([data-paper="night"],[data-paper="black"]) .rm-c .no q,:root:is([data-paper="night"],[data-paper="black"]) .rm-w.e{color:#e58570}
 :root:is([data-paper="night"],[data-paper="black"]) .rm-s:not(.q){background:#e9e2d2;color:#1c1d1f}
@@ -3967,7 +4012,7 @@ const TJ_RULES={
   mm:["gh","إدغام شفوي","ميم ساكنة قبل ميم: تُدغم فيها مع غنّة","لَهُم مَّا"],
   qs:["qa","قلقلة صغرى","حرف من (قطب جد) ساكن: يُنطق بنبرة خفيفة","يَجْعَلُونَ"],
   qk:["qa","قلقلة كبرى","حرف من (قطب جد) يُوقف عليه: القلقلة أوضح، وأقواها في المشدّد","أَحَدٌ"],
-  in:["s","إدغام بلا غنّة","نون ساكنة أو تنوين قبل اللام أو الراء: تُدغم فيهما فلا تُنطق النون","مِن رَّبِّهِمْ"],
+  in:["s","إدغام بلا غنّة","نون ساكنة أو تنوين قبل اللام أو الراء: تُدغم فيهما بلا غنّة","مِن رَّبِّهِمْ"],
   ls:["s","لام شمسية","لام «ال» قبل حرف شمسي: تُدغم فيه فلا تُنطق","ٱلشَّمْسِ"],
   hw:["s","همزة وصل","تُنطق عند البدء بها وتسقط في وصل الكلام","بِٱللَّهِ"],
   sz:["s","حرف لا يُنطق","عليه دائرة صغيرة: يُكتب ولا يُقرأ","أُو۟لَٰٓئِكَ"]};
@@ -3979,7 +4024,7 @@ const TJ_HOW={
   md:"إن وقفت على رأس الآية فحركتان، وإن وصلت فأربع أو خمس",
   gs:"اثبت على الحرف المشدّد وأخرج الغنّة من الخيشوم مقدار حركتين",
   ik:"لا تُلصق لسانك بمخرج النون، وأخرج غنّة حركتين تتبع الحرف التالي تفخيماً وترقيقاً",
-  ig:"لا تنطق النون: انتقل إلى الحرف التالي مشدّداً، مع غنّة مقدار حركتين",
+  ig:"لا تنطق النون أو التنوين: انتقل إلى الحرف التالي مشدّداً، مع غنّة مقدار حركتين",
   iq:"اقلب النون ميماً وأطبق الشفتين بلا كزّ، مع غنّة حركتين، ثم انطق الباء",
   ms:"أطبق الشفتين بلا ضغط، مع غنّة مقدار حركتين، ثم انطق الباء",
   mm:"انطق ميماً واحدة مشدّدة، مع غنّة مقدار حركتين",
@@ -7772,14 +7817,19 @@ function rmEchoTick(){if(!RM.on||ECHO.ph!=="say"||!memo.range){clearInterval(ECH
 function rmAyahDone(){if(RM.k==="echo"&&ECHO.on&&ECHO.ph==="listen"&&player.id===ECHO.a){rmEchoSay();return true}return false}
 /* the card above the dock: one at a time; a newer mistake takes its place */
 function rmNote(n){const c=$("rmCard");RM.note=n;clearTimeout(RM.nt);
+  if(RM.ink&&(!n||n.w!==RM.ink.w)){if(RM.ink.m.isConnected)RM.ink.m.textContent=RM.ink.t;RM.ink=null}
+  if(!n||(n.k!=="tj"&&n.k!=="mg"))rmTag("");if(n){n.t0=performance.now();c.setAttribute("aria-live",/^(tj|mg|ms)$/.test(n.k)?"off":"polite")}
   if(!n){if(!c.hidden){c.classList.remove("on");setTimeout(()=>{if(!RM.note)c.hidden=true},reduce?0:220)}return}
-  {const open=!c.hidden&&c.classList.contains("on"),h0=open?c.offsetHeight:0;c.dataset.k=n.k;c.classList.remove("fill","good","short");c.innerHTML=n.h;c.hidden=false;
+  {const open=!c.hidden&&c.classList.contains("on"),h0=open?c.offsetHeight:0;c.dataset.k=n.k;c.classList.remove("fill","good","short","more");c.style.maxHeight=c.style.overflowY="";c.innerHTML=n.h;c.hidden=false;
     /* over an open card the new one changes in place: its height glides and its lines come up, the card itself stays */
     if(open&&!reduce&&!LITE.on){const h1=c.offsetHeight;if(Math.abs(h1-h0)>2)c.animate([{height:h0+"px"},{height:h1+"px"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"});
       [...c.children].forEach((e,i)=>e.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:260,delay:i*40,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}))}
     else if(!open){c.classList.remove("on");void c.offsetWidth;c.classList.add("on")}}
   c.querySelectorAll("[data-do]").forEach(b=>b.onclick=e=>{e.stopPropagation();rmDo(b.dataset.do,n.w)});
-  c.onclick=/^(tj|mg|ms)$/.test(n.k)?e=>{e.stopPropagation();if(RM.note===n)rmNote(null)}:null;
+  /* a touch opens the rule's full line (or the twin ayah's text), a second one closes the card */
+  c.onclick=/^(tj|mg|ms)$/.test(n.k)?e=>{e.stopPropagation();if(RM.note!==n)return;if(c.classList.contains("more")||(n.k==="ms"&&RM.hide))rmNote(null);else{clearTimeout(RM.tjT);n.x=performance.now()+6000;c.classList.add("more");
+    /* opened, it still stops short of the word being read */
+    const L=$("rcLens");if(L){c.style.maxHeight=Math.max(120,c.getBoundingClientRect().bottom-L.getBoundingClientRect().bottom-12)+"px";c.style.overflowY="auto"}}}:null;
   if(n.k==="madd")RM.nt=setTimeout(()=>{if(RM.note===n)rmNote(null)},6000)}
 function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNote(null)}
   else if(d==="hear"&&w){flH.id=+w.dataset.a;flHearPlay()}
@@ -7789,10 +7839,10 @@ function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNot
 const rmQ=t=>`<q>${escH(t)}</q>`;
 /* the madd in a word (U+0653): its kind and how many harakat it takes in Hafs from ash-Shatibiyya. The mushaf writes most
    hamzas as a mark (U+0654) on their letter, and ends some words in an alif that is not read (council r56) */
-const RM_NUM=["","حركة","حركتان","ثلاث حركات","أربع حركات","خمس حركات","ست حركات"];
+const RM_NUM=["","حركة","حركتان","ثلاث حركات","أربع حركات","خمس حركات","ستّ حركات"];
 function rmMaddKind(t){t=String(t||"");const i=t.indexOf("\u0653");if(i<0)return null;
   const HZ="\u0621\u0623\u0624\u0625\u0626\u0654\u0655",B=/[\u0621-\u063A\u0640-\u064A\u0671]/,
-    M={t:"مدّ منفصل",c:4,s:"أربع حركات أو خمس"},T={t:"مدّ متّصل",c:4,s:"أربع حركات أو خمس"},L={t:"مدّ لازم",c:6,s:"ست حركات"};
+    M={t:"مدّ منفصل",c:4,s:"أربع حركات أو خمس"},T={t:"مدّ متّصل",c:4,s:"أربع حركات أو خمس"},L={t:"مدّ لازم",c:6,s:"ستّ حركات"};
   /* the maddah stands on a consonant: a letter of the surah openings */
   if(!/[\u0627\u0648\u064A\u0649\u0670\u06E5\u06E6\u06E7\u08F3\u08F0-\u08F2]/.test(t[i-1]))return L;
   let k=M;const r=t.slice(i+1);
@@ -7806,6 +7856,28 @@ function rmMaddKind(t){t=String(t||"");const i=t.indexOf("\u0653");if(i<0)return
   return k}
 /* the word due holds a madd: its card comes up as the reader reaches it (unless a mistake card is open), its line fills
    at a steady pace of harakat as a guide, and when the engine has timed the word the line says if the madd was full */
+/* a small moving picture of how the rule is said, beside its name: a drawing, never the Quran text itself (Mn 2026-12-23) */
+function tjViz(k,n){const S=(b)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${b}</svg>`,ring=(y,r)=>`<circle class="r r1" cx="24" cy="${y}" r="${r}"/><circle class="r r2" cx="24" cy="${y}" r="${r}"/>`;
+  /* madd: one rise for each count, drawn at the pace of the count line under the name */
+  const wave=()=>{const c=Math.max(2,n||4),w=38/c;let d="M43 31";for(let i=0;i<c;i++)d+=`q${(-w/2).toFixed(1)} -15 ${(-w).toFixed(1)} 0`;return `<path class="wv" pathLength="100" d="${d}"/>`};
+  const V={md:()=>S(wave()),
+    gs:()=>S(ring(24,6)+'<circle class="d" cx="24" cy="24" r="6"/>'),
+    ik:()=>S(ring(24,6)+'<circle class="o" cx="24" cy="24" r="9"/><circle class="d vl" cx="24" cy="24" r="6"/>'),
+    /* the first letter (on the right, read first) goes into the second, which grows heavy with the shadda */
+    ig:()=>S(ring(24,6)+'<circle class="d m1" cx="33" cy="24" r="6"/><circle class="d m2" cx="17" cy="24" r="6"/>'),
+    in:()=>S('<circle class="d m1" cx="33" cy="24" r="6"/><circle class="d m2" cx="17" cy="24" r="6"/>'),
+    iq:()=>`<b class="l1" aria-hidden="true">ن</b><b class="l2" aria-hidden="true">م</b>`,
+    ms:()=>S(ring(10,3)+'<path class="lp up" d="M10 26q14-2.5 28 0"/><path class="lp dn" d="M10 31q14 2.5 28 0"/>'),
+    qs:()=>S('<path class="e e1" d="M14 39h20"/><circle class="d bn" cx="24" cy="29" r="7"/>'),
+    qk:()=>S('<path class="e e1" d="M12 40h24"/><path class="e e2" d="M17 44h14"/><circle class="d bn bk" cx="24" cy="30" r="7"/>')};
+  const t=k==="ml"||k==="mw"||k==="mj"?"md":k==="mm"?"ig":k;return V[t]?`<span class="tjv v-${t}"${n?` style="--n:${n}"`:""}>${V[t]()}</span>`:""}
+/* the rule in two to four words, for a reader who cannot stop to read a sentence; the sentence opens on a touch */
+const TJ_CUE={ml:"ستّ حركات",mw:"أربع أو خمس حركات",mj:"أربع أو خمس، وحركتان وقفاً",md:"حركتان عند الوقف",gs:"غنّة حركتين",ik:"غنّة حركتين بلا نون صريحة",ig:"أدغِم مع غنّة حركتين",in:"أدغِم بلا غنّة",iq:"اقلبها ميماً مع غنّة",ms:"أخفِ الميم مع غنّة",mm:"ميم مشدّدة مع غنّة",qs:"نبرة خفيفة بلا حركة",qk:"نبرة أوضح عند الوقف"};
+/* the rule's name on the word due itself, where the eye is: a tag on the glass and its rim in the rule's colour */
+function rmTag(t,c){const L=$("rcLens");if(!L)return;let b=L.querySelector(".rtg");if(!t){if(b)b.remove();L.classList.remove("tj");return}
+  if(!b){b=document.createElement("b");b.className="rtg";L.appendChild(b)}b.textContent=t;L.style.setProperty("--c",c);L.classList.add("tj");
+  /* a name wider than its word grows toward the words already read, never over those still to come */
+  try{const lr=L.getBoundingClientRect(),o=b.offsetWidth+16-lr.width;b.style.insetInlineStart=Math.max(o>0?8-o:8,lr.right-innerWidth+8)+"px"}catch(e){}}
 const rmTjOn=()=>store.get("mushaf.rmTj")!=="0",rmMsOn=()=>store.get("mushaf.rmMs")!=="0";
 /* the reader comes to an ayah that has a twin in the huffaz's list (Mn 2026-12-23): a card names where the twin is and sets
    the two beside each other round the word where they part. From memory the text stays hidden: the card only warns. */
@@ -7817,23 +7889,26 @@ function rmMutCard(w){const id=+w.dataset.a,E=MUT&&MUT.get(id);if(!E||!mutWords(
     return (lo>f?"…\u00A0":"")+ix.filter(k=>k>=lo&&k<=hi).map(k=>`<span${sh[k]?' class="eq"':df(k)?' class="pt"':""}>${escH(qY(AW[W[k].id][W[k].i]))}</span>`).join(" ")+(hi<l?"\u00A0…":"")};
   const hid=RM.hide;const P=A.map((x,k)=>k).filter(k=>A[k].id===id&&!a[k]&&a[k-1]).map(k=>A[k].i);
   return {upto:P.length?P[0]+1:0,h:`<div class="rm-ms"><div class="rm-mh"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></i><span><b>آية من المتشابهات</b><small>نظيرتها في سورة ${SUR[sOf(t0)][0]} │ الآية ${ar(aOf(t0))}${n>0?` │ ولها ${n===1?"موضع آخر":n===2?"موضعان آخران":nPl(n)+(n%100>=3&&n%100<=10?" أخرى":" آخر")}`:""}</small></span></div>`+
-    (hid?`<p class="rm-mn">تثبّت من موضع الاختلاف بينهما</p>`:`<div class="rm-ml"><small>هذه الآية</small><q>${line(A,a,id)}</q></div><div class="rm-ml tw"><small>نظيرتها</small><q>${line(B,b,null)}</q></div><p class="rm-mn rm-mk"><i></i>الكلمة الملوّنة موضع الاختلاف</p>`)+`</div>`}}
+    (hid?`<p class="rm-mn">تثبّت من موضع الاختلاف بينهما</p>`:`<div class="rm-ml"><small>هذه الآية</small><q>${line(A,a,id)}</q></div><div class="rm-ml tw"><small>نظيرتها</small><q>${line(B,b,null)}</q></div><p class="rm-mn rm-mk"><i></i>الكلمة الملوّنة موضع الاختلاف</p><p class="rm-mn rm-mo">المس لترى موضع الاختلاف</p>`)+`</div>`}}
 function rmMaddGuide(){const soft=k=>k==="mg"||k==="tj"||k==="ms";if(RM.on&&!LS.on&&RM.note&&soft(RM.note.k))rmNote(null);if(!RM.on||RM.hm||!(RM.k==="follow"||RM.k==="hide")||!LS.on)return;const c=RC.cur&&rmPair(RC.cur);const w=c&&c[0];
   if(!w||w===RM.mw)return;RM.mw=w;if(RM.note&&!soft(RM.note.k)&&(RM.note.k!=="madd"||!rmMaddKind(w.textContent)))return;clearTimeout(RM.tjT);
   /* a twin ayah is told once, as the reader enters it, and its card stays for the ayah's first words */
   {const id=+w.dataset.a;if(id!==RM.ma&&(MUT||!rmMsOn())){RM.ma=id;const x=rmMsOn()?rmMutCard(w):null;if(x){rmNote({k:"ms",w,h:x.h,upto:x.upto});return}}
     if(RM.note&&RM.note.k==="ms"){if(+RM.note.w.dataset.a===id&&+w.dataset.w<=Math.max(RM.note.upto||0,+RM.note.w.dataset.w+3))return;rmNote(null)}}
   /* a word with no rule: the last rule's card stays a breath longer, so it is read to its end */
-  const none=()=>{if(RM.note&&soft(RM.note.k)){const n=RM.note;n.x=n.x||performance.now()+1100;RM.tjT=setTimeout(()=>{if(RM.note===n)rmNote(null)},Math.max(0,n.x-performance.now()))}};
+  const none=()=>{rmTag("");if(RM.note&&soft(RM.note.k)){const n=RM.note;n.x=n.x||Math.max(performance.now()+1100,(n.t0||0)+1800);RM.tjT=setTimeout(()=>{if(RM.note===n)rmNote(null)},Math.max(0,n.x-performance.now()))}};
   if(!rmTjOn()||(RM.hide&&w.classList.contains("hid"))){none();return}
   let m=rmMaddKind(w.textContent);const T=tjWord(w),JN={ik:1,ig:1,iq:1,in:1,ms:1,mm:1,qk:1},cap=m?1:2;
   let ks=T?T.ks.filter(k=>TJ_HOW[k]&&TJ_RULES[k]&&(m?TJ_RULES[k][0]!=="md":true)):[];if(ks.length>cap)ks=ks.filter(k=>JN[k]).concat(ks.filter(k=>!JN[k])).slice(0,cap);
   const stop=m&&m.c===4&&!/متّصل/.test(m.t)&&AW[+w.dataset.a]&&+w.dataset.w===AW[+w.dataset.a].length-1;if(stop)m={t:"مدّ منفصل",s:"حركتان عند الوقف",c:2};
   if(!m&&!ks.length){none();return}
-  const row=(c,t,how,x)=>`<div class="rm-tr" style="--c:var(--tj-${c})"><b>${t}</b><small${x?' class="mh"':""}>${how}</small>${x||""}</div>`;
+  const col=c=>c==="s"?"var(--tjs2)":`var(--tj-${c})`,row=(c,t,cue,how,x,k,n)=>`<div class="rm-tr" style="--c:${col(c)}">${tjViz(k,n)}<div class="rm-tt"><b>${t}</b><small class="cu${x?" mh":""}">${cue}</small>${x||""}<small class="hw">${how}</small></div></div>`;
+  const muq=m&&m.c===6&&!/[\u064E-\u0650\u0652]/.test(w.textContent);
   const mk=m?(m.c===6?"ml":/متّصل/.test(m.t)?"mw":stop?"md":"mj"):"";
-  const h=`<div class="rm-r rm-tj">${m?`<b class="rm-n">${ar(m.c)}</b>`:""}<div class="rm-tl">${m?row("md",`${m.t}: ${m.s}`,TJ_HOW[mk],`<span class="rm-ds">${Array.from({length:m.c},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</span>`):""}${ks.map(k=>row(TJ_RULES[k][0],TJ_RULES[k][1],TJ_HOW[k])).join("")}</div><q class="rm-w">${T?T.h:escH(w.textContent.trim())}</q></div>`;
+  const h=`<div class="rm-r rm-tj${(m?1:0)+ks.length>1?" two":""}"><div class="rm-tl">${m?row("md",m.t,m.s,muq?"مُدّ الحرف ستّ حركات":TJ_HOW[mk],`<span class="rm-ds">${Array.from({length:m.c},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</span>`,mk,m.c):""}${ks.map(k=>row(TJ_RULES[k][0],TJ_RULES[k][1],TJ_CUE[k]||"",TJ_HOW[k],"",k)).join("")}</div></div>`;
   rmNote({k:m?"mg":"tj",w,h});
+  if(T&&c[1]&&!(RM.hide&&w.classList.contains("hid"))){RM.ink={m:c[1],t:c[1].textContent,w};c[1].innerHTML=T.h}
+  rmTag((m?[m.t]:[]).concat(ks.map(k=>TJ_RULES[k][1])).join(" │ "),m?"var(--tj-md)":col(TJ_RULES[ks[0]][0]));
   if(m)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$("rmCard");if(RM.note&&RM.note.w===w)c.classList.add("fill")}))}
 /* the engine timed a madd word (maddCheck): full turns the line green, short leaves it half and says so */
 function rmMaddJudged(el,full){if(!RM.on)return;if(RM.note&&RM.note.k==="mg"&&RM.note.w===el){const c=$("rmCard");c.classList.remove("fill");c.classList.add(full?"good":"short");
