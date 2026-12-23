@@ -2071,11 +2071,29 @@ html[data-paper="sky"] .spl svg{color:var(--gold);filter:drop-shadow(0 0 14px rg
 .az-cat .chk svg{width:14px;height:14px;stroke-width:2.4}
 .az-streak{text-align:center;color:rgba(var(--azt),.72);font-size:14px;margin:16px 0 0}
 /* one dhikr */
-.az-run{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;animation:fadeUp .3s var(--ease)}
+.az-run{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;animation:fadeUp .3s var(--ease);touch-action:pan-y}
+/* (2026-12-23) a sideways swipe is the page's, not the browser's: with the default touch-action the browser took the pan and
+   cancelled the pointer, so swiping to the next dhikr never worked on a phone. Up and down still scroll a long dhikr. */
+/* the counter between two arrows: move to the next or previous dhikr at any point of its count, the count waits for you */
+.az-ctl{display:flex;align-items:center;justify-content:center;gap:clamp(18px,7vw,40px);flex:none}
+.az-nv{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--azg1);background:rgba(var(--azw),.06);border:1px solid rgba(var(--azw),.1);transition:transform .16s var(--ease),opacity .2s}
+.az-nv:active{transform:scale(.9)}.az-nv:disabled{opacity:.28}
+.az-nv svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.az-nv[hidden]{display:none}
+/* a phone on its side: the beads, the counter and its arrows stood under a card squeezed to nothing, so the words of
+   dhikr did not show at all. Two columns there: the words on the first side, the beads and the counter on the other. */
+@media (orientation:landscape) and (max-height:500px){
+  .az-run{display:grid;width:100%;grid-template-columns:1fr minmax(0,.9fr);grid-template-rows:auto 1fr auto auto;column-gap:16px;align-items:center}
+  .az-run>.az-dots,.az-run>.az-free{grid-column:1/-1;grid-row:1}
+  .az-run>.az-card{grid-column:1;grid-row:2/5;height:100%}
+  .az-run>.az-beads{grid-column:2;grid-row:2;width:100%;max-width:100%;height:clamp(72px,24vh,104px);align-self:end}
+  .az-run>.az-ctl{grid-column:2;grid-row:3}
+  .az-run>.az-hint{grid-column:2;grid-row:4;margin-bottom:4px}}
 .az-run[hidden]{display:none}
 .az-dots{display:flex;gap:4px;width:100%;margin:4px 0 8px}
 .az-dots i{flex:1;height:3px;border-radius:2px;background:rgba(var(--azw),.12);transition:background-color .4s}
 .az-dots i.d{background:rgba(var(--azg3),.75)}
+.az-dots i.h{background:rgba(var(--azg3),.32)}/* begun and left for later: its count is kept */
 .az-dots i.c{background:var(--azg2);box-shadow:0 0 8px var(--azg2)}
 .az-free{display:grid;gap:8px;width:100%;margin:4px 0}
 .az-free .rw{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;scroll-snap-type:x proximity;-webkit-mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
@@ -2089,7 +2107,7 @@ html[data-paper="sky"] .spl svg{color:var(--gold);filter:drop-shadow(0 0 14px rg
 .az-card{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px 4px}
 .az-card.sw{animation:azSw .38s var(--ease)}.az-card.swr{animation:azSwR .38s var(--ease)}
 @keyframes azSw{from{opacity:0;transform:translateX(-36px)}}@keyframes azSwR{from{opacity:0;transform:translateX(36px)}}
-.az-txt{max-height:100%;overflow-y:auto;font-family:var(--f-display);font-weight:600;color:var(--azx);line-height:1.9;text-shadow:0 2px 18px rgba(0,0,0,.6);padding:0 4px;overscroll-behavior:contain}
+.az-txt{max-height:100%;overflow-y:auto;touch-action:pan-y;font-family:var(--f-display);font-weight:600;color:var(--azx);line-height:1.9;text-shadow:0 2px 18px rgba(0,0,0,.6);padding:0 4px;overscroll-behavior:contain}
 .az-txt.q{font-family:var(--f-quran);font-weight:400;line-height:2.1}
 #az{--azs:calc(var(--uz,1) * var(--azf,1))}
 /* the adhkar's colours as variables: a night sky with gold by default, and by day (like the start screen and word by word)
@@ -3762,8 +3780,10 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <p class="az-note" id="azNote"></p>
       </div>
       <div class="az-beads"><canvas id="azBeads" aria-hidden="true"></canvas><span class="az-plus" id="azPlus">+١</span></div>
+      <div class="az-ctl"><button class="az-nv" id="azPrev" aria-label="الذكر السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
       <button class="az-ring" id="azRing" aria-live="polite"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="azArc" cx="60" cy="60" r="52"/></svg><span><b id="azN">٠</b><small id="azT">من ٣٣</small></span></button>
-      <p class="az-hint" id="azHint">المس الشاشة للتسبيح │ اسحب الخرز أو اسحب للجانب للذكر التالي</p>
+      <button class="az-nv" id="azNextB" aria-label="الذكر التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+      <p class="az-hint" id="azHint">المس الشاشة للتسبيح │ انتقل بين الأذكار بالسهمين أو بالسحب، ويبقى عدّك محفوظاً</p>
     </div>
     <div class="az-list" id="azList" hidden><div class="lh"><b id="azListT"></b><button class="az-ib" id="azListX" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol id="azListO"></ol></div>
     <div class="az-list az-qb" id="azQb" role="dialog" aria-label="اتجاه القبلة" hidden><div class="lh"><b>اتجاه القبلة</b><button class="az-ib" id="azQbX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -9547,10 +9567,10 @@ function azShow(dir){
   tx.innerHTML=x.q?azQText(x.q):escH(plain);tx.scrollTop=0;
   $("azNote").innerHTML=(x.s||"")+(x.f?`<span class="fd">${escH(x.f)}</span>`:"");
   const free=azCat.k==="free";$("azSub").textContent=free?"":`${ar(azI+1)} من ${ar(azList.length)}`;
-  {const p=azSt.get().p[azCat.k];$("azDots").innerHTML=free?"":azList.map((y,i)=>`<i class="${i<azI||azDoneN(y,p)?"d":""}${i===azI?" c":""}"></i>`).join("")}
+  {const p=azSt.get().p[azCat.k];$("azDots").innerHTML=free?"":azList.map((y,i)=>`<i class="${azDoneN(y,p)?"d":p&&p[y.ix]?"h":""}${i===azI?" c":""}"></i>`).join("")}
   /* the next dhikr slides in from the side it was swiped to (an animation object: no class restart, no forced layout) */
   if(dir&&!reduce){try{card.getAnimations().forEach(a=>a.cancel());card.animate([{opacity:0,transform:`translateX(${dir>0?-36:36}px)`},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}
-  azRing(false);
+  azNavUI();azRing(false);
 }
 function azRing(tick){const x=azList[azI],n=x.n,r=$("azRing"),N=$("azN");/* the Arabic zero is a lone dot: before the first count the ring says "ابدأ" */N.textContent=azCount?ar(azCount):"ابدأ";N.classList.toggle("z",!azCount);$("azT").textContent=n?`من ${ar(n)}`:"تسبيحة";
   $("azArc").style.strokeDashoffset=String(326.7*(1-(n?Math.min(1,azCount/n):(azCount%33)/33)));r.classList.toggle("full",!!n&&azCount>=n);
@@ -9568,9 +9588,16 @@ function azTap(){
 function azNext(step,auto){
   if(!azCat)return;/* the count's delayed step or a swipe after going back to the adhkar list */
   if(azCat.k==="free"){if(step>0&&azList[0].n&&azCount>=azList[0].n){azCount=0;azRing(false)}return}
+  /* a dhikr left in the middle of its count keeps it: finishing one goes on to the next that is still open (wrapping round),
+     and the closing card comes only when every one is complete, not on reaching the last after skipping some */
+  if(auto){const t=azOpenAfter(azI);if(t<0)azDoneUI();else azGo(t,1);return}
   const t=azI+step;
-  if(t>=azList.length){const d=azSt.get(),all=azList.every(x=>azDoneN(x,d.p[azCat.k]));if(all||auto){azDoneUI();return}return}
+  if(t>=azList.length){const t2=azOpenAfter(azI);if(t2<0)azDoneUI();else if(t2!==azI)azGo(t2,1);return}
   if(t<0)return;azGo(t,step)}
+/* the first dhikr after i (round to the start) whose count is not complete, or -1 */
+function azOpenAfter(i){const p=azSt.get().p[azCat.k],L=azList.length;for(let k=1;k<=L;k++){const j=(i+k)%L;if(!azDoneN(azList[j],p))return j}return -1}
+function azNavUI(){const free=!azCat||azCat.k==="free",pv=$("azPrev"),nx=$("azNextB");pv.hidden=nx.hidden=free;if(free)return;
+  pv.disabled=azI<=0;/* on the last one, next goes back to a dhikr still open, or to the closing card when all are done */nx.disabled=azI>=azList.length-1&&azOpenAfter(azI)===azI}
 function azGo(t,step){azI=t;const p=azSt.get().p[azCat.k]||{};azCount=Math.min(p[azList[azI].ix]||0,azList[azI].n);azShow(step);
 }
 function azDoneUI(){$("azDoneT").textContent="تقبّل الله منك";$("azDoneS").textContent=`أتممت ${azCat.name}. جعلها الله حصناً لك ونوراً في يومك.`;$("azDone").hidden=false;$("azRun").classList.add("dim");azBuzz([20,80,20,80,40])}
@@ -9699,6 +9726,7 @@ if(PLAT==="android"){setTimeout(wgTake,900);setTimeout(()=>wgPush(true),2500);
 natOn("LocalNotifications","localNotificationActionPerformed",a=>{const x=a&&a.notification&&a.notification.extra;clearForGo();if(x&&x.wird){const k=kh.get();if(azOpen)azClose();if(k&&k.prog<NP)goTo(Math.min(NP,k.prog+1));return}const k=x&&x.az;azOpenUI();if(k&&k!=="pt")azStart(k)});
 $("azFree").addEventListener("click",e=>{const b=e.target.closest(".az-chip");if(!b)return;e.stopPropagation();const d=azSt.get();
   if(b.dataset.fp!==undefined){d.fp=+b.dataset.fp;azList[0].t=AZ_FREE[d.fp]}if(b.dataset.ft!==undefined){d.ft=+b.dataset.ft;azList[0].n=d.ft}azSt.save(d);azCount=0;azFreeUI();azShow(0)});
+$("azPrev").onclick=e=>{e.stopPropagation();azNext(-1)};$("azNextB").onclick=e=>{e.stopPropagation();azNext(1)};
 {let pd=null;const run=$("azRun");
   run.addEventListener("pointerdown",e=>{if(e.target.closest("button:not(#azRing),.az-free"))return;const onBeads=!!e.target.closest(".az-beads");pd={x:e.clientX,y:e.clientY,t:performance.now(),b:onBeads,ph:azPh};if(onBeads){cancelAnimationFrame(azRaf);try{run.setPointerCapture(e.pointerId)}catch(_){}}});
   run.addEventListener("pointermove",e=>{if(!pd||!pd.b)return;azPh=Math.max(-1,Math.min(.4,(e.clientX-pd.x)/AZB.sp));azDrawBeads()});

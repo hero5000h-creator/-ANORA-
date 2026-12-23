@@ -2,7 +2,7 @@
    test build once: recitation that stops right after it starts. Run: node tests/smoke.js (after npm run build) */
 const {chromium}=require("playwright");const fs=require("fs"),path=require("path"),http=require("http");
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
-const SMOKE=require("./hook")(WWW,"smoke","window.__smk={rmMaddKind:t=>rmMaddKind(t),shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),followTile:()=>followTile(),rm:()=>RM,rmStart:k=>rmStart(k),rc:()=>RC,bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),azDay:()=>azDay(),statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
+const SMOKE=require("./hook")(WWW,"smoke","window.__smk={rmMaddKind:t=>rmMaddKind(t),shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),followTile:()=>followTile(),rm:()=>RM,rmStart:k=>rmStart(k),rc:()=>RC,bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),azDay:()=>azDay(),az:{open:()=>azOpenUI(),start:k=>azStart(k),close:()=>azClose(),L:()=>azList,I:()=>azI,go:t=>azGo(t,0)},statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))}};");
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -54,6 +54,20 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(r.kh===21,`${name}: a khatma past its end date keeps the daily share (21 pages), not all that is left ${r.kh}`);
       ok(r.st==="3",`${name}: damaged reading stats are dropped ${r.st}`);
       ok(r.nt===5,`${name}: a note closed unchanged keeps its date`)}
+    /* adhkar (a user's feedback 2026-12-23): in the middle of the 100-times tasbih one can go to another dhikr and come back,
+       by the arrows or a sideways swipe on a touch screen, and the count waits there */
+    {const st=()=>p.evaluate(()=>({i:__smk.az.I(),n:document.getElementById("azN").textContent}));
+      await p.evaluate(()=>{__smk.az.open();__smk.az.start("sab")});await p.waitForTimeout(900);
+      const i100=await p.evaluate(()=>{const L=__smk.az.L(),i=L.findIndex(x=>x.n===100);__smk.az.go(i);return i});await p.waitForTimeout(300);
+      const vw=p.viewportSize().width,y=Math.round(p.viewportSize().height*.3);for(let k=0;k<3;k++){await p.touchscreen.tap(vw/2,y);await p.waitForTimeout(60)}
+      const cdp=await ctx.newCDPSession(p),swipe=async(x0,x1)=>{await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:x0,y}]});
+        for(let k=1;k<=8;k++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x0+(x1-x0)*k/8,y}]});await p.waitForTimeout(16)}
+        await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await p.waitForTimeout(400)};
+      await swipe(vw*.25,vw*.8);const a=await st();await swipe(vw*.8,vw*.25);const b2=await st();
+      await p.click("#azNextB");await p.waitForTimeout(300);const c=await st();await p.click("#azPrev");await p.waitForTimeout(300);const d=await st();
+      ok(a.i===i100+1&&b2.i===i100&&b2.n==="٣",`${name}: adhkar swipe sideways moves to the next dhikr and back, the count of 3 kept ${a.i},${b2.i},${b2.n}`);
+      ok(c.i===i100+1&&d.i===i100&&d.n==="٣",`${name}: adhkar arrows move to the next and previous dhikr, the count kept ${c.i},${d.i},${d.n}`);
+      await p.evaluate(()=>{localStorage.removeItem("mushaf.az");__smk.az.close()});await p.waitForTimeout(500)}
     /* several ayat shared at once (Mn 2026-12-12): from / to inside the surah, one quote, text without marks on request */
     {const r=await p.evaluate(async()=>{__smk.shareOpen(4025,4028);await new Promise(z=>setTimeout(z,1500));const $=i=>document.getElementById(i);
        const o={t:$("sbTitle").textContent,tf:$("sbTf").hidden,to:$("sbTo").value,nTo:$("sbTo").options.length,img:!!$("sbImg").src&&!$("sbNote").hidden===false,
