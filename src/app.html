@@ -4223,8 +4223,8 @@ function fit(el,fresh){
   /* and whatever the cause (a device font size, display size, an odd screen), no line may run wider than the frame's inside */
   /* measured on screen, a line carries whatever scales the page around it (a pinch zoom, the page growing into the
      large text while following): that is taken back out, or a page fitted while scaled up kept lines a quarter wide */
-  el._inW=g.inW;
-  el._sig=fitLines(box,g.inW,[...box.querySelectorAll(".lb")]).map(x=>x.toFixed(3)).join();
+  el._inW=g.inW;el._M=fitLines(box,g.inW,[...box.querySelectorAll(".lb")]);
+  el._sig=el._M.map(x=>x.toFixed(3)).join();
 }
 /* each line narrowed to the frame. All writes, then all reads, then all writes: reading each line right after changing
    the one before forced a full layout per line (15 per page, several pages at start), the biggest single cost of opening the app */
@@ -4260,11 +4260,14 @@ function hizbMarks(el){
    before it is done (a fast turn), it is finished at once. LZ = the one page under way, kept out of the cache till then */
 const LZN=4;let LZ=null;
 function lzStart(p){const el=buildPage(p,true);LZ={p,el,i:LZN,R:[...el.querySelectorAll(".lines>.ln")]}}
+/* each slice's measures go into the page's own list (_M), so its signature is the one a whole fit gives: a different
+   one made the font watcher think the page had moved and rebuild every page */
 function lzStep(all){const z=LZ,n=all?z.R.length:Math.min(z.R.length,z.i+LZN),B=z.R.slice(z.i,n);z.i=n;
-  if(B.length){B.forEach(r=>r.classList.remove("lz"));fitLines(z.el.querySelector(".lines"),z.el._inW,B.flatMap(r=>[...r.querySelectorAll(".lb")]))}
+  if(B.length){B.forEach(r=>r.classList.remove("lz"));const L=B.flatMap(r=>[...r.querySelectorAll(".lb")]),A=[...z.el.querySelectorAll(".lines .lb")];
+    fitLines(z.el.querySelector(".lines"),z.el._inW,L).forEach((m,i)=>{z.el._M[A.indexOf(L[i])]=m})}
   return z.i>=z.R.length}
 function lzEnd(){lzStep(true);const {p,el}=LZ;LZ=null;
-  el._sig=[...el.querySelectorAll(".lines .lb")].map(l=>(parseFloat(l.style.getPropertyValue("--fx"))||1).toFixed(3)).join();
+  el._sig=el._M.map(x=>x.toFixed(3)).join();
   hizbMarks(el);el.classList.remove("bld");cache.set(p,el);if(memo.on)applyMemo(p);if(inkOn)inkPaintPage(p,el);return el}
 function lzDrop(){if(LZ){LZ.el.remove();LZ=null}}
 function get(p){
