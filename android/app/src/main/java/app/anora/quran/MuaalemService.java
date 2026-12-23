@@ -297,7 +297,7 @@ public class MuaalemService extends Service {
     /** Debuggable builds only (CI): a few seconds of noise through both networks, the time logged. */
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && intent != null && SELFTEST.equals(intent.getAction())) {
+        if ((BuildConfig.CI_SELFTEST || (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) && intent != null && SELFTEST.equals(intent.getAction())) {
             new Handler(work.getLooper()).post(() -> {
                 try {
                     LiteRt n = net(this);
