@@ -7952,7 +7952,10 @@ function rmMarks(i){const tx=$("rcTx"),P=RC.pairs,ink=RM.inks||(RM.inks=new Map(
     if(fresh){b=document.createElement("b");b.className="rtg";b.setAttribute("aria-hidden","true");if(L&&L.parentNode===tx)L.after(b);else tx.insertBefore(b,tx.firstChild)}
     if(b.textContent!==x.R.name)b.textContent=x.R.name;b.style.setProperty("--c",x.R.c);b.classList.toggle("now",x.j===i);b.classList.toggle("old",x.j<i);
     fs=fs||rcSize();W=W||tx.clientWidth;const bw=b.offsetWidth,bh=b.offsetHeight,m=x.m;
-    const l=Math.max(2,Math.min(W-bw-2,m.offsetLeft+m.offsetWidth-bw-fs*.06)),t=m.offsetTop+m.offsetHeight*.5-fs*.61-bh-2;
+    /* a name wider than its word leans to the side whose words carry no stop sign above them; where both do, it sits higher */
+    const cl=v=>Math.max(2,Math.min(W-bw-2,v)),hi=q=>/[\u06D6-\u06DC]/.test(q.textContent),hit=v=>{for(let d=-3;d<=3;d++){const q=P[x.j+d]&&P[x.j+d][1];if(q&&q.offsetTop===m.offsetTop&&hi(q)&&q.offsetLeft<v+bw&&v<q.offsetLeft+q.offsetWidth)return true}return false};
+    const c3=[cl(m.offsetLeft+m.offsetWidth-bw-fs*.06),cl(m.offsetLeft+fs*.06),cl(m.offsetLeft+(m.offsetWidth-bw)/2)],fr=c3.find(v=>!hit(v));
+    const l=fr!=null?fr:c3[0],t=m.offsetTop+m.offsetHeight*.5-fs*.61-bh-2-(fr==null?fs*.2:0);
     if(put.some(q=>Math.abs(q.t-t)<bh&&l<q.l+q.w+5&&q.l<l+bw+5)){b.remove();tg.delete(m);return}
     put.push({l,t,w:bw});b.style.left=l+"px";b.style.top=t+"px";tg.set(m,b);kt.add(m)});
   tg.forEach((b,m)=>{if(!kt.has(m)){b.remove();tg.delete(m)}})}
