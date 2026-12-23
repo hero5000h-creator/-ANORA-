@@ -31,7 +31,7 @@ if not want or bad:
     print('::error::the harakat judge is not whole and uncompressed in what Google Play sends:', ', '.join(bad))
     sys.exit(1)
 PY
-SIZE=$(java -jar "$JAR" get-size total --apks "$OUT/app.apks" --device-spec "$OUT/device.json" | tail -1 | cut -d, -f2)
+SIZE=$(java -jar "$JAR" get-size total --apks "$OUT/app.apks" --device-spec "$OUT/device.json" | tail -1 | cut -d, -f2 | tr -cd 0-9)  # (its lines end in CR LF)
 LINE="Google Play download on a $ABI phone: $((SIZE / 1000000)) MB (bundle file $(($(stat -c %s "$AAB") / 1000000)) MB; limit 500 MB, over 200 MB Play asks before using mobile data)"
 echo "$LINE"
 [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "$LINE" >> "$GITHUB_STEP_SUMMARY"
