@@ -1109,9 +1109,13 @@ html.lite #rcTx .w.nx{transform:none}
 .rm-ms .rm-ml,.rm-ms .rm-mk{display:none}#rmCard.more .rm-ms .rm-ml{display:grid}#rmCard.more .rm-ms .rm-mk{display:flex}#rmCard.more .rm-mo{display:none}.rm-mo{font-size:13px}
 #rcTx .w i{font-style:normal}#rcTx .w i[data-c="md"]{color:var(--tj-md)}#rcTx .w i[data-c="gh"]{color:var(--tj-gh)}#rcTx .w i[data-c="qa"]{color:var(--tj-qa)}#rcTx .w i[data-c="s"]{color:var(--tjs2)}
 #app.rm #rcLens.tj,:root:is([data-paper="night"],[data-paper="black"]) #app.rm #rcLens.tj{box-shadow:inset 0 0 0 2.5px var(--c),0 .14em .45em -.22em rgba(0,0,0,.4)}
-#rcLens .rtg{position:absolute;bottom:calc(100% + 2px);inset-inline-start:8px;height:26px;padding:0 11px;border-radius:13px;background:color-mix(in srgb,var(--c) 86%,#000);color:#fff;font:700 15px/26px var(--f-ui);white-space:nowrap;-webkit-text-stroke:0;animation:rtgIn .16s cubic-bezier(.2,.8,.2,1) both}
-:root[data-theme="dark"] #rcLens .rtg{color:#14161b;background:var(--c)}
-@media (min-width:700px){#rcLens .rtg{font:700 19px/32px var(--f-ui);height:32px;border-radius:16px}}
+#rcTx>.rtg{position:absolute;left:0;top:0;height:26px;padding:0 11px;border-radius:13px;background:color-mix(in srgb,var(--c) 14%,var(--paper));color:color-mix(in srgb,var(--c) 78%,#000);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent);font:700 15px/26px var(--f-ui);white-space:nowrap;-webkit-text-stroke:0;pointer-events:none;transition:opacity .3s ease,background-color .2s ease,color .2s ease;animation:rtgIn .16s cubic-bezier(.2,.8,.2,1) both}
+#rcTx>.rtg.now{background:color-mix(in srgb,var(--c) 86%,#000);color:#fff;box-shadow:none}
+#rcTx>.rtg.old{opacity:.5}
+.rm-ms+.rm-tj{margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+:root[data-theme="dark"] #rcTx>.rtg{color:var(--c)}
+:root[data-theme="dark"] #rcTx>.rtg.now{color:#14161b;background:var(--c)}
+@media (min-width:700px){#rcTx>.rtg{font:700 19px/32px var(--f-ui);height:32px;border-radius:16px}}
 @keyframes rtgIn{from{opacity:0;transform:translateY(4px) scale(.92)}to{opacity:1;transform:none}}
 /* the rule's picture, in the rule's own colour. Each plays three times and comes to rest on a frame that still says the rule;
    light motion and reduced motion show that frame alone */
@@ -1142,7 +1146,7 @@ html.lite #rcTx .w.nx{transform:none}
 @keyframes tjBn{0%,100%{transform:none}22%{transform:translateY(-7px)}44%{transform:none}58%{transform:translateY(-2px)}72%{transform:none}}
 @keyframes tjBk{0%,100%{transform:none}22%{transform:translateY(-13px)}44%{transform:none}60%{transform:translateY(-5px)}76%{transform:none}}
 @keyframes tjEcho{0%,40%{opacity:.15;transform:scaleX(.5)}50%{opacity:1;transform:scaleX(1.15)}100%{opacity:.8;transform:none}}
-@media (prefers-reduced-motion:reduce){.tjv *,#rcLens .rtg{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tjv *,#rcTx>.rtg{animation:none!important}}
 html.lite .tjv *{animation:none!important}
 .rm-w i{font-style:normal}.rm-w i[data-c="md"]{color:var(--tj-md)}.rm-w i[data-c="gh"]{color:var(--tj-gh)}.rm-w i[data-c="qa"]{color:var(--tj-qa)}.rm-w i[data-c="s"]{color:var(--tj-s)}
 .rm-mk{display:flex;align-items:center;gap:8px;font-size:13px}.rm-mk i{width:16px;border-bottom:2px dotted var(--ms1)}
@@ -7681,7 +7685,7 @@ function followNext(){if(followNext.t||SPOT.end||ECHO.ph==="say"||ECHO.ph==="sho
    (one element, moved with transform), recited words take the reading colour, and the text rolls up by itself
    so the reading line stays a little above the middle. Pinch in (or the button) to go back to the page.
    The page stays the source of truth: the large words only copy its classes after each step. */
-const RM={on:false,hm:false,ls:0,k:"",last:store.get("mushaf.rmK")||"follow",hide:false,note:null,iv:0,lt:0,lw:null};
+const RM={on:false,hm:false,mi:-1,ls:0,k:"",last:store.get("mushaf.rmK")||"follow",hide:false,note:null,iv:0,lt:0,lw:null};
 const RC={on:false,key:"",pgs:[],pairs:[],cur:null,uy:0,lineY:-1,z:+store.get("mushaf.rcz")||0};
 const rcWant=()=>store.get("mushaf.rcBig")==="1";
 function rcSize(){if(RC.z)return Math.max(28,Math.min(120,RC.z));const w=$("rcSc").clientWidth||innerWidth;return Math.round(Math.max(34,Math.min(80,RM.on?Math.min(w*.115,($("rcSc").clientHeight||innerHeight)*.13):w*.09)))}
@@ -7705,7 +7709,8 @@ function rcSync(){let cur=null;
 function rcLens(jump){const L=$("rcLens"),w=RC.cur;if(!L)return;if(!w){L.classList.add("off");return}
   const fs=rcSize(),h=fs*1.32,pad=fs*.2,x=w.offsetLeft-pad,y=w.offsetTop+w.offsetHeight*.5-h/2+fs*.05,wd=w.offsetWidth+pad*2;
   jump=jump||L.classList.contains("off");glideBox(L,x,y,wd,h,jump,440,"cubic-bezier(.22,1,.36,1)");L.classList.remove("off");
-  if(w.offsetTop!==RC.lineY){RC.lineY=w.offsetTop;rcScroll(jump)}}
+  if(w.offsetTop!==RC.lineY){RC.lineY=w.offsetTop;rcScroll(jump)}
+  if(jump&&RM.on&&RM.mi>=0&&RM.tgs&&RM.tgs.size)rmMarks(RM.mi)}
 /* the reading line sits at 40% of the height; a reader who scrolled by hand is left alone for a few seconds */
 function rcScroll(now){const w=RC.cur,sc=$("rcSc");if(!w)return;if(!now&&performance.now()-RC.uy<3500)return;
   const t=Math.max(0,w.offsetTop+$("rcTx").offsetTop+w.offsetHeight/2-sc.clientHeight*.4);
@@ -7870,8 +7875,7 @@ function rmEchoTick(){if(!RM.on||ECHO.ph!=="say"||!memo.range){clearInterval(ECH
 function rmAyahDone(){if(RM.k==="echo"&&ECHO.on&&ECHO.ph==="listen"&&player.id===ECHO.a){rmEchoSay();return true}return false}
 /* the card above the dock: one at a time; a newer mistake takes its place */
 function rmNote(n){const c=$("rmCard");RM.note=n;clearTimeout(RM.nt);
-  if(RM.ink&&(!n||n.w!==RM.ink.w)){if(RM.ink.m.isConnected)RM.ink.m.textContent=RM.ink.t;RM.ink=null}
-  if(!n||(n.k!=="tj"&&n.k!=="mg"))rmTag("");if(n){n.t0=performance.now();c.setAttribute("aria-live",/^(tj|mg|ms)$/.test(n.k)?"off":"polite")}
+  if(n){n.t0=performance.now();c.setAttribute("aria-live",/^(tj|mg|ms)$/.test(n.k)?"off":"polite")}
   if(!n){if(!c.hidden){c.classList.remove("on");setTimeout(()=>{if(!RM.note)c.hidden=true},reduce?0:220)}return}
   {const open=!c.hidden&&c.classList.contains("on"),h0=open?c.offsetHeight:0;c.dataset.k=n.k;c.classList.remove("fill","good","short","more");c.style.maxHeight=c.style.overflowY="";c.innerHTML=n.h;c.hidden=false;
     /* over an open card the new one changes in place: its height glides and its lines come up, the card itself stays */
@@ -7926,11 +7930,32 @@ function tjViz(k,n){const S=(b)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${
   const t=k==="ml"||k==="mw"||k==="mj"?"md":k==="mm"?"ig":k;return V[t]?`<span class="tjv v-${t}"${n?` style="--n:${n}"`:""}>${V[t]()}</span>`:""}
 /* the rule in two to four words, for a reader who cannot stop to read a sentence; the sentence opens on a touch */
 const TJ_CUE={ml:"ستّ حركات",mw:"أربع أو خمس حركات",mj:"أربع أو خمس، وحركتان وقفاً",md:"حركتان عند الوقف",gs:"غنّة حركتين",ik:"غنّة حركتين بلا نون صريحة",ig:"أدغِم مع غنّة حركتين",in:"أدغِم بلا غنّة",iq:"اقلبها ميماً مع غنّة",ms:"أخفِ الميم مع غنّة",mm:"ميم مشدّدة مع غنّة",qs:"نبرة خفيفة بلا حركة",qk:"نبرة أوضح عند الوقف"};
-/* the rule's name on the word due itself, where the eye is: a tag on the glass and its rim in the rule's colour */
-function rmTag(t,c){const L=$("rcLens");if(!L)return;let b=L.querySelector(".rtg");if(!t){if(b)b.remove();L.classList.remove("tj");return}
-  if(!b){b=document.createElement("b");b.className="rtg";L.appendChild(b)}b.textContent=t;L.style.setProperty("--c",c);L.classList.add("tj");
-  /* a name wider than its word grows toward the words already read, never over those still to come */
-  try{const lr=L.getBoundingClientRect(),o=b.offsetWidth+16-lr.width;b.style.insetInlineStart=Math.max(o>0?8-o:8,lr.right-innerWidth+8)+"px"}catch(e){}}
+/* what a word carries: its madd and its other rules, the same for the card, the name over the word and the colours */
+const RM_RC=new WeakMap();
+function rmRule(w){if(!w||!w.isConnected)return null;if(RM_RC.has(w))return RM_RC.get(w);
+  let m=rmMaddKind(w.textContent);const T=tjWord(w),JN={ik:1,ig:1,iq:1,in:1,ms:1,mm:1,qk:1},cap=m?1:2;
+  let ks=T?T.ks.filter(k=>TJ_HOW[k]&&TJ_RULES[k]&&(m?TJ_RULES[k][0]!=="md":true)):[];if(ks.length>cap)ks=ks.filter(k=>JN[k]).concat(ks.filter(k=>!JN[k])).slice(0,cap);
+  const stop=!!(m&&m.c===4&&!/متّصل/.test(m.t)&&AW[+w.dataset.a]&&+w.dataset.w===AW[+w.dataset.a].length-1);if(stop)m={t:"مدّ منفصل",s:"حركتان عند الوقف",c:2};
+  const col=c=>c==="s"?"var(--tjs2)":`var(--tj-${c})`;
+  const R=!m&&!ks.length?null:{m,ks,T,stop,col,name:(m?[m.t]:[]).concat(ks.map(k=>TJ_RULES[k][1])).join(" │ "),c:m?"var(--tj-md)":col(TJ_RULES[ks[0]][0])};
+  RM_RC.set(w,R);return R}
+/* the rules stay with their words (Mn 2026-12-23): the words just ahead already wear their rule's colours and name, so the
+   reader sees a rule before reaching it, and the two words just read keep theirs a little longer. No card can hide them. */
+function rmMarks(i){const tx=$("rcTx"),P=RC.pairs,ink=RM.inks||(RM.inks=new Map()),tg=RM.tgs||(RM.tgs=new Map()),L=$("rcLens"),keep=new Set(),want=[];
+  if(i>=0&&tx&&rmTjOn()){for(let j=Math.max(0,i-2);j<=Math.min(P.length-1,i+6);j++){const w=P[j][0],m=P[j][1];if(RM.hide&&w.classList.contains("hid"))continue;const R=rmRule(w);if(!R)continue;
+      keep.add(m);if(R.T&&!ink.has(m)){ink.set(m,m.textContent);m.innerHTML=R.T.h}want.push({j,m,R})}}
+  ink.forEach((t,m)=>{if(!keep.has(m)){if(m.isConnected)m.textContent=t;ink.delete(m)}});
+  const cur=want.find(x=>x.j===i);if(L){L.classList.toggle("tj",!!cur);if(cur)L.style.setProperty("--c",cur.R.c)}
+  /* names: the word due first, then the nearest ahead, then the one just read; a name that would sit on another is left out */
+  const pr=x=>x.j===i?0:x.j>i?x.j-i:10+i-x.j,kt=new Set(),put=[];let fs=0,W=0;
+  want.filter(x=>x.j>=i-1&&x.j<=i+4).sort((a,b)=>pr(a)-pr(b)).forEach(x=>{let b=tg.get(x.m);const fresh=!b||!b.isConnected;
+    if(fresh){b=document.createElement("b");b.className="rtg";b.setAttribute("aria-hidden","true");if(L&&L.parentNode===tx)L.after(b);else tx.insertBefore(b,tx.firstChild)}
+    if(b.textContent!==x.R.name)b.textContent=x.R.name;b.style.setProperty("--c",x.R.c);b.classList.toggle("now",x.j===i);b.classList.toggle("old",x.j<i);
+    fs=fs||rcSize();W=W||tx.clientWidth;const bw=b.offsetWidth,bh=b.offsetHeight,m=x.m;
+    const l=Math.max(2,Math.min(W-bw-2,m.offsetLeft+m.offsetWidth-bw-fs*.06)),t=m.offsetTop+m.offsetHeight*.5-fs*.61-bh-2;
+    if(put.some(q=>Math.abs(q.t-t)<bh&&l<q.l+q.w+5&&q.l<l+bw+5)){b.remove();tg.delete(m);return}
+    put.push({l,t,w:bw});b.style.left=l+"px";b.style.top=t+"px";tg.set(m,b);kt.add(m)});
+  tg.forEach((b,m)=>{if(!kt.has(m)){b.remove();tg.delete(m)}})}
 const rmTjOn=()=>store.get("mushaf.rmTj")!=="0",rmMsOn=()=>store.get("mushaf.rmMs")!=="0";
 /* the reader comes to an ayah that has a twin in the huffaz's list (Mn 2026-12-23): a card names where the twin is and sets
    the two beside each other round the word where they part. From memory the text stays hidden: the card only warns. */
@@ -7943,26 +7968,26 @@ function rmMutCard(w){const id=+w.dataset.a,E=MUT&&MUT.get(id);if(!E||!mutWords(
   const hid=RM.hide;const P=A.map((x,k)=>k).filter(k=>A[k].id===id&&!a[k]&&a[k-1]).map(k=>A[k].i);
   return {upto:P.length?P[0]+1:0,h:`<div class="rm-ms"><div class="rm-mh"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></i><span><b>آية من المتشابهات</b><small>نظيرتها في سورة ${SUR[sOf(t0)][0]} │ الآية ${ar(aOf(t0))}${n>0?` │ ولها ${n===1?"موضع آخر":n===2?"موضعان آخران":nPl(n)+(n%100>=3&&n%100<=10?" أخرى":" آخر")}`:""}</small></span></div>`+
     (hid?`<p class="rm-mn">تثبّت من موضع الاختلاف بينهما</p>`:`<div class="rm-ml"><small>هذه الآية</small><q>${line(A,a,id)}</q></div><div class="rm-ml tw"><small>نظيرتها</small><q>${line(B,b,null)}</q></div><p class="rm-mn rm-mk"><i></i>الكلمة الملوّنة موضع الاختلاف</p><p class="rm-mn rm-mo">المس لترى موضع الاختلاف</p>`)+`</div>`}}
-function rmMaddGuide(){const soft=k=>k==="mg"||k==="tj"||k==="ms";if(RM.on&&!LS.on&&RM.note&&soft(RM.note.k))rmNote(null);if(!RM.on||RM.hm||!(RM.k==="follow"||RM.k==="hide")||!LS.on)return;const c=RC.cur&&rmPair(RC.cur);const w=c&&c[0];
-  if(!w||w===RM.mw)return;RM.mw=w;if(RM.note&&!soft(RM.note.k)&&(RM.note.k!=="madd"||!rmMaddKind(w.textContent)))return;clearTimeout(RM.tjT);
-  /* a twin ayah is told once, as the reader enters it, and its card stays for the ayah's first words */
-  {const id=+w.dataset.a;if(id!==RM.ma&&(MUT||!rmMsOn())){RM.ma=id;const x=rmMsOn()?rmMutCard(w):null;if(x){rmNote({k:"ms",w,h:x.h,upto:x.upto});return}}
-    if(RM.note&&RM.note.k==="ms"){if(+RM.note.w.dataset.a===id&&+w.dataset.w<=Math.max(RM.note.upto||0,+RM.note.w.dataset.w+3))return;rmNote(null)}}
-  /* a word with no rule: the last rule's card stays a breath longer, so it is read to its end */
-  const none=()=>{rmTag("");if(RM.note&&soft(RM.note.k)){const n=RM.note;n.x=n.x||Math.max(performance.now()+1100,(n.t0||0)+1800);RM.tjT=setTimeout(()=>{if(RM.note===n)rmNote(null)},Math.max(0,n.x-performance.now()))}};
-  if(!rmTjOn()||(RM.hide&&w.classList.contains("hid"))){none();return}
-  let m=rmMaddKind(w.textContent);const T=tjWord(w),JN={ik:1,ig:1,iq:1,in:1,ms:1,mm:1,qk:1},cap=m?1:2;
-  let ks=T?T.ks.filter(k=>TJ_HOW[k]&&TJ_RULES[k]&&(m?TJ_RULES[k][0]!=="md":true)):[];if(ks.length>cap)ks=ks.filter(k=>JN[k]).concat(ks.filter(k=>!JN[k])).slice(0,cap);
-  const stop=m&&m.c===4&&!/متّصل/.test(m.t)&&AW[+w.dataset.a]&&+w.dataset.w===AW[+w.dataset.a].length-1;if(stop)m={t:"مدّ منفصل",s:"حركتان عند الوقف",c:2};
-  if(!m&&!ks.length){none();return}
-  const col=c=>c==="s"?"var(--tjs2)":`var(--tj-${c})`,row=(c,t,cue,how,x,k,n)=>`<div class="rm-tr" style="--c:${col(c)}">${tjViz(k,n)}<div class="rm-tt"><b>${t}</b><small class="cu${x?" mh":""}">${cue}</small>${x||""}<small class="hw">${how}</small></div></div>`;
+function rmMaddGuide(){const soft=k=>k==="mg"||k==="tj"||k==="ms";if(RM.on&&!LS.on){if(RM.note&&soft(RM.note.k))rmNote(null);if(RM.mi>=0){RM.mi=-1;RM.mw=RM.mm=null;rmMarks(-1)}}
+  if(!RM.on||RM.hm||!(RM.k==="follow"||RM.k==="hide")||!LS.on)return;const c=RC.cur&&rmPair(RC.cur);const w=c&&c[0];
+  if(!w)return;if(w===RM.mw){if(c[1]!==RM.mm){RM.mm=c[1];RM.mi=RC.pairs.indexOf(c);rmMarks(RM.mi)}return}
+  RM.mw=w;RM.mm=c[1];RM.mi=RC.pairs.indexOf(c);rmMarks(RM.mi);
+  if(RM.note&&!soft(RM.note.k)&&(RM.note.k!=="madd"||!rmMaddKind(w.textContent)))return;clearTimeout(RM.tjT);
+  /* a twin ayah is told once, as the reader enters it; its card stays for the ayah's first words and carries the word's rule under it */
+  let ms=null;{const id=+w.dataset.a,n=RM.note&&RM.note.k==="ms"?RM.note:null;
+    if(id!==RM.ma&&(MUT||!rmMsOn())){RM.ma=id;const x=rmMsOn()?rmMutCard(w):null;if(x)ms={w,mh:x.h,upto:x.upto}}
+    else if(n&&+n.w.dataset.a===id&&+w.dataset.w<=Math.max(n.upto||0,+n.w.dataset.w+3))ms={w:n.w,mh:n.mh,upto:n.upto,old:1};
+    if(!ms&&n)rmNote(null)}
+  /* a word with no rule: the last rule's card stays long enough to be read to its end */
+  const none=()=>{if(RM.note&&soft(RM.note.k)){const n=RM.note;n.x=n.x||Math.max(performance.now()+2200,(n.t0||0)+3200);RM.tjT=setTimeout(()=>{if(RM.note===n)rmNote(null)},Math.max(0,n.x-performance.now()))}};
+  const R=rmTjOn()&&!(RM.hide&&w.classList.contains("hid"))?rmRule(w):null;
+  if(!R){if(ms){if(!ms.old)rmNote({k:"ms",w:ms.w,mh:ms.mh,upto:ms.upto,h:ms.mh})}else none();return}
+  const m=R.m,ks=R.ks,stop=R.stop,col=R.col,row=(c,t,cue,how,x,k,n)=>`<div class="rm-tr" style="--c:${col(c)}">${tjViz(k,n)}<div class="rm-tt"><b>${t}</b><small class="cu${x?" mh":""}">${cue}</small>${x||""}<small class="hw">${how}</small></div></div>`;
   const muq=m&&m.c===6&&!/[\u064E-\u0650\u0652]/.test(w.textContent);
   const mk=m?(m.c===6?"ml":/متّصل/.test(m.t)?"mw":stop?"md":"mj"):"";
   const h=`<div class="rm-r rm-tj${(m?1:0)+ks.length>1?" two":""}"><div class="rm-tl">${m?row("md",m.t,m.s,muq?"مُدّ الحرف ستّ حركات":TJ_HOW[mk],`<span class="rm-ds">${Array.from({length:m.c},(_,i)=>`<i style="--i:${i}"></i>`).join("")}</span>`,mk,m.c):""}${ks.map(k=>row(TJ_RULES[k][0],TJ_RULES[k][1],TJ_CUE[k]||"",TJ_HOW[k],"",k)).join("")}</div></div>`;
-  rmNote({k:m?"mg":"tj",w,h});
-  if(T&&c[1]&&!(RM.hide&&w.classList.contains("hid"))){RM.ink={m:c[1],t:c[1].textContent,w};c[1].innerHTML=T.h}
-  rmTag((m?[m.t]:[]).concat(ks.map(k=>TJ_RULES[k][1])).join(" │ "),m?"var(--tj-md)":col(TJ_RULES[ks[0]][0]));
-  if(m)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$("rmCard");if(RM.note&&RM.note.w===w)c.classList.add("fill")}))}
+  if(ms){if(ms.old&&$("rmCard").classList.contains("more"))return;rmNote({k:"ms",w:ms.w,mh:ms.mh,upto:ms.upto,rw:w,h:ms.mh+h})}else rmNote({k:m?"mg":"tj",w,h});
+  if(m)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$("rmCard");if(RM.note&&(RM.note.rw||RM.note.w)===w)c.classList.add("fill")}))}
 /* the engine timed a madd word (maddCheck): full turns the line green, short leaves it half and says so */
 function rmMaddJudged(el,full){if(!RM.on)return;if(RM.note&&RM.note.k==="mg"&&RM.note.w===el){const c=$("rmCard");c.classList.remove("fill");c.classList.add(full?"good":"short");
     if(!full){const x=c.querySelector(".mh");if(x)x.textContent="قصّرت المدّ، أطِله حتى يمتلئ الخط"};RM.nt=setTimeout(()=>{if(RM.note&&RM.note.w===el)rmNote(null)},full?1800:5000)}
@@ -7993,7 +8018,7 @@ function rmClose(){if(!RM.on)return;if(RM.hm){rmExit();return}const show=memo.on
   rmSessStop();if(show)sessEnd();else SESS.t=0;rmHome()}
 function rmSessStop(){if(RM.au){RM.au.pause();RM.au=null}clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
   if(ECHO.on)echoStop();if(player.on||!$("player").hidden)stopPlay();rcSet(false,"none");if(memo.on)setMemo(false)}
-function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}RM.mw=null;RM.on=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
+function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}RM.mw=null;RM.mm=null;RM.mi=-1;rmMarks(-1);RM.on=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
   RM.hm=false;$("app").classList.remove("rm");document.documentElement.classList.remove("rmo");const r=$("rm");r.hidden=true;clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("lis","rmH","in","ses");$("rmHm").hidden=true;flHidePaint()}
 $("rmX").onclick=()=>rmClose();
 $("rmHx").onclick=()=>rmExit();
@@ -8014,7 +8039,7 @@ document.addEventListener("keydown",e=>{if(!RM.on||$("quiz").classList.contains(
   if(e.key!=="Tab"){e.stopPropagation();const c=RM.hm&&document.activeElement&&document.activeElement.closest("#rmModes .rk"),d={ArrowDown:1,ArrowLeft:1,ArrowUp:-1,ArrowRight:-1}[e.key];
     if(c&&d){e.preventDefault();const L=[...$("rmModes").children],n=L[(L.indexOf(c)+d+L.length)%L.length];n.click();n.focus()}}},true);
 $("rmAct").onclick=()=>{if(RM.k==="listen"){const R=[1,1.25,1.5,.75],r=+store.get("mushaf.rate")||1,n=R[(R.indexOf(r)+1)%R.length]||1;store.set("mushaf.rate",String(n));setRate(n);rmPaint();return}
-  RM.hide=!RM.hide;if(RM.note&&/^(tj|mg|ms)$/.test(RM.note.k))rmNote(null);RM.mw=null;flHidePaint();rasterDirtyLazy();rmPaint()};
+  RM.hide=!RM.hide;if(RM.note&&/^(tj|mg|ms)$/.test(RM.note.k))rmNote(null);RM.mw=RM.mm=null;flHidePaint();rasterDirtyLazy();rmPaint()};
 $("rmMic").onclick=()=>{const k=RM.k;
   if(k==="listen"||(k==="echo"&&ECHO.ph==="listen")){setPlaying(!player.on);rmPaint();return}
   if(k==="echo"&&ECHO.ph!=="say"){rmEcho(ECHO.a||rmCurId());return}
