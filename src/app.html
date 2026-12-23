@@ -243,6 +243,7 @@ html.phoneM #bookwrap::after{display:none}
 .lines{height:100%;display:grid;grid-template-rows:repeat(15,1fr);font-family:var(--f-mushaf);color:var(--ink);-webkit-text-stroke:var(--stk,0) currentColor}
 :root[data-wt="1"]{--stk:.006em}:root[data-wt="2"]{--stk:.012em}
 .ln{display:flex;align-items:center;justify-content:center;min-height:0;line-height:1.8}
+.ln.lz{display:none!important}
 .lb{white-space:nowrap;text-align:right;flex:none;margin:0 -20em}
 .lb.mid{text-align:center;transform:scaleX(calc(var(--cx,1) * var(--fx,1)))}
 .lb .sp{display:inline-block}
@@ -4155,7 +4156,7 @@ function tjList(){const grp={md:"الأحمر: المدود",gh:"الأخضر: �
 $("tjXl").innerHTML=tjList();
 /* ayahs whose first token is the hizb sign ۞ (it takes word index 0) */
 const HZW=new Set();
-function buildPage(p){
+function buildPage(p,lazy){
   const el=document.createElement("div");
   el.className="pg"; el.dataset.p=p;
   el.dataset.side = mode==="spread" ? (p%2?"r":"l") : "l";
@@ -4166,8 +4167,12 @@ function buildPage(p){
   el.innerHTML=`<div class="frame"><div class="ph"><span class="j">الجزء\u00a0${ar(jOf(id))}</span><span>سورة ${SUR[sOf(id)][0]}</span></div>
     <div class="box"><div class="lines">${pageHTML(p)}</div></div><div class="pf"><span>${ar(p)}</span></div></div><div class="gut"></div>`;
   if(tajOn)tajPage(el);mutPage(el,p);
-  el.classList.add("pk","bld");book.appendChild(el);
+  el.classList.add("pk","bld");
+  /* built ahead while the reader rests: only its first lines are laid out now, the rest in later slices (lzStep) */
+  if(lazy&&p>2)el.querySelectorAll(".lines>.ln").forEach((r,i)=>{if(i>=LZN)r.classList.add("lz")});
+  book.appendChild(el);
   fit(el);
+  if(lazy&&p>2)return el;
   if(p>2)hizbMarks(el);
   el.classList.remove("bld");
   return el;
@@ -4218,15 +4223,16 @@ function fit(el,fresh){
   /* and whatever the cause (a device font size, display size, an odd screen), no line may run wider than the frame's inside */
   /* measured on screen, a line carries whatever scales the page around it (a pinch zoom, the page growing into the
      large text while following): that is taken back out, or a page fitted while scaled up kept lines a quarter wide */
-  const inW=g.inW,k=zk(box);
-  /* all writes, then all reads, then all writes: reading each line right after changing the one before forced a
-     full layout per line (15 per page, several pages at start), the biggest single cost of opening the app */
-  const L=[...box.querySelectorAll(".lb")];L.forEach(l=>l.style.removeProperty("--fx"));
+  el._inW=g.inW;
+  el._sig=fitLines(box,g.inW,[...box.querySelectorAll(".lb")]).map(x=>x.toFixed(3)).join();
+}
+/* each line narrowed to the frame. All writes, then all reads, then all writes: reading each line right after changing
+   the one before forced a full layout per line (15 per page, several pages at start), the biggest single cost of opening the app */
+function fitLines(box,inW,L){const k=zk(box);L.forEach(l=>l.style.removeProperty("--fx"));
   const M=L.map(l=>{const sw=l.scrollWidth,cw=l.clientWidth;let fx=sw>cw+.5?cw/sw:1;
     const lw=l.getBoundingClientRect().width/k*fx;if(inW>0&&lw>inW*.998+.5)fx*=inW*.995/lw;return fx});
   L.forEach((l,i)=>{if(M[i]<.9999)l.style.setProperty("--fx",M[i].toFixed(4))});
-  el._sig=M.map(x=>x.toFixed(3)).join();
-}
+  return M}
 /* the outer margin carries a medallion where a hizb or quarter begins (۞) and an arch where a sajda falls (۩) */
 function hizbMarks(el){
   const box=el.querySelector(".box"),pr=el.getBoundingClientRect(),br=box.getBoundingClientRect(),bw=parseFloat(getComputedStyle(box).borderLeftWidth)||0;
@@ -4249,8 +4255,21 @@ function hizbMarks(el){
     m.style[outerR?"right":"left"]=`calc(${c}px - var(--pw) * ${m.classList.contains("q")?.038:.044})`;
     el.querySelector(".frame").after(m)});
 }
+/* (perf 2026-12-23) a page built ahead of the reader is laid out a few lines per idle slice: built whole it held the main
+   thread 140-180 ms on a weak phone (A70-like) after every turn, and a quick second swipe waited for it. Asked for
+   before it is done (a fast turn), it is finished at once. LZ = the one page under way, kept out of the cache till then */
+const LZN=4;let LZ=null;
+function lzStart(p){const el=buildPage(p,true);LZ={p,el,i:LZN,R:[...el.querySelectorAll(".lines>.ln")]}}
+function lzStep(all){const z=LZ,n=all?z.R.length:Math.min(z.R.length,z.i+LZN),B=z.R.slice(z.i,n);z.i=n;
+  if(B.length){B.forEach(r=>r.classList.remove("lz"));fitLines(z.el.querySelector(".lines"),z.el._inW,B.flatMap(r=>[...r.querySelectorAll(".lb")]))}
+  return z.i>=z.R.length}
+function lzEnd(){lzStep(true);const {p,el}=LZ;LZ=null;
+  el._sig=[...el.querySelectorAll(".lines .lb")].map(l=>(parseFloat(l.style.getPropertyValue("--fx"))||1).toFixed(3)).join();
+  hizbMarks(el);el.classList.remove("bld");cache.set(p,el);if(memo.on)applyMemo(p);if(inkOn)inkPaintPage(p,el);return el}
+function lzDrop(){if(LZ){LZ.el.remove();LZ=null}}
 function get(p){
   let el=cache.get(p);
+  if(!el&&LZ&&LZ.p===p)el=lzEnd();
   if(!el){el=buildPage(p);cache.set(p,el);if(memo.on&&p>=1&&p<=NP)applyMemo(p);if(inkOn&&p>=1&&p<=NP)inkPaintPage(p,el)}
   /* the 12 pages nearest the reader are kept laid out (every page the next turns and their pictures need, both ways);
      22 to 26 held twice the memory and a slower restyle for pages far behind */
@@ -4354,7 +4373,7 @@ function resize(){if(!started)return;
      its new size instead of jumping. A new screen (unfolding, rotating) or another layout just appears */
   const r0=book.childElementCount&&m===mode&&!reduce&&zoom.s===1&&resize.vw===innerWidth&&resize.vh===innerHeight?book.getBoundingClientRect():null;
   resize.vw=innerWidth;resize.vh=innerHeight;
-  cancelFlip();
+  cancelFlip();lzDrop();
   W=w;H=h;mode=m;root.classList.toggle("spreadM",m==="spread");root.classList.toggle("thumb",m==="spread"&&matchMedia("(pointer:coarse)").matches);
   /* the player bar arriving or leaving changes the book's size and every page had to be laid out again (on a mid
      phone a quarter of a second, felt as a stall right as the recitation starts or stops). The pages of the last
@@ -4385,7 +4404,9 @@ function layoutIdle(){
   clearTimeout(layoutIdle.t);
   const ns=(mode==="spread"?[cur+2,cur+3,cur-1,cur-2]:[cur+1,cur-1,cur+2]).filter(n=>n>=1&&n<=NP&&!cache.has(n));
   /* nor while a view transition fades (vtN): the main thread looks idle then, but a page built under the fade stalls it */
-  const one=()=>{if(!ns.length){ready();return}if(flip||down||busy||document.documentElement.classList.contains("vtN")||performance.now()<(resize.gl||0)){layoutIdle.t=setTimeout(one,300);return}get(ns.shift());layoutIdle.t=setTimeout(nx,16)},
+  if(LZ){const i=ns.indexOf(LZ.p);if(i<0)lzDrop();else ns.splice(i,1)}
+  const one=()=>{if(!ns.length&&!LZ){ready();return}if(flip||down||busy||document.documentElement.classList.contains("vtN")||performance.now()<(resize.gl||0)){layoutIdle.t=setTimeout(one,300);return}
+    if(LZ){if(lzStep())get(LZ.p)}else{const n=ns.shift();if(n<=2)get(n);else lzStart(n)}layoutIdle.t=setTimeout(nx,16)},
     nx=()=>window.requestIdleCallback?requestIdleCallback(one,{timeout:600}):one();
   layoutIdle.t=setTimeout(nx,160);
 }
@@ -5694,7 +5715,7 @@ function ornaments(){
   root.style.setProperty("--o-hizb",svg(hizb));root.style.setProperty("--o-sajda",svg(sajda));
   root.style.setProperty("--o-frame",svg(frame));root.style.setProperty("--o-head",svg(head));root.style.setProperty("--o-num",svg(num));
 }
-function rebuild(){cancelFlip();cache.forEach(e=>e.remove());cache.clear();pgStash.clear();layoutIdle()}
+function rebuild(){cancelFlip();lzDrop();cache.forEach(e=>e.remove());cache.clear();pgStash.clear();layoutIdle()}
 /* :has() on #app or html made the browser re-style every word of every page kept in the book whenever anything
    inside changed (the page number written after each turn): ~200 ms of style work per turn on a mid phone, growing
    as more pages were kept. The same four states are plain classes now, kept by observers on just these elements */
