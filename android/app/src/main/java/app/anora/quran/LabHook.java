@@ -5,8 +5,8 @@ import android.content.Context;
 import android.util.Log;
 
 /**
- * The way to the trial listener on Quran Lab's TajweedFormer (src/lab, Lab.kt). Its code and its library are only in a
- * trial build that was given a key; every other build has this class alone, and get() is null there.
+ * The way to the listener on Quran Lab's TajweedFormer (src/lab, Lab.kt). Its code and its library are only in a
+ * build that was given a key; every other build has this class alone, and get() is null there.
  */
 public abstract class LabHook {
 

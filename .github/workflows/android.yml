@@ -195,6 +195,8 @@ jobs:
         working-directory: android
         env:
           ANORA_MINIFY: "1"
+          # the store's build with Quran Lab's SDK in it, to see it shrink and start (the key is the trial's: it opens nothing here)
+          ANORA_QURANLAB_KEY_PLAY: ${{ github.event_name == 'pull_request' && secrets.ANORA_QURANLAB_KEY || '' }}
         # x86_64 too, so the recogniser (ONNX Runtime) also runs shrunk on the emulator
         run: chmod +x gradlew && ./gradlew assembleRelease bundleRelease -PqasrX86 -PciSelfTest --no-daemon
       - name: Sign it with a throwaway key

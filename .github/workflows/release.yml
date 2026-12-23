@@ -97,7 +97,13 @@ jobs:
           ANORA_KEY_PASSWORD: ${{ secrets.ANORA_KEY_PASSWORD }}
           # R8 for the Play bundle only (Play asks for code optimisation); the APK above is built without it
           ANORA_MINIFY: "1"
-        run: ./gradlew bundleRelease --no-daemon
+          # Quran Lab's production key for app.anora.quran: with it the follow-along listens through its model, and the
+          # app's own engine is the backup. Without the secret the bundle is built without the SDK
+          ANORA_QURANLAB_KEY_PLAY: ${{ secrets.ANORA_QURANLAB_KEY_PLAY }}
+        run: |
+          if [ -n "$ANORA_QURANLAB_KEY_PLAY" ]; then echo "::notice::The Play bundle listens through Quran Lab's model."
+          else echo "::warning::No ANORA_QURANLAB_KEY_PLAY secret: the Play bundle has ANORA's own engine only."; fi
+          ./gradlew bundleRelease --no-daemon
       - name: What a phone gets from the bundle (the judge's model, download size)
         run: tools/ci/bundle-check.sh android/app/build/outputs/bundle/release/app-release.aab arm64-v8a "$RUNNER_TEMP/play"
       - name: Keep the R8 mapping (to read Play crash reports)

@@ -25,7 +25,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * TRIAL: Quran Lab's TajweedFormer (a streaming model of the sounds of recitation, licence NPL-1.3) as the ears of
+ * Quran Lab's TajweedFormer (a streaming model of the sounds of recitation, licence NPL-1.3) as the ears of
  * ANORA's own follow-along engine. The model is reached only through its SDK, which brings it to the phone and opens
  * it; nothing it hears is kept or sent by this code.
  */
@@ -120,7 +120,7 @@ class Lab : LabHook() {
     }
 }
 
-/** QasrService with the trial's ears: the same microphone, messages and tape, in the app's own process. */
+/** QasrService with the SDK's ears: the same microphone, messages and tape, in the app's own process. */
 class LabService : QasrService() {
     private var model: TajweedModel? = null
 
