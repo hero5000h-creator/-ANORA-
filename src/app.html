@@ -7877,7 +7877,7 @@ const TJ_CUE={ml:"ستّ حركات",mw:"أربع أو خمس حركات",mj:"أ
 function rmTag(t,c){const L=$("rcLens");if(!L)return;let b=L.querySelector(".rtg");if(!t){if(b)b.remove();L.classList.remove("tj");return}
   if(!b){b=document.createElement("b");b.className="rtg";L.appendChild(b)}b.textContent=t;L.style.setProperty("--c",c);L.classList.add("tj");
   /* a name wider than its word grows toward the words already read, never over those still to come */
-  try{const cw=RC.cur.getBoundingClientRect(),o=b.offsetWidth+16-cw.width,room=innerWidth-6-cw.right;b.style.insetInlineStart=(o>0?8-Math.min(o,Math.max(0,room)+4):8)+"px"}catch(e){}}
+  try{const lr=L.getBoundingClientRect(),o=b.offsetWidth+16-lr.width;b.style.insetInlineStart=Math.max(o>0?8-o:8,lr.right-innerWidth+8)+"px"}catch(e){}}
 const rmTjOn=()=>store.get("mushaf.rmTj")!=="0",rmMsOn=()=>store.get("mushaf.rmMs")!=="0";
 /* the reader comes to an ayah that has a twin in the huffaz's list (Mn 2026-12-23): a card names where the twin is and sets
    the two beside each other round the word where they part. From memory the text stays hidden: the card only warns. */
