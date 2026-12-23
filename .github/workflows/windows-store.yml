@@ -21,6 +21,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -50,3 +52,12 @@ jobs:
         with:
           name: anora-windows-store
           path: desktop/dist/*.appx
+      # a manual run also puts the package on the "store" pre-release, so it can be fetched for Partner Center without the artifact zip
+      - name: Attach the package to the store pre-release
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view store >/dev/null 2>&1 || gh release create store --prerelease --title "أنورا - حزمة متجر مايكروسوفت" --notes "حزمة .appx لرفعها في Partner Center، تُحدَّث مع كل تشغيل يدوي."
+          gh release upload store desktop/dist/anora-windows-store.appx --clobber
