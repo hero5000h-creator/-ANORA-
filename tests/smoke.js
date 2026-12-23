@@ -762,19 +762,24 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
   {const ctx=await b.newContext({viewport:{width:412,height:891},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];p.on("pageerror",e=>errs.push(e.message));
     await p.addInitScript(()=>{localStorage.setItem("mushaf.last","23");localStorage.setItem("mushaf.intro","1");localStorage.setItem("mushaf.hintN","9")});
     const shown=()=>p.evaluate(()=>!document.getElementById("sx").hidden);
+    /* how much of the mushaf shows through the start screen and a section while one gives way to the other (Mn's recording,
+       2026-12-23: the page showed for a moment in both directions): the worst frame over the next 700 ms */
+    const seeStart=sec=>p.evaluate(sec=>{const op=e=>!e||e.hidden||getComputedStyle(e).display==="none"?0:+getComputedStyle(e).opacity;window.__see=0;const t0=performance.now();
+      const f=()=>{const sx=document.getElementById("sx"),z=document.getElementById(sec);const v=(1-op(sx))*(1-op(z));if(v>window.__see)window.__see=v;if(performance.now()-t0<700)requestAnimationFrame(f)};requestAnimationFrame(f)},sec);
+    const seeMax=async()=>{await p.waitForTimeout(750);return p.evaluate(()=>window.__see)};
     await p.goto(`http://localhost:${port}/smoke.html?start`);await p.waitForTimeout(3500);
     ok(await shown(),"start screen: shown once to a reader from before it");
-    await p.click("#sxAz");await p.waitForTimeout(600);
+    await seeStart("az");await p.click("#sxAz");{const v=await seeMax();ok(v<.05,`start screen → adhkar: the mushaf never shows between them (worst ${v.toFixed(2)})`)}
     ok(await p.evaluate(()=>!document.getElementById("az").hidden&&localStorage.getItem("mushaf.start")===null),"start screen: «الأذكار» opens the adhkar and keeps the mushaf as the start");
     await p.keyboard.press("Escape");await p.waitForTimeout(400);
     await p.goto(`http://localhost:${port}/smoke.html?start`);await p.waitForTimeout(3500);ok(!(await shown()),"start screen: not shown again once seen (start stays on the mushaf)");
     await p.click("#bPrefs");await p.waitForTimeout(500);await p.click("#bHome");await p.waitForTimeout(500);await p.click("#sxSw");await p.click("#sxWb");await p.waitForTimeout(800);
     ok(await p.evaluate(()=>!document.getElementById("wb").hidden&&localStorage.getItem("mushaf.start")==="ask"),"start screen: switch off + «كلمة بكلمة» opens it and asks at every launch");
-    await p.keyboard.press("Escape");await p.waitForTimeout(500);
+    await seeStart("wb");await p.keyboard.press("Escape");{const v=await seeMax();ok(v<.05,`word by word → back to the start screen: the mushaf never shows between them (worst ${v.toFixed(2)})`)}
     ok(await p.evaluate(()=>document.getElementById("wb").hidden&&!document.getElementById("sx").hidden),"start screen: back from a section opened there returns to the start screen, not the mushaf");
     await p.click('#sx [data-sx="q"]');await p.waitForTimeout(500);
     ok(await p.evaluate(()=>window.anoraBack()===true&&!document.getElementById("sx").hidden&&window.anoraBack()===false),"start screen: back on the bare page returns to it, and back there leaves");
-    await p.click("#sxSky");await p.waitForTimeout(900);
+    await p.waitForTimeout(400);await seeStart("sky");await p.click("#sxSky");{const v=await seeMax();ok(v<.05,`start screen → sky: the mushaf never shows between them (worst ${v.toFixed(2)})`)}await p.waitForTimeout(200);
     ok(await p.evaluate(()=>!document.getElementById("sky").hidden),"start screen: «سماء القرآن» card opens the sky");
     ok(!errs.length,`start screen: no page errors ${errs.join(" | ")}`);await ctx.close()}
   /* Air view (Mn 2026-12-18): with the tajweed and twin colours off, a hovering pen over a madd shows its rule, over a word an ayah
