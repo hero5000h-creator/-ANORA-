@@ -6,6 +6,16 @@ A Madinah 1405H mushaf for Android, built for the Galaxy Z Fold first. It has sw
 
 Developed by مصطفى نصير عبد العكيدي.
 
+## AI notice
+
+The Android app carries an AI model that checks the harakat while you recite ([Quran Muaalem](https://huggingface.co/obadx/muaalem-fastconformer-base-v1) by obadx, Quran Muaalem License 1.0, see [NOTICE.md](NOTICE.md)).
+
+This Quranic Teacher is an artificial-intelligence model that may make mistakes. It is intended for assistance only and must not be relied upon. It is not a replacement for a proficient, authorized teacher, because the Quran is only received through oral transmission (mushafahah).
+
+هذا المعلّم القرآني نموذج ذكاء اصطناعي قد يخطئ؛ فهو للإعانة فقط ولا يُعتمد عليه، وليس بديلاً عن معلّمٍ مُتقِنٍ مُجاز؛ لأنّ القرآن لا يُؤخذ إلا بالمشافهة.
+
+That licence forbids advertisements, affiliate links and ad-measurement code anywhere in an app that carries the model.
+
 ## Layout
 
 - `src/` — the app (one HTML/JS/CSS page) and its inlined data (layout, font, metadata).

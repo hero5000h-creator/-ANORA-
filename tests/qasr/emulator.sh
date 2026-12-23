@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # CI: the own Quran recogniser inside the app on an emulator. It must decode in its own process, and ending that
-# process (as a native failure would) must leave the app running.
+# process (as a native failure would) must leave the app running. One APK, or all the split APKs of a bundle.
 set -u
-APK=$1 PKG=app.anora.quran
+PKG=app.anora.quran
 OUT=${GITHUB_WORKSPACE:-.}/logcat.txt
-adb install -r -g "$APK" || exit 1
+adb install-multiple -r -g "$@" || exit 1
 adb shell pm grant $PKG android.permission.RECORD_AUDIO || true
 adb logcat -c
 adb shell am start -W -n $PKG/.MainActivity --ez qasrSelfTest true
@@ -16,7 +16,8 @@ for i in $(seq 1 120); do
   adb shell pidof $PKG >/dev/null || break
 done
 # the harakat judge's model (when this build carries it), in its own process
-mu=$(unzip -l "$APK" | grep -c assets/muaalem/model.tflite || true)
+mu=0
+for f in "$@"; do unzip -l "$f" | grep -q assets/muaalem/model.tflite && mu=1; done
 if [ "$mu" != 0 ]; then
   for i in $(seq 1 90); do
     adb logcat -d -s muaalem:* | grep -q "selftest" && break
