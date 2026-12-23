@@ -787,7 +787,8 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     const hov=async sel=>{const [x,y]=await ctr(sel);await p.evaluate(([x,y])=>window.__penHover(x,y),[x,y]);await p.waitForTimeout(700)};
     const leave=async()=>{await p.evaluate(()=>window.__penHover(-1,-1));await p.waitForTimeout(500)};
     await p.evaluate(()=>window.__penHover(5,5));await p.waitForTimeout(1500);
-    await hov('#book .pg [data-a="295"][data-w="1"]');ok((await tip("tjTip")).includes("مدّ جائز منفصل"),"Air view: pen over «لَآ» (colours off) shows the madd rule");await leave();
+    /* «رَبَّنَآ» of 3:9: a madd in a word no twin shares (3:2's «لَآ» is shared with 2:255 since the twins from the mushaf text) */
+    await hov('#book .pg [data-a="302"][data-w="0"]');ok((await tip("tjTip")).includes("مدّ جائز منفصل"),"Air view: pen over «رَبَّنَآ» (colours off) shows the madd rule");await leave();
     await hov('#book .pg [data-a="294"]:not([data-w]):not(.sp)');ok((await tip("hvTip")).includes("الآية ١"),"Air view: pen over an ayah's end mark shows the ayah, juz and page");await leave();
     /* a page with a twin: the first twin word in view */
     await p.evaluate(()=>{const b=document.getElementById("book");for(let id=301;id<400;id++)if(window.__smk.mutTwin(id)){window.__smk.goTo(window.__smk.pOf(id));return}});await p.waitForTimeout(1500);
