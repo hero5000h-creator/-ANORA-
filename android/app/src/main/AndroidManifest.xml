@@ -33,12 +33,6 @@
             android:process=":qasr"
             android:exported="false" />
 
-        <!-- the vowel check apart again: if it fails, the word recogniser keeps listening -->
-        <service
-            android:name=".HarakatService"
-            android:process=":harakat"
-            android:exported="false" />
-
         <!-- the harakat judge beside the follow-along: LiteRT too is native code, so it is alone in its process -->
         <service
             android:name=".MuaalemService"

@@ -1069,11 +1069,12 @@ html.lite #rcTx .w.nx{transform:none}
 .rm-d small{font-size:13px;color:var(--muted)}
 .rm-d q{quotes:none;font-family:var(--f-quran);font-size:20px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
 #rmWave{flex:none;display:flex;align-items:center;gap:4px;height:34px;opacity:.35;transition:opacity .3s}
-#rmWave i{width:3px;height:8px;border-radius:2px;background:var(--rmG)}
+/* the bars grow by transform, not height: a height animation laid the dock out again on every frame of a whole recitation (heat) */
+#rmWave i{width:3px;height:30px;border-radius:2px;background:var(--rmG);transform:scaleY(.267)}
 #rm.lis #rmWave{opacity:1}
 #rm.lis #rmWave i{animation:rmWv 1.1s ease-in-out infinite}
 #rmWave i:nth-child(2){animation-delay:-.2s}#rmWave i:nth-child(3){animation-delay:-.5s}#rmWave i:nth-child(4){animation-delay:-.1s}#rmWave i:nth-child(5){animation-delay:-.7s}#rmWave i:nth-child(6){animation-delay:-.35s}#rmWave i:nth-child(7){animation-delay:-.85s}#rmWave i:nth-child(8){animation-delay:-.25s}#rmWave i:nth-child(9){animation-delay:-.6s}
-@keyframes rmWv{0%,100%{height:8px}50%{height:30px}}
+@keyframes rmWv{0%,100%{transform:scaleY(.267)}50%{transform:scaleY(1)}}
 #rm.sd #rmWave{display:none}
 @media (max-width:380px){#rmWave{display:none}}
 /* the card above the dock */
@@ -2955,7 +2956,6 @@ html.electron #su{justify-content:center;padding-top:44px}html.electron #su .su-
 #su select{box-sizing:border-box;width:100%;min-height:42px;margin-top:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--sul);background:#11151c;color:#ece6d8;font:inherit;font-size:calc(14px*var(--suz))}
 #su .su-sub{margin-top:8px;padding-top:8px;border-top:1px solid var(--sul)}
 #su .su-sub .su-r{border:0;background:none;padding:8px 0}
-#su .su-ok{color:#9ccc6e}
 #su .su-ft{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding-top:8px}
 #su .su-go{all:unset;box-sizing:border-box;cursor:pointer;height:calc(50px*var(--suz));border-radius:16px;background:var(--sug);color:#1a1408;font-weight:600;font-size:calc(16px*var(--suz));text-align:center;display:grid;place-items:center}
 #su .su-go:active{filter:brightness(.92)}#su .su-go:focus-visible{outline:2px solid #fff;outline-offset:3px}
@@ -3012,7 +3012,6 @@ html[data-theme="light"] #su .su-o i{border-color:rgba(70,55,25,.2)}
 html[data-theme="light"] #su .su-pv{box-shadow:0 14px 30px -20px rgba(70,50,20,.5)}
 html[data-theme="light"] #su .su-b:active{background:rgba(176,132,48,.1)}
 html[data-theme="light"] #su .su-sel,html[data-theme="light"] #su select{background:#fff;color:#2a241a}
-html[data-theme="light"] #su .su-ok{color:#3f7a2c}
 html[data-theme="light"] #su .su-go{color:#fff}html[data-theme="light"] #su .su-go:focus-visible{outline-color:#2a241a}
 html[data-theme="light"] .su-pk{background:rgba(40,30,15,.35)}
 html[data-theme="light"] .su-pk>div{background:#fbf8f1;box-shadow:0 -18px 40px rgba(70,50,20,.22)}
@@ -4644,7 +4643,7 @@ function tween(f,dur,path){
     f.raf=requestAnimationFrame(step);
   });
 }
-const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, eo=t=>1-Math.pow(1-t,3);
+const eo=t=>1-Math.pow(1-t,3);
 /* css-style cubic bezier, so the page turn can use the same hand-tuned curves as the interface */
 function bez(x1,y1,x2,y2){
   const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
@@ -7670,7 +7669,8 @@ function followTile(){showPrefs(false);const on=!(memo.on&&memo.follow);setFollo
 if(PLAT==="electron")$("bFollow").hidden=true;
 /* the soft pill that glides from word to word: one element on the page, moved with transform (its size eases too),
    so the eye follows it instead of seeing the highlight blink from word to word */
-function flPill(){let el=$("flPill");const act=memoAct(),pg=cache.get(act),w=memo.on&&memo.follow&&pg&&pg.querySelector(".nx");
+/* not in «وضع التلاوة»: the mushaf lies hidden under the large words there, and measuring its pill forced a layout for each word */
+function flPill(){let el=$("flPill");const act=memoAct(),pg=cache.get(act),w=memo.on&&memo.follow&&!RM.on&&pg&&pg.querySelector(".nx");
   if(!w){if(el)el.hidden=true;return}
   if(!el){el=document.createElement("i");el.id="flPill";el.setAttribute("aria-hidden","true")}
   const jump=el.parentNode!==pg||el.hidden;if(el.parentNode!==pg)pg.appendChild(el);el.hidden=false;
@@ -7708,7 +7708,11 @@ function followNext(){if(followNext.t||SPOT.end||ECHO.ph==="say"||ECHO.ph==="sho
 const RM={on:false,hm:false,mi:-1,ls:0,k:"",last:store.get("mushaf.rmK")||"follow",hide:false,note:null,iv:0,lt:0,lw:null};
 const RC={on:false,key:"",pgs:[],pairs:[],cur:null,uy:0,lineY:-1,z:+store.get("mushaf.rcz")||0};
 const rcWant=()=>store.get("mushaf.rcBig")==="1";
-function rcSize(){if(RC.z)return Math.max(28,Math.min(120,RC.z));const w=$("rcSc").clientWidth||innerWidth;return Math.round(Math.max(34,Math.min(80,RM.on?Math.min(w*.115,($("rcSc").clientHeight||innerHeight)*.13):w*.09)))}
+/* the size is kept until the box changes: read on every word heard, it forced a layout each time (several a second while reciting) */
+let rcSzC=null;try{new ResizeObserver(()=>{rcSzC=null}).observe($("rcSc"))}catch(e){}
+function rcSize(){if(RC.z)return Math.max(28,Math.min(120,RC.z));if(rcSzC&&rcSzC.rm===RM.on&&rcSzC.iw===innerWidth&&rcSzC.ih===innerHeight)return rcSzC.v;
+  const w=$("rcSc").clientWidth||innerWidth,v=Math.round(Math.max(34,Math.min(80,RM.on?Math.min(w*.115,($("rcSc").clientHeight||innerHeight)*.13):w*.09)));
+  rcSzC={rm:RM.on,iw:innerWidth,ih:innerHeight,v};return v}
 function rcBuild(carry){const tx=$("rcTx"),ps=deckPages(),f=document.createDocumentFragment(),mk=(c,t)=>{const e=document.createElement("span");e.className=c;if(t!=null)e.textContent=t;return e};
   RC.pairs=[];RC.lineY=-1;RC.pgs=ps.map(p=>cache.get(p));
   if(carry&&carry.length){const c=mk("rcCarry");carry.forEach(n=>c.appendChild(n));f.appendChild(c)}
@@ -8318,8 +8322,11 @@ function holdPast(W,key){const nx=hiddenNext(60),T=nx.map(x=>key(x[1].textConten
    Each event replaces the doubt shown before it. */
 /* ">n" from the recogniser between two looks: the reader is probably n words past the last word lit (their own
    pace says so). Those words take a lighter tint and nothing else: not lit, not counted, not judged. */
-function pvShow(n){const old=document.querySelectorAll("#book .pv");if(!old.length&&!n)return;old.forEach(w=>w.classList.remove("pv"));
-  if(n>0&&memo.follow&&!LS.hold&&!FIND.on)hiddenNext(Math.min(n,3)).forEach(x=>x[1].classList.add("pv"));rcRender()}
+function pvShow(n){const old=[...document.querySelectorAll("#book .pv")];if(!old.length&&!n)return;
+  const nw=n>0&&memo.follow&&!LS.hold&&!FIND.on?hiddenNext(Math.min(n,3)).map(x=>x[1]):[];
+  /* the same words as before (the hint comes several times a second): nothing to restyle or draw again */
+  if(nw.length===old.length&&nw.every((w,i)=>w===old[i]))return;
+  old.forEach(w=>w.classList.remove("pv"));nw.forEach(w=>w.classList.add("pv"));rcRender()}
 function alHeard(ws,fin){/* "@ words": the recogniser is not sure of the place and says what it heard, for the page to look the place up (moveFeed) */
   if(ws[0]==="@"){if(memo.follow&&!LS.hold&&!FIND.on)moveFeed(ws.slice(1),true);return}if(ws.length===1&&ws[0][0]===">"){pvShow(+ws[0].slice(1)||0);return}{const D=ws.filter(w=>w[0]==="%");if(D.length){ws=ws.filter(w=>w[0]!=="%");const slip=ws.some(w=>w[0]==="^");if(!slip)try{maddCheck(D)}catch(e){}if(!ws.length)return}}LS.al=true;if(FIND.on&&ws.some(w=>/^[!?~]?[^\^+&]/.test(w))){FIND.on=false;FIND.W=[]}document.querySelectorAll("#book .sus").forEach(w=>w.classList.remove("sus"));
   /* the whole phrase weighed at the reader's pause: "^n:word:heard|heard" a word given out n words back was said
@@ -9368,13 +9375,16 @@ const GUIDE=[["اقلب الصفحة بالسحب","اسحب الصفحة بإص
   `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 34h62M44 48h62M44 90h62M44 104h40" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><rect x="40" y="56" width="70" height="26" rx="6" fill="var(--sel)"/><path d="M48 69h54" stroke="var(--orn)" stroke-width="3" stroke-linecap="round"/><circle class="ring" cx="80" cy="69" r="22" fill="none" stroke="var(--orn)" stroke-width="2"/><circle class="press" cx="80" cy="69" r="8" fill="var(--orn)"/></svg>`],
  ["لمسة واحدة لقراءة هادئة","تختفي الأشرطة وتبقى الصفحة وحدها، ولمسة أخرى تعيدها. ومن زر «المزيد» تجد العلامة والحفظ والإعدادات.",
   `<svg viewBox="0 0 150 130"><rect x="30" y="12" width="90" height="106" rx="4" fill="var(--bar)" stroke="var(--line)"/><path d="M44 46h62M44 60h62M44 74h62M44 88h48" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/><rect class="bt" x="30" y="12" width="90" height="16" rx="4" fill="var(--sel)" stroke="var(--line)"/><rect class="bb" x="30" y="102" width="90" height="16" rx="4" fill="var(--sel)" stroke="var(--line)"/><circle cx="75" cy="67" r="7" fill="var(--orn)" opacity=".85"/></svg>`]];
-let gI=0,gFocus=null;
+let gI=0,gFocus=null,gBoot=false;
 function guideShow(i){gI=i;const [t,d,art]=GUIDE[i];$("gT").textContent=t;$("gP").textContent=d;$("gArt").innerHTML=art;
   /* the three restart their entrance after one style pass (a layout for each of them before) */
   {const E=["gArt","gT","gP"].map($);E.forEach(e=>e.classList.remove("in"));getComputedStyle(E[0]).animationName;E.forEach(e=>e.classList.add("in"))}
   $("gDots").querySelectorAll("i").forEach((e,j)=>e.classList.toggle("on",j===i));$("gNext").textContent=i<GUIDE.length-1?"التالي":"ابدأ القراءة";$("gSkip").style.visibility=i<GUIDE.length-1?"visible":"hidden"}
 function guide(on){const g=$("guide");if(on){gFocus=document.activeElement;showPrefs(false);guideShow(0);g.classList.remove("out");g.hidden=false;hideHint();setTimeout(()=>$("gNext").focus({preventScroll:true}),50)}
-  else{softHide(g);store.set("mushaf.intro","1");setCalm(false);if(gFocus&&gFocus.focus)gFocus.focus({preventScroll:true})}}
+  else{softHide(g);store.set("mushaf.intro","1");setCalm(false);if(gFocus&&gFocus.focus)gFocus.focus({preventScroll:true});
+    /* the first run ends on the start screen, whatever was chosen to open on later (Mn 2026-12-23): the reader meets the
+       app's sections once. Before, it stayed on the bare first page */
+    if(gBoot){gBoot=false;setTimeout(()=>sxShow(),reduce?0:240)}}}
 $("gNext").onclick=()=>{if(gI<GUIDE.length-1)guideShow(gI+1);else guide(false)};
 $("gSkip").onclick=()=>guide(false);
 $("bGuide").onclick=()=>manOpen();
@@ -10898,7 +10908,9 @@ function suShow(i){if(suOn)return;suOn=true;suFocus=document.activeElement;showP
   const z=$("su");clearTimeout(suHide.t);z.classList.remove("out");z.hidden=false;suGo(i||0);setTimeout(()=>$("suGo").focus({preventScroll:true,focusVisible:false}),80)}
 function suHide(){if(!suOn)return;suPickClose();suOn=false;root.classList.remove("suOn");const z=$("su");z.classList.remove("in");if(reduce){z.hidden=true;return}z.classList.add("out");suHide.t=setTimeout(()=>{if(!suOn){z.hidden=true;z.classList.remove("out")}},230)}
 function suDone(){store.set("mushaf.setup","1");const first=suFirst;suFirst=false;suHide();
-  if(first&&!store.get("mushaf.intro"))setTimeout(()=>guide(true),reduce?0:260);else if(suFocus&&suFocus.focus)suFocus.focus({preventScroll:true})}
+  /* the start choice was made in the setup: the start screen is not shown once more «to introduce it» on a later launch */
+  if(first)store.set("mushaf.sxSeen","1");
+  if(first&&!store.get("mushaf.intro"))setTimeout(()=>{gBoot=true;guide(true)},reduce?0:260);else if(suFocus&&suFocus.focus)suFocus.focus({preventScroll:true})}
 /* a new install sees it once (unless a test driver runs the page: ?setup asks for it) */
 const suWant=()=>(!store.get("mushaf.setup")&&!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]setup\b/.test(location.search);
 $("su").dataset.lamp=$("su").querySelector(".su-lamp").outerHTML;$("su").querySelector(".su-lamp").remove();
@@ -10967,7 +10979,7 @@ function start(){if(started)return;started=true;liteSet();liteProbe();setTimeout
   setWarm(store.get("mushaf.warm"));$("bWake").setAttribute("aria-checked",String(wakeOn));$("bSnd").setAttribute("aria-checked",String(sndOn));$("bBuzz").setAttribute("aria-checked",String(buzzOn));wake();
   addEventListener("pointerdown",wake,{passive:true});$("app").classList.toggle("tajweed",tajOn);if(mutOn)setMut(true,true);markView();setCover(root.dataset.cover,false);ornaments();resize();{const l=$("loading"),w=reduce?0:Math.max(0,800-(performance.now()-splT));setTimeout(()=>{l.classList.add("out");if(!reduce){const bw=$("bookwrap");bw.classList.add("intro");setTimeout(()=>bw.classList.remove("intro"),800)}setTimeout(()=>l.remove(),reduce?0:600)},w)}{const n=+store.get("mushaf.hintN")||0;store.set("mushaf.hintN",String(n+1));if(n>=3)hideHint();else setTimeout(hideHint,6000)}
   if(suWant()){suFirst=true;if(!store.get("mushaf.start"))store.set("mushaf.start","ask");sxMark();setTimeout(()=>suShow(0),reduce?0:700)}
-  else if((!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]intro\b/.test(location.search)){if(!store.get("mushaf.start"))store.set("mushaf.start","ask");setTimeout(()=>guide(true),400)}
+  else if((!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]intro\b/.test(location.search)){if(!store.get("mushaf.start"))store.set("mushaf.start","ask");setTimeout(()=>{gBoot=!/[?&]intro\b/.test(location.search);guide(true)},400)}
   else if(sxBoot());
   else if((hadLast&&!navigator.webdriver)||/[?&]cont\b/.test(location.search))setTimeout(contShow,500);else setCalm(false);
   setTfz(tfz);if(winBoot)setTimeout(winBoot,800)}
