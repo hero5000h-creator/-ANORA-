@@ -4083,7 +4083,7 @@ function msTipAt(x,y,hv){if(!MUT||!mutOn&&!hv)return false;const t=document.elem
   if(!w||!book.contains(w))return false;
   /* the colours on: a coloured word. Off (Mn 2026-12-18, Air view): a pen over a word that the ayah shares with its twin */
   if(mutOn?!(w.classList.contains("ms")||w.classList.contains("md")):!(w.dataset.w!=null&&mutWords(+w.dataset.a)&&mutWords(+w.dataset.a).get(+w.dataset.w)))return false;
-  const id=+w.dataset.a,h=mutHTML(id);if(!h)return false;tjTipHide();msTip(w,id,h);return true}
+  const id=+w.dataset.a,h=mutHTML(id,false)+mutHTML(id,true);if(!h)return false;tjTipHide();msTip(w,id,h);return true}
 function msTip(w,id,h){let el=$("msTip");
   if(!el){el=document.createElement("div");el.id="msTip";el.setAttribute("role","dialog");el.setAttribute("aria-label","المتشابهات");document.body.appendChild(el);
     addEventListener("pointerdown",e=>{if(!el.hidden&&!el.contains(e.target))msTipHide()},true);
@@ -6685,9 +6685,11 @@ function similar(id){
   const groups=new Map();r.forEach(([j,o])=>{const key=W[j].join(" ");const g=groups.get(key);if(g)g.more++;else groups.set(key,{j,o,more:0})});
   return [...groups.values()].slice(0,8);
 }
-function simAll(id){const cur=mutHTML(id),skip=new Set();if(MUT)(MUT.get(id)||[]).forEach(e=>e.ms.forEach(m=>m.forEach(x=>skip.add(x))));
+function simAll(id){const own=mutHTML(id,false),add=mutHTML(id,true),cur=own+add,skip=new Set();if(MUT)(MUT.get(id)||[]).forEach(e=>e.ms.forEach(m=>m.forEach(x=>skip.add(x))));
   const rest=simHTML(id,skip,!!cur);
-  return (cur?`<div class="simh"><b>من قائمة متشابهات الحفّاظ</b><span><i class="k1"></i>ما تشترك فيه الآيتان <i class="k2"></i>الكلمة التي يختلف فيها اللفظ</span></div>${cur}`:"")+
+  const key=`<span><i class="k1"></i>ما تشترك فيه الآيتان <i class="k2"></i>الكلمة التي يختلف فيها اللفظ</span>`;
+  return (own?`<div class="simh"><b>من قائمة متشابهات الحفّاظ</b>${key}</div>${own}`:"")+
+    (add?`<div class="simh"><b>${own?"متشابهات أخرى في اللفظ":"متشابهات في اللفظ"}</b>${own?"":key}</div>${add}`:"")+
     (cur&&rest?`<div class="simh"><b>مواضع أخرى تشترك في اللفظ</b></div>`:"")+rest+
     (mutOn?"":`<button class="mutgo" id="mutGo"><span>لوّن المتشابهات على صفحات المصحف</span><small>يُطفأ من الإعدادات متى شئت</small></button>`)}
 function simHTML(id,skip,quiet){
@@ -6699,14 +6701,16 @@ function simHTML(id,skip,quiet){
 
 /* ---------- المتشابهات: the phrases a hafiz mixes up, coloured on the page ----------
    Which ayat resemble which comes from Waqar144/Quran_Mutashabihat_Data (CC0 1.0, after Qari Idrees al-Asim, رحمه الله):
-   a list kept by huffaz, not every shared phrase. Which words they share is read from the mushaf text itself:
+   a list kept by huffaz, not every shared phrase. tools/mutashabihat_extra.py adds the long, distinctive twins that list
+   leaves out (al-Hajj 22:5 and Fussilat 41:39, for one), marked so the sheet shows them apart. Which words they share is read from the mushaf text itself:
    runs of two or more words found in both. The word where the wording parts from its twin gets a dotted line,
    because that is the spot where the tongue slips into the other ayah. */
 let mutOn=store.get("mushaf.mut")==="1",MUT=null,mutLoad=null;const MUTW=new Map();
 function mutData(){if(!mutLoad)mutLoad=fetch("mutashabihat.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const m=new Map(),seen=new Set();
-    const add=(id,s,ms)=>{const k=id+"|"+s+"|"+ms.join(";");if(seen.has(k))return;seen.add(k);let a=m.get(id);if(!a)m.set(id,a=[]);a.push({s,ms})};
+    const add=(id,s,ms,x)=>{const k=id+"|"+s+"|"+ms.join(";");if(seen.has(k))return;seen.add(k);let a=m.get(id);if(!a)m.set(id,a=[]);a.push({s,ms,x:!!x})};
     /* both ways: an ayah that only appears on the right side of an entry still knows its twin */
-    d.forEach(([s,ms])=>{s.forEach(id=>add(id,s,ms));ms.forEach(x=>x.forEach(id=>add(id,x,[s])))});
+    /* a third item (1) marks twins found in the mushaf text by tools/mutashabihat_extra.py, not in the huffaz' list */
+    d.forEach(([s,ms,ex])=>{s.forEach(id=>add(id,s,ms,ex));ms.forEach(x=>x.forEach(id=>add(id,x,[s],ex)))});
     MUT=m;MUTW.clear();return m}).catch(()=>{mutLoad=null;throw 0});return mutLoad}
 const mutN=w=>norm(w,false).n.replace(/[^ء-ي]/g,"");
 const mutWs=ids=>{const r=[];ids.forEach(id=>AW[id].forEach((w,i)=>{const n=mutN(w);if(n)r.push({id,i,n})}));return r};
@@ -6740,8 +6744,9 @@ function setMut(on,quiet){mutOn=on;store.set("mushaf.mut",on?"1":"");$("app").cl
   if(on&&!MUT)mutData().then(go,()=>{if(!quiet)toast("تعذّر تحميل المتشابهات")});else go();
   if(on&&!quiet)toast("المتشابهات ملوّنة │ المس كلمة ملوّنة لترى مواضع نظيرتها")}
 /* the ayah sheet: the twins from the huffaz' list first, each with what it shares and where it parts */
-function mutHTML(id){const E=MUT&&MUT.get(id);if(!E)return"";const done=new Set();let h="";
-  E.forEach(({s,ms})=>ms.forEach(m=>{const k=m.join(",");if(done.has(k)||m.includes(id))return;done.add(k);
+/* ex: false → twins from the huffaz' list, true → twins added from the mushaf text */
+function mutHTML(id,ex){const E=MUT&&MUT.get(id);if(!E)return"";const done=new Set();let h="";
+  E.forEach(({s,ms,x})=>x===ex&&ms.forEach(m=>{const k=m.join(",");if(done.has(k)||m.includes(id))return;done.add(k);
     const A=mutWs(s),B=mutWs(m),[,sb]=mutRuns(A,B),st=new Map();m.forEach(x=>st.set(x,mutState(B,sb,x,new Map())));
     const txt=m.map(x=>AW[x].map((w,i)=>{const v=st.get(x).get(i),t=escH(qY(w));return v===1?`<mark>${t}</mark>`:v===2?`<b class="mdf">${t}</b>`:t}).join(" ").replace(/<\/mark> <mark>/g," ")+` <span class="an">۝${ar(aOf(x))}</span>`).join(" ");
     const where=m.length>1?`سورة ${SUR[sOf(m[0])][0]} │ الآيات ${ar(aOf(m[0]))}–${ar(aOf(m[m.length-1]))}`:`سورة ${SUR[sOf(m[0])][0]} │ الآية ${ar(aOf(m[0]))}`;
