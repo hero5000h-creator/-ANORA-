@@ -1,6 +1,6 @@
 # المصادر والتراخيص · Sources and licences
 
-The ANORA app code is licensed under the GNU GPL v3 or later (see `LICENSE`). Each component below keeps its own licence and copyright.
+The ANORA app code is licensed under the GNU GPL v3 or later (see `LICENSE`), with an additional permission under section 7 to combine it with the Quran Lab TajweedFormer SDK and the Quran Muaalem model (see `LICENSE-EXCEPTION.md`). That permission covers only ANORA's own code, not the components below. Each component below keeps its own licence and copyright.
 
 | Component | Source | Licence |
 |---|---|---|
