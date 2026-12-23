@@ -4376,7 +4376,7 @@ function resize(){if(!started)return;
      its new size instead of jumping. A new screen (unfolding, rotating) or another layout just appears */
   const r0=book.childElementCount&&m===mode&&!reduce&&zoom.s===1&&resize.vw===innerWidth&&resize.vh===innerHeight?book.getBoundingClientRect():null;
   resize.vw=innerWidth;resize.vh=innerHeight;
-  cancelFlip();lzDrop();
+  cancelFlip(true);lzDrop();
   W=w;H=h;mode=m;root.classList.toggle("spreadM",m==="spread");root.classList.toggle("thumb",m==="spread"&&matchMedia("(pointer:coarse)").matches);
   /* the player bar arriving or leaving changes the book's size and every page had to be laid out again (on a mid
      phone a quarter of a second, felt as a stall right as the recitation starts or stops). The pages of the last
@@ -4681,7 +4681,11 @@ function jumpTurn(target){
   if(flip)cancelFlip();busy=false;
   cur=target;lastSave();setCalm(true);contHide();layoutIdle();paperFx();partNote();
 }
-function cancelFlip(){if(flip){cancelAnimationFrame(flip.raf);finish(flip,false);busy=false}}
+/* keep: a turn the app itself started (a search result, the index, a bookmark) still lands on its page when the screen
+   changes size under it. On a slow phone the keyboard leaves the screen a moment after a search result is tapped, and
+   that resize dropped the turn: the page stayed where it was (Mn, A70) */
+function cancelFlip(keep){if(flip){const f=flip,go=keep&&f.auto&&f.target!==cur?f.target:0;cancelAnimationFrame(f.raf);finish(f,false);busy=false;
+  if(go){cur=go;lastSave();setCalm(true);contHide();setTimeout(partNote,reduce?60:340)}}}
 
 function canGo(kind){return mode==="spread"?(kind==="fwd"?cur+2<=NP-1:cur>=3):(kind==="fwd"?cur<NP:cur>1)}
 /* a press that comes while a page is still moving (fast volume-key or arrow presses) is kept, one deep, and turns
@@ -4696,8 +4700,8 @@ async function autoFlip(kind,target){
   const st=turnSt();
   if(st==="none"){hideHint();try{azNudgeHide()}catch(e){}jumpTurn(target);return}
   busy=true;hzPing();hideHint();paperFx();try{azNudgeHide()}catch(e){}
-  if(st==="slide"){const f=setupSlide(kind,target);await tween(f,mode==="spread"?580:520,t=>[f.dir*f.vw*eSlide(t),0]);finish(f,true);busy=false;flipNext();return}
-  const f=setupFlip(kind,target), sx=f.reverse?2*W:0, ex=f.reverse?0:2*W;
+  if(st==="slide"){const f=setupSlide(kind,target);f.auto=1;await tween(f,mode==="spread"?580:520,t=>[f.dir*f.vw*eSlide(t),0]);finish(f,true);busy=false;flipNext();return}
+  const f=setupFlip(kind,target), sx=f.reverse?2*W:0, ex=f.reverse?0:2*W;f.auto=1;
   /* the corner rises early and is laid down flat before the leaf arrives, so it lands without a slap */
   if(f.wait){await f.ready;if(flip!==f)return}
   if(f.curl&&f.curl.gl){const a=f.reverse?2*W:0,z=f.reverse?0:2*W;f.landing=1;await tween(f,reduce?0:900,t=>[a+(z-a)*eCalmA(t),f.cy]);if(flip===f){finish(f,true);busy=false;flipNext()}return}
@@ -5718,7 +5722,7 @@ function ornaments(){
   root.style.setProperty("--o-hizb",svg(hizb));root.style.setProperty("--o-sajda",svg(sajda));
   root.style.setProperty("--o-frame",svg(frame));root.style.setProperty("--o-head",svg(head));root.style.setProperty("--o-num",svg(num));
 }
-function rebuild(){cancelFlip();lzDrop();cache.forEach(e=>e.remove());cache.clear();pgStash.clear();layoutIdle()}
+function rebuild(){cancelFlip(true);lzDrop();cache.forEach(e=>e.remove());cache.clear();pgStash.clear();layoutIdle()}
 /* :has() on #app or html made the browser re-style every word of every page kept in the book whenever anything
    inside changed (the page number written after each turn): ~200 ms of style work per turn on a mid phone, growing
    as more pages were kept. The same four states are plain classes now, kept by observers on just these elements */
