@@ -177,11 +177,16 @@ def build(model, AW, PG, SA, rec, page, nev, style, seed, maxsec=50):
     if os.environ.get('SYN_OMIT'):
         kinds = ['omit'] * nev
         if os.environ['SYN_OMIT'] == 'short': slots = [i for i in range(5, n - 6) if 2 <= len(seq[i][2]) <= 3]
+    # SYN_JUMP=back|fwd: no mistakes; the reader goes back to the start of an ayah eight words or more behind and reads on
+    # from there (jback), or leaves the rest and goes on from the start of an ayah fifteen words or more ahead (jfwd)
+    if os.environ.get('SYN_JUMP'):
+        kinds = ['jfwd' if os.environ['SYN_JUMP'] == 'fwd' else 'jback'] * nev
+        slots = [i for i in range(12, n - 6)] if kinds[0] == 'jback' else [i for i in range(6, n - 20)]
     rnd.shuffle(slots)
     ev, used = {}, []
     for kind in kinds:
         for i in slots:
-            if all(abs(i - u) >= 10 for u in used):
+            if all(abs(i - u) >= (30 if kind[0] == 'j' else 10) for u in used):
                 if kind == 'sub':
                     w = seq[i][2]
                     near = [b for b in bank if b != w and len(b) >= 4 and 1 <= lev(b, w) <= 2 and b.replace('ا', '') != w.replace('ا', '')
@@ -193,6 +198,8 @@ def build(model, AW, PG, SA, rec, page, nev, style, seed, maxsec=50):
                 else: ev[i] = (kind, None)
                 used.append(i); break
     out, t = [], 0.0
+    said = []
+    starts = [k for k in range(n) if k == 0 or seq[k][0] != seq[k - 1][0]]
     truth_w, mistakes, skip_lag = {}, [], set()
     def put(x):
         nonlocal t
@@ -225,6 +232,15 @@ def build(model, AW, PG, SA, rec, page, nev, style, seed, maxsec=50):
         key = '%d:%d' % (g, j)
         # the word ends where its voice ends (a piece runs on through the pause after it)
         if key not in truth_w: truth_w[key] = round(t_w + min(len(piece[(g, j)]), max(0, wend[(g, j)] - ayd[g].cut[j])) / RATE, 2)
+        said.append([key, round(t, 2)])
+        if e and e[0] in ('jback', 'jfwd'):
+            to = [s for s in starts if s <= i - 8][-1:] if e[0] == 'jback' else [s for s in starts if s >= i + 15][:1]
+            del ev[i]
+            if to:
+                gap(0.8)
+                mistakes.append({'k': key, 'type': e[0], 't': round(t, 2), 'to': '%d:%d' % seq[to[0]][:2], 'words': to[0] - i})
+                i = to[0]
+                continue
         if e and e[0] == 'rep':
             gap(0.7)
             back = max(0, i - 2)
@@ -238,7 +254,7 @@ def build(model, AW, PG, SA, rec, page, nev, style, seed, maxsec=50):
     y = degrade(x, style, nrnd)
     return y, {'rec': rec, 'page': page, 'style': style, 'dur': round(len(y) / RATE, 2),
                'start': ' '.join(s[2] for s in seq[:3]), 'first': '%d:%d' % seq[0][:2],
-               'words': [{'k': k, 'end': v} for k, v in truth_w.items()], 'events': mistakes, 'nolag': sorted(skip_lag)}
+               'words': [{'k': k, 'end': v} for k, v in truth_w.items()], 'events': mistakes, 'nolag': sorted(skip_lag), 'said': said}
 
 def main():
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
