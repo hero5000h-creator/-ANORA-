@@ -55,6 +55,13 @@ _MT = __import__('re').compile('المطيري|المطيرى|Mutairi|Mutiri|Alm
 for r in (rec or {}).get('reciters', []):
     if _MT.search(r.get('name', '')):
         print('MUTAIRI reciter', r.get('id'), r.get('name'), [(m.get('id'), m.get('name'), m.get('server'), m.get('surah_total'), m.get('rewaya_id')) for m in r.get('moshaf', [])])
+for r in (rec or {}).get('reciters', []):
+    if 'سلمان' in r.get('name', '') or 'عبيد' in r.get('name', ''):
+        print('SALMAN-like reciter', r.get('id'), r.get('name'), [(m.get('id'), m.get('name'), m.get('server'), m.get('surah_total')) for m in r.get('moshaf', [])])
+_en = get(API + 'reciters?language=eng') or {}
+for r in _en.get('reciters', []):
+    if _MT.search(r.get('name', '')) or 'Salman' in r.get('name', ''):
+        print('SALMAN-like reciter (en)', r.get('id'), r.get('name'), [(m.get('id'), m.get('name'), m.get('server'), m.get('surah_total')) for m in r.get('moshaf', [])])
 _mtr = [r for r in (reads or []) if _MT.search(json.dumps(r, ensure_ascii=False)) and 'سلمان' in json.dumps(r, ensure_ascii=False)]
 print('MUTAIRI timing reads:', [(r.get('id'), r.get('name'), r.get('folder_url')) for r in _mtr])
 if _mtr: BYID['mutairi'] = (_mtr[0].get('id') or _mtr[0].get('read_id'), 'المطيري' if 'المطيري' in json.dumps(_mtr[0], ensure_ascii=False) else 'سلمان')
