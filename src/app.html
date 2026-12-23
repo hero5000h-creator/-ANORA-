@@ -3344,7 +3344,9 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
   #cont .cb .ctb.solid,#cont .cb #cPl{flex:1 1 auto;order:0}
 }
 /* the start screen fades in as it fades out, instead of a light page turning black in one frame */
-#sx.in{animation:sdFade .22s ease both}#sx.out{animation:none}
+#sx.in{animation:sdFade .22s ease both}#sx.out,#sx.in.bk{animation:none}
+/* the recitation home opened from the start screen: no fade of its own, the start screen fades over it (sxLeave) */
+#rm.rmH.in.sxc #rmHm{animation:none}
 /* menu tiles land together with the panel (.3s) instead of the last ones arriving at about 0.6s */
 .qa>.qt{animation-duration:.26s}.qa>:nth-child(n+4){animation-delay:90ms}.qa>:nth-child(3){animation-delay:70ms}
 /* repeat panel: the start button stays in view at the bottom while the options scroll */
@@ -7793,7 +7795,7 @@ function rmPaint(){if(!RM.on||RM.hm)return;rmKeep();rmMaddGuide();{const i=rmCur
 function rmInert(n){["#app>.bar","#stage","#app>.foot","#deck"].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=!!n&&!(n===2&&q==="#stage")})}
 function rmHome(){showPrefs(false);contHide();if(!RM.on){if(memo.on)setMemo(false);if(player.on||!$("player").hidden)stopPlay();RM.on=true;RM.back=cur;sxFrom=""}
   RM.k="";RM.hm=true;RM.hide=false;rmNote(null);const r=$("rm");$("app").classList.add("rm");document.documentElement.classList.add("rmo");rmInert(1);try{azNudgeHide()}catch(e){}
-  clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("ses");r.hidden=false;r.classList.add("rmH");r.classList.remove("lis");$("rmHm").hidden=false;flHidePaint();rmHomeFill();
+  clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("ses","sxc");r.hidden=false;r.classList.add("rmH");r.classList.remove("lis");$("rmHm").hidden=false;flHidePaint();rmHomeFill();
   if(!reduce){r.classList.remove("in");void r.offsetWidth;r.classList.add("in")}$("rmHm").focus({preventScroll:true})}
 const rmLastId=()=>{const v=+store.get("mushaf.rmLast");return v>=1&&v<=NA?v:pStart(Math.max(1,Math.min(NP,cur)))};
 const rmAcc=s=>{const S=accGet()[s];if(!S)return -1;let n=0,e=0;for(const k in S){n+=S[k][0];e+=S[k][1]}return n>=20?sessAcc(n,e):-1};
@@ -10613,7 +10615,9 @@ const SX_M=["ask","q","az","wb","sky","rm"];let sxOn=false;
 /* the section opened from the start screen: «رجوع» (or its close ×) leads back to the start screen, not to the mushaf.
    Opening a section any other way clears it; the mushaf buttons inside a section still go to the mushaf. (var: read by the open functions) */
 var sxFrom="";
-function sxRet(k){if(!k||sxFrom!==k)return false;sxFrom="";sxShow();return true}
+/* coming back, the start screen is opaque at once over the closing section (only its cards rise): a fade-in from 0 while the
+   section fades out let the mushaf under both show through for a moment (Mn's recording, 2026-12-23) */
+function sxRet(k){if(!k||sxFrom!==k)return false;sxFrom="";sxShow(true);return true}
 function sxMode(){const m=store.get("mushaf.start");return SX_M.includes(m)?m:(hadLast||store.get("mushaf.sxSeen")?"q":"ask")}
 function sxMark(){const m=sxMode();document.querySelectorAll("[data-start].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.start===m)))}
 function sxWbId(){return selA||pStart(Math.max(1,Math.min(NP,cur)))}
@@ -10628,7 +10632,7 @@ function sxFill(){const id=pStart(Math.max(1,Math.min(NP,cur))),h=new Date().get
     b.setAttribute("aria-label",`${w.why}، اقرأ سورة ${n}`);b.onclick=()=>{sxGo("q",false);setTimeout(()=>goTo(w.start),reduce?0:250)}}}
   {const r=+store.get("mushaf.rmLast");$("sxRs").innerHTML=r>=1&&r<=NA?`تابِع من <i class="sx-nw">سورة ${SUR[sOf(r)][0]}</i>، <i class="sx-nw">الآية ${ar(aOf(r))}</i>`:"اقرأ بصوتك، وأتابعك كلمة بكلمة وأنبّهك على الخطأ"}
   $("sxSw").setAttribute("aria-checked",String(sxMode()!=="ask"))}
-function sxShow(){if(sxOn)return;sxOn=true;sxGo.touched=false;showPrefs(false);contHide();try{azNudgeHide()}catch(e){}sxFill();const z=$("sx");clearTimeout(sxHide.t);z.classList.remove("out","in");z.hidden=false;
+function sxShow(back){if(sxOn)return;sxOn=true;sxGo.touched=false;showPrefs(false);contHide();try{azNudgeHide()}catch(e){}sxFill();const z=$("sx");clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);z.classList.remove("out","in");z.classList.toggle("bk",!!back);z.hidden=false;
   if(!reduce){void z.offsetWidth;z.classList.add("in")}store.set("mushaf.sxSeen","1")}
 /* «in» stays on while the screen fades out (#sx.out stops its own fade-in), so the cards under it are not restyled and laid out
    again in the very frame the chosen section comes in; it goes once the screen is hidden */
@@ -10638,12 +10642,20 @@ $("sxThP").onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-paper
 /* a tap outside only closes the colours: the card under the finger is not opened by it */
 $("sx").addEventListener("click",e=>{if(!$("sxThP").hidden&&!e.target.closest("#sxThP,#sxTh")){e.stopPropagation();e.preventDefault();sxTheme(false)}},true);
 function sxHide(){if(!sxOn)return;sxOn=false;sxTheme(false);const z=$("sx");if(reduce){z.classList.remove("in");z.hidden=true;return}z.classList.add("out");sxHide.t=setTimeout(()=>{if(!sxOn){z.hidden=true;z.classList.remove("out","in")}},230)}
-function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").getAttribute("aria-checked")==="true"?k:"ask");sxMark()}sxHide();
+/* into a section: the section opens opaque under the start screen (its own fade-in is dropped), and the start screen fades out
+   over it once the section has been laid out and painted. Fading the two at once showed the mushaf through both, and the open's
+   own work used up the fade, so the start screen vanished in one frame onto the bare mushaf (Mn's recording, 2026-12-23) */
+function sxLeave(){if(!sxOn)return;sxOn=false;sxTheme(false);const z=$("sx");if(reduce){z.classList.remove("in");z.hidden=true;return}
+  clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);sxHide.r=requestAnimationFrame(()=>{sxHide.r=requestAnimationFrame(()=>{if(sxOn)return;z.classList.add("out");
+    sxHide.t=setTimeout(()=>{if(!sxOn){z.hidden=true;z.classList.remove("out","in")}},260)})})}
+function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").getAttribute("aria-checked")==="true"?k:"ask");sxMark()}
+  const sec=k==="az"||k==="wb"||k==="sky"||k==="rm";if(sec)sxLeave();else sxHide();
   if(k==="az"){azOpenUI();const dc=azDue();if(dc)azStart(dc.k)}
   else if(k==="wb")wbOpenUI(sxWbId());
   else if(k==="sky")skyOpen();
-  else if(k==="rm")rmHome();
+  else if(k==="rm"){rmHome();$("rm").classList.add("sxc")}
   else setCalm(false);
+  if(sec&&k!=="rm"){const z=$(k);if(z)z.classList.remove("in")}
   if(k==="az"||k==="wb"||k==="sky"||k==="rm")sxFrom=k}
 /* at launch: true when the start screen (or the chosen section) took the first look, so the continue card stays away */
 /* Windows: a jump-list command the app was opened with runs once the start screens are up (set in the Windows block) */
