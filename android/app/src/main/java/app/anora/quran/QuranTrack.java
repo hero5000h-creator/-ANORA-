@@ -1516,9 +1516,24 @@ public final class QuranTrack {
     // ------------------------------------------------------------------ the reader is not where the page thinks
 
     /** Nothing of the walk went out for long while the reader speaks: what was heard goes out as it is, for the page to find. */
+    /* After LOST_S with nothing given out the words heard go to the page and the hearing starts afresh. Before that,
+       after HINT_S, the same words go once as a hint ("@"): the page may find from them that the reader went to
+       another ayah, and nothing here changes, so a word being weighed is still weighed. */
+    private static final float LOST_S = envF("FT_LOST_S", 6f), HINT_S = envF("FT_HINT_S", 4f);
+    private long hintFor = -1;
+
     private void lost(float[][] lp, boolean pause, List<Ev> path) {
-        if (total - lastProgress < RATE * 6 || alt) return;
+        if (alt) return;
+        final boolean hint = total - lastProgress < RATE * LOST_S;
+        if (hint && (HINT_S <= 0 || total - lastProgress < RATE * HINT_S || hintFor == lastProgress)) return;
         int f0 = Math.max(0, T - (int) (RATE * 6 / hopS));
+        // (from the first word that starts in what is heard: the tail of a word cut by the window reads as a scrap,
+        // and the page looks the place up from these words)
+        if (f0 > 0) for (int t = f0; t < Math.min(T, f0 + (int) (RATE * 2 / hopS)); t++) {
+            int b = 0;
+            for (int k = 1; k < lp[t].length; k++) if (lp[t][k] > lp[t][b]) b = k;
+            if (b == SEP) { f0 = t; break; }
+        }
         // (letters the walk reads well as words due are not lost: the reader is saying again what was already given out)
         int vo = 0;
         for (int t = f0; t < T; t++) {
@@ -1541,6 +1556,12 @@ public final class QuranTrack {
         }
         String text = QuranAsr.greedy(lp, f0, cut).trim();
         if (text.length() < 6) return;
+        if (hint) {
+            hintFor = lastProgress;
+            if (DEBUG) System.out.println("   hint: " + text);
+            out.heard("=@ " + text, true);
+            return;
+        }
         lastProgress = total;
         if (DEBUG) System.out.println("   lost: " + text);
         out.heard(text, true);
