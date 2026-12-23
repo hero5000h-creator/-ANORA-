@@ -289,6 +289,27 @@ public class SpeechPlugin extends Plugin {
         call.resolve(o);
     }
 
+    // ---- the trial listener on Quran Lab's model (LabHook; only in a trial build with a key) ----
+    private boolean qLab = false;
+    /** the service bound now is the trial's */
+    private boolean boundLab = false;
+
+    /** What the trial listener is doing. get: bring its model to the phone; sharing: open Quran Lab's sharing page. */
+    @PluginMethod
+    public void lab(PluginCall call) {
+        LabHook h = LabHook.get();
+        JSObject o = new JSObject();
+        o.put("here", h != null);
+        if (h != null) {
+            if (call.getBoolean("sharing", false)) h.sharing(getActivity());
+            if (call.getBoolean("get", false) && !h.ready(getContext())) h.fetch(getContext());
+            o.put("state", h.state(getContext()));
+            o.put("percent", h.percent());
+            o.put("why", h.why());
+        }
+        call.resolve(o);
+    }
+
     private void qExpect() {
         Messenger s = svc;
         if (s == null) return;
@@ -309,7 +330,7 @@ public class SpeechPlugin extends Plugin {
     private void qSend(int what) {
         Messenger s = svc;
         if (s == null) return;
-        Message m = Message.obtain(null, what, what == QasrService.START ? (qVowels ? 1 : 0) | (qJudge ? 2 : 0) : 0, what == QasrService.START && qOld ? 1 : 0);
+        Message m = Message.obtain(null, what, what == QasrService.START ? (qVowels ? 1 : 0) | (qJudge && !boundLab ? 2 : 0) : 0, what == QasrService.START && qOld ? 1 : 0);
         m.replyTo = inbox;
         try {
             s.send(m);
@@ -327,11 +348,20 @@ public class SpeechPlugin extends Plugin {
                 if (m.arg1 == 1) {
                     if (c != null) {
                         JSObject ok = new JSObject();
+                        ok.put("lab", boundLab);
                         ok.put("device", true);
                         ok.put("quran", true);
                         c.resolve(ok);
                     }
                 } else if (m.arg1 == 0) {
+                    if (boundLab) {
+                        // the trial listener cannot run: the app's own takes its place
+                        qLab = false;
+                        unbindQasr();
+                        if (qOn) qStart(c);
+                        else if (c != null) c.reject("stopped", "stopped");
+                        return true;
+                    }
                     // the page may have stopped listening while the model was loading: then nothing takes over
                     boolean wanted = qOn;
                     qasrFailed = true;
@@ -427,6 +457,9 @@ public class SpeechPlugin extends Plugin {
         if (old != null && old != call) old.resolve(new JSObject());
         qCall = call;
         qOn = true;
+        LabHook h = qLab ? LabHook.get() : null;
+        boolean lab = h != null && h.ready(getContext());
+        if (bound && lab != boundLab) unbindQasr();
         if (svc != null) {
             qSend(QasrService.START);
             return;
@@ -434,7 +467,8 @@ public class SpeechPlugin extends Plugin {
         if (bound) return;   // connecting: START goes out once connected
         boolean ok;
         try {
-            ok = getContext().bindService(new Intent(getContext(), QasrService.class), conn,
+            boundLab = lab;
+            ok = getContext().bindService(new Intent(getContext(), lab ? h.service() : QasrService.class), conn,
                 Context.BIND_AUTO_CREATE | Context.BIND_IMPORTANT);
         } catch (Throwable e) {
             ok = false;
@@ -547,6 +581,7 @@ public class SpeechPlugin extends Plugin {
         offline = call.getBoolean("offline", false);
         qVowels = call.getBoolean("vowels", false);
         qOld = call.getBoolean("oldEngine", false);
+        qLab = call.getBoolean("lab", false);
         qJudge = call.getBoolean("judge", false);
         quick = call.getBoolean("quick", false);
         if (getPermissionState("mic") != PermissionState.GRANTED) {

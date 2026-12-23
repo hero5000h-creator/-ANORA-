@@ -59,7 +59,7 @@ public class QasrService extends Service {
     private volatile boolean on = false;
     private volatile Messenger client;
     /** the follow-along engine in use: the walk over the page's words (QuranTrack), or the older one (QuranListen) */
-    private interface Engine {
+    public interface Engine {
         void reset();
         void expect(String[] words, String[] sounds, boolean back);
         void feed(float[] x, int n) throws Exception;
@@ -67,7 +67,13 @@ public class QasrService extends Service {
         default void close() {}
     }
 
-    private Engine engine(QuranAsr a, QuranListen.Out out, boolean old, boolean vowels) {
+    /** What listens is ready to: null, or why it cannot. Slow; on the listener's own thread. */
+    protected String ready() {
+        return model(this) != null ? null : why;
+    }
+
+    protected Engine engine(QuranListen.Out out, boolean old, boolean vowels) {
+        QuranAsr a = asr;
         track = null;
         if (old) {
             QuranListen l = new QuranListen(a, out);
@@ -500,12 +506,12 @@ public class QasrService extends Service {
     }
 
     private void run(Thread me) {
-        QuranAsr a = model(this);
+        String cannot = ready();
         if (thread != me || !on) return;
-        if (a == null) {
+        if (cannot != null) {
             on = false;
             Bundle b = new Bundle();
-            b.putString("why", why);
+            b.putString("why", cannot);
             send(READY, 0, b);
             return;
         }
@@ -527,7 +533,7 @@ public class QasrService extends Service {
             return;
         }
         send(READY, 1, null);
-        Engine l = engine(a, new QuranListen.Out() {
+        Engine l = engine(new QuranListen.Out() {
             @Override
             public void heard(String text, boolean fin) {
                 if (!on || thread != me) return;

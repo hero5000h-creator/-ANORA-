@@ -89,6 +89,9 @@ jobs:
           fi
       - name: Build debug APK
         working-directory: android
+        env:
+          # the trial listener (src/lab) is in a pull request's app only; without the key it is left out
+          ANORA_QURANLAB_KEY: ${{ github.event_name == 'pull_request' && secrets.ANORA_QURANLAB_KEY || '' }}
         run: chmod +x gradlew && ./gradlew assembleDebug ${{ github.event_name == 'pull_request' && '-Ptrial' || '' }} --no-daemon
       - name: The APK's name on the phone
         run: $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/aapt2 dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -m3 '^package\|^application-label:'

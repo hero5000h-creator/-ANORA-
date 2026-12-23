@@ -64,7 +64,11 @@ public final class QuranTrack {
     }
 
     private final QuranAsr asr;
+    /** what a streaming model of sounds heard (then there is no asr): the same walk, over its rows of scores */
+    private final Sounds snd;
     private final QuranListen.Out out;
+    /** a long a left out: the letters' model often leaves one out, a model of sounds hardly ever */
+    private final float alifOut;
     private final float[] longRing = new float[LONG];
     private final float[] buf = new float[LONG];
     private long hard = 0;                                    // nothing before this sample is heard at all (a new start)
@@ -102,6 +106,7 @@ public final class QuranTrack {
         String note;                                          // a vowel heard nearly as another: not sure enough for a mistake
         long s = -1, e = -1;                                  // where it was last read (samples)
         String ph;                                            // how it must sound (phonetic script), or null
+        Sounds.Said said;                                     // the same as sounds (only over a model of sounds)
         boolean ayahEnd;                                      // the last word of its ayah (read as a stop)
     }
 
@@ -115,6 +120,17 @@ public final class QuranTrack {
 
     public QuranTrack(QuranAsr asr, QuranListen.Out out) {
         this.asr = asr;
+        this.snd = null;
+        this.alifOut = DEL_ALIF;
+        this.out = out;
+    }
+
+    /** An engine over what a streaming model hears by itself: its rows come in beside the audio fed here, counted from
+     *  the same first sample. */
+    public QuranTrack(Sounds snd, QuranListen.Out out) {
+        this.asr = null;
+        this.snd = snd;
+        this.alifOut = 2.5f;
         this.out = out;
     }
 
@@ -316,6 +332,7 @@ public final class QuranTrack {
             String ph = sounds != null && at < sounds.length ? sounds[at] : null;
             if (ph != null && ph.endsWith(".")) { w.ayahEnd = true; ph = ph.substring(0, ph.length() - 1); }
             if (ph != null && !ph.isEmpty()) w.ph = ph;
+            sounds(w);
             N.add(w);
         }
         if (!back && !E.isEmpty() && !N.isEmpty()) {
@@ -327,7 +344,7 @@ public final class QuranTrack {
                     // (how the words sound may come after the words: the page reads its table when following starts)
                     for (int i = 0; i < N.size() && k + i < E.size(); i++) {
                         W o = E.get(k + i), q = N.get(i);
-                        if (o.ph == null && q.ph != null && o.w.equals(q.w)) { o.ph = q.ph; o.ayahEnd = q.ayahEnd; }
+                        if (o.ph == null && q.ph != null && o.w.equals(q.w)) { o.ph = q.ph; o.ayahEnd = q.ayahEnd; sounds(o); }
                     }
                     for (int i = E.size() - k; i < N.size(); i++) E.add(N.get(i));
                     trim();
@@ -362,6 +379,17 @@ public final class QuranTrack {
         if (back) { lastEnd = -1; saidN = 0; pvS = null; }
         if (!back && anchor < total - RATE * 3) anchor = Math.max(since, total - RATE * 3);
         lastProgress = total;
+    }
+
+    /** over a model of sounds a word is the letters that are said of it, not those the page writes */
+    private void sounds(W w) {
+        if (snd == null || w.ph == null) return;
+        Sounds.Said s = Sounds.said(w.ph);
+        int[] t = Sounds.letters(s, w.raw);
+        if (t.length == 0) return;
+        w.said = s;
+        w.tok = t;
+        w.sp = Sounds.text(t);
     }
 
     /** words long passed are dropped from the list */
@@ -421,6 +449,7 @@ public final class QuranTrack {
             lastVoice = now;
         } else quiet++;
         ahead(loud);
+        if (snd != null) { listened(now); return; }
         if ((quiet == PAUSE || quiet == STOP) && lastVoice >= 0) {
             long from = -1, to = 0;
             if (quiet == STOP && phraseFrom >= 0) {
@@ -432,6 +461,27 @@ public final class QuranTrack {
             return;
         }
         if (lastVoice >= 0 && quiet < PAUSE && !busy && now - lastDecode >= Math.max(step, WARM_STEP[Math.max(0, Math.min(3, warm))])) look(false, false, -1, 0);
+    }
+
+    private long seen = 0;
+    private int rest = 0;                                     // the quiet already looked at: 1 a pause, 2 the end of the phrase
+
+    /** Over a streaming model: a look whenever it has written more, and at a pause once it has heard as far as that. */
+    private void listened(long now) throws Exception {
+        if (lastVoice < 0) return;
+        if (quiet == 0) rest = 0;
+        long end = snd.end();
+        // (a phone that cannot keep up: not waited for longer than this)
+        boolean in = end >= lastVoice + RATE / 5 || quiet >= STOP * 3;
+        int r = !in ? 0 : quiet >= STOP ? 2 : quiet >= PAUSE ? 1 : 0;
+        if (r > rest) {
+            rest = r;
+            seen = end;
+            look(true, r == 2, -1, 0);
+        } else if (rest == 0 && end > seen && !busy && now - lastDecode >= RATE / 10) {
+            seen = end;
+            look(false, false, -1, 0);
+        }
     }
 
     // ------------------------------------------------------------------ the word being said now
@@ -527,6 +577,7 @@ public final class QuranTrack {
 
     // ------------------------------------------------------------------ one look at the audio
 
+    private Sounds.Look heard;                                // (over a streaming model) what this look reads
     private float[][] C;                                      // cost of each token at each frame
     private float[] cb;                                       // cost of silence at each frame
     private boolean[] nb;                                     // the model wrote a letter at this frame
@@ -558,14 +609,23 @@ public final class QuranTrack {
         // (nothing given out for three seconds: every other look hears the last four seconds alone. What is heard from
         // a cut in the middle of a held sound can be blurred all along, and the reader may be far from there by now)
         stuck = total - lastProgress > RATE * 3;
-        alt = stuck && total - from > RATE * 5 && (tickNo & 1) == 1;
+        alt = snd == null && stuck && total - from > RATE * 5 && (tickNo & 1) == 1;
         if (alt) from = total - RATE * 4;
         int n = (int) (total - from);
         if (n < RATE / 4) return;
-        for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((from + i) % LONG)];
         long t0 = System.nanoTime();
-        float[][] lp = asr.scores(buf, n);
-        F63 = asr.fc ? asr.full63 : null;
+        float[][] lp;
+        if (snd != null) {
+            heard = snd.look(from, total);
+            if (heard == null) return;
+            from = heard.from;
+            n = heard.main.length * Sounds.FRAME;
+            lp = Sounds.letters(heard.main);
+        } else {
+            for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((from + i) % LONG)];
+            lp = asr.scores(buf, n);
+            F63 = asr.fc ? asr.full63 : null;
+        }
         if (SLOW_MS > 0 && work != null) Thread.sleep(SLOW_MS);    // (replays: a look as slow as on a weak phone)
         decodeMs = (System.nanoTime() - t0) / 1_000_000;
         step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));
@@ -632,8 +692,12 @@ public final class QuranTrack {
     private float[][] D;
     private int[][] P;
 
-    private static float del(int tok) {
-        return tok == QuranAsr.token('\u0627') ? DEL_ALIF : tok == QuranAsr.token('\u0621') ? DEL_HAMZA : DEL;
+    private float del(int tok) {
+        return Sounds.loose(tok) ? DEL_ALIF : tok == QuranAsr.token('\u0627') ? alifOut : tok == QuranAsr.token('\u0621') ? DEL_HAMZA : DEL;
+    }
+
+    private static boolean runs(int last, int first) {
+        return last == first || last == Sounds.TAN;
     }
 
     /** The best walk over frames [fa, T) through words [a, b) of E, starting in the gap before word a. */
@@ -674,9 +738,16 @@ public final class QuranTrack {
                     float v = prev[gap0 + i + 1] + BACK;
                     if (v < ent) { ent = v; entS = gap0 + i + 1; }
                 }
+                float run = INF;
+                int runS = 0;
                 if (k > 0) {
                     int[] pt = E.get(a + k - 1).tok;
                     int ps = base[k - 1] + 2 * (pt.length - 1);
+                    // (a model of sounds hears the letter that ends one word and begins the next once: مِن نِّعمة)
+                    if (snd != null && L > 1 && runs(pt[pt.length - 1], tok[0])) {
+                        if (prev[ps] < prev[gap0 + k]) { run = prev[ps]; runS = ps; } else { run = prev[gap0 + k]; runS = gap0 + k; }
+                        run += DEL_ALIF;
+                    }
                     if (pt[pt.length - 1] != tok[0] && prev[ps] < ent) { ent = prev[ps]; entS = ps; }
                 }
                 for (int j = 0; j < L; j++) {
@@ -692,6 +763,7 @@ public final class QuranTrack {
                         float d = del(tok[j - 1]);
                         if (j == 1) {
                             if (ent + d < best) { best = ent + d; from = -(entS + 2); }
+                            if (run < best) { best = run; from = -(runS + 2); }
                         } else {
                             if (prev[s - 3] + d < best) { best = prev[s - 3] + d; from = -(s - 3 + 2); }
                             if (tok[j - 2] != tok[j] && prev[s - 4] + d < best) { best = prev[s - 4] + d; from = -(s - 4 + 2); }
@@ -922,9 +994,10 @@ public final class QuranTrack {
                 while (nx <= far && lastOf(path, nx) != null && lastOf(path, nx).miss) nx++;
                 if (nx > far) break;
                 Ev a = lastOf(path, nx);
-                if (!okRead(a) || !(twice[nx] || stop)) break;
+                boolean on = readOn(path, nx, far, twice);
+                if (!on && (!okRead(a) || !(twice[nx] || stop))) break;
                 // (not after the page went back two words for a word said wrong: the reader may say that word again alone)
-                if (nx - nEmit >= 2 && !(backList && nx <= 2)) {
+                if (!on && nx - nEmit >= 2 && !(backList && nx <= 2)) {
                     Ev b = nx + 1 <= far ? lastOf(path, nx + 1) : null;
                     if (b == null || !strongRead(a) || !strongRead(b) || !twice[nx + 1]) break;
                 }
@@ -976,7 +1049,8 @@ public final class QuranTrack {
             // the word itself was read: its harakat, each weighed against the other two short vowels in its place
             if (v == null && vowels && m == null && !e.miss && e.whole && okRead(e) && (judge == null || w.subTick != tickNo) && !ask(i)) {
                 Ev nx = i + 1 < nEmit ? lastOf(path, i + 1) : null;
-                String hv = vowel(w, e, nx != null && !nx.miss && nx.t0 > e.t1 ? nx : null);
+                nx = nx != null && !nx.miss && nx.t0 > e.t1 ? nx : null;
+                String hv = snd != null ? vowelSaid(path, i, e, nx) : vowel(w, e, nx);
                 if (hv != null) v = "~" + hv;
             }
             // (another word seen in its place for the first time at this look: the next look says if it holds)
@@ -1020,6 +1094,18 @@ public final class QuranTrack {
         if (verdict.length() > 0 || dur.length() > 0) out.heard("=" + verdict + (verdict.length() > 0 && dur.length() > 0 ? " " : "") + dur, true);
         paceNow(before, verdict.length() > 0);
         return done.length() > 0 || verdict.length() > 0;
+    }
+
+    /** Over a model of sounds two words in a row read strongly, at two looks running, say for sure where the reader is
+     *  (it writes what was said, and does not lean to the words of the page): what was passed over before them is past. */
+    private boolean readOn(List<Ev> path, int from, int far, boolean[] twice) {
+        if (snd == null) return false;
+        for (int k = Math.max(from, nEmit); k < far; k++) {
+            if (!twice[k] || !twice[k + 1]) continue;
+            Ev a = lastOf(path, k), b = lastOf(path, k + 1);
+            if (strongRead(a) && strongRead(b) && b.t0 > a.t1 && E.get(k).tok.length + E.get(k + 1).tok.length >= 6) return true;
+        }
+        return false;
     }
 
     private int notes = 0;
@@ -1212,6 +1298,37 @@ public final class QuranTrack {
         return bestS;
     }
 
+    /**
+     * The same over a model of sounds: the word among the ones read either side of it, one of its short vowels changed
+     * for the other two in turn. The last vowel is asked about only when the next word was read right after it.
+     */
+    private String vowelSaid(List<Ev> path, int i, Ev e, Ev nx) {
+        W w = E.get(i);
+        w.note = null;
+        if (w.said == null || heard == null) return null;
+        Ev pv = i > 0 ? lastOf(path, i - 1) : null;
+        if (pv != null && (pv.miss || !pv.whole || pv.t1 >= e.t0 || E.get(i - 1).said == null)) pv = null;
+        if (nx != null && E.get(i + 1).said == null) nx = null;
+        int[] q = w.said.tok;
+        int a = 0, b = q.length;
+        boolean join = nx != null && nx.t0 - e.t1 <= VW_JOIN + 3;
+        if (!join) while (b > 0 && Sounds.isShort(q[b - 1])) b--;
+        if (pv != null) { int[] p = E.get(i - 1).said.tok; q = cat(p, q); a += p.length; b += p.length; }
+        if (nx != null) q = cat(q, E.get(i + 1).said.tok);
+        int t0 = pv != null ? pv.t0 : e.t0, t1 = nx != null ? Math.min(T, nx.t1 + 3) : Math.min(T, e.t1 + 12);
+        if (t1 - t0 < q.length / 2 + 2) return null;
+        Sounds.Slip s = snd.slip(heard, t0, t1, q.clone(), a, b);
+        if (DEBUG && s == null) System.out.printf("        vowel %s right%n", w.ph);
+        if (s == null) return null;
+        if (DEBUG) System.out.printf("        vowel %s sound %d said %s by %.1f%n", w.ph, s.at - a, s.said, s.by);
+        if (s.by < snd.doubt) return null;
+        String h = Muaalem.heard(w.raw, w.ph, w.said.pos[s.at - a], s.said);
+        if (h.isEmpty()) return null;
+        if (s.by >= snd.sure) return h;
+        w.note = h;
+        return null;
+    }
+
     /** the short vowel at c is followed by the letter that holds it long (alif, waw or ya with no haraka of its own) */
     private static boolean longVowel(String d, int c) {
         int j = c + 1;
@@ -1240,6 +1357,18 @@ public final class QuranTrack {
 
     /** by how much `alt` fits frames [a0, b0) better than `due` when heard again with a second or so either side */
     private float againBy(int a0, int b0, int[] due, int[] alt, float need) {
+        if (snd != null) {
+            // (the same model's earlier reading of the very same frames)
+            if (heard == null || heard.second == null) return Float.NaN;
+            float[][] kC = C;
+            float[] kb = cb;
+            boolean[] kn = nb;
+            C = null; cb = null; nb = null;
+            costs(Sounds.letters(heard.second), heard.second.length * Sounds.FRAME);
+            float d = strict(a0, b0, due) - strict(a0, b0, alt);
+            C = kC; cb = kb; nb = kn;
+            return d;
+        }
         long s0 = Math.max(Math.max(hard, total - LONG), from + (long) (a0 * hopS) - RATE * 13 / 10);
         long s1 = Math.min(total, from + (long) (b0 * hopS) + RATE * 7 / 10);
         int n = (int) Math.min(buf2.length, s1 - s0);
@@ -1279,7 +1408,9 @@ public final class QuranTrack {
         for (int y = x - 1; y >= 0; y--) if (!path.get(y).miss) { pv = path.get(y); break; }
         if (nx != null && nx.k <= e.k) nx = null;                   // the reader went back after it: its end is unsure
         if (nx == null && !stop) return null;
-        int a0 = Math.max(pv == null ? 0 : pv.t1 + 1, e.t0 - 3), b0 = nx != null ? Math.min(nx.t0, e.t1 + 6) : T;
+        // (the letters a surah opens with, الم: each is said by its name, and no other word is like them)
+        if (snd != null && w.tok.length >= 2 * w.w.length()) return null;
+        int a0 = Math.max(pv == null ? 0 : pv.t1 + 1, snd != null && pv == null ? e.t0 : e.t0 - 3), b0 = nx != null ? Math.min(nx.t0, e.t1 + 6) : T;
         if (b0 - a0 < 2) return null;
         float fd = strict(a0, b0, w.tok);
         java.util.List<String> vowelForms = QuranListen.closeForms(w.sp);
@@ -1288,9 +1419,14 @@ public final class QuranTrack {
         for (String f : fr.split(" ")) if (f.length() >= 3) cs.add(f);
         String bh = null;
         float bm = -INF, bn = 0;
+        // (over a model of sounds: a word said between the two it belongs between, both read right, is in its place, and
+        // no reading of another word of the page)
+        boolean placed = snd != null && pv != null && nx != null && pv.k == e.k - 1 && nx.k == e.k + 1 && okRead(pv) && okRead(nx);
         for (String h : cs) {
-            if (h.equals(w.sp) || h.equals(w.w) || near(h, e.k) || h.matches(".*(.)\\1\\1.*")) continue;
+            if (h.equals(w.sp) || h.equals(w.w) || (!placed && near(h, e.k)) || h.matches(".*(.)\\1\\1.*")) continue;
             if (w.sp.startsWith(h) || h.startsWith(w.sp)) continue;
+            // (a model of sounds writes a letter shared with the word before or after once: ومنهم من without its m)
+            if (snd != null && w.sp.contains(h)) continue;
             int lv = QuranListen.lev(h, w.sp);
             // the same word as the model spells it (a long a more or less) is no slip
             if (h.replace("\u0627", "").equals(w.sp.replace("\u0627", ""))) continue;
@@ -1361,8 +1497,8 @@ public final class QuranTrack {
                     int j = s / 2;
                     if (j > 0 && tok[j - 1] != tok[j] && p[s - 2] < best) best = p[s - 2];
                     // the letter before it a long a left out
-                    if (j > 0 && tok[j - 1] == alif) {
-                        float v = Math.min(s >= 3 ? p[s - 3] : INF, s >= 4 && (j < 2 || tok[j - 2] != tok[j]) ? p[s - 4] : INF) + DEL_ALIF;
+                    if (j > 0 && (tok[j - 1] == alif || Sounds.loose(tok[j - 1]))) {
+                        float v = Math.min(s >= 3 ? p[s - 3] : INF, s >= 4 && (j < 2 || tok[j - 2] != tok[j]) ? p[s - 4] : INF) + del(tok[j - 1]);
                         if (v < best) best = v;
                     }
                     c[s] = best + ct[tok[j]];
@@ -1373,7 +1509,7 @@ public final class QuranTrack {
             float[] x = p; p = c; c = x;
         }
         float r = Math.min(p[S - 1], p[S - 2]);
-        if (L >= 2 && tok[L - 1] == alif) r = Math.min(r, Math.min(p[S - 3], p[S - 4]) + DEL_ALIF);
+        if (L >= 2 && (tok[L - 1] == alif || Sounds.loose(tok[L - 1]))) r = Math.min(r, Math.min(p[S - 3], p[S - 4]) + del(tok[L - 1]));
         return r;
     }
 
@@ -1419,9 +1555,18 @@ public final class QuranTrack {
         long f = Math.max(freeFrom - RATE / 5, Math.max(since, total - LONG));
         int n = (int) (total - f);
         if (n < RATE / 4) return;
-        for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((f + i) % LONG)];
         long t0 = System.nanoTime();
-        float[][] lp = asr.scores(buf, n);
+        float[][] lp;
+        if (snd != null) {
+            Sounds.Look k = snd.look(f, total);
+            if (k == null) return;
+            f = k.from;
+            n = k.main.length * Sounds.FRAME;
+            lp = Sounds.letters(k.main);
+        } else {
+            for (int i = 0; i < n; i++) buf[i] = longRing[(int) ((f + i) % LONG)];
+            lp = asr.scores(buf, n);
+        }
         if (SLOW_MS > 0 && work != null) Thread.sleep(SLOW_MS);    // (replays: a look as slow as on a weak phone)
         decodeMs = (System.nanoTime() - t0) / 1_000_000;
         step = (int) Math.max(STEP, Math.min(RATE * 12 / 10, (SIM_MS >= 0 ? SIM_MS : decodeMs) * RATE / 1000 * 3 / 2));

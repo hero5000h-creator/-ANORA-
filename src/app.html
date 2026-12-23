@@ -3453,6 +3453,8 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <div class="posture"><span>المتشابهات الملوّنة<small>تلوين العبارات التي تتكرر بلفظ قريب في موضع آخر، عوناً على ضبط الحفظ</small></span><button class="tg" id="bMut" role="switch" aria-checked="false" aria-label="المتشابهات الملوّنة"></button></div>
       <div class="posture" id="vwRow" hidden><span>تنبيه الحركات في المتابعة<small>إذا قرأت فتحة أو ضمّة أو كسرة في غير موضعها صارت الكلمة حمراء بعد الوقف</small></span><button class="tg" id="bVw" role="switch" aria-checked="true" aria-label="تنبيه الحركات في المتابعة"></button></div>
       <div class="posture" id="jdRow" hidden><span>فحص أدقّ للحركات (المعلّم)<small id="jdSt">نموذج ثانٍ يصغي معك ويفحص كل حركة. يعمل على جهازك دون إنترنت، ويستهلك البطارية أكثر. تجريبي</small></span><button class="tg" id="bJd" role="switch" aria-checked="false" aria-label="فحص أدقّ للحركات"></button></div>
+      <div class="posture" id="lbRow" hidden><span>الاستماع بنموذج Quran Lab<small id="lbSt"></small></span><button class="tg" id="bLb" role="switch" aria-checked="true" aria-label="الاستماع بنموذج Quran Lab"></button></div>
+      <div class="posture" id="lsRow" hidden><span>مشاركة التلاوات مع Quran Lab<small>لا يُشارَك شيء من تلاوتك إلا إذا وافقت. من هنا ترى ما شاركته أو توقفه أو تحذفه</small></span><button class="pbtn" id="bLs">فتح</button></div>
       <div class="posture" id="esRow" hidden><span>لا تكمل حتى أصحح الخطأ<small>الكلمة الحمراء توقف المتابعة وتعود كلمتين حتى تقرأها صحيحة. وإذا أطفأته بقيت حمراء واستمرت المتابعة</small></span><button class="tg" id="bEs" role="switch" aria-checked="true" aria-label="لا تكمل حتى أصحح الخطأ"></button></div>
       <div class="posture" id="mdRow" hidden><span>تنبيه المدّ<small>يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي</small></span><button class="tg" id="bMd" role="switch" aria-checked="true" aria-label="تنبيه المدّ"></button></div>
       <div class="posture" id="ebRow" hidden><span>اهتزاز وصوت عند الخطأ<small>هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء</small></span><button class="tg" id="bEb" role="switch" aria-checked="true" aria-label="اهتزاز وصوت عند الخطأ"></button></div>
@@ -8359,7 +8361,7 @@ function bestAlt(alts){if(alts.length<2)return alts[0]||"";const T=hiddenNext(60
 /* the words due next, and (for the harakat judge) how each must sound; "." after the last word of an ayah, which may be
    read as a stop */
 function nextDue(){const D=!memo.follow?[]:hiddenNext(40).map(x=>x[1]),o={next:D.map(w=>w.textContent)};
-  if(jdOn()&&HPH)o.sounds=D.map(w=>{const s=wordSound(w,1);return s?s.join(""):""});return o}
+  if((jdOn()||lbOn())&&HPH)o.sounds=D.map(w=>{const s=wordSound(w,1);return s?s.join(""):""});return o}
 function biasWords(){return [...new Set(hiddenNext(40).map(x=>x[1].textContent.replace(/[ً-ٟۖ-ࣰۭ-ࣲـ]/g,"").replace(/ٰ/g,"ا").replace(/ٱ/g,"ا")).filter(w=>w.length>1))]}
 function micStop(){const was=LS.on;LS.on=false;LS.hw=[];LS.hp="";$("mMic").classList.remove("on");$("mMic").setAttribute("aria-pressed","false");try{LS.rec&&LS.rec.stop()}catch(e){}if(was&&LS.nat)nat("Speech","stop").catch(()=>{});LS.nat=false;paintMemo()}
 /* Android: the WebView has no speech recognition, so the app's own plugin listens (Speech: heard {text,final}).
@@ -8416,6 +8418,20 @@ $("jdY").onclick=()=>jdSay(true);$("jdNo").onclick=()=>jdSay(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("jdBox").hidden){e.stopImmediatePropagation();jdSay(false)}},true);
 $("bJd").onclick=e=>{e.stopPropagation();if(store.get("mushaf.judge")==="1"){store.set("mushaf.judge","0");jdPaint();toast("فحص الحركات بالمعلّم متوقف")}else jdOpen()};
 if(PLAT==="android"&&NATIVE)nat("Speech","judge",{}).then(r=>{JD.here=!!(r&&r.here&&r.works);jdPaint()}).catch(()=>{});
+/* ---------- trial builds only: Quran Lab's model of recitation sounds as the ears of the follow-along (LabHook, src/lab).
+   Its model comes over the internet at the first follow-along; until it is there the app's own recogniser listens */
+const LB={here:false,st:"none",t:0};
+const lbOn=()=>LB.here&&newEngine()&&store.get("mushaf.lab")!=="0";
+function lbPaint(r){if(r){LB.here=!!r.here;LB.st=r.state||"none"}
+  $("lbRow").hidden=$("lsRow").hidden=!LB.here;if(!LB.here)return;$("bLb").setAttribute("aria-checked",String(store.get("mushaf.lab")!=="0"));
+  $("lbSt").textContent="تجربة. "+(LB.st==="ready"?"النموذج جاهز على جهازك، ويعمل في المتابعة دون إنترنت.":LB.st==="getting"?`يُنزَّل النموذج الآن: ${ar((r&&r.percent)||0)}٪`:LB.st==="failed"?"تعذّر تشغيله، فالمتابعة بمحرّك أنورا. السبب: "+((r&&r.why)||"غير معروف"):"يُنزَّل عند أول متابعة (نحو ٥٦ ميغابايت).")+" وقد يخطئ التنبيه الآلي، فلا يغني عن معلّم"}
+const lbAsk=o=>nat("Speech","lab",o||{}).then(r=>{const was=LB.st;lbPaint(r);if(was==="getting"&&LB.st==="ready")toast("نموذج Quran Lab جاهز، ويعمل من المتابعة القادمة");
+  clearTimeout(LB.t);if(LB.st==="getting")LB.t=setTimeout(()=>lbAsk(),2000);return r}).catch(()=>{});
+/* at the start of a follow-along: the model is asked for if it is not on the phone yet */
+function lbGet(){if(!lbOn()||LB.st==="ready"||LB.st==="getting")return;lbAsk({get:true}).then(()=>{if(LB.st==="getting")toast("يُنزَّل نموذج Quran Lab، والمتابعة بمحرّك أنورا حتى يكتمل")})}
+$("bLb").onclick=e=>{e.stopPropagation();const on=store.get("mushaf.lab")==="0";store.set("mushaf.lab",on?"1":"0");lbPaint();if(on)lbGet();toast(on?"يعمل نموذج Quran Lab من المتابعة القادمة":"المتابعة القادمة بمحرّك أنورا")};
+$("bLs").onclick=e=>{e.stopPropagation();lbAsk({sharing:true})};
+if(PLAT==="android"&&NATIVE)lbAsk();
 /* how it did in the last session, under its switch (it is on trial: the reader's phone is what tells) */
 natOn("Speech","judged",d=>{if(!d||!d.words)return;$("jdSt").textContent=`آخر متابعة: فُحصت ${numW(d.words,"كلمة واحدة","كلمتان","كلمات","كلمةً")}، وزمن الفحص ${ar(d.ms)} من كل ${ar(520)} ملي ثانية${d.fast?"":"، بالوضع الآمن"}`});
 document.querySelectorAll(".lic").forEach(d=>d.addEventListener("toggle",()=>{const p=d.querySelector("pre");if(d.open&&!p.textContent)fetch(d.dataset.f).then(r=>r.text()).then(t=>p.textContent=t).catch(()=>{d.open=false})}));
@@ -8552,7 +8568,7 @@ function micStart(){if(jdAsk())return;LS.al=false;LS.lit=[];LS.rw=null;LS.tail=n
   const SR=PLAT==="electron"?null:window.SpeechRecognition||window.webkitSpeechRecognition;
   const no=m=>{micStop();$("mSub").textContent=m;toast(m)};
   if(PLAT==="android"&&NATIVE){LS.on=true;LS.nat=true;LS.done=0;LS.miss=0;$("mMic").classList.add("on");$("mMic").setAttribute("aria-pressed","true");$("mSub").textContent=micMsg();
-    nat("Speech","start",{words:biasWords(),...nextDue(),offline:navigator.onLine===false,quick:!!memo.follow,oldEngine:!newEngine(),vowels:!!memo.follow&&vowelsOn()&&(hphGet().then(()=>{if(jdOn()&&LS.on&&memo.follow)nat("Speech","bias",{words:biasWords(),...nextDue()}).catch(()=>{})}),true),judge:!!memo.follow&&jdOn()}).then(r=>{LS.dev=!!(r&&r.device);LS.q=!!(r&&r.quran);if(LS.on)$("mSub").textContent=micMsg()}).catch(e=>{const m=String(e&&e.message||e);if(/stopped/.test(m))return;LS.nat=false;no(/denied/.test(m)?"لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات الجهاز ثم أعد المحاولة.":/unavailable/.test(m)?"لم نجد خدمة التعرّف على الكلام في الجهاز. ثبّت تطبيق Google أو فعّل الكتابة بالصوت.":"تعذّر تشغيل الاستماع.")});return}
+    nat("Speech","start",{words:biasWords(),...nextDue(),offline:navigator.onLine===false,quick:!!memo.follow,oldEngine:!newEngine(),vowels:!!memo.follow&&vowelsOn()&&(hphGet().then(()=>{if((jdOn()||lbOn())&&LS.on&&memo.follow)nat("Speech","bias",{words:biasWords(),...nextDue()}).catch(()=>{})}),true),judge:!!memo.follow&&jdOn(),lab:!!memo.follow&&(lbGet(),lbOn())}).then(r=>{LS.dev=!!(r&&r.device);LS.q=!!(r&&r.quran);if(LS.on)$("mSub").textContent=micMsg()}).catch(e=>{const m=String(e&&e.message||e);if(/stopped/.test(m))return;LS.nat=false;no(/denied/.test(m)?"لم يُسمح باستعمال الميكروفون. اسمح به من إعدادات الجهاز ثم أعد المحاولة.":/unavailable/.test(m)?"لم نجد خدمة التعرّف على الكلام في الجهاز. ثبّت تطبيق Google أو فعّل الكتابة بالصوت.":"تعذّر تشغيل الاستماع.")});return}
   if(!SR){no(PLAT==="electron"?"التسميع بالصوت متاح في تطبيق الهاتف، ولم يُتح بعد في نسخة "+DESK+". ويمكنك التسميع بإظهار الكلمات واحدة تلو الأخرى.":"التسميع بالصوت غير متاح في هذا المتصفح. جرّبه في Chrome، وسيكون مدمجاً في التطبيق.");return}
   const r=new SR();r.lang="ar-SA";r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
   LS.rec=r;LS.on=true;LS.used=0;LS.miss=0;
