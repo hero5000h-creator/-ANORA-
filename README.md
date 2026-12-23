@@ -55,4 +55,4 @@ cd desktop && npm ci && npm start
 
 ## Licences
 
-Code: GPL-3.0-or-later. Content and fonts keep their own licences; see `NOTICE.md`.
+Code: GPL-3.0-or-later, with an additional permission under section 7 to combine ANORA with the Quran Lab TajweedFormer SDK and the Quran Muaalem model (see `LICENSE-EXCEPTION.md`). Content and fonts keep their own licences; see `NOTICE.md`.
