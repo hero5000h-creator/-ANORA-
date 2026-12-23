@@ -1100,6 +1100,7 @@ html.lite #rcTx .w.nx{transform:none}
 .rm-w i{font-style:normal}.rm-w i[data-c="md"]{color:var(--tj-md)}.rm-w i[data-c="gh"]{color:var(--tj-gh)}.rm-w i[data-c="qa"]{color:var(--tj-qa)}.rm-w i[data-c="s"]{color:var(--tj-s)}
 .rm-mk{display:flex;align-items:center;gap:8px;font-size:13px}.rm-mk i{width:16px;border-bottom:2px dotted var(--ms1)}
 @media (max-height:780px){.rm-ml q{font-size:20px;line-height:1.75}}
+@media (orientation:landscape) and (max-height:520px){.rm-ms .rm-ml:not(.tw),.rm-mk{display:none}.rm-ml q{font-size:19px;line-height:1.7}}
 .rm-ms{display:grid;gap:10px}
 .rm-mh{display:flex;align-items:center;gap:12px}.rm-mh i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ms1);background:color-mix(in srgb,var(--ms1) 12%,transparent)}
 .rm-mh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1154,7 +1155,7 @@ html.uzL :is(#rmHm .rh-sc,#rmHm .rh-top>*){zoom:var(--uz,1)}/* while reciting th
 .rh-modes{display:grid;gap:4px}#rmModes .rk{margin:0;padding-inline-end:40px}
 @media (min-width:600px){.rh-modes{grid-template-columns:1fr 1fr}.rh-sl{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}#rmHm .rh-sc>*{max-width:840px}}
 .rh-row{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;margin-top:8px;padding:12px;border-radius:16px;border:1px solid var(--line);cursor:pointer}
-.rh-row[hidden]{display:none}.rh-sw{cursor:default;padding-inline-end:16px}.rh-sw .tg{cursor:pointer}.rh-sw .tg::before{display:none}.rh-sw .tg[aria-checked="true"]{background:#c79a45!important}
+.rh-row[hidden]{display:none}.rh-sw{cursor:default;padding-inline-end:16px}.rh-sw .tg{cursor:pointer}.rh-sw .tg::before{display:none}
 .rh-row>i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .rh-row svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rh-row span{flex:1;min-width:0;display:grid;line-height:1.45}.rh-row b{font-size:16px;font-weight:600}.rh-row small{font-size:13px;color:var(--muted)}
@@ -7690,7 +7691,7 @@ const rmAcc=s=>{const S=accGet()[s];if(!S)return -1;let n=0,e=0;for(const k in S
 function rmHomeFill(){const id=rmLastId(),k=RM.last||"follow";
   $("rmCb").innerHTML=`<i class="nw">سورة ${escH(SUR[sOf(id)][0])}</i><i class="nw sp"> │ </i><i class="nw">الآية ${ar(aOf(id))}</i>`;$("rmCq").textContent=(AW[id]||[]).slice(0,6).map(qY).join(" ");
   $("rmModes").querySelectorAll(".rk").forEach(b=>{b.setAttribute("aria-checked",String(b.dataset.k===k));b.tabIndex=b.dataset.k===k?0:-1});
-  $("rmTj").setAttribute("aria-checked",String(rmTjOn()));$("rmMs").setAttribute("aria-checked",String(rmMsOn()));$("rmCl").textContent=store.get("mushaf.rmLast")?"تابِع من حيث توقّفت":"ابدأ من موضعك في المصحف";/* said only where it is so: the app's own recogniser on the phone, never the device's service it may fall back to */$("rmPv").hidden=!(PLAT==="android"&&NATIVE&&newEngine()&&!LS.fb);
+  rmSw("rmTj",rmTjOn());rmSw("rmMs",rmMsOn());$("rmCl").textContent=store.get("mushaf.rmLast")?"تابِع من حيث توقّفت":"ابدأ من موضعك في المصحف";/* said only where it is so: the app's own recogniser on the phone, never the device's service it may fall back to */$("rmPv").hidden=!(PLAT==="android"&&NATIVE&&newEngine()&&!LS.fb);
   /* the record: accuracy of the last sessions (mushaf.sess) and its line, the days in a row */
   {const L=sessLog(),t=today(),R=$("rmRec");
     if(!L.length)R.innerHTML='<p class="rh-none">بعد أول تلاوة تظهر هنا دقّتك وأيامك المتتالية</p>';
@@ -7858,8 +7859,10 @@ function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}RM.mw=null
 $("rmX").onclick=()=>rmClose();
 $("rmHx").onclick=()=>rmExit();
 $("rmModes").addEventListener("click",e=>{const b=e.target.closest(".rk");if(!b)return;$("rmModes").querySelectorAll(".rk").forEach(x=>{x.setAttribute("aria-checked",String(x===b));x.tabIndex=x===b?0:-1});RM.last=b.dataset.k;store.set("mushaf.rmK",b.dataset.k)});
-$("rmMs").onclick=()=>{const on=!rmMsOn();store.set("mushaf.rmMs",on?"1":"0");$("rmMs").setAttribute("aria-checked",String(on))};
-$("rmTj").onclick=()=>{const on=!rmTjOn();store.set("mushaf.rmTj",on?"1":"0");$("rmTj").setAttribute("aria-checked",String(on))};
+/* the two switches of the home, gold when on in every paper */
+const rmSw=(id,on)=>{const b=$(id);b.setAttribute("aria-checked",String(on));b.style.setProperty("background",on?"#c79a45":"","important")};
+$("rmMs").onclick=()=>{const on=!rmMsOn();store.set("mushaf.rmMs",on?"1":"0");rmSw("rmMs",on)};
+$("rmTj").onclick=()=>{const on=!rmTjOn();store.set("mushaf.rmTj",on?"1":"0");rmSw("rmTj",on)};
 $("rmCont").onclick=()=>rmBegin(rmLastId(),RM.last);
 $("rmFind").onclick=()=>rmBegin(rmLastId(),"follow",true);
 $("rmSl").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)rmBegin(SUR[+b.dataset.s][3],RM.last)});
