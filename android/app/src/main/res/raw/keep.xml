@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resources the page names in JavaScript (notification smallIcon and sound), which the resource shrinker of the
+     Play bundle cannot see in the code. Everything in res/raw is kept, the notification icons too. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/*,@drawable/ic_stat_*" />
