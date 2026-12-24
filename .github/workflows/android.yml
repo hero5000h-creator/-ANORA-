@@ -257,5 +257,6 @@ jobs:
             r8-logcat-all.txt
             r8-probe.txt
             r8-screen.png
+            r8-ui.xml
             r8-dex-report.txt
             logcat.txt

@@ -55,5 +55,13 @@ print(len(seen))
 PY
 C=$(cat r8-colours.txt); echo "distinct colour samples on screen: $C"
 if [ "${C:-0}" -lt 40 ]; then echo "::error::the page looks blank (only $C distinct colours)"; ok=0; fi
+# the page fills the window from its very top: 1.2.2 shipped with a title bar above it (the window frame was
+# built from the launch theme), which no other check saw
+adb shell uiautomator dump /sdcard/r8-ui.xml >/dev/null 2>&1; adb shell cat /sdcard/r8-ui.xml > r8-ui.xml 2>/dev/null
+TOP=$(grep -o 'class="android.webkit.WebView"[^>]*bounds="\[[0-9]*,[0-9]*\]' r8-ui.xml | head -1 | sed 's/.*,\([0-9]*\)\]$/\1/')
+if [ -z "$TOP" ]; then echo "::warning::the web view's place on screen could not be read"
+elif [ "$TOP" != 0 ]; then echo "::error::the page starts $TOP px below the top of the window: something (a title bar?) sits above it"; ok=0
+else echo "the page starts at the top of the window"; fi
+if grep -q 'action_bar' r8-ui.xml; then echo "::error::the window has a title bar"; ok=0; fi
 echo "---- last lines the app logged ----"; tail -n 60 r8-logcat.txt
 [ $ok = 1 ] && echo "R8 check passed" || exit 1
