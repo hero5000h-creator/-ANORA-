@@ -7779,25 +7779,36 @@ function rcSync(){let cur=null;
   for(const [s,m] of RC.pairs){const c=s.classList,k=rcCls(s);
     if(m.className!==k)m.className=k;if(!cur&&c.contains("nx"))cur=m}
   RC.cur=cur}
-function rcLens(jump){const L=$("rcLens"),w=RC.cur;if(!L)return;if(!w){L.classList.add("off");return}
+function rcLens(jump){const L=$("rcLens"),w=RC.cur;if(!L)return;if(!w){if(!RC.tw)L.classList.add("off");return}
   const fs=rcSize(),h=fs*1.32,pad=fs*.2,x=w.offsetLeft-pad,y=w.offsetTop+w.offsetHeight*.5-h/2+fs*.05,wd=w.offsetWidth+pad*2;
   jump=jump||L.classList.contains("off");glideBox(L,x,y,wd,h,jump,440,"cubic-bezier(.22,1,.36,1)");L.classList.remove("off");
-  if(w.offsetTop!==RC.lineY){RC.lineY=w.offsetTop;rcScroll(jump)}
+  if(w.offsetTop!==RC.lineY){RC.lineY=w.offsetTop;rcScroll(jump&&!RC.tw)}
   if(jump&&RM.on&&RM.mi>=0&&RM.tgs&&RM.tgs.size)rmMarks(RM.mi)}
 /* the reading line sits at 40% of the height; a reader who scrolled by hand is left alone for a few seconds */
 function rcScroll(now){const w=RC.cur,sc=$("rcSc");if(!w)return;if(!now&&performance.now()-RC.uy<3500)return;
   const t=Math.max(0,w.offsetTop+$("rcTx").offsetTop+w.offsetHeight/2-sc.clientHeight*.4);
-  if(now||reduce)sc.scrollTop=t;else sc.scrollTo({top:t,behavior:"smooth"})}
+  if(now||reduce){RC.tw=0;sc.scrollTop=t}else if(RC.tw){RC.tw=0;rcTween(sc,t,LITE.on?280:560)}else sc.scrollTo({top:t,behavior:"smooth"})}
+/* the page ends in the middle of a recitation (Mn 2026-12-24): the text does not jump. The lines read stay where they are,
+   the next page's lines rise in under them, the glass leaves from the last word read, and the whole text rolls up at one pace */
+function rcTween(sc,t,ms){const a=sc.scrollTop,t0=performance.now(),id=RC.tn=(RC.tn||0)+1,u0=RC.uy;
+  const step=n=>{if(RC.tn!==id||RC.uy!==u0||!RC.on)return;const x=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-x,3);sc.scrollTop=a+(t-a)*e;if(x<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function rcTurnIn(a,sc){RC.tw=1;const L=$("rcLens"),fs=rcSize(),h=fs*1.32,pad=fs*.2;
+  if(L&&!L.classList.contains("off"))glideBox(L,a.offsetLeft-pad,a.offsetTop+a.offsetHeight*.5-h/2+fs*.05,a.offsetWidth+pad*2,h,true,0,"linear");
+  if(reduce)return;const c=a.closest(".rcCarry"),lim=sc.scrollTop+sc.clientHeight*2,y0=a.offsetTop;let i=0;
+  for(let n=c&&c.nextElementSibling;n&&i<90;n=n.nextElementSibling,i++){if(n.offsetTop>lim)break;
+    n.animate([{opacity:0},{opacity:1}],{duration:LITE.on?200:360,delay:LITE.on?0:Math.min(240,Math.max(0,(n.offsetTop-y0)/fs)*28),easing:"ease-out",fill:"backwards"})}}
 function rcRender(now){if(!RC.on)return;const key=deckPages().join(","),tx=$("rcTx"),sc=$("rcSc");
   /* the same pages drawn afresh (a resize, a look change): the large words stay, they just follow the new page words */
   if(key===RC.key&&deckPages().some((p,i)=>cache.get(p)!==RC.pgs[i])){const src=[];deckPages().forEach(p=>{const pg=cache.get(p);if(pg)src.push(...pg.querySelectorAll(".lb [data-a][data-w]"))});
     if(src.length===RC.pairs.length){RC.pairs.forEach((x,i)=>{x[0]=src[i]});RC.pgs=deckPages().map(p=>cache.get(p))}else RC.key=""}
   if(key!==RC.key){let carry=null,y0=null;
     /* the next page: the last words recited stay on top, where they were, and the text rolls on from them */
-    if(RC.key&&RC.pairs.length){const ws=[...tx.children].filter(n=>n.classList.contains("w")),st=ws[Math.max(0,ws.length-8)];
+    if(RC.key&&RC.pairs.length){const ws=[...tx.children].filter(n=>n.classList.contains("w")),top=sc.getBoundingClientRect().top;let k=Math.max(0,ws.length-8);
+      /* every line still on the screen stays, so nothing above the reader's line drops out at the turn */
+      while(k>0&&ws.length-k<48&&ws[k-1].getBoundingClientRect().bottom>top-4)k--;const st=ws[k];
       if(st){carry=[];y0=ws[ws.length-1].getBoundingClientRect().top;for(let n=st;n;n=n.nextSibling){if(n.id==="rcLens")continue;const c=n.cloneNode(true);if(c.classList&&c.classList.contains("w"))c.className="w";carry.push(c)}}}
     RC.key=key;rcBuild(carry);
-    if(y0!=null){const a=[...tx.querySelectorAll(".rcCarry .w")].pop();if(a){sc.scrollTop+=a.getBoundingClientRect().top-y0;RC.uy=0}}else now=true}
+    if(y0!=null){const a=[...tx.querySelectorAll(".rcCarry .w")].pop();if(a){sc.scrollTop+=a.getBoundingClientRect().top-y0;RC.uy=0;rcTurnIn(a,sc)}}else{now=true;RC.tw=0}}
   rcSync();rcLens(now)}
 /* how: "zoom" (the page grows into the word), "fade", or "none" */
 function rcSet(on,how){on=!!on;if(on===RC.on)return;const el=$("rcBig"),bw=$("bookwrap"),In=$("rcIn"),Bg=$("rcBg"),app=$("app"),sm=!reduce&&how!=="none";
