@@ -46,7 +46,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DisplayPlugin.class);
         /* Edge to edge on every Android version, as Android 15+ already does for apps that target it: the page
            reaches under the bars and the camera, and watchCutout() tells it where they are. Google Play asks for
-           this call instead of setting bar colours on the window, which Android 15 deprecated. */
+           this call instead of setting bar colours on the window, which Android 15 deprecated.
+           The call builds the window's frame at once, from the theme of that moment. That was still the launch
+           theme (the splash picture, with a title bar), so a green bar with the app's name and a squashed splash
+           picture stayed above the page. The app's own theme (no title bar) is set first; Capacitor sets the same
+           one a moment later anyway. */
+        setTheme(R.style.AppTheme_NoActionBar);
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         inst = this;
