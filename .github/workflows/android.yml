@@ -201,6 +201,8 @@ jobs:
       - run: npm run sync
       - name: Fetch the harakat judge's model
         run: tools/muaalem.sh
+      - name: Fetch Tilawa's models
+        run: tools/tilawa.sh
       # this check build only: let the probe reach the web view (devtools) and see the plugins' own log lines
       - name: Open the web view to the plugin probe
         run: |
