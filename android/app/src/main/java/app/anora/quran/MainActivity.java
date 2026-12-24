@@ -11,6 +11,7 @@ import android.view.WindowManager;
 import android.view.View;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
+import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.DisplayCutoutCompat;
@@ -43,6 +44,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AudioPlugin.class);
         registerPlugin(WidgetPlugin.class);
         registerPlugin(DisplayPlugin.class);
+        /* Edge to edge on every Android version, as Android 15+ already does for apps that target it: the page
+           reaches under the bars and the camera, and watchCutout() tells it where they are. Google Play asks for
+           this call instead of setting bar colours on the window, which Android 15 deprecated. */
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         inst = this;
         /* reopened from Recents after the system closed the app: the widget's old tap is not played again */

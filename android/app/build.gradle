@@ -82,6 +82,9 @@ android {
                because Play asks for it; the GitHub APK and debug builds stay as they were. The app's own classes,
                Capacitor, Cordova and ONNX Runtime are kept whole in proguard-rules.pro (they are found by name). */
             minifyEnabled System.getenv("ANORA_MINIFY") == "1"
+            /* with R8 on, unused resources are dropped too (Play's R8 advice); res/raw/keep.xml keeps the ones the
+               page asks for by name (the notification icon and the adhan sound) */
+            shrinkResources System.getenv("ANORA_MINIFY") == "1"
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
