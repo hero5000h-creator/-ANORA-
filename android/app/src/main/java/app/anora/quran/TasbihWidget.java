@@ -61,12 +61,15 @@ public class TasbihWidget extends AppWidgetProvider {
         if (done) {
             v.setTextViewText(R.id.tzName, "تَقَبَّلَ اللَّهُ");
             v.setTextViewText(R.id.tzCount, AnoraWidget.ar(100));
+            v.setTextViewTextSize(R.id.tzCount, android.util.TypedValue.COMPLEX_UNIT_SP, 28);
             v.setTextViewText(R.id.tzOf, "المس لتبدأ");
             v.setProgressBar(R.id.tzRing, 1, 1, false);
         } else {
             v.setTextViewText(R.id.tzName, T[ph]);
-            v.setTextViewText(R.id.tzCount, AnoraWidget.ar(n));
-            v.setTextViewText(R.id.tzOf, "من " + AnoraWidget.ar(N[ph]));
+            // before the first tap the ring says what to do: the Arabic zero «٠» alone reads as an ornament
+            v.setTextViewText(R.id.tzCount, n == 0 ? "المس" : AnoraWidget.ar(n));
+            v.setTextViewTextSize(R.id.tzCount, android.util.TypedValue.COMPLEX_UNIT_SP, n == 0 ? 22 : 28);
+            v.setTextViewText(R.id.tzOf, n == 0 ? "للتسبيح " + AnoraWidget.ar(N[ph]) + " مرة" : "من " + AnoraWidget.ar(N[ph]));
             v.setProgressBar(R.id.tzRing, N[ph], n, false);
         }
         v.setContentDescription(R.id.tzTap, done ? "تمّت المئة، المس لتبدأ من جديد" : T[ph] + "، " + n + " من " + N[ph] + "، المس للتسبيح");

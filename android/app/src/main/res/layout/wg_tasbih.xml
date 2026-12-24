@@ -63,9 +63,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="٠"
+                    android:text="المس"
                     android:textColor="#FFF5F1E8"
-                    android:textSize="28sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -73,7 +73,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="من ٣٣"
+                    android:text="للتسبيح ٣٣ مرة"
                     android:textColor="#B3EAE6DC"
                     android:textDirection="rtl"
                     android:textSize="11sp" />
