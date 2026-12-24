@@ -7995,9 +7995,10 @@ function rmMutCard(w){const id=+w.dataset.a,E=MUT&&MUT.get(id);if(!E||!mutWords(
   const hid=RM.hide;const P=A.map((x,k)=>k).filter(k=>A[k].id===id&&!a[k]&&a[k-1]).map(k=>A[k].i);
   return {upto:P.length?P[0]+1:0,h:`<div class="rm-ms"><div class="rm-mh"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></i><span><b>آية من المتشابهات</b><small>نظيرتها في سورة ${SUR[sOf(t0)][0]} │ الآية ${ar(aOf(t0))}${n>0?` │ ولها ${n===1?"موضع آخر":n===2?"موضعان آخران":nPl(n)+(n%100>=3&&n%100<=10?" أخرى":" آخر")}`:""}</small></span></div>`+
     (hid?`<p class="rm-mn">تثبّت من موضع الاختلاف بينهما</p>`:`<div class="rm-ml"><small>هذه الآية</small><q>${line(A,a,id)}</q></div><div class="rm-ml tw"><small>نظيرتها</small><q>${line(B,b,null)}</q></div><p class="rm-mn rm-mk"><i></i>الكلمة الملوّنة موضع الاختلاف</p><p class="rm-mn rm-mo">المس لترى موضع الاختلاف</p>`)+`</div>`}}
-function rmMaddGuide(){const soft=k=>k==="mg"||k==="tj"||k==="ms";if(RM.on&&!LS.on){if(RM.note&&soft(RM.note.k))rmNote(null);if(RM.mi>=0){RM.mi=-1;RM.mw=RM.mm=null;rmMarks(-1)}}
-  if(!RM.on||RM.hm||!(RM.k==="follow"||RM.k==="hide")||!LS.on)return;const c=RC.cur&&rmPair(RC.cur);const w=c&&c[0];
-  if(!w)return;if(w===RM.mw){if(c[1]!==RM.mm){RM.mm=c[1];RM.mi=RC.pairs.indexOf(c);rmMarks(RM.mi)}return}
+function rmMaddGuide(){const soft=k=>k==="mg"||k==="tj"||k==="ms";
+  /* the rules show with the microphone off too (Mn 2026-12-24): on the word the reading stands at, or the first word of its ayah */
+  if(!RM.on||RM.hm||!(RM.k==="follow"||RM.k==="hide"))return;let c=RC.cur&&rmPair(RC.cur);if(!c&&!LS.on){const id=rmCurId();c=id&&RC.pairs.find(x=>+x[0].dataset.a===id)||null}const w=c&&c[0];
+  if(!w){if(RM.mi>=0){RM.mi=-1;RM.mw=RM.mm=null;rmMarks(-1)}return}if(w===RM.mw){if(c[1]!==RM.mm){RM.mm=c[1];RM.mi=RC.pairs.indexOf(c);rmMarks(RM.mi)}return}
   RM.mw=w;RM.mm=c[1];RM.mi=RC.pairs.indexOf(c);rmMarks(RM.mi);
   if(RM.note&&!soft(RM.note.k)&&(RM.note.k!=="madd"||!rmMaddKind(w.textContent)))return;clearTimeout(RM.tjT);
   /* a twin ayah is told once, as the reader enters it; its card stays for the ayah's first words and carries the word's rule under it */
