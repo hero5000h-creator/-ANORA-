@@ -171,7 +171,7 @@ public class AnoraWidget extends AppWidgetProvider {
             } else {
                 s.text = it != null ? it.optString("t", def[2]) : def[2];
                 s.src = it != null ? it.optString("s", "") : "";
-                s.sub = (s.of > 0 ? ar(s.n) + " من " + ar(s.of) + " │ " : "") + sub;
+                s.sub = (s.of > 0 ? (s.n > 0 ? ar(s.n) + " من " + ar(s.of) : dhikrs(s.of)) + " │ " : "") + sub;
                 s.go = "az:" + k;
             }
         } else {
@@ -217,6 +217,16 @@ public class AnoraWidget extends AppWidgetProvider {
         if (t.length() <= max) return t;
         int cut = t.lastIndexOf(' ', max);
         return t.substring(0, cut > max / 2 ? cut : max).replaceAll("[،,\\s]+$", "") + " …";
+    }
+
+    /** «ذكر واحد، ذكران، ٣ أذكار، ١٦ ذكرًا»: the counted noun follows the number as Arabic grammar wants. */
+    static String dhikrs(int n) {
+        if (n == 1) return "ذكر واحد";
+        if (n == 2) return "ذكران";
+        int r = n % 100;
+        if (r >= 3 && r <= 10) return ar(n) + " أذكار";
+        if (r >= 11 && r <= 99) return ar(n) + " ذكرًا";
+        return ar(n) + " ذكر";
     }
 
     static String ar(long n) {
@@ -309,7 +319,9 @@ public class AnoraWidget extends AppWidgetProvider {
             }
         }
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.set(AlarmManager.RTC, next + 1500, tick(c));
+        if (am != null) {
+            am.setWindow(AlarmManager.RTC, next + 1500, 60 * 1000L, tick(c));
+        }
     }
 
     /** Sets a widget line, and the same line for TalkBack with the thin bar «│» spoken as a pause (it was read aloud
