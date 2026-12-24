@@ -68,6 +68,9 @@ jobs:
       # the harakat judge («المعلّم»): its licence allows no advertisement of any kind in an app that carries it (NOTICE.md)
       - name: Fetch the harakat judge's model
         run: tools/muaalem.sh
+      # Tilawa v6 (MIT), the second judge of the harakat in the follow-along
+      - name: Fetch Tilawa's models
+        run: tools/tilawa.sh
       - name: Build the signed APK (GitHub download)
         working-directory: android
         env:

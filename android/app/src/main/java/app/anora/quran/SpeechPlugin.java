@@ -205,6 +205,19 @@ public class SpeechPlugin extends Plugin {
         call.resolve(o);
     }
 
+    /** Tilawa v6 as a second judge of the harakat (TilawaLink; trial builds only), wanted by the page */
+    private boolean qTl = false;
+    /** the word due on the page, "ayah:word", for the passage it follows */
+    private String expectAt = null;
+
+    /** Whether this build has Tilawa's judge. */
+    @PluginMethod
+    public void tilawa(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("here", TilawaLink.here(getContext()));
+        call.resolve(o);
+    }
+
     // ---- the trial listener on Quran Lab's model (LabHook; only in a trial build with a key) ----
     private boolean qLab = false;
     /** the service bound now is the trial's */
@@ -234,6 +247,7 @@ public class SpeechPlugin extends Plugin {
         b.putStringArray("words", expect);
         b.putStringArray("sounds", sounds);
         b.putBoolean("back", expectBack);
+        b.putString("at", expectAt);
         expectBack = false;
         m.setData(b);
         try {
@@ -246,7 +260,7 @@ public class SpeechPlugin extends Plugin {
     private void qSend(int what) {
         Messenger s = svc;
         if (s == null) return;
-        Message m = Message.obtain(null, what, what == QasrService.START ? (qVowels ? 1 : 0) | (qJudge && !boundLab ? 2 : 0) : 0, what == QasrService.START && qOld ? 1 : 0);
+        Message m = Message.obtain(null, what, what == QasrService.START ? (qVowels ? 1 : 0) | (qJudge && !boundLab ? 2 : 0) | (qTl ? 4 : 0) : 0, what == QasrService.START && qOld ? 1 : 0);
         m.replyTo = inbox;
         try {
             s.send(m);
@@ -470,7 +484,8 @@ public class SpeechPlugin extends Plugin {
             /* set on the main thread, where they are read: a call right after another could clear «back» */
             final String[] e2 = e.toArray(new String[0]), s2 = so.toArray(new String[0]);
             final boolean bk = call.getBoolean("back", false);
-            main.post(() -> { expect = e2; sounds = s2; if (bk) expectBack = true; qExpect(); });
+            final String at = call.getString("at", null);
+            main.post(() -> { expect = e2; sounds = s2; expectAt = at; if (bk) expectBack = true; qExpect(); });
         }
         JSArray a = call.getArray("words", null);
         if (a == null) return;
@@ -497,6 +512,7 @@ public class SpeechPlugin extends Plugin {
         qOld = call.getBoolean("oldEngine", false);
         qLab = call.getBoolean("lab", false);
         qJudge = call.getBoolean("judge", false);
+        qTl = call.getBoolean("tilawa", false);
         quick = call.getBoolean("quick", false);
         if (getPermissionState("mic") != PermissionState.GRANTED) {
             requestPermissionForAlias("mic", call, "micAnswered");

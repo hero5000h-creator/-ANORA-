@@ -26,9 +26,10 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
     localStorage.setItem("mushaf.vowels",o.vowels?"1":"0");localStorage.setItem("mushaf.madd","0");if(o.judge)localStorage.setItem("mushaf.judge","1");for(const [k,v] of Object.entries(o.store||{}))localStorage.setItem(k,v);
     window.__L={};window.__bias=[];
     window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",convertFileSrc:u=>u,isPluginAvailable:()=>false,addListener:(pl,ev,fn)=>{window.__L[pl+ev]=fn},
-      nativePromise:(pl,m,a)=>{if(pl==="Speech"&&(m==="bias"||m==="start")&&a&&a.next)window.__bias.push({next:a.next,sounds:a.sounds,back:!!a.back});
+      nativePromise:(pl,m,a)=>{if(pl==="Speech"&&(m==="bias"||m==="start")&&a&&a.next)window.__bias.push({next:a.next,sounds:a.sounds,back:!!a.back,at:a.at});
+        if(pl==="Speech"&&m==="start")window.__tl=!!a.tilawa;if(pl==="Speech"&&m==="tilawa")return Promise.resolve({here:!!o.tilawa});
         if(pl==="Speech"&&m==="reset")window.__bias.push({reset:true});
-        if(pl==="Speech"&&m==="start")return Promise.resolve({device:true,quran:true});if(pl==="Speech"&&m==="judge")return Promise.resolve({here:!!o.judge,works:true});return Promise.resolve({})}}},{page:C.page,store:C.store,vowels:!!process.env.FH_VOWELS,judge:!!process.env.MU_NET});
+        if(pl==="Speech"&&m==="start")return Promise.resolve({device:true,quran:true});if(pl==="Speech"&&m==="judge")return Promise.resolve({here:!!o.judge,works:true});return Promise.resolve({})}}},{page:C.page,store:C.store,vowels:!!process.env.FH_VOWELS,judge:!!process.env.MU_NET,tilawa:!!process.env.FH_TILAWA});
   await p.goto(`http://localhost:${port}/follow.html`);await p.waitForTimeout(2500);
   if(C.firstKey){const [a,w]=C.firstKey.split(":").map(Number);C.page=await p.evaluate(([a,w])=>{const F=window.__fh;let q=F.pOf(a);
       for(let k=0;k<3;k++,q++){if(F.pageWords(q).some(e=>+e.dataset.a===a&&+e.dataset.w===w))return q}return F.pOf(a)},[a,w]);C.fromKey=C.firstKey;
@@ -40,13 +41,18 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
       for(let j=0;j+S.length<=ix.length;j++)if(S.every((s,k)=>F.mk(ws[ix[j+k]].textContent)===s)){at=ix[j];break}if(at==null)throw new Error("start not found: "+o.start)}
     if(at!=null){const w=F.pageWords(o.page)[at];if(w)F.followFromW(w)}},{page:C.page,from:C.from,start:C.start,fromKey:C.fromKey});
   await p.waitForTimeout(500);
-  const sendBias=async()=>{const B=await p.evaluate(()=>window.__bias.splice(0));for(const x of B){if(x.reset){await cmd("R");continue}await cmd("E "+(x.back?1:0)+" "+x.next.join("\t")+(x.sounds?"\u0003"+x.sounds.join("\t"):""))}};
+  /* FH_TILAWA=<@tilawa/core>/dist/node.js: Tilawa's harakat judge beside the recogniser, as TilawaService does it */
+  const TJ=process.env.FH_TILAWA&&await p.evaluate(()=>window.__tl)?await require("./tilawa_judge.js")(process.env.FH_TILAWA):null;
+  const sendBias=async()=>{const B=await p.evaluate(()=>window.__bias.splice(0));for(const x of B){if(TJ){if(x.reset)TJ.reset();else if(x.at)TJ.place(x.at)}if(x.reset){await cmd("R");continue}await cmd("E "+(x.back?1:0)+" "+x.next.join("\t")+(x.sounds?"\u0003"+x.sounds.join("\t"):""))}};
   await sendBias();
   const lit={},red={},uns={},vw={},chk={},pv={},pos=[],ev=[],holds=[];let t=0,last=-1;const STEP=1600;
   const snap=()=>p.evaluate(()=>{const F=window.__fh,M=F.memo(),L=F.LS(),o={lit:[],red:[],uns:[],vw:[],chk:[],pv:[],pos:null,hold:null,turn:false};
     for(const q of F.deck()){const ws=F.pageWords(q),n=M.rev.get(q)||0;ws.forEach((w,i)=>{if(F.isMk(w))return;const k=w.dataset.a+":"+w.dataset.w;if(i<n)o.lit.push(k);else if(o.pos===null)o.pos=k;if(w.classList.contains("err"))o.red.push(k);if(w.classList.contains("uns"))o.uns.push(k);if(w.classList.contains("vw"))o.vw.push(k);if(w.classList.contains("chk"))o.chk.push(k);if(w.classList.contains("pv"))o.pv.push(k);if(w===L.hold)o.hold=k})}
     return o});
+  const AUD=TJ&&fs.readFileSync(C.audio);let aAt=0;
   for(;;){const r=await cmd("F "+STEP);t+=STEP/16000;
+    if(TJ){const n=Math.min(STEP,(AUD.length>>1)-aAt);if(n>0){const v=new Float32Array(n);for(let i=0;i<n;i++)v[i]=AUD.readInt16LE((aAt+i)*2)/32768;aAt+=n;
+      for(const x of await TJ.push(v)){ev.push([+t.toFixed(2),0,x]);await p.evaluate(x=>{const h=window.__L.Speechheard;h&&h({text:"="+x,final:false,engine:"q"})},x)}}}
     for(const line of r.body.split("\n")){
       const pm=/^P (\d+)$/.exec(line);if(pm){await p.evaluate(q=>{const h=window.__L.Speechphrase;h&&h({seq:q})},+pm[1]);continue}
       const vm=/^([VU]) (\d+) ?(.*)$/.exec(line);if(vm){const it=vm[3]?vm[3].split("\t").map(x=>x.split("\u0001")):[];ev.push([+t.toFixed(2),2,vm[1]+" "+it.map(x=>x[0]).join("")]);
@@ -59,7 +65,7 @@ const cmd=s=>new Promise(r=>{waiters.push(r);br.stdin.write(s+"\n")});
     if(r.eof)break}
   /* a page turned at the very end lands after its pause */
   await p.waitForTimeout(1500);await sendBias();
-  const st=await cmd("S");br.stdin.end();
+  const st=await cmd("S");br.stdin.end();if(TJ)await TJ.close();
   /* FH_SHOT=file.png: end the follow-along as the reader does (the exit button) and photograph the summary */
   if(process.env.FH_SHOT){if(process.env.FH_NIGHT)await p.evaluate(()=>document.querySelector('[data-paper="night"]').click());
     await p.evaluate(()=>document.getElementById("mExit").click());await p.waitForTimeout(1500);await p.screenshot({path:process.env.FH_SHOT});

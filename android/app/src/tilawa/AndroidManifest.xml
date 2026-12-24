@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in a build made with Tilawa's models (see build.gradle). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- TILAWA -->
+        <!-- Tilawa v6, a second judge of the harakat: native code (QuickJS, ONNX Runtime), so alone in its process -->
+        <service
+            android:name=".TilawaService"
+            android:process=":tilawa"
+            android:exported="false" />
+        <!-- /TILAWA -->
+    </application>
+</manifest>
