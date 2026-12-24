@@ -226,11 +226,101 @@ public class QasrService extends Service {
         thermal = null;
     }
 
+    // ---- Tilawa v6 as a second judge of the harakat (TilawaLink; trial builds only), a process of its own ----
+    private volatile boolean tlWant = false;
+    private boolean tlBound = false;
+    private volatile Messenger tlSvc;
+    /** set while it is ready: the audio goes to it too */
+    private volatile boolean tlReady = false;
+    private int tlAyah = -1, tlWord = -1;
+
+    private final ServiceConnection tlConn = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder b) {
+            tlSvc = new Messenger(b);
+            if (on && tlWant) tlOpenNow();
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            tlReady = false;
+            tlSvc = null;
+            tlUnbind();
+        }
+    };
+
+    private void tlOpen() {
+        tlReady = false;
+        if (!tlWant || oldEngine || !checkVowels || !TilawaLink.here(this)) return;
+        if (tlSvc != null) {
+            tlOpenNow();
+            return;
+        }
+        if (tlBound) return;
+        try {
+            tlBound = bindService(TilawaLink.intent(this), tlConn, Context.BIND_AUTO_CREATE);
+        } catch (Throwable e) {
+            Log.w(TAG, "tilawa", e);
+        }
+    }
+
+    private void tlOpenNow() {
+        tlSend(TilawaLink.OPEN, 0, 0, null);
+        if (tlAyah > 0) tlSend(TilawaLink.PLACE, tlAyah, tlWord, null);
+    }
+
+    private void tlUnbind() {
+        if (!tlBound) return;
+        tlBound = false;
+        try { unbindService(tlConn); } catch (Throwable ignored) {}
+    }
+
+    private void tlSend(int what, int a, int b, Bundle d) {
+        Messenger s = tlSvc;
+        if (s == null) return;
+        Message m = Message.obtain(null, what, a, b);
+        m.replyTo = inbox;
+        if (d != null) m.setData(d);
+        try {
+            s.send(m);
+        } catch (RemoteException e) {
+            tlReady = false;
+        }
+    }
+
+    /** the word due on the page ("ayah:word"), for the passage Tilawa follows */
+    private void tlPlace(String at) {
+        if (at == null) return;
+        int c = at.indexOf(':');
+        if (c <= 0) return;
+        try {
+            tlAyah = Integer.parseInt(at.substring(0, c));
+            tlWord = Integer.parseInt(at.substring(c + 1));
+        } catch (NumberFormatException e) {
+            return;
+        }
+        if (tlWant) tlSend(TilawaLink.PLACE, tlAyah, tlWord, null);
+    }
+
+    /** The listener's thread: the same audio for Tilawa. A very hot phone rests it. */
+    private void tlHear(short[] pcm, int n) {
+        if (!tlReady || warm >= 3) return;
+        byte[] x = new byte[n * 2];
+        for (int i = 0; i < n; i++) {
+            x[2 * i] = (byte) pcm[i];
+            x[2 * i + 1] = (byte) (pcm[i] >> 8);
+        }
+        Bundle b = new Bundle();
+        b.putByteArray("x", x);
+        tlSend(TilawaLink.PCM, 0, 0, b);
+    }
+
     private final Messenger inbox = new Messenger(new Handler(Looper.getMainLooper(), m -> {
         switch (m.what) {
             case START:
                 checkVowels = (m.arg1 & 1) != 0;
                 askJudge = (m.arg1 & 2) != 0;
+                tlWant = (m.arg1 & 4) != 0;
                 oldEngine = m.arg2 == 1;
                 begin(m.replyTo);
                 return true;
@@ -247,11 +337,13 @@ public class QasrService extends Service {
                 Engine l = listen;
                 if (l != null) l.reset();
                 judgeSend(MuaalemService.RESET, 0, 0, null);
+                tlSend(TilawaLink.RESET, 0, 0, null);
                 return true;
             case EXPECT:
                 String[] w = m.getData().getStringArray("words");
                 expectSounds = m.getData().getStringArray("sounds");
                 expectWords = w;
+                tlPlace(m.getData().getString("at"));
                 Engine e = listen;
                 if (e != null) e.expect(w, expectSounds, m.getData().getBoolean("back", false));
                 return true;
@@ -266,6 +358,19 @@ public class QasrService extends Service {
                 QuranTrack t = track;
                 if (t != null && judge != null) t.wrongVowel(m.arg1, m.arg2, m.getData().getChar("said"), m.getData().getBoolean("sure"));
                 return true;
+            case TilawaLink.READY:
+                tlReady = m.arg1 == 1 && on;
+                return true;
+            case TilawaLink.VERDICT: {
+                // straight to the page, as the follow-along's own verdicts go
+                Messenger c = client;
+                if (!on || c == null) return true;
+                Bundle b = new Bundle();
+                b.putString("text", "=" + m.getData().getString("text"));
+                b.putBoolean("fin", false);
+                send(HEARD, 0, b);
+                return true;
+            }
             case MuaalemService.STATS:
                 send(JUDGED, 0, m.getData());
                 return true;
@@ -289,6 +394,7 @@ public class QasrService extends Service {
     public void onDestroy() {
         end();
         judgeUnbind();
+        tlUnbind();
         super.onDestroy();
     }
 
@@ -434,6 +540,7 @@ public class QasrService extends Service {
         client = to;
         on = true;
         judgeOpen();
+        tlOpen();
         Thread t = new Thread(() -> run(Thread.currentThread()), "anora-qasr");
         t.setPriority(Thread.MAX_PRIORITY - 1);
         thread = t;
@@ -444,6 +551,9 @@ public class QasrService extends Service {
         on = false;
         judge = null;
         judgeSend(MuaalemService.CLOSE, 0, 0, null);
+        tlReady = false;
+        tlSend(TilawaLink.CLOSE, 0, 0, null);
+        tlAyah = -1;
         thermalOff();
         Thread t = thread;
         thread = null;
@@ -546,6 +656,7 @@ public class QasrService extends Service {
                 }
                 for (int i = 0; i < k; i++) x[i] = pcm[i] / 32768f;
                 judgeHear(pcm, k, at);
+                tlHear(pcm, k);
                 at += k;
                 tapeAdd(pcm, k);
                 l.feed(x, k);

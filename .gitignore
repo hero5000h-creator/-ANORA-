@@ -13,3 +13,5 @@ graphify-out/
 
 # The harakat judge model, fetched by tools/muaalem.sh
 android/app/src/main/assets/muaalem/
+# Tilawa v6 models for the trial app, fetched by tools/tilawa.sh
+android/app/src/tilawa/assets/

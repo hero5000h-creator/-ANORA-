@@ -48,6 +48,10 @@ jobs:
       - run: npm run sync
       - name: Fetch the harakat judge's model
         run: tools/muaalem.sh
+      # Tilawa v6 (MIT) as a second judge of the harakat: in a pull request's trial app only
+      - name: Fetch Tilawa's models for the trial app
+        if: github.event_name == 'pull_request'
+        run: tools/tilawa.sh
       - name: Load the fixed test signing key
         env:
           KEY_B64: ${{ secrets.ANORA_TEST_KEYSTORE_B64 }}
@@ -106,6 +110,9 @@ jobs:
           if unzip -l "$APK" | grep -q 'lib/arm64-v8a/libqlcore.so'; then echo "::notice::The trial app listens through Quran Lab's model."
           elif [ "$HAS_KEY" = true ]; then echo "::error::The key is set but the SDK is not in the APK."; exit 1
           else echo "::notice::No Quran Lab key: the trial app has ANORA's own engine only."; fi
+          # Tilawa's judge: its engine, its models, and no ONNX Runtime of its own (the app keeps 1.22)
+          if unzip -l "$APK" | grep -q 'assets/tilawa-v6/lite.onnx' && unzip -l "$APK" | grep -q 'lib/arm64-v8a/libtilawa.so'; then echo "::notice::The trial app has Tilawa's harakat judge."
+          else echo "::error::Tilawa's judge is not in the trial app."; exit 1; fi
       # the store build (release type, lint checks) is built unsigned on every run too, so a problem that only
       # shows in the Play bundle is caught here and not on launch day; the signed one comes from release.yml
       - name: Check the Play Store bundle builds
