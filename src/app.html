@@ -1068,6 +1068,10 @@ html.lite #rcTx .w.nx{transform:none}
 .rm-d{flex:1;min-width:0;display:grid}
 .rm-d small{font-size:13px;color:var(--muted)}
 .rm-d q{quotes:none;font-family:var(--f-quran);font-size:20px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+#rmHear{all:unset;box-sizing:border-box;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);color:var(--ink);transition:background-color .2s ease,color .2s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+#rmHear[hidden]{display:none}#rmHear:active{transform:scale(.94)}#rmHear:focus-visible{outline:2px solid #c79a45;outline-offset:2px}
+#rmHear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#rmHear .st{display:none;fill:currentColor;stroke:none}
+#rmHear.on{background:#c79a45;border-color:transparent;color:#1b1608}#rmHear.on .sp{display:none}#rmHear.on .st{display:block}
 #rmWave{flex:none;display:flex;align-items:center;gap:4px;height:34px;opacity:.35;transition:opacity .3s}
 /* the bars grow by transform, not height: a height animation laid the dock out again on every frame of a whole recitation (heat) */
 #rmWave i{width:3px;height:30px;border-radius:2px;background:var(--rmG);transform:scaleY(.267)}
@@ -3559,6 +3563,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
     <div id="rmDock"><button id="rmMic" aria-label="ابدأ التلاوة"><svg class="mi" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M8.5 6v12l9.5-6z"/></svg></button>
       <div class="rm-d"><small id="rmLab">أتابع تلاوتك</small><q id="rmHeard"></q></div>
       <i id="rmWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></i>
+      <button id="rmHear" aria-label="استمع إلى الآية بصوت القارئ" aria-pressed="false" hidden><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="st" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
       <button id="rmSide" class="rm-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span>ذكّرني</span></button></div>
     <div id="rmHm" tabindex="-1" hidden>
       <header class="rh-top"><button id="rmHx" class="rm-x" aria-label="إغلاق وضع التلاوة"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -7669,7 +7674,7 @@ function flHearPlay(){const id=flH.id;if(!id)return;if(flH.au){flHearDone();retu
   const fail=m=>{toast(m);flHearDone()};
   const go=()=>{const g=seg(id);if(!g){fail("صوت هذه الآية غير متاح الآن");return}
     const rows=aud.surahs[sOf(id)+1],r=rows&&rows.find(x=>x[0]===aOf(id)),st=r?r[1]:g.start,en=g.end;
-    const a=new Audio();flH.au=a;a.preload="auto";try{a.playbackRate=+store.get("mushaf.rate")||1}catch(e){}
+    const a=new Audio();flH.au=a;rmHearPaint();a.preload="auto";try{a.playbackRate=+store.get("mushaf.rate")||1}catch(e){}
     a.addEventListener("loadedmetadata",()=>{if(flH.au!==a)return;try{a.currentTime=st/1000}catch(e){}a.play().catch(()=>{if(flH.au===a)fail("تعذّر تشغيل الصوت، تأكد من الإنترنت")})},{once:true});
     a.addEventListener("error",()=>{if(flH.au===a)fail("تعذّر تشغيل الصوت، تأكد من الإنترنت")});
     a.src=g.src;
@@ -7677,7 +7682,10 @@ function flHearPlay(){const id=flH.id;if(!id)return;if(flH.au){flHearDone();retu
     document.querySelectorAll(`#book .lb [data-a="${id}"]`).forEach(w=>w.classList.add("hear"));flHearShow(id)};
   flHearShow(id);$("flHear").querySelector("span").textContent="جارٍ التحميل…";
   if(aud)go();else audData(reciter).then(d=>{if(d&&!aud)aud=d;if(d)go();else fail("تعذّر تحميل توقيت القارئ. تحقق من الاتصال")},()=>fail("تعذّر تحميل توقيت القارئ. تحقق من الاتصال"))}
-function flHearDone(quiet){clearTimeout(flH.t);const a=flH.au;flH.au=null;if(a){try{a.pause();a.removeAttribute("src");a.load()}catch(e){}}
+/* «وضع التلاوة» (Mn 2026-12-24): a button in the dock plays the ayah the reading stands at in the reciter's voice; the
+   microphone rests while it plays and comes back after it */
+function rmHearPaint(){const b=$("rmHear");if(!b)return;const on=!!flH.au;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",on?"أوقف الاستماع":"استمع إلى الآية بصوت القارئ");if(RM.on&&RM.mi>=0)rmMarks(RM.mi)}
+function flHearDone(quiet){clearTimeout(flH.t);const a=flH.au;flH.au=null;rmHearPaint();if(a){try{a.pause();a.removeAttribute("src");a.load()}catch(e){}}
   document.querySelectorAll("#book .hear").forEach(w=>w.classList.remove("hear"));
   if(!quiet&&flH.id)flHearShow(flH.id);
   if(flH.was&&memo.on&&memo.follow&&!LS.on)micStart();flH.was=false}
@@ -7838,7 +7846,7 @@ function rmPaint(){if(!RM.on||RM.hm)return;rmKeep();rmMaddGuide();{const i=rmCur
   $("rmLab").textContent=lis?(k==="echo"?`القارئ: الآية ${ar(aOf(ECHO.a||id))}`:(RECS[reciter]||"القارئ")):k==="echo"&&ECHO.ph==="say"?`دورك: الآية ${ar(aOf(ECHO.a))}`:!on?"المس الميكروفون":k==="hide"?"أتابع تسميعك":"أتابع تلاوتك";
   {const i=RC.cur?RC.pairs.findIndex(x=>x[1]===RC.cur):RC.pairs.length,h0=RM.hs?RC.pairs.findIndex(x=>x[0]===RM.hs):-1,ws=RC.pairs.slice(Math.max(0,h0),Math.max(0,i)).filter(x=>!x[0].classList.contains("hid")).slice(-4).map(x=>x[0].textContent);
     const h=lis&&RC.cur?[rmPair(RC.cur)[0].textContent]:ws;$("rmHeard").textContent=h.length?h.join(" "):k==="echo"?"اقرأ بصوتك":"اقرأ من أي موضع، وسأجد الآية"}
-  const s=$("rmSide");s.hidden=!(k==="hide"||k==="listen"||k==="echo");$("rm").classList.toggle("sd",!s.hidden);
+  $("rmHear").hidden=!(k==="follow"||k==="hide");const s=$("rmSide");s.hidden=!(k==="hide"||k==="listen"||k==="echo");$("rm").classList.toggle("sd",!s.hidden);
   s.querySelector("span").textContent=k==="hide"?"ذكّرني":k==="listen"?"دوري":"أعدها لي";if(s.dataset.k!==k)s.querySelector("svg").innerHTML=k==="listen"?'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>':k==="echo"?'<path d="M5 12a7 7 0 1 0 2-4.9M5 4v3.5h3.5"/>':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>';s.dataset.k=k}
 /* the screen's home: a screen of its own (like word by word and the adhkar), opened from the start screen or the menu;
    the mushaf lies unseen under it. Its × leads back where it was opened from */
@@ -7990,13 +7998,15 @@ function rmRule(w){if(!w||!w.isConnected)return null;if(RM_RC.has(w))return RM_R
 /* the rules stay with their words (Mn 2026-12-23): the words just ahead already wear their rule's colours and name, so the
    reader sees a rule before reaching it, and the two words just read keep theirs a little longer. No card can hide them. */
 function rmMarks(i){const tx=$("rcTx"),P=RC.pairs,ink=RM.inks||(RM.inks=new Map()),tg=RM.tgs||(RM.tgs=new Map()),L=$("rcLens"),keep=new Set(),want=[];
-  if(i>=0&&tx&&rmTjOn()){for(let j=Math.max(0,i-2);j<=Math.min(P.length-1,i+6);j++){const w=P[j][0],m=P[j][1];if(RM.hide&&w.classList.contains("hid"))continue;const R=rmRule(w);if(!R)continue;
+  /* while the ayah is heard from the reciter by the dock's button, the whole ayah wears its rules */
+  let lo=i-2,hi=i+6,all=false;if(i>=0&&flH.au&&P[i]&&+P[i][0].dataset.a===flH.id){all=true;const a=flH.id;while(lo>i-60&&P[lo-1]&&+P[lo-1][0].dataset.a===a)lo--;lo=Math.min(lo,i);while(hi<i+60&&P[hi+1]&&+P[hi+1][0].dataset.a===a)hi++}
+  if(i>=0&&tx&&rmTjOn()){for(let j=Math.max(0,lo);j<=Math.min(P.length-1,hi);j++){const w=P[j][0],m=P[j][1];if(RM.hide&&w.classList.contains("hid"))continue;const R=rmRule(w);if(!R)continue;
       keep.add(m);if(R.T&&!ink.has(m)){ink.set(m,m.textContent);m.innerHTML=R.T.h}want.push({j,m,R})}}
   ink.forEach((t,m)=>{if(!keep.has(m)){if(m.isConnected)m.textContent=t;ink.delete(m)}});
   const cur=want.find(x=>x.j===i);if(L){L.classList.toggle("tj",!!cur);if(cur)L.style.setProperty("--c",cur.R.c)}
   /* names: the word due first, then the nearest ahead, then the one just read; a name that would sit on another is left out */
   const pr=x=>x.j===i?0:x.j>i?x.j-i:10+i-x.j,kt=new Set(),put=[];let fs=0,W=0;
-  want.filter(x=>x.j>=i-1&&x.j<=i+4).sort((a,b)=>pr(a)-pr(b)).forEach(x=>{let b=tg.get(x.m);const fresh=!b||!b.isConnected;
+  want.filter(x=>all||(x.j>=i-1&&x.j<=i+4)).sort((a,b)=>pr(a)-pr(b)).forEach(x=>{let b=tg.get(x.m);const fresh=!b||!b.isConnected;
     if(fresh){b=document.createElement("b");b.className="rtg";b.setAttribute("aria-hidden","true");if(L&&L.parentNode===tx)L.after(b);else tx.insertBefore(b,tx.firstChild)}
     if(b.textContent!==x.R.name)b.textContent=x.R.name;b.style.setProperty("--c",x.R.c);b.classList.toggle("now",x.j===i);b.classList.toggle("old",x.j<i);
     fs=fs||rcSize();W=W||tx.clientWidth;const bw=b.offsetWidth,bh=b.offsetHeight,m=x.m;
@@ -8020,8 +8030,8 @@ function rmMutCard(w){const id=+w.dataset.a,E=MUT&&MUT.get(id);if(!E||!mutWords(
   return {upto:P.length?P[0]+1:0,h:`<div class="rm-ms"><div class="rm-mh"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></i><span><b>آية من المتشابهات</b><small>نظيرتها في سورة ${SUR[sOf(t0)][0]} │ الآية ${ar(aOf(t0))}${n>0?` │ ولها ${n===1?"موضع آخر":n===2?"موضعان آخران":nPl(n)+(n%100>=3&&n%100<=10?" أخرى":" آخر")}`:""}</small></span></div>`+
     (hid?`<p class="rm-mn">تثبّت من موضع الاختلاف بينهما</p>`:`<div class="rm-ml"><small>هذه الآية</small><q>${line(A,a,id)}</q></div><div class="rm-ml tw"><small>نظيرتها</small><q>${line(B,b,null)}</q></div><p class="rm-mn rm-mk"><i></i>الكلمة الملوّنة موضع الاختلاف</p><p class="rm-mn rm-mo">المس لترى موضع الاختلاف</p>`)+`</div>`}}
 function rmMaddGuide(){const soft=k=>k==="mg"||k==="tj"||k==="ms";
-  /* the rules show with the microphone off too (Mn 2026-12-24): on the word the reading stands at, or the first word of its ayah */
-  if(!RM.on||RM.hm||!(RM.k==="follow"||RM.k==="hide"))return;let c=RC.cur&&rmPair(RC.cur);if(!c&&!LS.on){const id=rmCurId();c=id&&RC.pairs.find(x=>+x[0].dataset.a===id)||null}const w=c&&c[0];
+  /* the rules show with the microphone off too (Mn 2026-12-24): on the word the reading stands at, or the first word of its ayah; and while a reciter reads («استمع فقط», «استمع ثم ردّد») they move with his words */
+  if(!RM.on||RM.hm)return;let c=RC.cur&&rmPair(RC.cur);if(!c&&!LS.on){const id=rmCurId();c=id&&RC.pairs.find(x=>+x[0].dataset.a===id)||null}const w=c&&c[0];
   if(!w){if(RM.mi>=0){RM.mi=-1;RM.mw=RM.mm=null;rmMarks(-1)}return}if(w===RM.mw){if(c[1]!==RM.mm){RM.mm=c[1];RM.mi=RC.pairs.indexOf(c);rmMarks(RM.mi)}return}
   RM.mw=w;RM.mm=c[1];RM.mi=RC.pairs.indexOf(c);rmMarks(RM.mi);
   if(RM.note&&!soft(RM.note.k)&&(RM.note.k!=="madd"||!rmMaddKind(w.textContent)))return;clearTimeout(RM.tjT);
@@ -8070,7 +8080,7 @@ function rmClose(){if(!RM.on)return;if(RM.hm){rmExit();return}const show=memo.on
   rmSessStop();if(show)sessEnd();else SESS.t=0;rmHome()}
 function rmSessStop(){if(RM.au){RM.au.pause();RM.au=null}clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
   if(ECHO.on)echoStop();if(player.on||!$("player").hidden)stopPlay();rcSet(false,"none");if(memo.on)setMemo(false)}
-function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}RM.mw=null;RM.mm=null;RM.mi=-1;rmMarks(-1);RM.on=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
+function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}if(flH.au){flH.was=false;flHearDone(true)}RM.mw=null;RM.mm=null;RM.mi=-1;rmMarks(-1);RM.on=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
   RM.hm=false;$("app").classList.remove("rm");document.documentElement.classList.remove("rmo");const r=$("rm");r.hidden=true;clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("lis","rmH","in","ses");$("rmHm").hidden=true;flHidePaint()}
 $("rmX").onclick=()=>rmClose();
 $("rmHx").onclick=()=>rmExit();
@@ -8096,6 +8106,7 @@ $("rmMic").onclick=()=>{const k=RM.k;
   if(k==="listen"||(k==="echo"&&ECHO.ph==="listen")){setPlaying(!player.on);rmPaint();return}
   if(k==="echo"&&ECHO.ph!=="say"){rmEcho(ECHO.a||rmCurId());return}
   if(LS.on)micStop();else micStart();rmPaint()};
+$("rmHear").onclick=e=>{e.stopPropagation();if(flH.au){flHearDone();return}const id=rmCurId();if(!id)return;flH.id=id;flHearPlay()};
 $("rmSide").onclick=()=>{const k=RM.k;if(k==="hide")peekDue();
   else if(k==="listen"){clearInterval(RM.lt);RM.lt=0;stopPlay();RM.k="follow";{const c=RC.cur&&rmPair(RC.cur);RM.hs=c&&c[0]}sessStart();micStart();toast("دورك: أكمل من الكلمة المضيئة")}
   else if(k==="echo")rmEcho(ECHO.a||rmCurId());rmPaint()};
