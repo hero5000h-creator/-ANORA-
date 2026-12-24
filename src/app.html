@@ -3374,23 +3374,23 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
 #az.in,#wb.in{animation:mdInC .14s ease-out}
 #az.in>.az-in,#wb.in>.wb-in{animation:mdInK .3s ease-out both}
 @media (prefers-reduced-motion:reduce){#sx.in,#sx.in>.sx-in,#sx.out,#az.out,#wb.out,#az.in,#wb.in,#sx.out>*,#az.out>*,#wb.out>*,#az.in>*,#wb.in>*,#sky.out>*,#rmHm.out>*,.rh-ghost,.rh-ghost>div>*{animation:none}}
-/* (Mn 2026-12-24: «انميشين عند اختيار احد الاوضاع… سموذ وناعم وجميل») choosing a mode on the start screen: the other cards and
-   the title settle away, the chosen card's sign rises to the middle while the colour of the mode opens out from it in a circle,
-   with the mode's name under the sign and a thin gold ring drawn round it; the mode is opened under that colour and the colour
-   then clears from over it. Only transform and opacity move, on layers of their own */
-#sx.go{pointer-events:none}
+/* (Mn 2026-12-24: «انميشين عند اختيار احد الاوضاع… سموذ وناعم وجميل», then «استعين بالمصمم اريد شي احترافي اكثر») choosing a mode on
+   the start screen: the chosen card itself opens into the mode. A sheet in the mode's own ground colour, with the card's rounded
+   shape and a gold hairline, grows from the card's place to the whole screen; the card's own sign and title travel inside it to
+   the upper third, whole and growing; the rest of the start screen draws back behind it. When the sheet covers the screen the
+   sign and title lift away and the sheet clears from over the ready mode. Two designers' review replaced a circle with a flying,
+   self-drawing sign, halo and motes: that read as a second splash screen. Only transform and opacity move */
+#sx.go{pointer-events:none}#sx.go .pick .sx-ic svg,#sx.go .pick .sx-tx b{visibility:hidden}
+#mdV .md-w{position:absolute;inset:0;will-change:transform,opacity}
 #mdV{position:fixed;inset:0;z-index:80;pointer-events:auto;overflow:hidden;contain:strict}
-#mdV .md-d{position:absolute;left:0;top:0;border-radius:50%;will-change:transform;transform-origin:50% 50%}
-#mdV .md-e{position:absolute;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;will-change:transform,opacity;color:var(--mdg)}
-#mdV .md-e>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#mdV .md-r{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;opacity:.75}
-#mdV .md-i{position:absolute;left:30%;top:30%;width:40%;height:40%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-#mdV .md-n{position:absolute;left:0;right:0;top:0;text-align:center;font-family:"Amiri",serif;font-weight:600;font-size:29px;line-height:1.3;letter-spacing:0;color:var(--mdg);white-space:nowrap;will-change:transform,opacity}
-/* the circle's edge is a hairline of gold while it grows */
-#mdV .md-d{box-shadow:inset 0 0 0 1.5px var(--mdg)}
-/* light round the sign: a soft halo and a few motes that drift out from it like lamplight */
-#mdV .md-h{position:absolute;left:0;top:0;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(closest-side,var(--mdh),transparent);will-change:transform,opacity}
-#mdV .md-p{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--mdg);will-change:transform,opacity}
+#mdV .md-s{position:absolute;inset:0;transform-origin:0 0;will-change:transform,opacity}
+#mdV .md-b,#mdV .md-g{position:absolute;inset:0;border-radius:var(--mdrx)/var(--mdry)}
+#mdV .md-b{background:var(--mdc);box-shadow:var(--mdsh)}
+#mdV .md-g{border-style:solid;border-color:var(--mdg);border-width:var(--mdby) var(--mdbx);will-change:opacity}
+#mdV .md-k{position:absolute;inset:0;background:var(--mdc);will-change:opacity}
+#mdV .md-i,#mdV .md-n{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;color:var(--mdg)}
+#mdV .md-i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#mdV .md-n{font-family:"Amiri",serif;font-weight:600;line-height:1.35;white-space:nowrap;letter-spacing:0}
 /* the recitation home opened from the start screen: no fade of its own, the start screen fades over it (sxLeave) */
 #rm.rmH.in.sxc #rmHm{animation:none}
 /* menu tiles land together with the panel (.3s) instead of the last ones arriving at about 0.6s */
@@ -10810,9 +10810,9 @@ function sxGo(k,save,cut){if(save&&sxGo.touched){store.set("mushaf.start",$("sxS
   else setCalm(false);
   if(sec&&k!=="rm"){const z=$(k);if(z)z.classList.remove("in")}
   if(k==="az"||k==="wb"||k==="sky"||k==="rm")sxFrom=k}
-/* a card chosen on the start screen opens its mode through the gold sign (see #mdV in the style). The mode is opened at once under
-   the start screen (as before), so its own setting-up work runs while only composited layers move; the start screen goes in one
-   frame once the mode's colour covers it, and the colour clears from over the ready mode */
+/* a card chosen on the start screen opens into its mode (see #mdV in the style). The mode is opened at once under the start
+   screen (as before), so its own setting-up work runs while only composited layers move; the start screen goes in one frame once
+   the sheet covers it, and the sheet clears from over the ready mode */
 function sxGround(k){try{const el=k==="az"?$("az"):k==="wb"?$("wb"):k==="sky"?$("sky"):k==="rm"?$("rmHm"):null;
   let c=el?getComputedStyle(el).backgroundColor:"";
   if(!c||c==="rgba(0, 0, 0, 0)"||c==="transparent")c=getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
@@ -10823,52 +10823,46 @@ function sxDark(c){c=String(c);const m=c.match(/rgba?\(([^)]+)\)/);let r,g,b2;
 function sxPick(b){const k=b.dataset.sx,z=$("sx");
   if(reduce||sxPick.on||!sxOn||!z.animate){sxGo(k,true);return}
   sxPick.on=true;sxTheme(false);
-  const W=innerWidth,H=innerHeight,ic=b.querySelector(".sx-ic"),ir=ic&&ic.offsetWidth?ic.getBoundingClientRect():null,br=b.getBoundingClientRect(),
-    x0=ir?ir.left+ir.width/2:br.left+br.width/2,y0=ir?ir.top+ir.height/2:br.top+br.height/2,s0=ir?ir.width/96*1.35:.5,
-    R=Math.ceil(Math.hypot(Math.max(x0,W-x0),Math.max(y0,H-y0)))+2,D=2*R,
-    cx=W/2,cy=H/2-Math.min(28,H*.04),name=(b.querySelector(".sx-tx b")||{}).textContent||"";
-  b.classList.add("pick");z.classList.add("go");
-  /* the rest of the start screen settles away (script animations: they sit above the cards' own entrance animations) */
-  const A=sxPick.a=[],ez0="cubic-bezier(.2,0,0,1)",fo={fill:"forwards"},
-    away=(el,dy,dl)=>{if(el&&el.offsetParent!==null)A.push(el.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY("+dy+"px) scale(.97)"}],{duration:320,delay:dl||0,easing:ez0,...fo}))};
-  away(z.querySelector(".sx-hd"),-12);away($("sxTh"),-8);away(z.querySelector(".sx-df"),10,40);
-  z.querySelectorAll(".sx-sr,.sx-c").forEach((c,i)=>{if(c!==b)away(c,10,Math.min(60,i*15))});
-  A.push(b.animate([{transform:"none"},{transform:"scale(.97)"}],{duration:320,easing:ez0,...fo}));
-  b.querySelectorAll(".sx-tx,.sx-ch").forEach(t=>A.push(t.animate([{opacity:1},{opacity:0}],{duration:200,delay:40,easing:"linear",...fo})));
-  if(ic)A.push(ic.animate([{opacity:1},{opacity:0}],{duration:160,delay:120,easing:"linear",...fo}));
-  sxGo(k,true,"hold");
-  const col=sxGround(k),dk=sxDark(col);
-  const v=document.createElement("div");v.id="mdV";v.setAttribute("aria-hidden","true");
-  v.style.setProperty("--mdg",dk?"#dcb978":"#9a7230");v.style.setProperty("--mdt",dk?"#ece6d8":"#2b2824");v.style.setProperty("--mdh",dk?"rgba(220,185,120,.22)":"rgba(201,154,69,.2)");
-  /* a small disc scaled up, not a screen-sized one scaled down: a 2000 px layer at the screen's density is over 100 MB on a
-     phone; a solid circle drawn at 480 px stays clean at its edge when it is grown */
-  const L=Math.min(D,480),sE=D/L,d=document.createElement("div");d.className="md-d";const p0="translate("+(x0-L/2)+"px,"+(y0-L/2)+"px) scale(",sc0=Math.max(40,ir?ir.width:40)/L;
-  d.style.cssText="width:"+L+"px;height:"+L+"px;background:"+col+";transform:"+p0+sc0+")";
-  const e=document.createElement("div");e.className="md-e";
-  e.innerHTML='<svg viewBox="0 0 96 96"><circle class="md-r" cx="48" cy="48" r="46" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 48 48)"/></svg>';
-  const sv=ic&&ic.querySelector("svg");let lines=[];if(sv){const c=sv.cloneNode(true);c.setAttribute("class","md-i");c.setAttribute("aria-hidden","true");e.appendChild(c);
-    /* the sign writes itself in gold as it rises, line by line, like a pen */
-    lines=[...c.querySelectorAll("path,circle,rect")];lines.forEach(l=>{l.setAttribute("pathLength","1");l.style.strokeDasharray="1";l.style.strokeDashoffset="0"})}
-  const h=document.createElement("div");h.className="md-h";
-  const n=document.createElement("div");n.className="md-n";n.textContent=name;
-  const ps=[];for(let i=0;i<12;i++){const q=document.createElement("div");q.className="md-p";ps.push(q)}
-  v.append(d,h,e,n,...ps);document.body.appendChild(v);
-  const ez="cubic-bezier(.2,0,0,1)",T=600;
-  const dA=d.animate([{transform:p0+sc0+")",opacity:0},{opacity:1,offset:.22},{transform:p0+sE+")",opacity:1}],{duration:T-60,delay:60,easing:"cubic-bezier(.45,0,.2,1)",fill:"both"});
-  e.animate([{transform:"translate("+x0+"px,"+y0+"px) scale("+s0+")",opacity:ir?1:0},{transform:"translate("+cx+"px,"+cy+"px) scale(1)",opacity:1}],{duration:T,easing:ez,fill:"both"});
-  e.querySelector(".md-r").animate([{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:.75}],{duration:560,delay:320,easing:"cubic-bezier(.3,0,.2,1)",fill:"both"});
-  n.animate([{transform:"translate(0,"+(cy+74)+"px)",opacity:0},{transform:"translate(0,"+(cy+58)+"px)",opacity:1}],{duration:420,delay:380,easing:ez,fill:"both"});
-  lines.forEach((l,i)=>l.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:520,delay:120+Math.min(i,7)*35,easing:"cubic-bezier(.4,0,.2,1)",fill:"both"}));
-  h.animate([{transform:"translate("+cx+"px,"+cy+"px) scale(.4)",opacity:0},{transform:"translate("+cx+"px,"+cy+"px) scale(1)",opacity:1}],{duration:600,delay:300,easing:ez,fill:"both"});
-  ps.forEach((q,i)=>{const a=i/ps.length*6.283+.3*(i%2),r=56+(i*37%5)*14,dl=400+(i*53%7)*22;
-    q.animate([{transform:"translate("+cx+"px,"+cy+"px) scale(.4)",opacity:0},{opacity:1,offset:.25},{transform:"translate("+(cx+Math.cos(a)*r)+"px,"+(cy+Math.sin(a)*r)+"px) scale(1)",opacity:0}],{duration:900,delay:dl,easing:"cubic-bezier(.2,0,.3,1)",fill:"both"})});
+  const W=innerWidth,H=innerHeight,br=b.getBoundingClientRect(),sv=b.querySelector(".sx-ic svg"),ir=sv&&sv.getBoundingClientRect().width?sv.getBoundingClientRect():null,
+    tb=b.querySelector(".sx-tx b"),tr=tb?tb.getBoundingClientRect():br,tf=tb?parseFloat(getComputedStyle(tb).fontSize)||24:24,cr=parseFloat(getComputedStyle(b).borderTopLeftRadius)||24,
+    light=sxDark(getComputedStyle(z).backgroundColor)===false;
+  b.classList.add("pick");z.classList.add("go");sxGo(k,true,"hold");
+  const col=sxGround(k),dk=sxDark(col),dusk=dk&&light,sx0=br.width/W,sy0=br.height/H,
+    v=document.createElement("div"),sh=document.createElement("div"),bk=document.createElement("div"),A=sxPick.a=[];
+  v.id="mdV";v.setAttribute("aria-hidden","true");
+  /* the sheet is the size of the screen and scaled down to the card, so its corner radii and edge are written divided by that
+     scale: at the card they are the card's own round corners and a 1 px line */
+  for(const [n,x] of [["--mdc",col],["--mdg",dk?"#dcb978":"#9a7230"],["--mdrx",cr/sx0+"px"],["--mdry",cr/sy0+"px"],["--mdbx",1/sx0+"px"],["--mdby",1/sy0+"px"],["--mdsh",dk?"none":"0 0 40px rgba(0,0,0,.16)"]])v.style.setProperty(n,x);
+  sh.className="md-s";sh.innerHTML='<div class="md-b"></div><div class="md-g"></div>';bk.className="md-k";
+  /* the sign and the title: where they stand on the card, and where they rest in the upper third */
+  const big=Math.min(W,H)>=700,I=big?112:76,F=big?44:32,iy=Math.round(H*.3),
+    t0x=tr.left,t0y=tr.top,ts=F/tf,tw=tr.width*ts,t1x=(W-tw)/2,t1y=iy+I/2+(big?20:14);
+  let ic=null;if(sv){ic=sv.cloneNode(true);ic.setAttribute("class","md-i");ic.setAttribute("aria-hidden","true");ic.style.width=ic.style.height=I+"px"}
+  const nm=document.createElement("div");nm.className="md-n";nm.textContent=tb?tb.textContent:"";nm.style.cssText="font-size:"+tf+"px;width:"+tr.width+"px;text-align:center";
+  const wr=document.createElement("div");wr.className="md-w";if(ic)wr.append(ic);wr.append(nm);v.append(bk,sh,wr);document.body.appendChild(v);
+  const ez="cubic-bezier(.4,0,.1,1)",ez2="cubic-bezier(.5,0,.1,1)",T=480,both={fill:"both"},from="translate("+br.left+"px,"+br.top+"px) scale("+sx0+","+sy0+")",fin=60;
+  const sA=sh.animate([{transform:from},{transform:"none"}],{duration:T,easing:ez,...both});
+  sh.animate([{opacity:0},{opacity:1}],{duration:fin,easing:"linear",...both});
+  sh.lastChild.animate([{opacity:1},{opacity:0}],{duration:160,delay:120,easing:"linear",...both});
+  bk.animate([{opacity:0},{opacity:1}],{duration:160,delay:140,easing:"linear",...both});
+  if(ic){const i0=ir?"translate("+ir.left+"px,"+ir.top+"px) scale("+ir.width/I+")":"translate("+(t0x+tr.width/2-I*.2)+"px,"+(t0y-I*.4)+"px) scale(.4)";
+    ic.animate([{transform:i0},{transform:"translate("+(W-I)/2+"px,"+(iy-I/2)+"px) scale(1)"}],{duration:T,easing:ez2,...both});
+    if(!ir)ic.animate([{opacity:0},{opacity:1}],{duration:260,easing:"linear",...both})}
+  nm.animate([{transform:"translate("+t0x+"px,"+t0y+"px) scale(1)"},{transform:"translate("+t1x+"px,"+t1y+"px) scale("+ts+")"}],{duration:T,easing:ez2,...both});
+  /* the sign and the title lift away as the sheet lands, so they never stand over the mode's own words */
+  wr.animate([{transform:"none",opacity:1},{transform:"translateY(-12px)",opacity:0}],{duration:140,delay:T-110,easing:"cubic-bezier(.4,0,1,1)",...both});
+  /* the start screen draws back as one piece behind the sheet (its ground stays: the mode is already open under it) */
+  for(const el of [z.querySelector(".sx-in"),$("sxTh")])if(el)A.push(el.animate([{opacity:1,transform:"none"},{opacity:dusk?.4:.55,transform:"scale(.96)"}],{duration:T,easing:ez,fill:"forwards"}));
   let done=false,gone=false;
   const clear=()=>{if(gone)return;gone=true;v.remove();sxPick.on=false};
   const end=()=>{if(done)return;done=true;sxCut();
-    setTimeout(()=>{const fa=v.animate([{opacity:1},{opacity:0}],{duration:420,easing:"cubic-bezier(.4,0,.6,1)",fill:"both"});
-      e.animate([{transform:"translate("+cx+"px,"+cy+"px) scale(1)"},{transform:"translate("+cx+"px,"+cy+"px) scale(1.06)"}],{duration:420,easing:ez,fill:"forwards"});
-      fa.onfinish=clear;setTimeout(clear,700)},220)};
-  dA.onfinish=end;setTimeout(end,T+300)}
+    sh.style.display="none";
+    const fa=bk.animate([{opacity:1},{opacity:0}],{duration:240,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+    /* the mode's own content settles up into place as the sheet clears (sections with an inner wrapper only) */
+    const inner=k==="az"?document.querySelector("#az .az-in"):k==="wb"?document.querySelector("#wb .wb-in"):null;
+    if(inner)inner.animate([{transform:"translateY(12px)"},{transform:"none"}],{duration:300,easing:"cubic-bezier(0,0,.2,1)"});
+    fa.onfinish=clear;setTimeout(clear,600)};
+  sA.onfinish=end;setTimeout(end,T+260)}
 /* at launch: true when the start screen (or the chosen section) took the first look, so the continue card stays away */
 /* Windows: a jump-list command the app was opened with runs once the start screens are up (set in the Windows block) */
 let winBoot=null;
