@@ -3374,6 +3374,23 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
 #az.in,#wb.in{animation:mdInC .14s ease-out}
 #az.in>.az-in,#wb.in>.wb-in{animation:mdInK .3s ease-out both}
 @media (prefers-reduced-motion:reduce){#sx.in,#sx.in>.sx-in,#sx.out,#az.out,#wb.out,#az.in,#wb.in,#sx.out>*,#az.out>*,#wb.out>*,#az.in>*,#wb.in>*,#sky.out>*,#rmHm.out>*,.rh-ghost,.rh-ghost>div>*{animation:none}}
+/* (Mn 2026-12-24: «انميشين عند اختيار احد الاوضاع… سموذ وناعم وجميل», then «استعين بالمصمم اريد شي احترافي اكثر») choosing a mode on
+   the start screen: the chosen card itself opens into the mode. A sheet in the mode's own ground colour, with the card's rounded
+   shape and a gold hairline, grows from the card's place to the whole screen; the card's own sign and title travel inside it to
+   the upper third, whole and growing; the rest of the start screen draws back behind it. When the sheet covers the screen the
+   sign and title lift away and the sheet clears from over the ready mode. Two designers' review replaced a circle with a flying,
+   self-drawing sign, halo and motes: that read as a second splash screen. Only transform and opacity move */
+#sx.go{pointer-events:none}#sx.go .pick .sx-ic svg,#sx.go .pick .sx-tx b{visibility:hidden}
+#mdV .md-w{position:absolute;inset:0;will-change:transform,opacity}
+#mdV{position:fixed;inset:0;z-index:80;pointer-events:auto;overflow:hidden;contain:strict}
+#mdV .md-s{position:absolute;inset:0;transform-origin:0 0;will-change:transform,opacity}
+#mdV .md-b,#mdV .md-g{position:absolute;inset:0;border-radius:var(--mdrx)/var(--mdry)}
+#mdV .md-b{background:var(--mdc);box-shadow:var(--mdsh)}
+#mdV .md-g{border-style:solid;border-color:var(--mdg);border-width:var(--mdby) var(--mdbx);will-change:opacity}
+#mdV .md-k{position:absolute;inset:0;background:var(--mdc);will-change:opacity}
+#mdV .md-i,#mdV .md-n{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;color:var(--mdg)}
+#mdV .md-i{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#mdV .md-n{font-family:"Amiri",serif;font-weight:600;line-height:1.35;white-space:nowrap;letter-spacing:0}
 /* the recitation home opened from the start screen: no fade of its own, the start screen fades over it (sxLeave) */
 #rm.rmH.in.sxc #rmHm{animation:none}
 /* menu tiles land together with the panel (.3s) instead of the last ones arriving at about 0.6s */
@@ -10765,7 +10782,7 @@ function sxFill(){const id=pStart(Math.max(1,Math.min(NP,cur))),h=new Date().get
     b.setAttribute("aria-label",`${w.why}، اقرأ سورة ${n}`);b.onclick=()=>{sxGo("q",false);setTimeout(()=>goTo(w.start),reduce?0:250)}}}
   {const r=+store.get("mushaf.rmLast");$("sxRs").innerHTML=r>=1&&r<=NA?`تابِع من <i class="sx-nw">سورة ${SUR[sOf(r)][0]}</i>، <i class="sx-nw">الآية ${ar(aOf(r))}</i>`:"اقرأ بصوتك، وأتابعك كلمة بكلمة وأنبّهك على الخطأ"}
   $("sxSw").setAttribute("aria-checked",String(sxMode()!=="ask"))}
-function sxShow(back){if(sxOn)return;sxOn=true;sxGo.touched=false;showPrefs(false);prefsGhostOff();contHide();try{azNudgeHide()}catch(e){}sxFill();const z=$("sx");clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);z.classList.remove("out","in");z.classList.toggle("bk",!!back);z.hidden=false;
+function sxShow(back){if(sxOn)return;sxOn=true;sxGo.touched=false;showPrefs(false);prefsGhostOff();contHide();try{azNudgeHide()}catch(e){}sxFill();const z=$("sx");clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);z.classList.remove("out","in","go");z.querySelectorAll(".pick").forEach(c=>c.classList.remove("pick"));(sxPick.a||[]).forEach(a=>a.cancel());sxPick.a=null;z.classList.toggle("bk",!!back);z.hidden=false;
   if(!reduce){void z.offsetWidth;z.classList.add("in")}store.set("mushaf.sxSeen","1")}
 /* «in» stays on while the screen fades out (#sx.out stops its own fade-in), so the cards under it are not restyled and laid out
    again in the very frame the chosen section comes in; it goes once the screen is hidden */
@@ -10781,8 +10798,11 @@ function sxHide(){if(!sxOn)return;sxOn=false;sxTheme(false);const z=$("sx");if(r
 function sxLeave(){if(!sxOn)return;sxOn=false;sxTheme(false);const z=$("sx");if(reduce){z.classList.remove("in");z.hidden=true;return}
   clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);sxHide.r=requestAnimationFrame(()=>{sxHide.r=requestAnimationFrame(()=>{if(sxOn)return;z.classList.add("out");
     sxHide.t=setTimeout(()=>{if(!sxOn){z.hidden=true;z.classList.remove("out","in")}},260)})})}
-function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").getAttribute("aria-checked")==="true"?k:"ask");sxMark()}
-  const sec=k==="az"||k==="wb"||k==="sky"||k==="rm";if(sec)sxLeave();else sxHide();
+/* the start screen goes in one frame: used when a colour already covers it (sxPick) */
+function sxCut(){if(!sxOn)return;sxOn=false;sxTheme(false);const z=$("sx");clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);z.hidden=true;
+  z.classList.remove("out","in","go");z.querySelectorAll(".pick").forEach(c=>c.classList.remove("pick"));(sxPick.a||[]).forEach(a=>a.cancel());sxPick.a=null}
+function sxGo(k,save,cut){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").getAttribute("aria-checked")==="true"?k:"ask");sxMark()}
+  const sec=k==="az"||k==="wb"||k==="sky"||k==="rm";if(cut==="hold");else if(cut)sxCut();else if(sec)sxLeave();else sxHide();
   if(k==="az"){azOpenUI();const dc=azDue();if(dc)azStart(dc.k)}
   else if(k==="wb")wbOpenUI(sxWbId());
   else if(k==="sky")skyOpen();
@@ -10790,6 +10810,59 @@ function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").
   else setCalm(false);
   if(sec&&k!=="rm"){const z=$(k);if(z)z.classList.remove("in")}
   if(k==="az"||k==="wb"||k==="sky"||k==="rm")sxFrom=k}
+/* a card chosen on the start screen opens into its mode (see #mdV in the style). The mode is opened at once under the start
+   screen (as before), so its own setting-up work runs while only composited layers move; the start screen goes in one frame once
+   the sheet covers it, and the sheet clears from over the ready mode */
+function sxGround(k){try{const el=k==="az"?$("az"):k==="wb"?$("wb"):k==="sky"?$("sky"):k==="rm"?$("rmHm"):null;
+  let c=el?getComputedStyle(el).backgroundColor:"";
+  if(!c||c==="rgba(0, 0, 0, 0)"||c==="transparent")c=getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+  return c||"#fffcf8"}catch(e){return"#fffcf8"}}
+function sxDark(c){c=String(c);const m=c.match(/rgba?\(([^)]+)\)/);let r,g,b2;
+  if(m){[r,g,b2]=m[1].split(",").map(parseFloat)}else{let h=c.replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");const n=parseInt(h.slice(0,6),16);r=n>>16;g=n>>8&255;b2=n&255}
+  return(.299*r+.587*g+.114*b2)<128}
+function sxPick(b){const k=b.dataset.sx,z=$("sx");
+  if(reduce||sxPick.on||!sxOn||!z.animate){sxGo(k,true);return}
+  sxPick.on=true;sxTheme(false);
+  const W=innerWidth,H=innerHeight,br=b.getBoundingClientRect(),sv=b.querySelector(".sx-ic svg"),ir=sv&&sv.getBoundingClientRect().width?sv.getBoundingClientRect():null,
+    tb=b.querySelector(".sx-tx b"),tr=tb?tb.getBoundingClientRect():br,tf=tb?parseFloat(getComputedStyle(tb).fontSize)||24:24,cr=parseFloat(getComputedStyle(b).borderTopLeftRadius)||24,
+    light=sxDark(getComputedStyle(z).backgroundColor)===false;
+  b.classList.add("pick");z.classList.add("go");sxGo(k,true,"hold");
+  const col=sxGround(k),dk=sxDark(col),dusk=dk&&light,sx0=br.width/W,sy0=br.height/H,
+    v=document.createElement("div"),sh=document.createElement("div"),bk=document.createElement("div"),A=sxPick.a=[];
+  v.id="mdV";v.setAttribute("aria-hidden","true");
+  /* the sheet is the size of the screen and scaled down to the card, so its corner radii and edge are written divided by that
+     scale: at the card they are the card's own round corners and a 1 px line */
+  for(const [n,x] of [["--mdc",col],["--mdg",dk?"#dcb978":"#9a7230"],["--mdrx",cr/sx0+"px"],["--mdry",cr/sy0+"px"],["--mdbx",1/sx0+"px"],["--mdby",1/sy0+"px"],["--mdsh",dk?"none":"0 0 40px rgba(0,0,0,.16)"]])v.style.setProperty(n,x);
+  sh.className="md-s";sh.innerHTML='<div class="md-b"></div><div class="md-g"></div>';bk.className="md-k";
+  /* the sign and the title: where they stand on the card, and where they rest in the upper third */
+  const big=Math.min(W,H)>=700,I=big?112:76,F=big?44:32,iy=Math.round(H*.3),
+    t0x=tr.left,t0y=tr.top,ts=F/tf,tw=tr.width*ts,t1x=(W-tw)/2,t1y=iy+I/2+(big?20:14);
+  let ic=null;if(sv){ic=sv.cloneNode(true);ic.setAttribute("class","md-i");ic.setAttribute("aria-hidden","true");ic.style.width=ic.style.height=I+"px"}
+  const nm=document.createElement("div");nm.className="md-n";nm.textContent=tb?tb.textContent:"";nm.style.cssText="font-size:"+tf+"px;width:"+tr.width+"px;text-align:center";
+  const wr=document.createElement("div");wr.className="md-w";if(ic)wr.append(ic);wr.append(nm);v.append(bk,sh,wr);document.body.appendChild(v);
+  const ez="cubic-bezier(.4,0,.1,1)",ez2="cubic-bezier(.5,0,.1,1)",T=480,both={fill:"both"},from="translate("+br.left+"px,"+br.top+"px) scale("+sx0+","+sy0+")",fin=60;
+  const sA=sh.animate([{transform:from},{transform:"none"}],{duration:T,easing:ez,...both});
+  sh.animate([{opacity:0},{opacity:1}],{duration:fin,easing:"linear",...both});
+  sh.lastChild.animate([{opacity:1},{opacity:0}],{duration:160,delay:120,easing:"linear",...both});
+  bk.animate([{opacity:0},{opacity:1}],{duration:160,delay:140,easing:"linear",...both});
+  if(ic){const i0=ir?"translate("+ir.left+"px,"+ir.top+"px) scale("+ir.width/I+")":"translate("+(t0x+tr.width/2-I*.2)+"px,"+(t0y-I*.4)+"px) scale(.4)";
+    ic.animate([{transform:i0},{transform:"translate("+(W-I)/2+"px,"+(iy-I/2)+"px) scale(1)"}],{duration:T,easing:ez2,...both});
+    if(!ir)ic.animate([{opacity:0},{opacity:1}],{duration:260,easing:"linear",...both})}
+  nm.animate([{transform:"translate("+t0x+"px,"+t0y+"px) scale(1)"},{transform:"translate("+t1x+"px,"+t1y+"px) scale("+ts+")"}],{duration:T,easing:ez2,...both});
+  /* the sign and the title lift away as the sheet lands, so they never stand over the mode's own words */
+  wr.animate([{transform:"none",opacity:1},{transform:"translateY(-12px)",opacity:0}],{duration:140,delay:T-110,easing:"cubic-bezier(.4,0,1,1)",...both});
+  /* the start screen draws back as one piece behind the sheet (its ground stays: the mode is already open under it) */
+  for(const el of [z.querySelector(".sx-in"),$("sxTh")])if(el)A.push(el.animate([{opacity:1,transform:"none"},{opacity:dusk?.4:.55,transform:"scale(.96)"}],{duration:T,easing:ez,fill:"forwards"}));
+  let done=false,gone=false;
+  const clear=()=>{if(gone)return;gone=true;v.remove();sxPick.on=false};
+  const end=()=>{if(done)return;done=true;sxCut();
+    sh.style.display="none";
+    const fa=bk.animate([{opacity:1},{opacity:0}],{duration:240,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+    /* the mode's own content settles up into place as the sheet clears (sections with an inner wrapper only) */
+    const inner=k==="az"?document.querySelector("#az .az-in"):k==="wb"?document.querySelector("#wb .wb-in"):null;
+    if(inner)inner.animate([{transform:"translateY(12px)"},{transform:"none"}],{duration:300,easing:"cubic-bezier(0,0,.2,1)"});
+    fa.onfinish=clear;setTimeout(clear,600)};
+  sA.onfinish=end;setTimeout(end,T+260)}
 /* at launch: true when the start screen (or the chosen section) took the first look, so the continue card stays away */
 /* Windows: a jump-list command the app was opened with runs once the start screens are up (set in the Windows block) */
 let winBoot=null;
@@ -10799,7 +10872,7 @@ function sxBoot(){if((navigator.webdriver&&!/[?&]start\b/.test(location.search))
   if(m==="sky"){setTimeout(()=>skyOpen(),reduce?0:120);return true}
   if(m==="rm"){setTimeout(()=>rmHome(),reduce?0:120);return true}
   if(m==="ask"||!store.get("mushaf.sxSeen")){sxShow();return true}return false}
-document.querySelectorAll("#sx [data-sx]").forEach(b=>b.onclick=()=>sxGo(b.dataset.sx,true));
+document.querySelectorAll("#sx [data-sx]").forEach(b=>b.onclick=()=>sxPick(b));
 $("sxSw").onclick=e=>{e.preventDefault();e.stopPropagation();const b=$("sxSw");sxGo.touched=true;b.setAttribute("aria-checked",String(b.getAttribute("aria-checked")!=="true"))};
 $("bHome").onclick=()=>{showPrefs(false);sxShow()};
 document.querySelectorAll("[data-start].sw").forEach(b=>b.onclick=()=>{store.set("mushaf.start",b.dataset.start);sxMark();
