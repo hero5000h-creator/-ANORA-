@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: corretto   # any JDK 21 does here; Temurin on ARM is fetched through the Adoptium API, which was offline (2026-12-25)
           java-version: 21
       - name: ONNX Runtime, the same version as the app
         run: |
