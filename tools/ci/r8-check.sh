@@ -62,6 +62,7 @@ TOP=$(grep -o 'class="android.webkit.WebView"[^>]*bounds="\[[0-9]*,[0-9]*\]' r8-
 if [ -z "$TOP" ]; then echo "::warning::the web view's place on screen could not be read"
 elif [ "$TOP" != 0 ]; then echo "::error::the page starts $TOP px below the top of the window: something (a title bar?) sits above it"; ok=0
 else echo "::notice::the page starts at the top of the window (no title bar)"; fi
-if grep -q 'action_bar' r8-ui.xml; then echo "::error::the window has a title bar"; ok=0; fi
+# (AppCompat's own frame is always called action_bar_root: only a real bar counts)
+if grep -q 'resource-id="[^"]*id/action_bar\(_container\)\?"' r8-ui.xml; then echo "::error::the window has a title bar"; ok=0; fi
 echo "---- last lines the app logged ----"; tail -n 60 r8-logcat.txt
 [ $ok = 1 ] && echo "R8 check passed" || exit 1
