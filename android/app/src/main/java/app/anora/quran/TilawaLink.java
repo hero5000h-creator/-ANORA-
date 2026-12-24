@@ -6,8 +6,8 @@ import android.os.Build;
 
 /**
  * Tilawa v6 (MIT, github.com/yazinsai/tilawa) as a second judge of the harakat beside the follow-along. Its service
- * (TilawaService, src/tilawa) and its models are only in a pull request's trial app that was built with them
- * (tools/tilawa.sh); every other build has this class alone, and here() is false there.
+ * (TilawaService, src/tilawa) and its models are only in a build made with them (tools/tilawa.sh: the trial app,
+ * the Play bundle, the GitHub release); every other build has this class alone, and here() is false there.
  * What QasrService and the service say to each other:
  *   OPEN   start listening (the service answers READY, arg1 1: ready, 0: it cannot)
  *   PLACE  the word due on the page: arg1 the ayah (from 1 over the whole Quran), arg2 its word (from 0)

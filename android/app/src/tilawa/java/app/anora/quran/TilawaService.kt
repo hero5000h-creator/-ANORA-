@@ -132,7 +132,7 @@ class TilawaService : Service() {
         if (failed) return null
         return try {
             val dir = File(noBackupFilesDir, "tilawa")
-            for ((asset, key) in FILES) copy("tilawa-v6/$asset", File(dir, key))
+            for ((asset, key, n) in FILES) copy("tilawa-v6/$asset", File(dir, key), n)
             Tilawa.create(this, TilawaOptions(tier = "lite", threads = 1, telemetry = false, assetBase = "https://tilawa.invalid/v6/")).also { tilawa = it }
         } catch (e: Throwable) {
             Log.w(TAG, "could not load", e)
@@ -141,8 +141,8 @@ class TilawaService : Service() {
         }
     }
 
-    private fun copy(asset: String, f: File) {
-        val n = assets.openFd(asset).use { it.length }
+    /** (the SDK takes a file of the right size as its own; a store build may compress the assets, so the sizes are here) */
+    private fun copy(asset: String, f: File, n: Long) {
         if (f.length() == n) return
         f.parentFile?.mkdirs()
         val part = File(f.path + ".part")
@@ -206,9 +206,9 @@ class TilawaService : Service() {
 
         /** the files the SDK would download, as they ship in the app's assets (tilawa-v6/...) and the SDK's cache keys */
         private val FILES = listOf(
-            "lite.onnx" to "tilawa-v6-lite-int8@2/model.onnx",
-            "verifier.onnx" to "tilawa-v6-verifier-int8@2/verifier.onnx",
-            "ref-v6-45.json" to "reference/ref-v6-45.json",
+            Triple("lite.onnx", "tilawa-v6-lite-int8@2/model.onnx", 25_730_001L),
+            Triple("verifier.onnx", "tilawa-v6-verifier-int8@2/verifier.onnx", 13_692_713L),
+            Triple("ref-v6-45.json", "reference/ref-v6-45.json", 2_274_422L),
         )
 
         private val AYAT = intArrayOf(

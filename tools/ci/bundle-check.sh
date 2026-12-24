@@ -31,6 +31,22 @@ if not want or bad:
     print('::error::the harakat judge is not whole and uncompressed in what Google Play sends:', ', '.join(bad))
     sys.exit(1)
 PY
+# Tilawa's judge: its engine and its three files, whole (tools/tilawa.sh)
+python3 - "$OUT/splits" "$(dirname "$0")/../tilawa.sh" <<'PY'
+import sys, glob, zipfile, hashlib, re
+want = dict(re.findall(r'^get \S+ (\S+) ([0-9a-f]{64})', open(sys.argv[2]).read(), re.M))
+got, lib = {}, False
+for f in glob.glob(sys.argv[1] + '/*.apk'):
+    z = zipfile.ZipFile(f)
+    for i in z.infolist():
+        if i.filename.startswith('assets/tilawa-v6/'): got[i.filename.split('/')[-1]] = hashlib.sha256(z.read(i)).hexdigest()
+        if i.filename.endswith('/libtilawa.so'): lib = True
+bad = [n for n, h in want.items() if got.get(n) != h]
+if not want or bad or not lib:
+    print("::error::Tilawa's judge is not whole in what Google Play sends:", ', '.join(bad) or 'libtilawa.so')
+    sys.exit(1)
+print("Tilawa's judge is in what Google Play sends:", ', '.join(sorted(got)), '+ libtilawa.so')
+PY
 SIZE=$(java -jar "$JAR" get-size total --apks "$OUT/app.apks" --device-spec "$OUT/device.json" | tail -1 | cut -d, -f2 | tr -cd 0-9)  # (its lines end in CR LF)
 LINE="Google Play download on a $ABI phone: $((SIZE / 1000000)) MB (bundle file $(($(stat -c %s "$AAB") / 1000000)) MB; limit 500 MB, over 200 MB Play asks before using mobile data)"
 echo "$LINE"

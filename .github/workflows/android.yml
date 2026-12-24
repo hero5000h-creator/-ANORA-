@@ -48,9 +48,8 @@ jobs:
       - run: npm run sync
       - name: Fetch the harakat judge's model
         run: tools/muaalem.sh
-      # Tilawa v6 (MIT) as a second judge of the harakat: in a pull request's trial app only
-      - name: Fetch Tilawa's models for the trial app
-        if: github.event_name == 'pull_request'
+      # Tilawa v6 (MIT) as a second judge of the harakat: in the trial app and the store bundle checked below
+      - name: Fetch Tilawa's models
         run: tools/tilawa.sh
       - name: Load the fixed test signing key
         env:

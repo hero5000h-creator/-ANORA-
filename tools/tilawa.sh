@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fetches Tilawa v6's models (MIT, github.com/yazinsai/tilawa, see NOTICE.md) for a pull request's trial app:
-# android/app/src/tilawa/assets/tilawa-v6, 41.7 MB. Without them the trial app is built without Tilawa's judge.
+# Fetches Tilawa v6's models (MIT, github.com/yazinsai/tilawa, see NOTICE.md) into
+# android/app/src/tilawa/assets/tilawa-v6, 41.7 MB. A build without them works as before: the setting is not shown.
 set -euo pipefail
 D=${1:-$(cd "$(dirname "$0")/.." && pwd)/android/app/src/tilawa/assets/tilawa-v6}
 mkdir -p "$D"

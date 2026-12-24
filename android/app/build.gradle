@@ -7,16 +7,17 @@ apply plugin: 'org.jetbrains.kotlin.android'
 def labTrial = project.hasProperty('trial')
 def labKey = (System.getenv(labTrial ? "ANORA_QURANLAB_KEY" : "ANORA_QURANLAB_KEY_PLAY") ?: "").trim()
 if (labKey && !(labKey ==~ /[A-Za-z0-9_.\-]+/)) throw new GradleException("The Quran Lab key has characters a key does not have")
-/* Tilawa v6 (MIT) as a second judge of the harakat (src/tilawa): only in a pull request's trial app, and only when its
-   models were fetched (tools/tilawa.sh). Every other build has TilawaLink alone. */
-def tilawaOn = labTrial && file('src/tilawa/assets/tilawa-v6/lite.onnx').exists()
-/* the trial app's own manifest: Quran Lab's listener, Tilawa's judge, or both (one manifest per source set) */
-def trialManifest = {
+/* Tilawa v6 (MIT) as a second judge of the harakat (src/tilawa): in the builds whose models were fetched
+   (tools/tilawa.sh: the trial app, the Play bundle and the GitHub release), as the release type or, with -Ptrial, the
+   debug type. Every other build has TilawaLink alone. */
+def tilawaOn = file('src/tilawa/assets/tilawa-v6/lite.onnx').exists()
+/* the extra source set's manifest: Quran Lab's listener, Tilawa's judge, or both (one manifest per source set) */
+def extraManifest = {
     if (!tilawaOn) return file('src/lab/AndroidManifest.xml')
     if (!labKey) return file('src/tilawa/AndroidManifest.xml')
     def t = file('src/tilawa/AndroidManifest.xml').text
     def svc = t.substring(t.indexOf('<!-- TILAWA -->'), t.indexOf('<!-- /TILAWA -->'))
-    def out = new File(buildDir, 'trial/AndroidManifest.xml')
+    def out = new File(buildDir, 'extra/AndroidManifest.xml')
     out.parentFile.mkdirs()
     out.text = file('src/lab/AndroidManifest.xml').text.replace('</application>', svc + '</application>')
     return out
@@ -52,17 +53,13 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    if (labKey && !labTrial) sourceSets.release.with {
-        java.srcDir 'src/lab/java'
-        manifest.srcFile 'src/lab/AndroidManifest.xml'
-    }
-    if (labTrial && (labKey || tilawaOn)) sourceSets.debug.with {
+    if (labKey || tilawaOn) sourceSets[labTrial ? 'debug' : 'release'].with {
         if (labKey) java.srcDir 'src/lab/java'
         if (tilawaOn) {
             java.srcDir 'src/tilawa/java'
             assets.srcDir 'src/tilawa/assets'
         }
-        manifest.srcFile trialManifest()
+        manifest.srcFile extraManifest()
     }
     buildFeatures { buildConfig = true; resValues = true }
     signingConfigs {
@@ -136,7 +133,7 @@ dependencies {
     if (labKey) add(labTrial ? "debugImplementation" : "releaseImplementation", "ai.quranlab:tajweedformer:4.1.2")
     /* its own ONNX Runtime (1.32) is left out: the app keeps 1.22, whose kernels do not end it on SME phones (S26 Ultra);
        Tilawa's models give the same results on 1.22 (tests/follow/tilawa_judge.js, 64 of 64 clips) */
-    if (tilawaOn) debugImplementation("dev.tilawa:tilawa-android:3.0.0") { exclude group: "com.microsoft.onnxruntime" }
+    if (tilawaOn) add(labTrial ? "debugImplementation" : "releaseImplementation", "dev.tilawa:tilawa-android:3.0.0") { exclude group: "com.microsoft.onnxruntime" }
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

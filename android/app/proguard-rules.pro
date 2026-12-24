@@ -38,7 +38,13 @@
 # Quran Lab's listener (src/lab, in builds that have its key): LabHook makes it by name
 -keep class app.anora.quran.Lab { <init>(); }
 
+# Tilawa's judge (src/tilawa): its QuickJS bridge calls back into Kotlin by name through JNI (QuickJs.host), and the
+# service is started by name (TilawaLink)
+-keep class dev.tilawa.** { *; }
+-keep class app.anora.quran.TilawaService { *; }
+
 -dontwarn ai.onnxruntime.**
+-dontwarn dev.tilawa.**
 -dontwarn org.tensorflow.lite.**
 -dontwarn org.apache.cordova.**
 -dontwarn com.getcapacitor.**
