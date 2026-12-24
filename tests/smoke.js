@@ -777,7 +777,7 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     ok(await p.evaluate(()=>!document.getElementById("wb").hidden&&localStorage.getItem("mushaf.start")==="ask"),"start screen: switch off + «كلمة بكلمة» opens it and asks at every launch");
     await seeStart("wb");await p.keyboard.press("Escape");{const v=await seeMax();ok(v<.05,`word by word → back to the start screen: the mushaf never shows between them (worst ${v.toFixed(2)})`)}
     ok(await p.evaluate(()=>document.getElementById("wb").hidden&&!document.getElementById("sx").hidden),"start screen: back from a section opened there returns to the start screen, not the mushaf");
-    await p.click('#sx [data-sx="q"]');await p.waitForTimeout(500);
+    await p.click('#sx [data-sx="q"]');await p.waitForTimeout(1300);
     ok(await p.evaluate(()=>window.anoraBack()===true&&!document.getElementById("sx").hidden&&window.anoraBack()===false),"start screen: back on the bare page returns to it, and back there leaves");
     await p.waitForTimeout(400);await seeStart("sky");await p.click("#sxSky");{const v=await seeMax();ok(v<.05,`start screen → sky: the mushaf never shows between them (worst ${v.toFixed(2)})`)}await p.waitForTimeout(200);
     ok(await p.evaluate(()=>!document.getElementById("sky").hidden),"start screen: «سماء القرآن» card opens the sky");

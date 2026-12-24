@@ -3374,6 +3374,18 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
 #az.in,#wb.in{animation:mdInC .14s ease-out}
 #az.in>.az-in,#wb.in>.wb-in{animation:mdInK .3s ease-out both}
 @media (prefers-reduced-motion:reduce){#sx.in,#sx.in>.sx-in,#sx.out,#az.out,#wb.out,#az.in,#wb.in,#sx.out>*,#az.out>*,#wb.out>*,#az.in>*,#wb.in>*,#sky.out>*,#rmHm.out>*,.rh-ghost,.rh-ghost>div>*{animation:none}}
+/* (Mn 2026-12-24: «انميشين عند اختيار احد الاوضاع… سموذ وناعم وجميل») choosing a mode on the start screen: the other cards and
+   the title settle away, the chosen card's sign rises to the middle while the colour of the mode opens out from it in a circle,
+   with the mode's name under the sign and a thin gold ring drawn round it; the mode is opened under that colour and the colour
+   then clears from over it. Only transform and opacity move, on layers of their own */
+#sx.go{pointer-events:none}
+#mdV{position:fixed;inset:0;z-index:80;pointer-events:auto;overflow:hidden;contain:strict}
+#mdV .md-d{position:absolute;left:0;top:0;border-radius:50%;will-change:transform;transform-origin:50% 50%}
+#mdV .md-e{position:absolute;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;will-change:transform,opacity;color:var(--mdg)}
+#mdV .md-e>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#mdV .md-r{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;opacity:.75}
+#mdV .md-i{position:absolute;left:30%;top:30%;width:40%;height:40%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#mdV .md-n{position:absolute;left:0;right:0;top:0;text-align:center;font-family:var(--f-ui);font-weight:600;font-size:21px;letter-spacing:0;color:var(--mdt);white-space:nowrap;will-change:transform,opacity}
 /* the recitation home opened from the start screen: no fade of its own, the start screen fades over it (sxLeave) */
 #rm.rmH.in.sxc #rmHm{animation:none}
 /* menu tiles land together with the panel (.3s) instead of the last ones arriving at about 0.6s */
@@ -10765,7 +10777,7 @@ function sxFill(){const id=pStart(Math.max(1,Math.min(NP,cur))),h=new Date().get
     b.setAttribute("aria-label",`${w.why}، اقرأ سورة ${n}`);b.onclick=()=>{sxGo("q",false);setTimeout(()=>goTo(w.start),reduce?0:250)}}}
   {const r=+store.get("mushaf.rmLast");$("sxRs").innerHTML=r>=1&&r<=NA?`تابِع من <i class="sx-nw">سورة ${SUR[sOf(r)][0]}</i>، <i class="sx-nw">الآية ${ar(aOf(r))}</i>`:"اقرأ بصوتك، وأتابعك كلمة بكلمة وأنبّهك على الخطأ"}
   $("sxSw").setAttribute("aria-checked",String(sxMode()!=="ask"))}
-function sxShow(back){if(sxOn)return;sxOn=true;sxGo.touched=false;showPrefs(false);prefsGhostOff();contHide();try{azNudgeHide()}catch(e){}sxFill();const z=$("sx");clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);z.classList.remove("out","in");z.classList.toggle("bk",!!back);z.hidden=false;
+function sxShow(back){if(sxOn)return;sxOn=true;sxGo.touched=false;showPrefs(false);prefsGhostOff();contHide();try{azNudgeHide()}catch(e){}sxFill();const z=$("sx");clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);z.classList.remove("out","in","go");z.querySelectorAll(".pick").forEach(c=>c.classList.remove("pick"));(sxPick.a||[]).forEach(a=>a.cancel());sxPick.a=null;z.classList.toggle("bk",!!back);z.hidden=false;
   if(!reduce){void z.offsetWidth;z.classList.add("in")}store.set("mushaf.sxSeen","1")}
 /* «in» stays on while the screen fades out (#sx.out stops its own fade-in), so the cards under it are not restyled and laid out
    again in the very frame the chosen section comes in; it goes once the screen is hidden */
@@ -10781,8 +10793,11 @@ function sxHide(){if(!sxOn)return;sxOn=false;sxTheme(false);const z=$("sx");if(r
 function sxLeave(){if(!sxOn)return;sxOn=false;sxTheme(false);const z=$("sx");if(reduce){z.classList.remove("in");z.hidden=true;return}
   clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);sxHide.r=requestAnimationFrame(()=>{sxHide.r=requestAnimationFrame(()=>{if(sxOn)return;z.classList.add("out");
     sxHide.t=setTimeout(()=>{if(!sxOn){z.hidden=true;z.classList.remove("out","in")}},260)})})}
-function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").getAttribute("aria-checked")==="true"?k:"ask");sxMark()}
-  const sec=k==="az"||k==="wb"||k==="sky"||k==="rm";if(sec)sxLeave();else sxHide();
+/* the start screen goes in one frame: used when a colour already covers it (sxPick) */
+function sxCut(){if(!sxOn)return;sxOn=false;sxTheme(false);const z=$("sx");clearTimeout(sxHide.t);cancelAnimationFrame(sxHide.r);z.hidden=true;
+  z.classList.remove("out","in","go");z.querySelectorAll(".pick").forEach(c=>c.classList.remove("pick"));(sxPick.a||[]).forEach(a=>a.cancel());sxPick.a=null}
+function sxGo(k,save,cut){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").getAttribute("aria-checked")==="true"?k:"ask");sxMark()}
+  const sec=k==="az"||k==="wb"||k==="sky"||k==="rm";if(cut==="hold");else if(cut)sxCut();else if(sec)sxLeave();else sxHide();
   if(k==="az"){azOpenUI();const dc=azDue();if(dc)azStart(dc.k)}
   else if(k==="wb")wbOpenUI(sxWbId());
   else if(k==="sky")skyOpen();
@@ -10790,6 +10805,57 @@ function sxGo(k,save){if(save&&sxGo.touched){store.set("mushaf.start",$("sxSw").
   else setCalm(false);
   if(sec&&k!=="rm"){const z=$(k);if(z)z.classList.remove("in")}
   if(k==="az"||k==="wb"||k==="sky"||k==="rm")sxFrom=k}
+/* a card chosen on the start screen opens its mode through the gold sign (see #mdV in the style). The mode is opened at once under
+   the start screen (as before), so its own setting-up work runs while only composited layers move; the start screen goes in one
+   frame once the mode's colour covers it, and the colour clears from over the ready mode */
+function sxGround(k){try{const el=k==="az"?$("az"):k==="wb"?$("wb"):k==="sky"?$("sky"):k==="rm"?$("rmHm"):null;
+  let c=el?getComputedStyle(el).backgroundColor:"";
+  if(!c||c==="rgba(0, 0, 0, 0)"||c==="transparent")c=getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+  return c||"#fffcf8"}catch(e){return"#fffcf8"}}
+function sxDark(c){c=String(c);const m=c.match(/rgba?\(([^)]+)\)/);let r,g,b2;
+  if(m){[r,g,b2]=m[1].split(",").map(parseFloat)}else{let h=c.replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");const n=parseInt(h.slice(0,6),16);r=n>>16;g=n>>8&255;b2=n&255}
+  return(.299*r+.587*g+.114*b2)<128}
+function sxPick(b){const k=b.dataset.sx,z=$("sx");
+  if(reduce||sxPick.on||!sxOn||!z.animate){sxGo(k,true);return}
+  sxPick.on=true;sxTheme(false);
+  const W=innerWidth,H=innerHeight,ic=b.querySelector(".sx-ic"),ir=ic&&ic.offsetWidth?ic.getBoundingClientRect():null,br=b.getBoundingClientRect(),
+    x0=ir?ir.left+ir.width/2:br.left+br.width/2,y0=ir?ir.top+ir.height/2:br.top+br.height/2,s0=ir?ir.width/96*1.35:.5,
+    R=Math.ceil(Math.hypot(Math.max(x0,W-x0),Math.max(y0,H-y0)))+2,D=2*R,
+    cx=W/2,cy=H/2-Math.min(28,H*.04),name=(b.querySelector(".sx-tx b")||{}).textContent||"";
+  b.classList.add("pick");z.classList.add("go");
+  /* the rest of the start screen settles away (script animations: they sit above the cards' own entrance animations) */
+  const A=sxPick.a=[],ez0="cubic-bezier(.2,0,0,1)",fo={fill:"forwards"},
+    away=(el,dy,dl)=>{if(el&&el.offsetParent!==null)A.push(el.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY("+dy+"px) scale(.97)"}],{duration:320,delay:dl||0,easing:ez0,...fo}))};
+  away(z.querySelector(".sx-hd"),-12);away($("sxTh"),-8);away(z.querySelector(".sx-df"),10,40);
+  z.querySelectorAll(".sx-sr,.sx-c").forEach((c,i)=>{if(c!==b)away(c,10,Math.min(60,i*15))});
+  A.push(b.animate([{transform:"none"},{transform:"scale(.97)"}],{duration:320,easing:ez0,...fo}));
+  b.querySelectorAll(".sx-tx,.sx-ch").forEach(t=>A.push(t.animate([{opacity:1},{opacity:0}],{duration:200,delay:40,easing:"linear",...fo})));
+  if(ic)A.push(ic.animate([{opacity:1},{opacity:0}],{duration:100,delay:60,easing:"linear",...fo}));
+  sxGo(k,true,"hold");
+  const col=sxGround(k),dk=sxDark(col);
+  const v=document.createElement("div");v.id="mdV";v.setAttribute("aria-hidden","true");
+  v.style.setProperty("--mdg",dk?"#dcb978":"#9a7230");v.style.setProperty("--mdt",dk?"#ece6d8":"#2b2824");
+  /* a small disc scaled up, not a screen-sized one scaled down: a 2000 px layer at the screen's density is over 100 MB on a
+     phone; a solid circle drawn at 480 px stays clean at its edge when it is grown */
+  const L=Math.min(D,480),sE=D/L,d=document.createElement("div");d.className="md-d";const p0="translate("+(x0-L/2)+"px,"+(y0-L/2)+"px) scale(",sc0=Math.max(40,ir?ir.width:40)/L;
+  d.style.cssText="width:"+L+"px;height:"+L+"px;background:"+col+";transform:"+p0+sc0+")";
+  const e=document.createElement("div");e.className="md-e";
+  e.innerHTML='<svg viewBox="0 0 96 96"><circle class="md-r" cx="48" cy="48" r="46" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 48 48)"/></svg>';
+  const sv=ic&&ic.querySelector("svg");if(sv){const c=sv.cloneNode(true);c.setAttribute("class","md-i");c.setAttribute("aria-hidden","true");e.appendChild(c)}
+  const n=document.createElement("div");n.className="md-n";n.textContent=name;
+  v.append(d,e,n);document.body.appendChild(v);
+  const ez="cubic-bezier(.2,0,0,1)",T=600;
+  const dA=d.animate([{transform:p0+sc0+")",opacity:0},{opacity:1,offset:.22},{transform:p0+sE+")",opacity:1}],{duration:T-60,delay:60,easing:"cubic-bezier(.45,0,.2,1)",fill:"both"});
+  e.animate([{transform:"translate("+x0+"px,"+y0+"px) scale("+s0+")",opacity:ir?1:0},{transform:"translate("+cx+"px,"+cy+"px) scale(1)",opacity:1}],{duration:T,easing:ez,fill:"both"});
+  e.querySelector(".md-r").animate([{strokeDashoffset:1,opacity:0},{strokeDashoffset:0,opacity:.75}],{duration:560,delay:320,easing:"cubic-bezier(.3,0,.2,1)",fill:"both"});
+  n.animate([{transform:"translate(0,"+(cy+72)+"px)",opacity:0},{transform:"translate(0,"+(cy+60)+"px)",opacity:1}],{duration:380,delay:360,easing:ez,fill:"both"});
+  let done=false,gone=false;
+  const clear=()=>{if(gone)return;gone=true;v.remove();sxPick.on=false};
+  const end=()=>{if(done)return;done=true;sxCut();
+    setTimeout(()=>{const fa=v.animate([{opacity:1},{opacity:0}],{duration:420,easing:"cubic-bezier(.4,0,.6,1)",fill:"both"});
+      e.animate([{transform:"translate("+cx+"px,"+cy+"px) scale(1)"},{transform:"translate("+cx+"px,"+cy+"px) scale(1.06)"}],{duration:420,easing:ez,fill:"forwards"});
+      fa.onfinish=clear;setTimeout(clear,700)},220)};
+  dA.onfinish=end;setTimeout(end,T+300)}
 /* at launch: true when the start screen (or the chosen section) took the first look, so the continue card stays away */
 /* Windows: a jump-list command the app was opened with runs once the start screens are up (set in the Windows block) */
 let winBoot=null;
@@ -10799,7 +10865,7 @@ function sxBoot(){if((navigator.webdriver&&!/[?&]start\b/.test(location.search))
   if(m==="sky"){setTimeout(()=>skyOpen(),reduce?0:120);return true}
   if(m==="rm"){setTimeout(()=>rmHome(),reduce?0:120);return true}
   if(m==="ask"||!store.get("mushaf.sxSeen")){sxShow();return true}return false}
-document.querySelectorAll("#sx [data-sx]").forEach(b=>b.onclick=()=>sxGo(b.dataset.sx,true));
+document.querySelectorAll("#sx [data-sx]").forEach(b=>b.onclick=()=>sxPick(b));
 $("sxSw").onclick=e=>{e.preventDefault();e.stopPropagation();const b=$("sxSw");sxGo.touched=true;b.setAttribute("aria-checked",String(b.getAttribute("aria-checked")!=="true"))};
 $("bHome").onclick=()=>{showPrefs(false);sxShow()};
 document.querySelectorAll("[data-start].sw").forEach(b=>b.onclick=()=>{store.set("mushaf.start",b.dataset.start);sxMark();
