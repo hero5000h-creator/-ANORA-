@@ -7194,7 +7194,10 @@ if(NATIVE)root.classList.add("native",PLAT);if(PLAT==="android")setTimeout(()=>n
   /* a phone set to a larger font: the first run picks the matching app text size (the mushaf page itself always fits its width) */
   if(c.fs>1.08&&!store.get("mushaf.uz")){const v=c.fs>=1.25?"1.3":"1.15";store.set("mushaf.uz",v);uzSet(v)}
   try{resize()}catch(e){}}).catch(()=>{}),0);
-const nat=(pl,m,o)=>NATIVE&&CAP.nativePromise?CAP.nativePromise(pl,m,o||{}):Promise.reject(new Error("web"));
+/* local-notifications 8.x opens Android's «Alarms & reminders» settings page on every schedule unless each notification says isExactNotification:false.
+   The app does not hold SCHEDULE_EXACT_ALARM (removed in the manifest on purpose), so without this the page opened at every launch. */
+const natExactOff=(pl,m,o)=>pl==="LocalNotifications"&&m==="schedule"&&o&&Array.isArray(o.notifications)?Object.assign({},o,{notifications:o.notifications.map(n=>Object.assign({},n,{isExactNotification:false}))}):o;
+const nat=(pl,m,o)=>NATIVE&&CAP.nativePromise?CAP.nativePromise(pl,m,natExactOff(pl,m,o||{})):Promise.reject(new Error("web"));
 const natOn=(pl,ev,fn)=>{try{NATIVE&&CAP.addListener&&CAP.addListener(pl,ev,fn)}catch(e){}};
 /* ---------- real recitation (MP3Quran.net, per-surah files + ayah timings) ---------- */
 /* reciters with ayah timings from MP3Quran.net (data/audio/<key>.json, made by tools/fetch_audio.py) */
