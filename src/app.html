@@ -429,9 +429,13 @@ html[data-theme="dark"] .spl{--spg:#d2b06a}html[data-paper="sky"] .spl{--spg:#d2
 .spl b{font-family:var(--f-display);font-size:40px;line-height:1.25;font-weight:700;color:var(--bar-ink);animation:splUp .6s var(--ease) .98s both}
 .spl small{font-size:15px;font-weight:600;color:var(--spg);animation:splUp .6s var(--ease) 1.12s both}
 @keyframes splDraw{to{stroke-dashoffset:0}}
+/* the opening waits for the app's script to be read (a third of a second on a slow phone, when nothing can be drawn):
+   started before it, the rosette stood still for that time just after its first lines */
+.spl:not(.go) .ros g>*,.spl:not(.go) .spi,.spl:not(.go) b,.spl:not(.go) small{animation-play-state:paused}
+.spl.nd .ros g>*{animation:none;stroke-dashoffset:0}.spl.nd .ros{animation:splIc .7s var(--ease) both}
 @keyframes splIc{from{opacity:0;transform:scale(.84)}}
 @keyframes splUp{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){.spl .ros g>*{animation:none;stroke-dashoffset:0}.spl .spi,.spl b,.spl small{animation:none}}
+@media (prefers-reduced-motion:reduce){.spl .ros g>*{animation:none;stroke-dashoffset:0}.spl .spi,.spl b,.spl small,.spl.nd .ros{animation:none}}
 .hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--muted);background:var(--bar);padding:8px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;transition:opacity .6s;pointer-events:none;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
 @media (max-width:520px){
   .btn-index span{display:none}.btn-index{padding:0 12px}
@@ -1049,6 +1053,9 @@ html.lite #rcTx .w.nx{transform:none}
 #rm[hidden]{display:none}
 #rm>*{pointer-events:auto}
 #app.rm>.bar,#app.rm>.foot,#app.rm #bookwrap{visibility:hidden}
+/* the page stays under the recitation screen until its paper has faded in over it: hidden at once, the page vanished
+   and the screen came up over a bare desk */
+#app.rm>.bar,#app.rm>.foot,#app.rm #bookwrap{transition:visibility 0s .32s}
 #app.rm #rcBig{position:fixed;inset:var(--rmT,62px) 0 0 0;z-index:20}
 #app.rm #flHear,#app.rm #flPill,#app.rm #cont{display:none!important}
 #app.rm #rcIn{padding-top:18vh;padding-bottom:60vh}
@@ -1234,6 +1241,9 @@ html.uzL :is(#rmHm .rh-sc,#rmHm .rh-top>*){zoom:var(--uz,1)}/* while reciting th
 .rh-none{margin:0;padding:16px;border-radius:16px;font-size:14px;color:var(--muted);background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .rh-q{display:block;box-sizing:border-box;width:100%;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--paper));color:var(--ink);font:inherit;font-size:15px}
 .rh-sl{list-style:none;padding:0;margin:8px auto 0}
+/* 114 rows (about 700 elements) were styled and laid out each time the screen opened, about a fifth of a second on a
+   slow phone before its opening could play: rows out of view are skipped until scrolled to */
+.rh-sl>li{content-visibility:auto;contain-intrinsic-size:auto 65px}
 .rh-sl button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .rh-sl .n{flex:none;width:32px;height:32px;display:grid;place-items:center;font-size:13px;color:var(--muted);background:var(--o-num) center/contain no-repeat}
 .rh-sl q{quotes:none;font-family:var(--f-quran);font-size:20px;line-height:1.7}
@@ -2518,10 +2528,16 @@ html.phoneM:not([data-frame="1"]) .pg.gL,html.phoneM:not([data-frame="1"]) .pg.g
 .inkh{opacity:.36}[data-theme="dark"] .inkh{opacity:.3}
 #app.ink .pg .frame{z-index:2}
 #app.ink .pg:not(.pk) .ln:not(.sh){background:linear-gradient(to top,color-mix(in srgb,var(--ink) 16%,transparent) 1px,transparent 1px)}
-#app.ink .pg .inkw{transition:opacity .45s ease-out}
+/* the words fade to their shadow together: one inherited value moves on the page, and each word takes it as its opacity.
+   An opacity transition on each word was a few hundred animated layers at once (on the Fold's two pages each frame's
+   hand-over to the compositor took 35-50 ms, so the pen opened in a stutter); light motion sets the shadow at once */
+@property --inkA{syntax:"<number>";inherits:true;initial-value:1}
+#app.ink .pg{transition:--inkA .45s ease-out}
+html.lite #app.ink .pg{transition:none}
+#app.ink .pg .inkw{opacity:var(--inkA,1)}
 /* a written word keeps its shadow: it is counted, not recoloured */
-#app.ink.ikF .pg .inkw{opacity:.26}
-#app.ink.ikH .pg .inkw{opacity:0}
+#app.ink.ikF .pg.inkP{--inkA:.26}
+#app.ink.ikH .pg.inkP{--inkA:0}
 #app.ink .pg.inkDone .lines{animation:inkDone 1.1s ease-out}
 @keyframes inkDone{30%{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--gold) 60%,transparent))}}
 /* (Mn 2026-12-17: «خيارات القلم ما المفروض تصير بوب أب تغطي الصفحة») the pen's tools are a strip docked along the top of the
@@ -3389,6 +3405,7 @@ html.android #manBox .si.man{height:calc((100dvh - 32px - var(--cutT,0px)) / var
    sign and title lift away and the sheet clears from over the ready mode. Two designers' review replaced a circle with a flying,
    self-drawing sign, halo and motes: that read as a second splash screen. Only transform and opacity move */
 #sx.go{pointer-events:none}#sx.go .pick .sx-ic svg,#sx.go .pick .sx-tx b{visibility:hidden}
+.vtDip{position:fixed;inset:0;z-index:69;pointer-events:none;opacity:0}
 #mdV .md-w{position:absolute;inset:0;will-change:transform,opacity}
 #mdV{position:fixed;inset:0;z-index:80;pointer-events:auto;overflow:hidden;contain:strict}
 #mdV .md-s{position:absolute;inset:0;transform-origin:0 0;will-change:transform,opacity}
@@ -3991,6 +4008,10 @@ const jget=(k,d)=>{try{const v=JSON.parse(store.get(k)||"null");if(Array.isArray
 /* what the home-screen widgets show changes with these */
 const WG_KEYS=new Set(["mushaf.last","mushaf.az","mushaf.pt","mushaf.azWeak"]);
 const splT=performance.now();
+/* a phone that ran in light motion last time (weak, battery saver, or chosen) gets the rosette already drawn and only
+   the moves the compositor carries (it fades and settles, then the sign and the name): the line drawing needs the main
+   thread, which there is busy building the app for a second, and waiting for it would open the app later */
+{const g=document.querySelector("#loading .spl"),lm=store.get("mushaf.lite");if(g)g.classList.add("go",...(lm==="1"||(lm!=="0"&&store.get("mushaf.liteLast")==="1")?["nd"]:[]))}
 /* the opening screen already wears the reader's paper colour */
 {let pp=store.get("mushaf.paper");if(pp==="auto"){const n=store.get("mushaf.nightP");pp=matchMedia("(prefers-color-scheme: dark)").matches||sunDown()?(["night","black","sky"].includes(n)?n:"night"):(store.get("mushaf.dayP")==="sepia"?"sepia":"light")}if(["light","sepia","night","black","sky"].includes(pp)){const d=document.documentElement;d.dataset.paper=pp;d.dataset.theme=pp==="night"||pp==="black"||pp==="sky"?"dark":"light"}
   /* one interface look now (ink, gold, pills): the old classic choice is gone, so its saved setting is dropped */
@@ -5208,7 +5229,7 @@ document.addEventListener("pointerdown",()=>{LITE.tap=performance.now()},{captur
 document.addEventListener("transitionrun",()=>LITE.watch(),true);document.addEventListener("animationstart",()=>LITE.watch(),true);
 function liteSet(){const was=LITE.on,auto=LITE.mode==="auto";
   LITE.why=auto?(LITE.ps?"ps":LITE.weak?"weak":store.get("mushaf.liteAuto")==="1"?"slow":""):"";
-  LITE.on=LITE.mode==="1"||!!LITE.why;root.classList.toggle("lite",LITE.on);
+  LITE.on=LITE.mode==="1"||!!LITE.why;root.classList.toggle("lite",LITE.on);store.set("mushaf.liteLast",LITE.on?"1":"0");
   if(was!==LITE.on||!liteSet.sent){liteSet.sent=true;try{if(NATIVE&&PLAT==="android")nat("Display","cap60",{on:LITE.on}).catch(()=>{})}catch(e){}}
   document.querySelectorAll("[data-lite].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lite===LITE.mode)));
   const w=document.getElementById("liteWhy");if(w){const t={ps:"الحركة خفيفة الآن لأن توفير الطاقة مفعّل في الهاتف، وتعود كاملة حين توقفه.",weak:"اختار التطبيق الحركة الخفيفة لتناسب سرعة هذا الجهاز.",slow:"اختار التطبيق الحركة الخفيفة بعد أن لاحظ بطء الحركة على هذا الجهاز."}[LITE.why]||"";w.textContent=t;w.hidden=!t}}
@@ -5225,7 +5246,15 @@ function liteProbe(){LITE.t0=performance.now()+4000;
 function liteTell(){if(LITE.mode!=="auto")return;
   if(LITE.why==="ps"&&!liteTell.ps){liteTell.ps=true;toast("توفير الطاقة مفعّل في الهاتف، فخفّفنا الحركة لتبقى سلسة")}
   else if(LITE.why==="weak"&&!store.get("mushaf.liteWeakTold")){store.set("mushaf.liteWeakTold","1");toast("اخترنا الحركة الخفيفة لتكون أنعم على هذا الجهاز، ويمكنك تغييرها من «الأداء» في الإعدادات")}}
-function vt(fn,lay){if(reduce||LITE.on||!document.startViewTransition)return fn();
+/* light motion (weak phones, battery saver) and WebViews without view transitions used to switch paper, night, the
+   large print and one/two pages in one hard cut, often after a frozen moment. They now dip through the paper: a plain
+   layer of the old colour fades in on the compositor, the change is made under it (its heavy restyle hidden), and the
+   layer fades away over the new look. One layer, two opacity fades: cheap on any phone */
+function vtDip(fn){const v=document.createElement("div"),cs=getComputedStyle(root),c=cs.getPropertyValue("--paper").trim()||getComputedStyle(document.body).backgroundColor;
+  v.className="vtDip";v.setAttribute("aria-hidden","true");v.style.background=c;document.body.appendChild(v);let done=false;
+  const go=()=>{if(done)return;done=true;try{fn()}finally{requestAnimationFrame(()=>{const a=v.animate([{opacity:1},{opacity:0}],{duration:240,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});a.finished.catch(()=>{}).finally(()=>v.remove());setTimeout(()=>v.remove(),600)})}};
+  v.animate([{opacity:0},{opacity:1}],{duration:130,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}).finished.then(go,go);setTimeout(go,300)}
+function vt(fn,lay){if(reduce)return fn();if(LITE.on||!document.startViewTransition)return vtDip(fn);
   /* a change of layout (flow, study, one/two pages) dips through the paper: the old page is gone before the new one comes */
   if(lay)root.classList.add("vtL");
   /* the cross-fade already carries the change: the buttons' own colour transitions (about 180 of them at a paper or
@@ -7892,10 +7921,12 @@ function rmPaint(){if(!RM.on||RM.hm)return;rmKeep();rmMaddGuide();{const i=rmCur
    the mushaf lies unseen under it. Its × leads back where it was opened from */
 /* what lies under the screen is out of reach of touch, keys and TalkBack: 1 all of it (home), 2 all but the large text, 0 none */
 function rmInert(n){["#app>.bar","#stage","#app>.foot","#deck"].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=!!n&&!(n===2&&q==="#stage")})}
-function rmHome(){showPrefs(false);prefsGhostOff();contHide();if(!RM.on){if(memo.on)setMemo(false);if(player.on||!$("player").hidden)stopPlay();RM.on=true;RM.back=cur;sxFrom=""}
+function rmHome(){const was=$("rm").hidden||$("rmHm").hidden;showPrefs(false);prefsGhostOff();contHide();if(!RM.on){if(memo.on)setMemo(false);if(player.on||!$("player").hidden)stopPlay();RM.on=true;RM.back=cur;sxFrom=""}
   RM.k="";RM.hm=true;RM.hide=false;rmNote(null);const r=$("rm");$("app").classList.add("rm");document.documentElement.classList.add("rmo");rmInert(1);try{azNudgeHide()}catch(e){}
   clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("ses","sxc");r.hidden=false;r.classList.add("rmH");r.classList.remove("lis");$("rmHm").hidden=false;flHidePaint();rmHomeFill();
-  if(!reduce){r.classList.remove("in");void r.offsetWidth;r.classList.add("in")}$("rmHm").focus({preventScroll:true})}
+  /* a screen coming out of display:none starts its opening by itself; forcing a restyle to restart it styled and laid
+     out the whole screen twice in the tap (about 0.3 s on a slow phone before anything moved) */
+  if(!reduce){if(was)r.classList.add("in");else{r.classList.remove("in");void r.offsetWidth;r.classList.add("in")}}requestAnimationFrame(()=>{if(RM.on&&RM.hm)$("rmHm").focus({preventScroll:true})})}
 const rmLastId=()=>{const v=+store.get("mushaf.rmLast");return v>=1&&v<=NA?v:pStart(Math.max(1,Math.min(NP,cur)))};
 const rmAcc=s=>{const S=accGet()[s];if(!S)return -1;let n=0,e=0;for(const k in S){n+=S[k][0];e+=S[k][1]}return n>=20?sessAcc(n,e):-1};
 function rmHomeFill(){const id=rmLastId(),k=RM.last||"follow";
@@ -10044,7 +10075,7 @@ function inkPaintPage(p,el){el=el||cache.get(p);if(!el||el.classList.contains("b
   inkData(p).then(d=>{if(!inkOn||cache.get(p)!==el)return;const c=inkCv(el),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
     const hs=d.s.filter(st=>st.b==="hl"),hc=(hs.length||el.querySelector(".inkh"))?inkCv(el,1):null,hx=hc&&hc.getContext("2d");hx&&hx.clearRect(0,0,hc.width,hc.height);
     d.s.forEach(st=>st.b==="hl"?inkDraw(hx,st,hc.width,hc.height):inkDraw(x,st,c.width,c.height));
-    inkWords(el).forEach(w=>{w.classList.add("inkw");w.classList.toggle("inkd",d.ws.has(mKey(w)))});if(deckPages().includes(p))inkProg()})}
+    inkWords(el).forEach(w=>{w.classList.add("inkw");w.classList.toggle("inkd",d.ws.has(mKey(w)))});el.classList.add("inkP");if(deckPages().includes(p))inkProg()})}
 /* the pages in view first; the kept neighbours (up to 3 each side) when the phone is idle: painting all seven at once
    froze the opening of the pen for most of a second on a slow phone */
 function inkPaint(){const now=deckPages(),idle=window.requestIdleCallback||(f=>setTimeout(f,250));now.forEach(p=>inkPaintPage(p));
@@ -10065,7 +10096,7 @@ function setInk(on){if(on===inkOn)return;
   if(on){b.classList.remove("out","colOpen");b.hidden=false;a.classList.add("ink");setCalm(true);resize();inkPaint();if(!store.get("mushaf.inkTip")){store.set("mushaf.inkTip","1");setTimeout(()=>toast("اكتب بالقلم فوق ظلال الكلمات، والإصبع يقلّب الصفحة"),500)}}
   else{a.classList.remove("ink","ikF","ikH");INK.cur=null;resize();
     if(reduce)b.hidden=true;else{b.classList.add("out");setTimeout(()=>{if(!inkOn){b.hidden=true;b.classList.remove("out")}},200)}
-    book.querySelectorAll(".inkc,.inkh").forEach(c=>c.remove());book.querySelectorAll(".inkw").forEach(w=>w.classList.remove("inkw","inkd"))}
+    book.querySelectorAll(".inkc,.inkh").forEach(c=>c.remove());book.querySelectorAll(".inkw").forEach(w=>w.classList.remove("inkw","inkd"));book.querySelectorAll(".inkP").forEach(e=>e.classList.remove("inkP"))}
 }
 function inkPageAt(x,y){return [...book.querySelectorAll(":scope>.pg:not(.pk):not(.blank)")].find(el=>{const r=el.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})}
 const inkPen=e=>e.pointerType==="pen"||(INK.mouse&&e.pointerType==="mouse");
@@ -11123,6 +11154,12 @@ function bakeTex(){const cs=getComputedStyle(root),out={};
   const fin=()=>{if(--left>0)return;Object.keys(out).forEach(v=>root.style.setProperty(v,`url(${out[v]})`))};
   V.forEach(([v,m])=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth||180;c.height=im.naturalHeight||180;c.getContext("2d").drawImage(im,0,0);
     c.toBlob(b=>{if(b)out[v]=URL.createObjectURL(b);fin()},"image/png");return}catch(e){}fin()};im.onerror=fin;im.src=m[1]})}
+/* the opening screen's rosette is drawn by the main thread (a stroke's dash moves): the app's first build (a second on
+   a slow phone) used to land in the middle of it, so the lines froze half drawn and jumped to the end. The build now
+   waits for the last line; the screen stays at least 1.75 s anyway, so on most phones nothing is later.
+   The sign, the name and its line rise on the compositor and keep moving while the app builds under them */
+function splDrawn(){return new Promise(r=>{const l=document.querySelector("#loading .ros g>:last-child"),a=!reduce&&l&&l.getAnimations&&l.getAnimations()[0];
+  if(!a||a.playState==="finished")return r();a.finished.then(()=>r(),()=>r());setTimeout(r,2400)})}
 function start(){if(started)return;started=true;liteSet();liteProbe();setTimeout(()=>{(window.requestIdleCallback||setTimeout)(bakeTex)},2500);
   {const pp=store.get("mushaf.paper");setPaper(["light","sepia","night","black","sky","auto"].includes(pp)?pp:"light")}
   setWarm(store.get("mushaf.warm"));$("bWake").setAttribute("aria-checked",String(wakeOn));$("bSnd").setAttribute("aria-checked",String(sndOn));$("bBuzz").setAttribute("aria-checked",String(buzzOn));wake();
@@ -11133,7 +11170,7 @@ function start(){if(started)return;started=true;liteSet();liteProbe();setTimeout
   else if(sxBoot());
   else if((hadLast&&!navigator.webdriver)||/[?&]cont\b/.test(location.search))setTimeout(contShow,500);else setCalm(false);
   setTfz(tfz);if(winBoot)setTimeout(winBoot,800)}
-Promise.race([Promise.all([document.fonts.load('40px "QMH Old Madina"',"بِسْمِ"),document.fonts.load('40px "Scheherazade New"',"بِسۡمِ"),document.fonts.load('700 20px "Amiri"',"سورة")]),new Promise(r=>setTimeout(r,3500))]).then(()=>document.fonts.ready).then(start,start);
+Promise.race([Promise.all([document.fonts.load('40px "QMH Old Madina"',"بِسْمِ"),document.fonts.load('40px "Scheherazade New"',"بِسۡمِ"),document.fonts.load('700 20px "Amiri"',"سورة")]),new Promise(r=>setTimeout(r,3500))]).then(()=>document.fonts.ready).then(splDrawn,splDrawn).then(start,start);
 /* Google Fonts ships Arabic in several subsets; when a late subset (Quranic marks) arrives, re-fit the pages */
 /* a font arriving late used to throw away every laid-out page and build them all again: a stall of a quarter to
    half a second at random moments (the index's Amiri, the menu's IBM Plex weights, the Scheherazade of the juz
