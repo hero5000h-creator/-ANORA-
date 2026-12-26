@@ -3957,7 +3957,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
     <div class="wb-hd" id="wbHd">
       <p class="wb-ref" id="wbRef"></p>
       <p class="wb-step" id="wbStep" aria-live="polite"></p>
-      <div class="wb-ay" id="wbAy"></div>
+      <div class="wb-ay" id="wbAy" dir="rtl" lang="ar"></div>
     </div>
     <div class="wb-mid">
       <div class="wb-card" id="wbCard"></div>
@@ -5915,7 +5915,7 @@ function ornaments(){
         L.push(leaf(x0+sd*len*.27,34,sd*-2,-9),leaf(x0+sd*len*.27,46,sd*-2,9),leaf(x0+sd*len*.76,33,sd*3,-8),leaf(x0+sd*len*.76,47,sd*3,8))});
       return `<g stroke-width="1.6">${L.join("")}</g>`};
     /* the name field ends in a rounded lobe with a small curl above and below, as a printed mushaf draws it */
-    const cap=(o)=>{const x0=176+o,x1=544-o,y0=6+o,y1=74-o,h=y1-y0,r=h/6,e=h/2.2;
+    const cap=(o,a=176,b=544)=>{const x0=a+o,x1=b-o,y0=6+o,y1=74-o,h=y1-y0,r=h/6,e=h/2.2;
       /* straight top and bottom, each end a curve of three small lobes */
       let d=`M${x0+e} ${y0}H${x1-e}`;
       d+=`Q${x1-e*.25} ${y0} ${x1-r*.6} ${y0+h/3}A${r} ${r} 0 0 1 ${x1-r*.6} ${y0+2*h/3}Q${x1-e*.25} ${y1} ${x1-e} ${y1}`;
@@ -5928,7 +5928,18 @@ function ornaments(){
       <path d="${cap(0)}" fill="${p}" stroke="${k}" stroke-width="2.6"/>
       <path d="${cap(4.5)}" fill="none" stroke="${k}" stroke-width="1"/>
       <g fill="none" stroke="${k}" stroke-width="1.3" stroke-linecap="round"></g></svg>`;
-    root.style.setProperty("--o-sura",svg(sura))}
+    root.style.setProperty("--o-sura",svg(sura));
+    /* English translation view (Mn 2026-12-26, «طبعة المدينة»): the same band in gold with green knotwork and a wider
+       name field, so "Al-Imran · The Family of Imran" fits; the Arabic page keeps its ink band */
+    if(EN){const ok=mixC(O,P,.06),fl=mixC(G,P,.88);
+      const en=`<svg xmlns="http://www.w3.org/2000/svg" width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" preserveAspectRatio="none">
+      <rect x="2" y="3" width="716" height="74" fill="${p}" stroke="${g}" stroke-width="2.8"/>
+      <rect x="7.5" y="8.5" width="705" height="63" fill="none" stroke="${g}" stroke-width="1.2"/>
+      <g fill="none" stroke="${ok}" stroke-linecap="round" stroke-linejoin="round">${panel(14,112).replace(new RegExp(k,"g"),ok)}${panel(608,706).replace(new RegExp(k,"g"),ok)}</g>
+      <g stroke="${g}" stroke-width="1.2"><path d="M118 9V71M602 9V71M114 9V71M598 9V71"/></g>
+      <path d="${cap(0,124,596)}" fill="${fl}" stroke="${g}" stroke-width="2.6"/>
+      <path d="${cap(4.5,124,596)}" fill="none" stroke="${g}" stroke-width="1"/></svg>`;
+      root.style.setProperty("--o-suraEn",svg(en))}}
   /* page-number medallion */
   let petals="";for(let i=0;i<8;i++){const a=i*45;petals+=`<ellipse cx="20" cy="7.5" rx="4.2" ry="6.5" transform="rotate(${a} 20 20)"/>`}
   const num=`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><g fill="${t}" stroke="${g}" stroke-width=".9">${petals}</g><circle cx="20" cy="20" r="11.5" fill="${p}" stroke="${g}" stroke-width="1.2"/><circle cx="20" cy="20" r="9.6" fill="none" stroke="${gl}" stroke-width=".6"/></svg>`;
