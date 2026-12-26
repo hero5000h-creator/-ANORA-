@@ -6355,7 +6355,7 @@ function glossClose(){const c=$("gsCard");c.classList.remove("on");setTimeout(()
   book.querySelectorAll(".gsel").forEach(w=>w.classList.remove("gsel","on"));GS=null;if($("sheet").hidden)selA=0;paintHL()}
 $("gsX").onclick=glossClose;
 $("gsCopy").onclick=()=>{const sel=glossSel();if(!sel.length)return;const a0=sel[0].a,a1=sel[sel.length-1].a;
-  copyStr(`${sel.map(o=>AW[o.a][o.j]).join(" ")} [${SUR[sOf(a0)][0]}: ${ar(aOf(a0))}${a1!==a0?"–"+ar(aOf(a1)):""}]`,"نُسخت الكلمات")};
+  copyStr(`${outT(sel.map(o=>AW[o.a][o.j]).join(" "))} [${SUR[sOf(a0)][0]}: ${ar(aOf(a0))}${a1!==a0?"–"+ar(aOf(a1)):""}]`,"نُسخت الكلمات")};
 $("gsWb").onclick=()=>{const sel=glossSel();if(!sel.length)return;const a=sel[0].a;glossClose();wbOpenUI(a)};
 document.addEventListener("pointerdown",e=>{if(GS&&GS.done&&!e.target.closest("#gsCard"))glossClose()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GS){e.stopImmediatePropagation();glossClose()}},true);
@@ -6400,7 +6400,11 @@ $("aReport").onclick=()=>{const id=selA;if(!id)return;const ver=APP_VER,tf=$("sh
   const u=`https://github.com/hero5000h-creator/-ANORA-/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&labels=report`;
   try{window.open(u,"_blank")||(location.href=u)}catch(e){location.href=u}};
 /* the ayah as people quote it: its text between the Quranic brackets, then the surah and ayah number */
-function ayahQ(id){return `﴿${txt(id)}﴾ [${SUR[sOf(id)][0]}: ${ar(aOf(id))}]`}
+function ayahQ(id){return `﴿${outT(txt(id))}﴾ [${SUR[sOf(id)][0]}: ${ar(aOf(id))}]`}
+/* text that leaves the app (copy, share): the mushaf's own marks for the open tanween (ٖ ٗ ٞ) and the Uthmani sukun (ۡ)
+   are drawn only by mushaf fonts; elsewhere (WhatsApp, notes) they show as a small alif or a stray sign (Mn 2026-12-26).
+   They become the usual tanween and sukun, which every Arabic font draws; letters and other marks stay as they are */
+const outT=t=>t.replace(/\u0656/g,"\u064D").replace(/\u0657/g,"\u064B").replace(/\u065E/g,"\u064C").replace(/\u06E1/g,"\u0652");
 /* the text without its vowels and Quranic marks, for people who paste it where the marks break (Mn 2026-12-12) */
 /* the Uthmani small alif becomes a written alif (الطاغين، أزواج) except in the words plain spelling writes without it
    (هذا، ذلك، لكن، أولئك، الرحمن، إله); صلوٰة → صلاة; a small yā' that is a letter (إبراهيم) is written */
@@ -6411,7 +6415,7 @@ const bareT=t=>t.replace(/\u0671/g,"\u0627").replace(/أ\u0653/g,"آ").replace(/
   .replace(/ـٔا/g,"آ").replace(/ـٔو/g,"ؤو").replace(/ـٔ/g,"ء").replace(/ءا/g,"آ").replace(/أا/g,"أ")
   .replace(/[\u0640\u0654]/g,"").replace(/اا/g,"ا").replace(/\s+/g," ").trim();
 /* several ayat in a row: one pair of Quranic brackets, each ayah followed by its number, then the surah and the range */
-function rangeQ(a,b,bare){const T=i=>bare?bareT(txt(i)):txt(i);
+function rangeQ(a,b,bare){const T=i=>bare?bareT(txt(i)):outT(txt(i));
   if(a===b)return `﴿${T(a)}﴾ [${SUR[sOf(a)][0]}: ${ar(aOf(a))}]`;
   const ids=[];for(let i=a;i<=b;i++)ids.push(i);
   return `﴿${ids.map(i=>`${T(i)} (${ar(aOf(i))})`).join(" ")}﴾ [${SUR[sOf(a)][0]}: ${ar(aOf(a))}–${ar(aOf(b))}]`}
