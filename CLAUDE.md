@@ -26,3 +26,9 @@ Rules:
 - `.claude/skills/unslop` is heydamir/unslop (CC BY 4.0, by Damir Sokolovsky, credit kept in the files). Trigger: `/unslop`. Dev tool only, nothing ships in the app.
 - ANORA is Arabic and Quranic: its `references/rtl.md` rules win over the general passes, and Quran text is never restyled with glow or animation.
 - Run it in polish mode: the app has a real brand (gold on paper, mushaf fonts), so keep the palette, type and layout and fix only what the audit finds. Show the audit to Mn before editing.
+
+## English mode
+
+- Settings › Language switches to English (`localStorage["anora.lang"]="en"`) and reloads. Arabic loads nothing extra and must look exactly as before.
+- Interface words stay Arabic in `src/app.html`; `tools/build.py` writes `www/en.js` from `src/i18n/` (`en.json` Arabic→English, `surahs.tsv`, `sources-en.html`, `adhkar-en.json`). A new Arabic UI string needs its English line in `src/i18n/en.json`, or it shows in Arabic in English mode.
+- Quran text and the Arabic adhkar are never translated in place (see `TX_SKIP`). The meanings come word for word from QuranEnc (`data/tr/`, refresh with `tools/fetch_translation.py`); never edit those files.

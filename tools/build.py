@@ -31,7 +31,21 @@ def asjson(src):
             out.append(f'const {m.group(1)}={m.group(2).rstrip().rstrip(";")};')
     return '\n'.join(out) + '\n'
 fontcss = unfont(open(S('font.css'), encoding='utf-8').read(), 'mushaf') + unfont(open(S('amiri.css'), encoding='utf-8').read(), 'amiri') + unfont(open(S('suranames.css'), encoding='utf-8').read(), 'suranames') + unfont(open(S('qurantitles.css'), encoding='utf-8').read(), 'qurantitles') + unfont(open(S('alexandria.css'), encoding='utf-8').read(), 'alexandria')
-SCRIPTS = {'adhan.js': open(S('adhan.js'), encoding='utf-8').read(), 'data.js': asjson(open(S('data.js'), encoding='utf-8').read()), 'k.js': asjson(open(S('k.js'), encoding='utf-8').read())}
+# ---- English: en.js carries the interface's words (src/i18n/en.json, Arabic → English) and the surah names; it is
+#      loaded only when English is chosen, so the Arabic app is unchanged ----
+def en_js():
+    d = _json.load(open(S('i18n', 'en.json'), encoding='utf-8')) if os.path.exists(S('i18n', 'en.json')) else {}
+    sur = [l.rstrip('\n').split('\t') for l in open(S('i18n', 'surahs.tsv'), encoding='utf-8') if l.strip()]
+    assert len(sur) == 114, 'src/i18n/surahs.tsv must have 114 lines'
+    src = open(S('i18n', 'sources-en.html'), encoding='utf-8').read().strip()
+    az = _json.load(open(S('i18n', 'adhkar-en.json'), encoding='utf-8')) if os.path.exists(S('i18n', 'adhkar-en.json')) else {}
+    trv = {}
+    for fn in sorted(os.listdir(os.path.join(root, 'data', 'tr'))):
+        if fn.endswith('.json'):
+            m = _re.search(r'"version":"([^"]+)"', open(os.path.join(root, 'data', 'tr', fn), encoding='utf-8').read(400))
+            trv[fn[:-5]] = m.group(1) if m else ''
+    return 'window.ANORA_EN=' + _json.dumps({'sur': sur, 'd': d, 'src': src, 'trv': trv, 'az': az}, ensure_ascii=False, separators=(',', ':')) + ';\n'
+SCRIPTS = {'en.js': en_js(), 'adhan.js': open(S('adhan.js'), encoding='utf-8').read(), 'data.js': asjson(open(S('data.js'), encoding='utf-8').read()), 'k.js': asjson(open(S('k.js'), encoding='utf-8').read())}
 app = app.replace('/*SKIN*/', open(S('skin-clean.css'), encoding='utf-8').read())
 app = app.replace('/*TFONT*/', unfont(open(S('textfonts.css'), encoding='utf-8').read(), 'text'))
 app = app.replace('/*FONT*/', fontcss).replace('/*QP*/', '')
