@@ -927,6 +927,11 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 .tg[aria-checked="true"]::after{transform:translateX(-18px)}
 .tg::before{content:"معطّل";position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;pointer-events:none}
 .tg[aria-checked="true"]::before{content:"مفعّل";color:var(--orn)}
+html.en .tg::before{content:"Off";left:auto;right:calc(100% + 8px)}html.en svg.txFlip{transform:scaleX(-1)}html.en .tg[aria-checked="true"]::before{content:"On"}
+html.en #app.memo .dk-h::after{content:"Tafsir is hidden while memorising"}
+html.en .az-note .fd::before{content:"Its virtue: "}
+/* English: left to right everywhere but the Quran's own text, which keeps its direction */
+html.en :is(#bookwrap,#book,.fltx,.fb,.trAr,#shText,q,#rcTx,.qtx,.an,.az-txt,[lang="ar"]){direction:rtl}
 .posture.ptg>span:first-child{padding-inline-end:40px}
 
 /* memorisation: hidden words keep their place on the line as a faint dash */
@@ -1557,6 +1562,26 @@ html.uzL #cont{--czf:var(--uz,1)}
 @keyframes flIn{from{opacity:0;transform:translateX(-40px)}}
 @keyframes flInR{from{opacity:0;transform:translateX(40px)}}
 .fltx{text-wrap:pretty;font-family:var(--f-quran);font-size:calc(26px * var(--flz,1));line-height:2.25;text-align:justify;text-align-last:center;margin:0 0 8px;-webkit-text-stroke:.01em currentColor}
+/* English: the ayah and its meaning, one block each, apart */
+.tra{display:block;padding:12px 10px 16px;margin:0 -10px 4px;border-bottom:1px solid var(--rule);border-radius:0}.tra.sel,.tra.press,.tra.hk{border-radius:10px}
+.tra:last-of-type{border-bottom:0}
+.trAr{margin:0 0 8px;font-size:calc(23px * var(--flz,1));line-height:2.05;text-align:right;text-align-last:auto}
+.trEn{margin:0;font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-size:calc(17px * var(--flz,1));line-height:1.62;color:var(--ink);text-align:left;opacity:.92;-webkit-user-select:text;user-select:text}
+.trB{text-align:center;font-style:italic;margin:-4px 0 10px;font-size:calc(15px * var(--flz,1));color:var(--muted)}
+.trN{display:inline-block;min-width:2.6em;margin-right:.5em;padding:1px 6px;border-radius:999px;font:600 12px/1.6 var(--f-ui,system-ui),sans-serif;color:var(--orn);border:1px solid color-mix(in srgb,var(--orn) 45%,transparent);text-align:center;vertical-align:.15em}
+.trF{all:unset;cursor:pointer;display:inline-block;min-width:1.4em;padding:0 2px;margin:0 1px;border-radius:5px;font:600 .62em/1.3 system-ui,sans-serif;vertical-align:super;color:var(--orn);background:color-mix(in srgb,var(--orn) 12%,transparent);text-align:center}
+.trF[aria-expanded="true"]{background:var(--orn);color:var(--paper)}
+.trFs{display:block;margin-top:8px;padding:8px 12px;border-left:3px solid var(--orn);background:color-mix(in srgb,var(--orn) 7%,transparent);border-radius:0 8px 8px 0;font-size:.86em;line-height:1.55}
+.trFs[hidden],.trFn[hidden]{display:none}
+.shTr{margin:4px 0 10px;font-size:16px;padding:10px 2px 0;border-top:1px solid var(--rule)}
+.shTr[hidden]{display:none}
+.trSrc{display:block;margin-top:6px;font:500 11px/1.3 var(--f-ui,system-ui),sans-serif;color:var(--muted)}
+.trFn{display:block}.trFn b{color:var(--orn);margin-right:4px}
+.trWait{display:block;height:2.6em;border-radius:6px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 7%,transparent),transparent) 0 0/200% 100%;animation:trW 1.2s linear infinite}
+@keyframes trW{to{background-position:-200% 0}}
+.fh[lang="en"]{gap:.45em;font-family:"Noto Serif",Georgia,serif;font-size:calc(16px * var(--flz,1));letter-spacing:.01em}
+.fh[lang="en"] small{font:500 calc(12px * var(--flz,1))/1 "Noto Serif",Georgia,serif;font-style:italic;color:var(--muted)}
+.fh[lang="en"] small::before{content:"· ";font-style:normal}
 .fa{border-radius:8px;transition:background-color .2s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .fa.sel,.fa.press{background:var(--sel)}
 .fa .an{color:var(--orn)}
@@ -2146,6 +2171,12 @@ html[data-theme="light"] #az{--azw:70,52,20;--azt:42,36,26;--azg3:150,110,40;--a
 html[data-theme="light"] #az #azSky{display:none}
 html[data-theme="light"] #az .az-txt{text-shadow:none}
 .az-txt.s1{font-size:calc(clamp(40px,11vw,62px) * var(--azs));line-height:1.6}.az-txt.s2{font-size:calc(clamp(27px,7vw,36px) * var(--azs))}.az-txt.s3{font-size:calc(clamp(22px,5.6vw,28px) * var(--azs))}.az-txt.s4{font-size:calc(clamp(19px,4.8vw,23px) * var(--azs))}
+.az-en{margin:.9em auto 0;padding-top:.8em;border-top:1px solid rgba(255,255,255,.14);font-family:"Noto Serif",Georgia,serif;font-weight:400;font-size:clamp(15px,4.1vw,18px);line-height:1.6;text-align:left;text-shadow:none;opacity:.9;max-width:38em}
+.az-en .az-enL{display:block;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:.35em}
+.az-en .trN{font:600 11px/1 system-ui,sans-serif;opacity:.6;margin-right:.35em}
+/* English: the meaning can run past the card; its last lines fade so the scroll shows */
+html.en .az-txt{padding-bottom:26px;-webkit-mask:linear-gradient(#000 calc(100% - 30px),transparent);mask:linear-gradient(#000 calc(100% - 30px),transparent)}
+html[data-theme="light"] #az .az-en{border-top-color:rgba(0,0,0,.14)}
 .az-txt .an{color:var(--azg1);font-weight:400}
 .az-div{display:flex;align-items:center;gap:8px;width:min(280px,70%);margin:16px 0 8px}
 .az-div i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(var(--azw),.35),transparent)}
@@ -3474,6 +3505,8 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <h3 class="qh">الإعدادات</h3>
       <div class="ptabs" role="tablist" aria-label="الإعدادات"><button role="tab" data-pg="look" aria-selected="true">المظهر</button><button role="tab" data-pg="read" aria-selected="false">القراءة</button><button role="tab" data-pg="dev" aria-selected="false">الشاشة والصوت</button></div>
       <section class="pgrp" data-pg="look">
+      <div><h3>اللغة · Language</h3><div class="seg" id="langSeg"><button class="sw" data-lang="ar" lang="ar">العربية</button><button class="sw" data-lang="en" lang="en">English</button></div></div>
+      <div id="trRow" hidden><h3>ترجمة المعاني</h3><div class="seg" id="trSeg"><button class="sw" data-tr="english_saheeh">Saheeh International</button><button class="sw" data-tr="english_rwwad">Rowwad</button></div></div>
       <div><h3>حجم خط الواجهة</h3><div class="seg" id="uzSeg"><button class="sw" data-uz="1">عادي</button><button class="sw" data-uz="1.15" style="font-size:15px">كبير</button><button class="sw" data-uz="1.3" style="font-size:17px">أكبر</button></div></div>
       <div class="posture"><span>الوضع البسيط<small>يُبقي الأساسيات فقط: القراءة والاستماع والعلامة والأذكار</small></span><button class="tg" id="bSimple" role="switch" aria-checked="false" aria-label="الوضع البسيط"></button></div>
       <div><h3>لون الورق</h3><div class="seg c5 c6" id="paperSeg">
@@ -3773,7 +3806,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   <div class="shbody">
     <div class="acard">
       <span class="amed" id="shNum" aria-hidden="true"></span>
-      <p class="atext" id="shText"></p>
+      <p class="atext" id="shText"></p><p class="trEn shTr" id="shTr" dir="ltr" lang="en" hidden></p>
       <div class="anv">
         <button id="shPrev" aria-label="الآية السابقة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><span>السابقة</span></button>
         <span id="shPos"></span>
@@ -3971,6 +4004,8 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="measure"></div>
 
+<script>/* English: the interface's words load only when English is chosen; Arabic loads nothing more */
+try{if(localStorage.getItem("anora.lang")==="en"){document.write('<script src="en.js"><\/script>');document.documentElement.lang="en"}}catch(e){}</script>
 <script>/*ADHAN*/</script>
 <script>
 /*DATA*/
@@ -4002,6 +4037,66 @@ const QTW=[3.24,2.72,3.28,2.95,3.17,3.45,3.5,3.59,3.3,2.93,2.72,3.16,3.05,3.57,3
 const words=(id,k)=>{const w=txt(id).replace(/[۞۩]/g,"").trim().split(/\s+/);return w.slice(0,k).join(" ")+(w.length>k?" …":"")};
 const pStart=p=>PAGES[p-1], pEnd=p=>p<NP?PAGES[p]-1:NA;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){/* storage full: say so once, so a note or mark is not believed saved */if(!store.full){store.full=1;setTimeout(()=>{try{toast("تعذّر الحفظ: مساحة التخزين في الهاتف ممتلئة")}catch(x){}},0)}return false}if(WG_KEYS.has(k))wgPush();return true}};
+/* ---------- language: Arabic (the app's own) or English. English loads en.js (the words of the interface, the surah
+   names) before this script, and shows each ayah with a published English translation of its meanings ---------- */
+const LANG=store.get("anora.lang")==="en"&&window.ANORA_EN?"en":"ar",EN=LANG==="en"?window.ANORA_EN:null,
+  /* in English, Arabic passages (tafsir, word meanings) are marked so they read right to left and are never translated */
+  LA=EN?' lang="ar" dir="rtl"':"";
+/* the translations offered, as published by QuranEnc.com (kept word for word, with publisher, source and version) */
+const TRS={english_saheeh:"Saheeh International",english_rwwad:"Rowwad Translation Center"};
+let TRK=TRS[store.get("anora.tr")]?store.get("anora.tr"):"english_saheeh",TR=null,trLoad=null;
+function trData(){if(!trLoad)trLoad=jsonOff("tr/"+TRK+".json").then(d=>{TR=d;return d}).catch(e=>{trLoad=null;throw e});return trLoad}
+/* ---------- the interface in English. The Arabic words of the interface stay where they are in the code; in English
+   each text that reaches the screen (text nodes, labels, titles, placeholders) is looked up whole in en.js, and
+   failing that its known pieces are replaced one by one (a template like «سورة … │ صفحة …» is several pieces). Quran,
+   adhkar and tafsir text is never touched: their boxes are skipped, and a text that keeps most of its Arabic after the
+   pieces are replaced is left as it was ---------- */
+const tx=EN?(()=>{const D=new Map(Object.entries(EN.d||{})),C=new Map();
+  SUR.forEach((x,i)=>{const n=EN.sur[i][0];D.set("سورة "+x[0],"Surah "+n);if(!D.has(x[0]))D.set(x[0],n)});
+  const AL="\u0621-\u063A\u0641-\u064A\u064B-\u065F\u0670\u0671-\u06D3\u06D6-\u06ED",
+    keys=[...D.keys()].filter(k=>/[\u0621-\u064A]/.test(k)&&k.replace(/[^\u0621-\u064A]/g,"").length>1).sort((a,b)=>b.length-a.length),
+    rx=new RegExp(`(?<![${AL}])(?:${keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")})(?![${AL}])`,"g"),
+    letters=t=>(t.match(/[\u0621-\u064A]/g)||[]).length,
+    PL={Page:"pages",Ayah:"ayahs",Surah:"surahs",Juz:"juz"},
+    /* Arabic counts its nouns in the singular after 11 («٢١ صفحة»): in English a number before Page, Ayah… takes the plural */
+    tidy=t=>t.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g,".").replace(/٪/g,"%").replace(/،/g,",").replace(/؛/g,";").replace(/؟/g,"?").replace(/«/g,"“").replace(/»/g,"”")
+      .replace(/\b(\d+) (Page|Ayah|Surah)\b/g,(m,n,w)=>n+" "+(n==="1"?w.toLowerCase():PL[w]));
+  return t=>{if(t==null)return t;t=String(t);if(!/[\u0600-\u06FF]/.test(t))return t;let r=C.get(t);if(r!==undefined)return r;
+    const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),core=m[2].replace(/\u00a0/g," ");r=D.get(core);
+    if(r===undefined){const n0=letters(core),out=core.replace(rx,k=>"\u0001"+D.get(k)+"\u0002");const n1=letters(out.replace(/\u0001[^\u0002]*\u0002/g,""));
+      /* most of it still Arabic: a Quran or tafsir passage, or a name; left as it is (only its digits, when it has no vowels) */
+      r=n1>8&&n1>n0*.3?(/[\u064B-\u0652]/.test(core)?core:core.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))):tidy(out.replace(/[\u0001\u0002]/g,"").replace(/\s+([,.;:?!%)])/g,"$1"))}
+    else r=tidy(r);
+    r=m[1]+r+m[3];if(C.size>4000)C.clear();C.set(t,r);return r}})():t=>t;
+/* boxes whose words are the Quran's, the adhkar's, a tafsir's or a person's: never translated */
+const TX_SKIP='[lang="ar"],#book .pg,.fltx,.fb,#shText,.trAr,q,.qtx,#rcTx,.an,#flBody .fa:not(.tra),.az-txt,#azFree [data-fp],script,style,textarea,[contenteditable]';
+/* arrows that point the way of reading turn round with it: chevrons drawn as SVG and the little «‹» signs */
+const TX_CHEV=new Set(["M15 6l-6 6 6 6","M9 6l6 6-6 6","M14.5 6l-6 6 6 6"]);
+const txFlip=e=>{if(e.tagName==="path"&&TX_CHEV.has(e.getAttribute("d"))&&!e.closest("#book")){const g=e.ownerSVGElement;if(g)g.classList.add("txFlip")}};
+function txEl(el){if(el.nodeType===3){const v=el.nodeValue;if(v==="‹"||v==="›"){el.nodeValue=v==="‹"?"›":"‹";return}if(/[\u0600-\u06FF]/.test(v)){const p=el.parentElement;if(p&&p.closest(TX_SKIP))return;const t=tx(v);if(t!==v)el.nodeValue=t}return}
+  if(el.nodeType!==1||el.closest('[lang="ar"],script,style'))return;
+  for(const a of ["aria-label","title","placeholder","alt"]){const v=el.getAttribute(a);if(v&&/[\u0600-\u06FF]/.test(v)){const t=tx(v);if(t!==v)el.setAttribute(a,t)}}
+  const w=document.createTreeWalker(el,5,{acceptNode:n=>n.nodeType===1&&n.matches('[lang="ar"],script,style')?2:1});let n;const T=[],E=[];
+  const sk=el.closest(TX_SKIP);txFlip(el);while(n=w.nextNode())if(n.nodeType===1){E.push(n);txFlip(n)}else if(!sk&&!n.parentElement.closest(TX_SKIP))T.push(n);
+  for(const t of T)if(t.nodeValue==="‹"||t.nodeValue==="›")t.nodeValue=t.nodeValue==="‹"?"›":"‹";
+  for(const t of T){const v=t.nodeValue;if(/[\u0600-\u06FF]/.test(v)){const r=tx(v);if(r!==v)t.nodeValue=r}}
+  for(const e of E)for(const a of ["aria-label","title","placeholder","alt"]){const v=e.getAttribute(a);if(v&&/[\u0600-\u06FF]/.test(v)){const r=tx(v);if(r!==v)e.setAttribute(a,r)}}}
+if(EN){window.__tx=tx;document.documentElement.lang="en";document.documentElement.dir="ltr";document.documentElement.classList.add("en");document.title="ANORA";
+  /* English reads left to right: the panels, menus and sheets turn round; the mushaf itself, its scrubber and every
+     Quran text keep their right-to-left order */
+  document.querySelectorAll('[dir="rtl"]').forEach(e=>{if(!e.matches('#range,[lang="ar"]'))e.dir="ltr"});
+  {const sb=document.getElementById("srcBox");if(sb&&EN.src){sb.innerHTML=EN.src;const v=document.getElementById("srcTrV");if(v)v.textContent=Object.entries(EN.trv||{}).map(([k,x])=>(TRS[k]||k)+" "+x).join(", ")}}
+  {const f=document.querySelector("#bFlow span");if(f)f.textContent="Translation";const fl=document.getElementById("flow");if(fl)fl.setAttribute("aria-label","Ayahs with their meanings")}
+  txEl(document.body);
+  new MutationObserver(R=>{for(const r of R){if(r.type==="childList")r.addedNodes.forEach(txEl);else if(r.type==="characterData")txEl(r.target);else if(r.target.nodeType===1&&!r.target.closest('[lang="ar"]')){const v=r.target.getAttribute(r.attributeName);if(v&&/[\u0600-\u06FF]/.test(v)){const t=tx(v);if(t!==v)r.target.setAttribute(r.attributeName,t)}}}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder","alt"]});
+  for(const k of ["alert","confirm","prompt"]){const f=window[k];if(f)window[k]=(m,...a)=>f.call(window,tx(m),...a)}}
+/* the English of one ayah: its footnote marks become small buttons, its footnotes wait folded under it */
+function trHtml(id){if(!TR)return "";const [t,f]=TR.a[id-1]||["",""],E=x=>x.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  const fn=new Map();for(const m of String(f).matchAll(/\[(\d+)\]\s*([\s\S]*?)(?=\s*\[\d+\]|$)/g))fn.set(m[1],m[2].trim());
+  let h=E(t).replace(/\[(\d+)\]/g,(m,n)=>fn.has(n)?`<button class="trF" data-f="${n}" aria-label="Footnote ${n}">${n}</button>`:m);
+  if(fn.size)h+=`<span class="trFs" hidden>${[...fn].map(([n,x])=>`<span class="trFn" data-f="${n}"><b>${n}</b> ${E(x)}</span>`).join("")}</span>`;
+  return h}
 /* saved data read back with the shape the code expects: a value from an old version or an edited backup file
    (a number where a list belongs, null where an object belongs) falls back to empty instead of breaking the page */
 const jget=(k,d)=>{try{const v=JSON.parse(store.get(k)||"null");if(Array.isArray(d)?Array.isArray(v):v&&typeof v==="object"&&!Array.isArray(v))return v}catch(e){}return Array.isArray(d)?[]:d&&{}};
@@ -5168,7 +5263,8 @@ function ui(){fitGuard();
 }
 
 /* ---------- large print: the visible page(s) as flowing text, swipe sideways for the next page ---------- */
-let flowOn=store.get("mushaf.flow")==="1",flowShown=false,flowP=0,flowY=0,flowDir=0,FLZ=Math.max(.8,Math.min(1.8,+store.get("mushaf.flz")||1));
+/* in English the ayahs open with their meanings (the translation view) unless the reader chose the mushaf page */
+const FLK=EN?"anora.trView":"mushaf.flow";let flowOn=EN?store.get(FLK)!=="0":store.get(FLK)==="1",flowShown=false,flowP=0,flowY=0,flowDir=0,FLZ=Math.max(.8,Math.min(1.8,+store.get("mushaf.flz")||1));
 const flowActive=()=>flowOn&&!memo.on&&!inTable&&!inStudy;
 function renderFlow(){
   const f=$("flow"),on=flowActive(),dir=flowDir;flowDir=0;f.hidden=!on;root.classList.toggle("flow",on);
@@ -5177,6 +5273,7 @@ function renderFlow(){
   const last=mode==="spread"?Math.min(cur+1,NP):cur;
   if(flowShown&&flowP===cur+"|"+last+"|"+selA){return}
   const samePage=flowShown&&flowP.split("|")[0]===String(cur);
+  if(EN&&!TR)trData().then(()=>{flowShown=false;renderFlow()},()=>{});
   flowShown=true;flowP=cur+"|"+last+"|"+selA;
   const B=AW[1].join(" ");let h="",para=[];
   const flush=()=>{if(para.length)h+=`<p class="fltx">${para.join(" ")}</p>`;para=[]};
@@ -5184,7 +5281,9 @@ function renderFlow(){
     flush();h+=`<div class="flpg">صفحة ${ar(p)}</div>`;const MC=mutOn&&MUT?mutCols(p):null;
     for(let id=pStart(p);id<=pEnd(p);id++){
       const si=sOf(id);
-      if(aOf(id)===1){flush();h+=`<div class="fh">سورة ${SUR[si][0]}</div>`;if(si!==0&&si!==8)h+=`<p class="fb">${escH(B)}</p>`}
+      if(aOf(id)===1){flush();h+=EN?`<div class="fh" lang="en">${EN.sur[si][0]}<small>${EN.sur[si][1]}</small></div>`:`<div class="fh">سورة ${SUR[si][0]}</div>`;if(si!==0&&si!==8)h+=`<p class="fb">${escH(B)}</p>`+(EN&&TR?`<p class="trEn trB" dir="ltr" lang="en">${trHtml(1).replace(/<button[^>]*>.*?<\/button>|<span class="trFs"[\s\S]*$/g,"")}</p>`:"")}
+      /* English: each ayah is its own block, the Arabic as in the mushaf and its meaning under it, apart */
+      if(EN){const k=hlK(id);h+=`<div class="fa tra${id===selA?" sel":""}${k?" hk":""}" data-a="${id}"${k?` style="--c:${hlC(k)}"`:""}><p class="fltx trAr" dir="rtl" lang="ar">${MC&&MC.has(id)?mutLine(id,MC.get(id)):AW[id].map(w=>escH(qY(w))).join(" ")}&nbsp;<span class="an">۝${ar(aOf(id))}</span></p><p class="trEn" dir="ltr" lang="en"><b class="trN">${si+1}:${aOf(id)}</b>${TR?trHtml(id):'<i class="trWait"></i>'}</p></div>`;continue}
       para.push(`<span class="fa${id===selA?" sel":""}${hlK(id)?" hk":""}" data-a="${id}"${hlK(id)?` style="--c:${hlC(hlK(id))}"`:""}>${MC&&MC.has(id)?mutLine(id,MC.get(id)):AW[id].map(w=>escH(qY(w))).join(" ")}&nbsp;<span class="an">۝${ar(aOf(id))}</span></span>`);
     }
   }
@@ -5262,7 +5361,7 @@ function vt(fn,lay){if(reduce)return fn();if(LITE.on||!document.startViewTransit
      desk's and the body's background fades too: under the cross-fade they repainted the whole screen every frame */
   root.classList.add("vtN");const done=()=>root.classList.remove("vtL","vtN");
   try{const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{}).finally(done)}catch(e){done();fn()}}
-function setFlow(on){flowOn=on;store.set("mushaf.flow",on?"1":"0");flowShown=false;renderFlow();if(!on)layoutIdle()}
+function setFlow(on){flowOn=on;store.set(FLK,on?"1":"0");flowShown=false;renderFlow();if(!on)layoutIdle()}
 function flowPage(step){
   const n=mode==="spread"?2:1,t=cur+step*n;
   if(t<1||t>NP||(mode==="spread"&&t+1>NP+1))return;
@@ -5271,7 +5370,7 @@ function flowPage(step){
 /* the large print's spaces come from a small font file loaded on first use: fetched before the switch, so the text is
    not laid out a second time (and its spacing does not jump) in the middle of the fade */
 const flowFont=()=>{const F='1em "Scheherazade New"';try{if(document.fonts.check(F,"\u00a0"))return null;return Promise.race([document.fonts.load(F,"\u00a0"),new Promise(r=>setTimeout(r,150))]).catch(()=>{})}catch(e){return null}};
-$("bFlow").onclick=()=>{showPrefs(false);const on=!flowOn,go=()=>vt(()=>setFlow(on),1),w=on&&flowFont();w?w.then(go):go();toast(on?"القراءة بخط كبير │ اسحب للجانب لتقلب الصفحة":"عدت إلى صفحة المصحف")};
+$("bFlow").onclick=()=>{showPrefs(false);const on=!flowOn,go=()=>vt(()=>setFlow(on),1),w=on&&flowFont();w?w.then(go):go();toast(EN?(on?"Ayahs with their meanings │ swipe sideways to turn the page":"Back to the mushaf page"):on?"القراءة بخط كبير │ اسحب للجانب لتقلب الصفحة":"عدت إلى صفحة المصحف")};
 $("flBack").onclick=()=>vt(()=>setFlow(false),1);
 const flSize=d=>{FLZ=Math.round(Math.max(.8,Math.min(1.8,FLZ+d))*10)/10;store.set("mushaf.flz",String(FLZ));$("flBody").style.setProperty("--flz",FLZ)};
 $("flMinus").onclick=()=>flSize(-.1);$("flPlus").onclick=()=>flSize(.1);
@@ -5285,6 +5384,7 @@ $("flMinus").onclick=()=>flSize(-.1);$("flPlus").onclick=()=>flSize(.1);
     const dx=e.clientX-d.x,dy=e.clientY-d.y,dt=performance.now()-d.t;
     /* same direction as the book: finger to the right turns forward */
     if(Math.abs(dx)>Math.max(50,Math.abs(dy)*1.6)&&dt<900){flowPage(dx>0?1:-1);return}
+    {const f=Math.hypot(dx,dy)<8&&e.target.closest(".trF");if(f){const fs=f.parentNode.querySelector(".trFs");if(fs){const on=f.getAttribute("aria-expanded")!=="true";f.parentNode.querySelectorAll(".trF").forEach(b=>b.setAttribute("aria-expanded","false"));f.setAttribute("aria-expanded",String(on));fs.hidden=!on;fs.querySelectorAll(".trFn").forEach(n=>n.hidden=n.dataset.f!==f.dataset.f)}return}}
     if(Math.hypot(dx,dy)<8&&!e.target.closest(".flbar"))setCalm(!$("app").classList.contains("calm"))};
   fl.addEventListener("pointerup",end);fl.addEventListener("pointercancel",end);
 }
@@ -5912,9 +6012,9 @@ const AYD=[[2,152],[2,186],[3,139],[3,173],[7,23],[13,28],[14,7],[20,114],[39,53
 const aydAt=d=>{const [s,a]=AYD[((d%AYD.length)+AYD.length)%AYD.length];return SST[s-1]+a-1},aydId=()=>aydAt(today());
 /* a date formatter costs tens of milliseconds to build (the Islamic calendar most): built once, used again */
 const IFMT={};function ifmt(k,loc,o){try{return IFMT[k]||(IFMT[k]=new Intl.DateTimeFormat(loc,o))}catch(e){return null}}
-function hijri(at){try{return ifmt("hj","ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"long"}).format(at||new Date())}catch(e){return ""}}
+function hijri(at){try{return (EN?ifmt("hje","en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"long"}):ifmt("hj","ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"long"})).format(at||new Date())}catch(e){return ""}}
 function contShow(){const c=$("cont"),id=pStart(cur);azNudgeHide();
-  {const wd=(ifmt("wd","ar",{weekday:"long"})||{format:()=>""}).format(new Date()),hj=hijri();$("cHi").textContent=wd||"اليوم";$("cDate").textContent=hj}
+  {const wd=(ifmt("wd",EN?"en":"ar",{weekday:"long"})||{format:()=>""}).format(new Date()),hj=hijri();$("cHi").textContent=wd||"اليوم";$("cDate").textContent=hj}
   try{wdCard()}catch(e){}
   {const a=aydId(),b=$("cAy");b.innerHTML=`<small>آية اليوم</small><q>${escH(qY(txt(a).replace(/[۞۩]/g,"").trim()))} <span class="an">۝${ar(aOf(a))}</span></q><span>سورة ${SUR[sOf(a)][0]} │ صفحة ${ar(pOf(a))}</span>`;requestAnimationFrame(()=>qClamp(b.querySelector("q"),3));b.onclick=()=>{contHide();showAyahPage(a);setTimeout(()=>openAyah(a),reduce?0:700)}}
   root.style.setProperty("--fh",document.querySelector(".foot").offsetHeight+"px");
@@ -6085,9 +6185,9 @@ function tafsir(){if(!tfLoad)tfLoad=jsonOff("tafsir.json").then(d=>TF=d).catch((
 const escH=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function tfHTML(t){
   return t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
-    if(/^\[.*\]$/.test(l))return `<div class="lbl">${escH(l.slice(1,-1))}</div>`;
-    if(l==="تسمية السورة"||l==="من مقاصد السورة")return `<div class="lbl">${escH(l)}</div>`;
-    return `<p>${escH(l).replace(/﴿[^﴾]*﴾/g,m=>`<span class="q">${m}</span>`)}</p>`}).join("");
+    if(/^\[.*\]$/.test(l))return `<div class="lbl"${LA}>${escH(l.slice(1,-1))}</div>`;
+    if(l==="تسمية السورة"||l==="من مقاصد السورة")return `<div class="lbl"${LA}>${escH(l)}</div>`;
+    return `<p${LA}>${escH(l).replace(/﴿[^﴾]*﴾/g,m=>`<span class="q">${m}</span>`)}</p>`}).join("");
 }
 let sheetFocus=null,sheetAt=0;
 function openAyah(id){contHide();
@@ -6106,6 +6206,9 @@ function openAyah(id){contHide();
   if(!deckPages().includes(pOf(id)))showAyahPage(id);
   if(flowActive())requestAnimationFrame(()=>{renderFlow();const s=$("flBody").querySelector(".fa.sel");if(s)s.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"})});
   $("shText").innerHTML=`${mutLine(id,mutOn&&MUT&&mutWords(id)?mutCols(pOf(id)).get(id):0,"w")} <span class="an">۝${ar(aOf(id))}</span>`;
+  /* English: the meaning under the ayah, apart from it, with its footnotes open (they stand in for an English tafsir) */
+  if(EN){const t=$("shTr"),put=()=>{if(selA!==id)return;t.innerHTML=`<b class="trN">${sOf(id)+1}:${aOf(id)}</b>${trHtml(id)}<small class="trSrc">${TRS[TRK]} │ QuranEnc.com</small>`;const f=t.querySelector(".trFs");if(f){f.hidden=false;t.querySelectorAll(".trF").forEach(b=>b.setAttribute("aria-expanded","true"))}t.hidden=false};
+    if(TR)put();else{t.hidden=true;trData().then(put,()=>{})}}
   $("aMark").setAttribute("aria-pressed",String(marks.has(id)));aGrpUI();$("aHl").setAttribute("aria-pressed",String(!!hlK(id)));hlPalUI();$("aNote").setAttribute("aria-pressed",String(!!(notes.get()[id]&&notes.get()[id].t)));
   $("shPrev").disabled=id<=1;$("shNext").disabled=id>=NA;
   shBody(id);
@@ -6425,7 +6528,7 @@ $("bkFile").onchange=async()=>{const f=$("bkFile").files[0];if(!f)return;let j,k
     ks=Object.keys(j.data).filter(k=>k.startsWith("mushaf.")&&!BK_LOCAL(k)&&typeof j.data[k]==="string");if(!ks.length)throw 0}
   catch(x){toast("هذا الملف ليس نسخة احتياطية من المصحف");return}
   /* a restore replaces today's marks, notes and khatma, so it asks first and names the file's date */
-  const at=Date.parse(j.at),when=isNaN(at)?"":" بتاريخ "+new Date(at).toLocaleDateString("ar-SA-u-ca-gregory-nu-arab",{day:"numeric",month:"long",year:"numeric"});
+  const at=Date.parse(j.at),when=isNaN(at)?"":" بتاريخ "+new Date(at).toLocaleDateString(EN?"en-GB":"ar-SA-u-ca-gregory-nu-arab",{day:"numeric",month:"long",year:"numeric"});
   toastA(`ستحلّ النسخة${when} محلّ علاماتك وملاحظاتك الحالية`,"استرجع",async()=>{
     const old=backupData().data;let bad=false;
     for(const k of ks){try{localStorage.setItem(k,j.data[k])}catch(e){bad=true;break}}
@@ -6547,7 +6650,7 @@ function ghHTML(t){
   if(!t)return muted("لا كلمات غريبة في هذه الآية، ومعناها ظاهر من التفسير.");
   /* an entry with no meaning written (one ayah has only «.») is left out */
   return t.split(/\n+/).map(l=>l.trim()).filter(l=>l&&!/^﴿[^﴾]*﴾\s*:?\s*[.\s]*$/.test(l)).map(l=>{const m=l.match(/^(﴿[^﴾]*﴾)\s*:?\s*(.*)$/);
-    return m?`<div class="gw"><span class="q">${escH(m[1].slice(1,-1))}</span><span>${escH(m[2])}</span></div>`:`<p>${escH(l)}</p>`}).join("");
+    return m?`<div class="gw"${LA}><span class="q">${escH(m[1].slice(1,-1))}</span><span>${escH(m[2])}</span></div>`:`<p${LA}>${escH(l)}</p>`}).join("");
 }
 /* some tafsirs explain several ayat in one passage; say so, so the reader knows it is not about this ayah alone */
 function tfGrp(get,id){const v=get(id);if(!v)return"";const s=sOf(id);let a=id,b=id;
@@ -7169,6 +7272,15 @@ function uzSet(v){v=["1","1.15","1.3"].includes(v)?v:"1";root.style.setProperty(
   if(store.get("mushaf.wt")===null&&(root.dataset.wt||"0")!==(v==="1"?"0":"1")){setLook("wt",v==="1"?"0":"1",false);if(typeof rasterDirty==="function")rasterDirty()}
   document.querySelectorAll("#uzSeg [data-uz]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.uz===v)))}
 uzSet(store.get("mushaf.uz")||"1");
+/* language: the choice is kept and the app starts again in it (English loads its words before the app's own script) */
+{const lp=()=>{document.querySelectorAll("#langSeg [data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));
+    document.querySelectorAll("#trSeg [data-tr]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tr===TRK)))};
+  lp();$("trRow").hidden=!EN;
+  $("langSeg").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;e.stopPropagation();if(b.dataset.lang===LANG)return;
+    store.set("anora.lang",b.dataset.lang);toast(b.dataset.lang==="en"?"Switching to English…":"جارٍ التحويل إلى العربية…");setTimeout(()=>location.reload(),350)});
+  $("trSeg").addEventListener("click",e=>{const b=e.target.closest("[data-tr]");if(!b)return;e.stopPropagation();if(b.dataset.tr===TRK)return;
+    TRK=b.dataset.tr;store.set("anora.tr",TRK);TR=null;trLoad=null;lp();flowShown=false;if(flowActive())trData().then(()=>{flowShown=false;renderFlow()},()=>{});else trData().catch(()=>{});
+    toast(TRS[TRK])})}
 $("uzSeg").addEventListener("click",e=>{const b=e.target.closest("[data-uz]");if(!b)return;e.stopPropagation();store.set("mushaf.uz",b.dataset.uz);uzSet(b.dataset.uz);setTimeout(()=>{resize();if(!$("prefs").hidden)prefsFit()},50)});
 addEventListener("resize",()=>{if(!$("prefs").hidden)requestAnimationFrame(prefsFit)});
 let simpleOn=store.get("mushaf.simple")==="1";root.classList.toggle("simple",simpleOn);$("bSimple").setAttribute("aria-checked",String(simpleOn));
@@ -7226,7 +7338,14 @@ if(NATIVE)root.classList.add("native",PLAT);if(PLAT==="android")setTimeout(()=>n
 /* local-notifications 8.x opens Android's «Alarms & reminders» settings page on every schedule unless each notification says isExactNotification:false.
    The app does not hold SCHEDULE_EXACT_ALARM (removed in the manifest on purpose), so without this the page opened at every launch. */
 const natExactOff=(pl,m,o)=>pl==="LocalNotifications"&&m==="schedule"&&o&&Array.isArray(o.notifications)?Object.assign({},o,{notifications:o.notifications.map(n=>Object.assign({},n,{isExactNotification:false}))}):o;
-const nat=(pl,m,o)=>NATIVE&&CAP.nativePromise?CAP.nativePromise(pl,m,natExactOff(pl,m,o||{})):Promise.reject(new Error("web"));
+/* English: what the phone shows outside the app (notifications, their channels, the player in the notification
+   shade) gets the same English as the interface; Arabic passes through untouched */
+const natEn=(pl,m,o)=>{if(!EN||!o||!window.__tx)return o;const T=window.__tx,f=(x,ks)=>{const y=Object.assign({},x);for(const k of ks)if(typeof y[k]==="string")y[k]=T(y[k]);return y};
+  if(pl==="LocalNotifications"&&m==="schedule"&&Array.isArray(o.notifications))return Object.assign({},o,{notifications:o.notifications.map(x=>f(x,["title","body","largeBody","summaryText"]))});
+  if(pl==="LocalNotifications"&&m==="createChannel")return f(o,["name","description"]);
+  if(pl==="Playback"&&(m==="start"||m==="update"))return f(o,["title","text"]);
+  return o};
+const nat=(pl,m,o)=>NATIVE&&CAP.nativePromise?CAP.nativePromise(pl,m,natExactOff(pl,m,natEn(pl,m,o||{}))):Promise.reject(new Error("web"));
 const natOn=(pl,ev,fn)=>{try{NATIVE&&CAP.addListener&&CAP.addListener(pl,ev,fn)}catch(e){}};
 /* ---------- real recitation (MP3Quran.net, per-surah files + ayah timings) ---------- */
 /* reciters with ayah timings from MP3Quran.net (data/audio/<key>.json, made by tools/fetch_audio.py) */
@@ -7474,7 +7593,7 @@ let winPl="";
 function mediaSync(){if(PLAT==="electron"){const s=$("player").hidden||!player.id?"0":player.on?"2":"1";if(s!==winPl){winPl=s;nat("Window","player",{show:s!=="0",on:s==="2"}).catch(()=>{})}}
   const ms=navigator.mediaSession;if(!ms)return;try{
   if($("player").hidden||!player.id){ms.metadata=null;ms.playbackState="none";return}
-  ms.metadata=new MediaMetadata({title:`سورة ${SUR[sOf(player.id)][0]} │ الآية ${ar(aOf(player.id))}`,artist:RECS[reciter],album:"أنورا"});
+  {const T=EN&&window.__tx||(x=>x);ms.metadata=new MediaMetadata({title:T(`سورة ${SUR[sOf(player.id)][0]} │ الآية ${ar(aOf(player.id))}`),artist:T(RECS[reciter]),album:T("أنورا")})}
   ms.playbackState=player.on?"playing":"paused"}catch(e){}}
 try{const ms=navigator.mediaSession;if(ms){
   ms.setActionHandler("play",()=>{if(!$("player").hidden)setPlaying(true)});
@@ -9626,6 +9745,14 @@ const azDoneN=(x,p)=>((p||{})[x.ix]||0)>=x.n;
 const azDay=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4-108e5)/864e5);
 const azSt={get(){let d=jget("mushaf.az",{});const t=azDay();if(d.d!==t){const keep={st:d.st||{last:0,n:0},fp:d.fp||0,ft:d.ft??33,tot:d.tot||0};d={d:t,p:{},done:{},fc:0,...keep}}return d},save(d){store.set("mushaf.az",JSON.stringify(d))}};
 let azOpen=false,azCat=null,azI=0,azList=[],azCount=0,azPh=0,azAnim=null,azRaf=0;
+/* English: the dhikr's meaning in its own block under the Arabic (our own wording, from en.js); a Quran passage takes
+   the chosen published translation of its ayat, word for word, without its footnote marks */
+function azEn(x){let t;
+  if(x.q){if(!TR){trData().then(()=>{if(azList[azI]===x)azShow(0)},()=>{});return ""}
+    const [s,a,b]=x.q,from=a||1,to=b||SUR[s-1][1],o=SUR.slice(0,s-1).reduce((n,y)=>n+y[1],0);
+    t=[];for(let v=from;v<=to;v++)t.push(`<b class="trN">${s}:${v}</b>`+escH(TR.a[o+v-1][0].replace(/\[\d+\]/g,"")));t=t.join(" ")}
+  else{const m=EN.az&&EN.az[x.t];if(!m)return "";t=escH(m)}
+  return `<p class="az-en" dir="ltr" lang="en"><span class="az-enL">Meaning</span>${t}</p>`}
 function azQText(q){const [s,a,b]=q,si=s-1,from=a||1,to=b||SUR[si][1];let h=a?`<span class="bas">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</span><br>`:`<span class="bas">${AZ_BAS}</span><br>`;
   for(let k=from;k<=to;k++){const id=SST[si]+k-1;h+=AW[id].map(w=>escH(qY(w.replace(/[۞۩]/g,"")))).filter(Boolean).join(" ")+` <span class="an">۝${ar(k)}</span> `}return h}
 function azOpenUI(){if(azOpen)return;azOpen=true;sxFrom="";showPrefs(false);prefsGhostOff();const z=$("az");z.hidden=false;z.classList.add("in");$("app").setAttribute("aria-hidden","true");azHome();clearTimeout(azOpenUI.t);z.classList.remove("out");$("azSky").classList.remove("lit");
@@ -9816,9 +9943,9 @@ function azFreeUI(){const d=azSt.get(),f=$("azFree");f.hidden=false;
   const on=f.querySelector(".rw [aria-pressed=true]");if(on)on.scrollIntoView({block:"nearest",inline:"center"})}
 function azShow(dir){
   const x=azList[azI],tx=$("azTxt"),card=$("azCard");
-  const plain=x.q?"":x.t,len=x.q?(x.q[1]?2*(x.q[2]-x.q[1]+1)*90:160):plain.length;
+  const plain=x.q?"":x.t,len=(x.q?(x.q[1]?2*(x.q[2]-x.q[1]+1)*90:160):plain.length)*(EN?2:1);/* English adds its meaning under the words: one size smaller */
   tx.className="az-txt"+(x.q?" q":"")+" "+(len<26?"s1":len<70?"s2":len<180?"s3":"s4");
-  tx.innerHTML=x.q?azQText(x.q):escH(plain);tx.scrollTop=0;
+  tx.innerHTML=(x.q?azQText(x.q):escH(plain))+(EN?azEn(x):"");tx.scrollTop=0;
   $("azNote").innerHTML=(x.s||"")+(x.f?`<span class="fd">${escH(x.f)}</span>`:"");
   const free=azCat.k==="free";$("azSub").textContent=free?"":`${ar(azI+1)} من ${ar(azList.length)}`;
   {const p=azSt.get().p[azCat.k];$("azDots").innerHTML=free?"":azList.map((y,i)=>`<i class="${azDoneN(y,p)?"d":p&&p[y.ix]?"h":""}${i===azI?" c":""}"></i>`).join("")}
@@ -9960,7 +10087,14 @@ function wgData(){const d=azSt.get(),cats={};
   /* the ayah of the day and the hijri date for the next fifteen days, so the widgets turn at midnight by themselves */
   const hj={},ayd=[],t0=today();for(let i=0;i<15;i++){const d=t0+i;hj[d]=hijri(new Date(Date.now()+i*864e5));const a=aydAt(d);
     ayd.push({d,id:a,t:qY(txt(a).replace(/[۞۩]/g,"").trim())+" ﴿"+ar(aOf(a))+"﴾",r:`سورة ${SUR[sOf(a)][0]} │ آية ${ar(aOf(a))}`})}
-  return {day:t0,azd:azDay(),page:cur,sur:SUR[s][0],pt,ptc:ptReady(P)?P.city||"موقعي":"",ptm,cats,free:AZ_FREE,hj,ayd}}
+  const w={day:t0,azd:azDay(),page:cur,sur:SUR[s][0],pt,ptc:ptReady(P)?P.city||"موقعي":"",ptm,cats,free:AZ_FREE,hj,ayd};
+  /* English: the widgets read lang and draw their own words in English; the dhikr and the ayah stay Arabic, the ayah
+     with its meaning from the chosen translation (once it has loaded) */
+  if(EN&&window.__tx){const T=window.__tx;w.lang="en";w.sur=EN.sur[s][0];w.ptc=T(w.ptc);w.ptm=T(w.ptm);
+    for(const k in cats){const c=cats[k];c.name=T(c.name);c.sub=T(c.sub);for(const z of ["nx","f0"])if(c[z])c[z].s=T(c[z].s)}
+    ayd.forEach(y=>{const a=y.id||aydAt(y.d);y.r=`${EN.sur[sOf(a)][0]} ${sOf(a)+1}:${aOf(a)}`;if(TR){const m=TR.a[a-1];if(m)y.e=m[0].replace(/\[\d+\]/g,"").trim()}});
+    if(!TR)trData().then(()=>wgPush(),()=>{})}
+  return w}
 function wgSend(){try{if(PLAT!=="android")return;nat("Widget","update",wgData()).catch(()=>{})}catch(e){}}
 function wgPush(now){try{if(PLAT!=="android")return}catch(e){return}clearTimeout(wgPush.t);if(now)wgSend();else wgPush.t=setTimeout(wgSend,1200)}
 /* a widget or notification opens its target on top: first close the full screens that would hide it */
@@ -10318,13 +10452,13 @@ function wbWord(id,j){const t=qY(AW[id][j]),W0=WD&&WD.W[id-1]&&WD.W[id-1][j];
     a,b,da:sg[0][1].split(" · ")[0],db:sg[bi][1].split(" · ")[0]}}
 function wbCardHTML(o){
   const big=o.mean?o.mean.tx:o.lem||o.t,lbl=o.mean?(o.mean.ph?`معنى ﴿${escH(o.mean.ph)}﴾`:"معناها"):o.lem?"أصل الكلمة":"";
-  let h=`<div class="wb-m${big.length>46?" long":""}">${lbl?`<small>${lbl}</small>`:""}<b>${escH(big)}</b>`+
+  let h=`<div class="wb-m${big.length>46?" long":""}">${lbl?`<small>${lbl}</small>`:""}<b${EN?' lang="ar" dir="rtl"':""}>${escH(big)}</b>`+
     `<p class="wb-sr">${o.mean?"المعنى من «الميسّر في غريب القرآن»":o.sg.length?"الأصل والجذر من مدوّنة القرآن الكريم اللغوية":""}</p></div><div class="wb-d">`;
-  if(o.root){const su=new Set(WD.byR[o.r].map(l=>sOf(l>>8))).size;h+=`<p class="wb-r"><small>الجذر</small><b>${escH(o.root)}</b></p>`;
+  if(o.root){const su=new Set(WD.byR[o.r].map(l=>sOf(l>>8))).size;h+=`<p class="wb-r"><small>الجذر</small><b${EN?' lang="ar" dir="rtl"':""}>${escH(o.root)}</b></p>`;
     h+=`<p class="wb-c">ورد الجذر في ${nPl(o.rootN)} من ${numW(su,"سورة واحدة","سورتين","سور","سورة")}</p>`}
   /* (council r59) a lone segment that only repeats the tag under the word («الٓمٓ حروف مقطّعة») is left out */
   if(o.sg.length&&!(o.sg.length===1&&/حروف مقط/.test(o.sg[0][1])))h+=`<p class="wb-s">${o.sg.map(([t,d])=>`<span><q>${escH(t)}</q>${escH(d)}</span>`).join("<i>+</i>")}</p>`;
-  if(o.mean&&o.lem)h+=`<p class="wb-c">أصل الكلمة: ${escH(o.lem)}</p>`;
+  if(o.mean&&o.lem)h+=`<p class="wb-c">أصل الكلمة: <span${EN?' lang="ar" dir="rtl"':""}>${escH(o.lem)}</span></p>`;
   return h+"</div>"}
 function wbSize(){const cv=$("wbCv"),r=cv.getBoundingClientRect();wbSzD=0;wbDpr=LITE.on?1:Math.min(1.75,devicePixelRatio||1);wbW=r.width;wbH=r.height;
   const cw=Math.max(1,Math.round(r.width*wbDpr)),ch=Math.max(1,Math.round(r.height*wbDpr));if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}wbCx=cv.getContext("2d");wbDraw(wbStopAt||performance.now())}
@@ -10421,15 +10555,18 @@ function wbSummary(){const z=$("wb");clearTimeout(wbAutoT);wbHalt();wbI=wbN;z.cl
   $("wbAy").querySelectorAll(".wbw").forEach((e,j)=>{e.classList.remove("on","dn");e.querySelector("small").textContent=wbNum(j)});
   $("wbStep").textContent="الآية كلمةً كلمة";
   const os=AW[wbA].map((_,j)=>wbWord(wbA,j)),S=$("wbSum");
-  S.innerHTML=`<div class="wb-tiles">${os.map((o,j)=>`<button class="wbt" data-j="${j}" style="--j:${Math.min(j,14)}"><canvas width="240" height="180" aria-hidden="true"></canvas><q>${escH(o.t)}</q><small>${escH(o.short)}</small></button>`).join("")}</div>`+
-    `<h3 class="wb-h">معنى الآية</h3><p class="wb-full" id="wbFull">…</p><p class="wb-src">التفسير الميسّر │ مجمع الملك فهد لطباعة المصحف الشريف</p>`+
+  S.innerHTML=`<div class="wb-tiles">${os.map((o,j)=>`<button class="wbt" data-j="${j}" style="--j:${Math.min(j,14)}"><canvas width="240" height="180" aria-hidden="true"></canvas><q>${escH(o.t)}</q><small${EN?' lang="ar" dir="rtl"':""}>${escH(o.short)}</small></button>`).join("")}</div>`+
+    /* English: the ayah's meaning from the chosen published translation in place of the Arabic tafsir */
+    (EN?`<h3 class="wb-h">معنى الآية</h3><p class="wb-full trEn" id="wbFull" dir="ltr" lang="en">…</p><p class="wb-src" dir="ltr">${TRS[TRK]} │ QuranEnc.com</p>`
+      :`<h3 class="wb-h">معنى الآية</h3><p class="wb-full" id="wbFull">…</p><p class="wb-src">التفسير الميسّر │ مجمع الملك فهد لطباعة المصحف الشريف</p>`)+
     `<div class="wb-btns"><button class="wb-btn" id="wbAgain">من جديد</button><button class="wb-btn solid" id="wbNextA">الآية التالية</button><button class="wb-btn" id="wbToPage">إلى المصحف</button><button class="wb-btn" id="wbQuiz">اختبرني بالمعاني</button></div>`;
   S.hidden=false;S.scrollTop=0;$("wbNextA").disabled=wbA>=NA;
   /* the small pictures are drawn once each (still), a few at a time so a long ayah never holds the screen */
   const cs=[...S.querySelectorAll(".wbt canvas")],g=wbGen;let k=0;
   const step=()=>{if(g!==wbGen||wbI!==wbN)return;const t0=performance.now();for(;k<cs.length&&performance.now()-t0<8;k++){const X=cs[k].getContext("2d");X.setTransform(1.5,0,0,1.5,0,0);try{WB_DRAW[os[k].k](X,160,120,6,os[k],false)}catch(e){}}if(k<cs.length)setTimeout(step,16)};
   setTimeout(step,reduce?0:120);
-  const id=wbA;tafsir().then(()=>{const f=$("wbFull");if(f&&wbA===id&&wbI===wbN)f.textContent=TF[id-1]||""},()=>{const f=$("wbFull");if(f)f.textContent="تعذّر تحميل التفسير."})}
+  const id=wbA;if(EN){trData().then(()=>{const f=$("wbFull");if(f&&wbA===id&&wbI===wbN)f.textContent=TR.a[id-1][0].replace(/\[\d+\]/g,"").trim()},()=>{const f=$("wbFull");if(f)f.textContent="Could not load the translation."});return}
+  tafsir().then(()=>{const f=$("wbFull");if(f&&wbA===id&&wbI===wbN)f.textContent=TF[id-1]||""},()=>{const f=$("wbFull");if(f)f.textContent="تعذّر تحميل التفسير."})}
 function wbClose(){if(!wbOpen)return;if(wbPlay)wbListenStop(true);wbOpen=false;wbGen++;clearTimeout(wbAutoT);clearTimeout(wbIntroT);wbHalt();wbCur=wbPrev=null;
   const z=$("wb");if(reduce)z.hidden=true;else{z.classList.remove("in");z.classList.add("out");clearTimeout(wbClose.t);wbClose.t=setTimeout(()=>{if(!wbOpen){z.hidden=true;z.classList.remove("out")}},240)}
   if(!azOpen)$("app").removeAttribute("aria-hidden")}
@@ -10842,7 +10979,7 @@ function sxMode(){const m=store.get("mushaf.start");return SX_M.includes(m)?m:(h
 function sxMark(){const m=sxMode();document.querySelectorAll("[data-start].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.start===m)))}
 function sxWbId(){return selA||pStart(Math.max(1,Math.min(NP,cur)))}
 function sxFill(){const id=pStart(Math.max(1,Math.min(NP,cur))),h=new Date().getHours();
-  const wd=(ifmt("wd","ar",{weekday:"long"})||{format:()=>""}).format(new Date());$("sxQ").textContent=(wd?wd+" │ ":"")+"بِمَ تبدأ؟";
+  const wd=(ifmt("wd",EN?"en":"ar",{weekday:"long"})||{format:()=>""}).format(new Date());$("sxQ").textContent=(wd?wd+" │ ":"")+"بِمَ تبدأ؟";
   $("sxQs").innerHTML=cur>1?`تابِع من حيث توقّفت: <i class="sx-nw">سورة ${SUR[sOf(id)][0]}</i>، <i class="sx-nw">صفحة ${ar(cur)}</i>`:`ابدأ من <i class="sx-nw">سورة الفاتحة</i>`;
   const dc=typeof azDue==="function"?azDue():null;
   $("sxAs").innerHTML=dc?`<span class="sx-dot"></span>حان وقت <i>${dc.name}</i>`:(h>=4&&h<12?"أذكار الصباح والتسبيح":h>=15&&h<21?"أذكار المساء والتسبيح":"أذكار اليوم والليلة والتسبيح");
@@ -11144,7 +11281,7 @@ window.anoraBack=()=>{try{
   if(sxMode()==="ask"){backQuitAt=0;sxShow();return true}
   if(Date.now()-backQuitAt<2000){backQuitAt=0;return false}
   backQuitAt=Date.now();toast("اضغط «رجوع» مرة أخرى للخروج");return true}catch(e){}return false};
-root.dir="rtl";root.lang="ar";
+root.dir=EN?"ltr":"rtl";root.lang=EN?"en":"ar";
 /* the paper's grain and fibres are SVG noise filters: drawn once into small pictures, so a page never has to run the
    filter again when it is painted (every turn, every zoom step, at the phone's full pixel density) */
 /* (perf 2026-12-23) both pictures are written to the root together: each write restyled the whole app (about 100 ms on a

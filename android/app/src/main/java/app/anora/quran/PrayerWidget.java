@@ -59,7 +59,7 @@ public class PrayerWidget extends AppWidgetProvider {
     }
 
     static RemoteViews build(Context c, JSONObject d, long now, boolean tall) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), tall ? R.layout.wg_prayer : R.layout.wg_prayer_small);
+        RemoteViews v = new RemoteViews(c.getPackageName(), AnoraWidget.EN ? (tall ? R.layout.wg_prayer_en : R.layout.wg_prayer_small_en) : tall ? R.layout.wg_prayer : R.layout.wg_prayer_small);
         JSONArray pt = d.optJSONArray("pt");
         long[] day = null;
         long next = 0;
@@ -85,19 +85,19 @@ public class PrayerWidget extends AppWidgetProvider {
         if (nj < 0) {
             // not set up yet (or the app has not been opened for two weeks)
             boolean never = pt == null || pt.length() == 0;
-            v.setTextViewText(R.id.pTitle, "مواقيت الصلاة");
-            v.setTextViewText(R.id.pSub, never ? "المس لتختار مدينتك وطريقة الحساب" : "افتح أنورا لتُحدَّث المواقيت");
+            v.setTextViewText(R.id.pTitle, AnoraWidget.L("مواقيت الصلاة", "Prayer times"));
+            v.setTextViewText(R.id.pSub, never ? AnoraWidget.L("المس لتختار مدينتك وطريقة الحساب", "Tap to choose your city and calculation method") : AnoraWidget.L("افتح أنورا لتُحدَّث المواقيت", "Open ANORA to update the times"));
             v.setViewVisibility(R.id.pLeftBox, View.GONE);
             v.setViewVisibility(R.id.pRow, View.GONE);
             if (tall) v.setTextViewText(R.id.pBig, "—");
             return v;
         }
         boolean tomorrow = AnoraWidget.dayNum(next) != AnoraWidget.dayNum(now);
-        String name = AnoraWidget.PT_NAMES[nj], at = AnoraWidget.clock(next);
-        String label = tomorrow && nj == 0 ? "فجر الغد" : "صلاة " + name;
+        String name = AnoraWidget.ptName(nj), at = AnoraWidget.clock(next);
+        String label = AnoraWidget.EN ? (tomorrow && nj == 0 ? "Fajr tomorrow" : name) : tomorrow && nj == 0 ? "فجر الغد" : "صلاة " + name;
         AnoraWidget.say(v, R.id.pTitle, tall ? label : label + " │ " + at);
         String city = d.optString("ptc", ""), meth = d.optString("ptm", "");
-        String place = city.isEmpty() && meth.isEmpty() ? "مواقيت الصلاة" : city + (city.isEmpty() || meth.isEmpty() ? "" : " │ ") + meth;
+        String place = city.isEmpty() && meth.isEmpty() ? AnoraWidget.L("مواقيت الصلاة", "Prayer times") : city + (city.isEmpty() || meth.isEmpty() ? "" : " │ ") + meth;
         // the tall size leads with today's hijri date (written by the page, the same as the today card)
         String hj = tall ? AyahWidget.hijri(d, AnoraWidget.dayNum(now)) : "";
         AnoraWidget.say(v, R.id.pSub, hj.isEmpty() ? place : hj + " │ " + place);
@@ -109,13 +109,13 @@ public class PrayerWidget extends AppWidgetProvider {
         for (int i = 0; i < 5; i++) {
             int j = AnoraWidget.SAL[i];
             boolean on = j == nj, past = day[j] < now;
-            v.setTextViewText(NAME[i], AnoraWidget.PT_NAMES[j]);
+            v.setTextViewText(NAME[i], AnoraWidget.ptName(j));
             v.setTextViewText(TIME[i], AnoraWidget.clock(day[j]));
             v.setInt(CELL[i], "setBackgroundResource", on ? R.drawable.wg_cell_on : R.drawable.wg_cell);
             v.setTextColor(TIME[i], on ? 0xFFF0C98A : past ? 0x8CEAE6DC : 0xFFF5F1E8);
             v.setTextColor(NAME[i], on ? 0xFFF3E3BF : 0xB3EAE6DC);
         }
-        v.setContentDescription(R.id.pBody, label + " الساعة " + at + (city.isEmpty() ? "" : "، " + city));
+        v.setContentDescription(R.id.pBody, label + AnoraWidget.L(" الساعة ", " at ") + at + (city.isEmpty() ? "" : AnoraWidget.L("، ", ", ") + city));
         return v;
     }
 }

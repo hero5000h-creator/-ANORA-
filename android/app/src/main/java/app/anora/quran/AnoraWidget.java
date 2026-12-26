@@ -40,6 +40,12 @@ public class AnoraWidget extends AppWidgetProvider {
     static final long MIN = 60_000L, DAY = 86_400_000L;
     static final int[] SAL = { 0, 2, 3, 4, 5 };
     static final String[] PT_NAMES = { "الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء" };
+    static final String[] PT_EN = { "Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha" };
+    /** The app's language, as the page last sent it ("lang": "en" in the data); Arabic when absent. */
+    static volatile boolean EN;
+    /** The Arabic words, or their English when the app is in English. */
+    static String L(String ar, String en) { return EN ? en : ar; }
+    static String ptName(int j) { return EN ? PT_EN[j] : PT_NAMES[j]; }
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -97,7 +103,7 @@ public class AnoraWidget extends AppWidgetProvider {
     static JSONObject data(Context c) {
         try {
             String s = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("data", null);
-            if (s != null) return new JSONObject(s);
+            if (s != null) { JSONObject d = new JSONObject(s); EN = "en".equals(d.optString("lang")); return d; }
         } catch (Exception ignored) { }
         return new JSONObject();
     }
@@ -143,6 +149,13 @@ public class AnoraWidget extends AppWidgetProvider {
         DEF.put("nom", new String[] { "أذكار النوم", "قبل أن تنام", "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا" });
         DEF.put("sal", new String[] { "بعد الصلاة", "أذكار ما بعد السلام", "أَسْتَغْفِرُ اللَّهَ" });
     }
+    private static final Map<String, String[]> DEF_EN = new HashMap<>();
+    static {
+        DEF_EN.put("sab", new String[] { "Morning adhkar", "After Fajr until mid-morning" });
+        DEF_EN.put("mas", new String[] { "Evening adhkar", "After Asr until night" });
+        DEF_EN.put("nom", new String[] { "Sleep adhkar", "Before you sleep" });
+        DEF_EN.put("sal", new String[] { "After prayer", "Adhkar after the salam" });
+    }
     private static final String[] FREE = { "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
             "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", "أَسْتَغْفِرُ اللَّهَ", "لَا إِلَٰهَ إِلَّا اللَّهُ" };
 
@@ -157,29 +170,30 @@ public class AnoraWidget extends AppWidgetProvider {
         if (def != null) {
             s.key = k;
             s.icon = "sab".equals(k) ? R.drawable.wg_ic_sab : "mas".equals(k) ? R.drawable.wg_ic_mas : "nom".equals(k) ? R.drawable.wg_ic_nom : R.drawable.wg_ic_sal;
-            s.title = cat != null ? cat.optString("name", def[0]) : def[0];
-            String sub = cat != null ? cat.optString("sub", def[1]) : def[1];
+            String[] de = DEF_EN.get(k);
+            s.title = cat != null ? cat.optString("name", L(def[0], de[0])) : L(def[0], de[0]);
+            String sub = cat != null ? cat.optString("sub", L(def[1], de[1])) : L(def[1], de[1]);
             s.of = cat != null ? cat.optInt("of", 0) : 0;
             s.n = today && cat != null ? Math.min(cat.optInt("n", 0), s.of) : 0;
             JSONObject it = cat == null ? null : today ? cat.optJSONObject("nx") : cat.optJSONObject("f0");
             s.done = today && cat != null && s.of > 0 && cat.isNull("nx");
             if (s.done) {
                 s.text = "تَقَبَّلَ اللَّهُ مِنْكَ";
-                s.src = "أتممتها اليوم │ ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾";
-                s.sub = "✓ " + ar(s.of) + " من " + ar(s.of) + " │ " + sub;
+                s.src = L("أتممتها اليوم │ ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾", "Done today │ Hearts find rest in the remembrance of Allah");
+                s.sub = "✓ " + ar(s.of) + L(" من ", " of ") + ar(s.of) + " │ " + sub;
                 s.go = "az:home";
             } else {
                 s.text = it != null ? it.optString("t", def[2]) : def[2];
                 s.src = it != null ? it.optString("s", "") : "";
-                s.sub = (s.of > 0 ? (s.n > 0 ? ar(s.n) + " من " + ar(s.of) : dhikrs(s.of)) + " │ " : "") + sub;
+                s.sub = (s.of > 0 ? (s.n > 0 ? ar(s.n) + L(" من ", " of ") + ar(s.of) : dhikrs(s.of)) + " │ " : "") + sub;
                 s.go = "az:" + k;
             }
         } else {
             JSONArray fr = d.optJSONArray("free");
             int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
             s.icon = R.drawable.wg_ic_free;
-            s.title = "اذكر الله";
-            s.sub = "التسبيح الحر │ سبحتك في كل وقت";
+            s.title = L("اذكر الله", "Remember Allah");
+            s.sub = L("التسبيح الحر │ سبحتك في كل وقت", "Free tasbih │ Your beads, any time");
             s.text = fr != null && fr.length() > 0 ? fr.optString(h % fr.length(), FREE[0]) : FREE[h % FREE.length];
             s.src = "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾";
             s.go = "az:free";
@@ -187,7 +201,7 @@ public class AnoraWidget extends AppWidgetProvider {
         s.text = clip(s.text, 150);
 
         // next prayer
-        s.prayer = "مواقيت الصلاة";
+        s.prayer = L("مواقيت الصلاة", "Prayer times");
         s.prayGo = "az:pt";
         if (pt != null) {
             long best = Long.MAX_VALUE;
@@ -200,13 +214,13 @@ public class AnoraWidget extends AppWidgetProvider {
                     if (t > now && t < best) { best = t; bj = j; }
                 }
             }
-            if (bj >= 0) s.prayer = PT_NAMES[bj] + " " + clock(best);
+            if (bj >= 0) s.prayer = ptName(bj) + " " + clock(best);
         }
 
         // carry on reading
         int page = d.optInt("page", 0);
         String sur = d.optString("sur", "");
-        s.read = page > 1 ? (sur.isEmpty() ? "" : sur + " │ ") + "ص " + ar(page) : "افتح المصحف";
+        s.read = page > 1 ? (sur.isEmpty() ? "" : sur + " │ ") + L("ص ", "p. ") + ar(page) : L("افتح المصحف", "Open the mushaf");
         s.readGo = "page:" + page;
         return s;
     }
@@ -221,6 +235,7 @@ public class AnoraWidget extends AppWidgetProvider {
 
     /** «ذكر واحد، ذكران، ٣ أذكار، ١٦ ذكرًا»: the counted noun follows the number as Arabic grammar wants. */
     static String dhikrs(int n) {
+        if (EN) return n == 1 ? "1 dhikr" : n + " adhkar";
         if (n == 1) return "ذكر واحد";
         if (n == 2) return "ذكران";
         int r = n % 100;
@@ -231,6 +246,7 @@ public class AnoraWidget extends AppWidgetProvider {
 
     static String ar(long n) {
         String s = String.valueOf(n);
+        if (EN) return s;
         StringBuilder b = new StringBuilder(s.length());
         for (char ch : s.toCharArray()) b.append(ch >= '0' && ch <= '9' ? (char) ('٠' + (ch - '0')) : ch);
         return b.toString();
@@ -261,7 +277,7 @@ public class AnoraWidget extends AppWidgetProvider {
     }
 
     static RemoteViews build(Context c, St s, boolean tall) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), tall ? R.layout.wg_adhkar : R.layout.wg_adhkar_small);
+        RemoteViews v = new RemoteViews(c.getPackageName(), EN ? (tall ? R.layout.wg_adhkar_en : R.layout.wg_adhkar_small_en) : tall ? R.layout.wg_adhkar : R.layout.wg_adhkar_small);
         v.setImageViewResource(R.id.wgIcon, s.icon);
         say(v, R.id.wgTitle, s.title);
         say(v, R.id.wgSub, s.sub);
@@ -273,8 +289,8 @@ public class AnoraWidget extends AppWidgetProvider {
         if (tall) say(v, R.id.wgSrc, s.src);
         say(v, R.id.wgPrayT, s.prayer);
         say(v, R.id.wgReadT, s.read);
-        v.setContentDescription(R.id.wgPray, "الصلاة القادمة: " + s.prayer);
-        v.setContentDescription(R.id.wgRead, "أكمل القراءة: " + s.read);
+        v.setContentDescription(R.id.wgPray, L("الصلاة القادمة: ", "Next prayer: ") + s.prayer);
+        v.setContentDescription(R.id.wgRead, L("أكمل القراءة: ", "Continue reading: ") + s.read);
         v.setOnClickPendingIntent(R.id.wgBody, open(c, s.go));
         v.setOnClickPendingIntent(R.id.wgOpen, open(c, ""));
         v.setOnClickPendingIntent(R.id.wgPray, open(c, s.prayGo));
