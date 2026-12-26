@@ -1828,6 +1828,8 @@ html[data-theme="dark"] .dnb .dn-m{transform:none;opacity:1}
 .where{cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .where:active{transform:scale(.98)}
 .where small::after{content:" ⓘ";opacity:.55;font-size:.9em}
+.where small .wq{color:var(--gold);font-weight:600}
+.where small .wq::before{content:"";display:inline-block;width:1.1em;height:1.1em;vertical-align:-.22em;margin-inline-end:.2em;background:var(--o-hizb) center/contain no-repeat}
 #sInfo{position:fixed;inset:0;z-index:58;display:grid;place-items:center;padding:16px;background:var(--scrim);opacity:0;transition:opacity .25s}
 #sInfo[hidden]{display:none}
 #jdBox{position:fixed;inset:0;z-index:59;display:grid;place-items:center;padding:16px;background:var(--scrim);opacity:0;transition:opacity .25s}
@@ -3709,13 +3711,13 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   </footer>
 </div>
 <div id="sDrop" hidden role="dialog" aria-modal="true" aria-label="البحث في المصحف" dir="rtl"><div class="sdP">
-  <div class="sdIn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="سورة، جزء، صفحة أو كلمة" autocomplete="off" aria-label="ابحث"><button id="sdX" class="ib" aria-label="إغلاق البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sdIn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="سورة، جزء، حزب، صفحة أو كلمة" autocomplete="off" aria-label="ابحث"><button id="sdX" class="ib" aria-label="إغلاق البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sdScope" role="radiogroup" aria-label="أين تبحث"><button data-scope="all" role="radio" aria-checked="true">كل القرآن</button><button data-scope="sur" role="radio" aria-checked="false" id="sdSur">هذه السورة</button><i></i></div>
   <div id="sres" class="list sres"></div></div></div>
 <div id="scrim" hidden></div><div id="warm" aria-hidden="true"></div>
 <div id="drawer" class="shut" role="dialog" aria-modal="true" aria-label="فهرس المصحف" dir="rtl">
   <div class="dh"><h2>الفهرس</h2><button class="ib" id="bClose" aria-label="إغلاق الفهرس"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="سورة، جزء، صفحة أو كلمة" aria-label="ابحث في الفهرس: سورة، جزء، صفحة أو كلمة" autocomplete="off"></div>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="سورة، جزء، حزب، صفحة أو كلمة" aria-label="ابحث في الفهرس: سورة، جزء، حزب، صفحة أو كلمة" autocomplete="off"></div>
   <section id="kh" aria-label="ختمتي"></section>
   <section id="recent" aria-label="آخر الأماكن" hidden><h3>آخر الأماكن</h3><div class="rcl" id="rcl"></div></section>
   <div class="tabs" role="tablist">
@@ -5254,18 +5256,26 @@ function ui(){fitGuard();
     /* a narrow phone with the search button in the row: drop the word "سورة" before a long name rather than cut the name */
     ui.ws=s2===s?s[0]:""}
   const pages=mode==="spread"?`الصفحتان ${ar(cur)}–${ar(Math.min(cur+1,NP))}`:`صفحة ${ar(cur)}`;
-  /* a new hizb that starts on the pages in view shows as a range, as the ayah sheet does */
-  const h1=(q>>2)+1,h2=(qOf(pEnd(mode==="spread"?Math.min(cur+1,NP):cur))>>2)+1;
-  const wm=$("wMeta");wm.textContent=`الجزء\u00a0${ar(jOf(id))} │ الحزب ${h2>h1?ar(h1)+"–"+ar(h2):ar(h1)} │ ${pages}`;$("where").setAttribute("aria-label",`${$("wSurah").textContent}، ${wm.textContent}، عن السورة`);
+  /* the hizb and its quarter, as readers and memorisers pace themselves by them (a printed mushaf writes «¼ الحزب ٣»):
+     where the pages in view begin, or, when a quarter, hizb or juz begins on them, that one in gold with a small copy of its
+     margin medallion. On a phone that medallion has only the narrow margin and is too small to read, so this is where
+     the reader sees it */
+  const qz=qOf(pEnd(mode==="spread"?Math.min(cur+1,NP):cur)),qn=QTR[q]===id?q:q<qz?q+1:-1,qk=qn<0?q:qn,
+    qLab=`${["","¼ ","½ ","¾ "][qk%4]}الحزب\u00a0${ar((qk>>2)+1)}`,qSay=qk%4?`${QLAB[qk%4]} ${ar((qk>>2)+1)}`:`الحزب ${ar((qk>>2)+1)}`,
+    qH=qn<0?qLab:`<span class="wq">${qLab}</span>`,jz=`الجزء\u00a0${ar(jOf(id))}`;
+  const wm=$("wMeta");wm.innerHTML=`${jz} │ ${qH} │ ${pages}`;
+  $("where").setAttribute("aria-label",`${$("wSurah").textContent}، ${jz}، ${qSay}${qn<0?"":"، يبدأ في هذه الصفحة"}، ${pages}، عن السورة`);
   /* on a narrow screen the page number already shows in the footer */
   /* the widths are read at the start of the next frame, where the layout is due anyway: read here they forced the whole
      page to be laid out in the middle of every turn */
-  {const short=`الجزء\u00a0${ar(jOf(id))} │ ${pages}`,least=mode==="spread"?pages:`الجزء\u00a0${ar(jOf(id))}`,sn=ui.ws;cancelAnimationFrame(ui.raf);
+  /* too long for the row: the page number goes first (the footer shows it), then the juz; the hizb stays */
+  {const fb=document.querySelector(".foot"),noPn=fb.classList.contains("playing")||fb.classList.contains("memo-on"),
+    short=noPn?`${qH} │ ${pages}`:`${jz} │ ${qH}`,least=qH,sn=ui.ws;cancelAnimationFrame(ui.raf);
     ui.raf=requestAnimationFrame(()=>{const ws=$("wSurah"),wb=ws.parentNode,over=()=>wb.scrollWidth>wb.clientWidth+.5;
       /* a long name in a full row of buttons: first the little diamonds go, then the word "سورة", then the name gets a size
          smaller; it is never cut */
       wb.classList.remove("t1","t2","t3","t4","t5");if(over()){wb.classList.add("t1");if(sn&&over())ws.textContent=sn;if(over())wb.classList.add("t2");if(over())wb.classList.add("t3");if(over())wb.classList.add("t4");if(over())wb.classList.add("t5")}
-      if(wm.scrollWidth>wm.clientWidth+1){wm.textContent=short;if(wm.scrollWidth>wm.clientWidth+1)wm.textContent=least}})}
+      if(wm.scrollWidth>wm.clientWidth+1){wm.innerHTML=short;if(wm.scrollWidth>wm.clientWidth+1)wm.innerHTML=least}})}
   {const j=jOf(id),a=pOf(JUZ[j-1]),b=j<30?pOf(JUZ[j])-1:NP,last=mode==="spread"?Math.min(cur+1,NP):cur;$("jprog").style.transform="scaleX("+Math.max(.04,Math.min(1,(last-a+1)/(b-a+1))).toFixed(3)+")"}
   $("range").value=cur;trkFill(cur);bump($("pnum"));$("pnum").innerHTML=`<b>${mode==="spread"&&cur<NP?ar(cur)+"–"+ar(cur+1):ar(cur)}</b><small>من ${ar(NP)}</small>`;
   khTrack();
@@ -9188,7 +9198,7 @@ function sdTips(){const r=sdRec.get(),c=a=>a.map(x=>`<button data-sq="${escH(x)}
 let sdScope=store.get("mushaf.sdScope")==="sur"?"sur":"all",sdS=0;
 function sdScopeUI(){const sc=document.querySelector(".sdScope");sc.classList.toggle("sur",sdScope==="sur");
   sc.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.scope===sdScope)));
-  $("sdSur").textContent=`سورة ${SUR[sdS][0]}`;$("sq").placeholder=sdScope==="sur"?`ابحث عن كلمة في سورة ${SUR[sdS][0]}`:"سورة، جزء، صفحة أو كلمة"}
+  $("sdSur").textContent=`سورة ${SUR[sdS][0]}`;$("sq").placeholder=sdScope==="sur"?`ابحث عن كلمة في سورة ${SUR[sdS][0]}`:"سورة، جزء، حزب، صفحة أو كلمة"}
 /* a common word has hundreds of rows («الله» 468, 256 ms to put them all in at once on a mid phone): the first 50 go in at
    once and the rest 50 at a time as the list nears its end */
 let sdMore=[];
@@ -9243,11 +9253,21 @@ function findHTML(raw){
   const q=strip(raw),num=parseInt(q.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),10),cs=sOf(pStart(cur));let h="";
   const su=SUR.map((s,i)=>[s,i]).filter(([s,i])=>strip(s[0]).includes(q.replace(/^سوره\s*/,""))||num===i+1);
   if(su.length)h+=`<div class="grp"><span>السور</span><span>${ar(su.length)}</span></div>`+su.map(([s,i])=>surRow(s,i,cs)).join("");
-  if(num>=1&&num<=NP){h+=`<div class="grp"><span>انتقال</span><span></span></div>`;
-    if(num<=30){const id=JUZ[num-1];h+=`<button class="row" data-p="${pOf(id)}"><span class="star">${ar(num)}</span><span class="rn"><b>الجزء ${JNAMES[num-1]}</b><small><q>${words(id,4)}</q></small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`}
-    const id=pStart(num);h+=`<button class="row" data-p="${num}"><span class="star">${ar(num)}</span><span class="rn"><b>صفحة ${ar(num)}</b><small>سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))}</small></span><span class="pg-n"></span></button>`}
+  /* a word before the number: «حزب ١٢» opens that hizb and its three quarters; «الجزء ٣٠» and «صفحة ٢٥٥» (offered as
+     examples) go to that juz or page only */
+  const nw=/^(?:ال)?(حزب|جزء|صفحه)\s*(\d+)$/.exec(q.trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))),
+    hz=nw&&nw[1]==="حزب"?+nw[2]:0,jq=nw?(nw[1]==="جزء"?+nw[2]:0):num<=30?num:0,pq=nw?(nw[1]==="صفحه"?+nw[2]:0):num;
+  if(hz>=1&&hz<=60){h+=`<div class="grp"><span>انتقال</span><span></span></div>`;
+    for(let k=(hz-1)*4;k<hz*4;k++){const id=QTR[k],s=SUR[sOf(id)];h+=k%4
+      ?`<button class="sub" data-p="${pOf(id)}"><span class="qtag">${["","¼","½","¾"][k%4]}</span><span class="rn"><small>${QLAB[k%4]} │ ${s[0]} ${ar(aOf(id))}</small><q>${words(id,4)}</q></span><span class="pg-n">${ar(pOf(id))}</span></button>`
+      :`<button class="row" data-p="${pOf(id)}"><span class="star">${ar(hz)}</span><span class="rn"><b>الحزب ${ar(hz)}</b><small><q>${words(id,4)}</q> │ ${s[0]} ${ar(aOf(id))}</small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`}
+    return h}
+  if(jq>=1&&jq<=30||pq>=1&&pq<=NP){h+=`<div class="grp"><span>انتقال</span><span></span></div>`;
+    if(jq>=1&&jq<=30){const num=jq,id=JUZ[num-1];h+=`<button class="row" data-p="${pOf(id)}"><span class="star">${ar(num)}</span><span class="rn"><b>الجزء ${JNAMES[num-1]}</b><small><q>${words(id,4)}</q></small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`}
+    if(pq>=1&&pq<=NP){const num=pq,id=pStart(num);h+=`<button class="row" data-p="${num}"><span class="star">${ar(num)}</span><span class="rn"><b>صفحة ${ar(num)}</b><small>سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))}</small></span><span class="pg-n"></span></button>`}}
+  if(nw)return h||'<div class="empty">لا توجد نتيجة. اكتب اسم سورة، أو رقم جزء أو صفحة، أو «حزب» ورقمه، أو كلمة من القرآن.</div>';
   if(isNaN(num)&&norm(raw,false).n.replace(/ /g,"").length>=2){const t=searchHTML(raw);if(t.indexOf('class="grp"')>=0)h+=t;else if(!h)h=t}
-  return h||'<div class="empty">لا توجد نتيجة. اكتب اسم سورة، أو رقم جزء أو صفحة، أو كلمة من القرآن.</div>'}
+  return h||'<div class="empty">لا توجد نتيجة. اكتب اسم سورة، أو رقم جزء أو صفحة، أو «حزب» ورقمه، أو كلمة من القرآن.</div>'}
 /* ألواني: every highlighted ayah, grouped by colour (with the colour's own topic name, renamable) or by surah, searchable */
 let hlBy=store.get("mushaf.hlBy")==="s"?"s":"c",hlQ="";
 function hlTop(){const n=Object.keys(hl.get()).length;if(!n)return "";
