@@ -2096,5 +2096,17 @@
 "حان وقت صلاة العصر": "It's time for Asr",
 "حان وقت صلاة المغرب": "It's time for Maghrib",
 "حان وقت صلاة العشاء": "It's time for Isha",
-"حان وقت صلاة الجمعة": "It's time for Jumu'ah"
+"حان وقت صلاة الجمعة": "It's time for Jumu'ah",
+"أرسل تقرير خطأ": "Send a bug report",
+"اكتب ما حدث وما كنت تفعله قبله. ترى التقرير كاملاً هنا، ولا يخرج من جهازك إلا إذا أرسلته أنت.": "Write what happened and what you were doing just before. You see the whole report here, and it leaves your device only if you send it yourself.",
+"ما حدث": "What happened",
+"مثلاً: ضغطت «استمع» في سورة البقرة فتوقف الصوت بعد آيتين": "For example: I tapped “Listen” in Al-Baqarah and the sound stopped after two ayahs",
+"أرفق معلومات الجهاز وآخر أخطاء التطبيق": "Attach device details and the app's recent errors",
+"ما الذي سيُرفق؟": "What will be attached?",
+"أرسل عبر GitHub": "Send on GitHub",
+"أرسل بالبريد": "Send by email",
+"نسخ التقرير": "Copy the report",
+"يحتاج الإرسال عبر GitHub إلى حساب فيه، ويظهر التقرير هناك للجميع، فلا تكتب فيه ما لا تحب أن يُنشر.": "Sending on GitHub needs a GitHub account, and the report is public there, so write nothing you would not want published.",
+"اكتب ما حدث أولاً": "Write what happened first",
+"نُسخ التقرير": "Report copied"
 }
