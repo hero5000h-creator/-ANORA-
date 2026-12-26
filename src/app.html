@@ -931,7 +931,7 @@ html.en .tg::before{content:"Off";left:auto;right:calc(100% + 8px)}html.en svg.t
 html.en #app.memo .dk-h::after{content:"Tafsir is hidden while memorising"}
 html.en .az-note .fd::before{content:"Its virtue: "}
 /* English: left to right everywhere but the Quran's own text, which keeps its direction */
-html.en :is(#bookwrap,#book,.fltx,.fb,.trAr,#shText,q,#rcTx,.qtx,.an,.az-txt,[lang="ar"]){direction:rtl}
+html.en :is(#bookwrap,#book,.fltx,.fb,.trAr,#shText,q,#rcTx,#rmCq,.qtx,.an,.az-txt,[lang="ar"]){direction:rtl}
 .posture.ptg>span:first-child{padding-inline-end:40px}
 
 /* memorisation: hidden words keep their place on the line as a faint dash */
@@ -1567,20 +1567,20 @@ html.uzL #cont{--czf:var(--uz,1)}
 .tra:last-of-type{border-bottom:0}
 .trAr{margin:0 0 8px;font-size:calc(23px * var(--flz,1));line-height:2.05;text-align:right;text-align-last:auto}
 .trEn{margin:0;font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-size:calc(17px * var(--flz,1));line-height:1.62;color:var(--ink);text-align:left;opacity:.92;-webkit-user-select:text;user-select:text}
-.trB{text-align:center;font-style:italic;margin:-4px 0 10px;font-size:calc(15px * var(--flz,1));color:var(--muted)}
+.trB{text-align:center;margin:-4px 0 10px;font-size:calc(15px * var(--flz,1));color:var(--muted)}
 .trN{display:inline-block;min-width:2.6em;margin-right:.5em;padding:1px 6px;border-radius:999px;font:600 12px/1.6 var(--f-ui,system-ui),sans-serif;color:var(--orn);border:1px solid color-mix(in srgb,var(--orn) 45%,transparent);text-align:center;vertical-align:.15em}
 .trF{all:unset;cursor:pointer;display:inline-block;min-width:1.4em;padding:0 2px;margin:0 1px;border-radius:5px;font:600 .62em/1.3 system-ui,sans-serif;vertical-align:super;color:var(--orn);background:color-mix(in srgb,var(--orn) 12%,transparent);text-align:center}
 .trF[aria-expanded="true"]{background:var(--orn);color:var(--paper)}
 .trFs{display:block;margin-top:8px;padding:8px 12px;border-left:3px solid var(--orn);background:color-mix(in srgb,var(--orn) 7%,transparent);border-radius:0 8px 8px 0;font-size:.86em;line-height:1.55}
 .trFs[hidden],.trFn[hidden]{display:none}
-.shTr{margin:4px 0 10px;font-size:16px;padding:10px 2px 0;border-top:1px solid var(--rule)}
+.shTr{margin:4px 0 10px;font-size:17px;padding:10px 2px 0;border-top:1px solid var(--rule)}
 .shTr[hidden]{display:none}
 .trSrc{display:block;margin-top:6px;font:500 11px/1.3 var(--f-ui,system-ui),sans-serif;color:var(--muted)}
 .trFn{display:block}.trFn b{color:var(--orn);margin-right:4px}
 .trWait{display:block;height:2.6em;border-radius:6px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 7%,transparent),transparent) 0 0/200% 100%;animation:trW 1.2s linear infinite}
 @keyframes trW{to{background-position:-200% 0}}
 .fh[lang="en"]{gap:.45em;font-family:"Noto Serif",Georgia,serif;font-size:calc(16px * var(--flz,1));letter-spacing:.01em}
-.fh[lang="en"] small{font:500 calc(12px * var(--flz,1))/1 "Noto Serif",Georgia,serif;font-style:italic;color:var(--muted)}
+.fh[lang="en"] small{font:500 calc(12px * var(--flz,1))/1 "Noto Serif",Georgia,serif;color:var(--muted)}
 .fh[lang="en"] small::before{content:"· ";font-style:normal}
 .fa{border-radius:8px;transition:background-color .2s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .fa.sel,.fa.press{background:var(--sel)}
@@ -2172,7 +2172,7 @@ html[data-theme="light"] #az #azSky{display:none}
 html[data-theme="light"] #az .az-txt{text-shadow:none}
 .az-txt.s1{font-size:calc(clamp(40px,11vw,62px) * var(--azs));line-height:1.6}.az-txt.s2{font-size:calc(clamp(27px,7vw,36px) * var(--azs))}.az-txt.s3{font-size:calc(clamp(22px,5.6vw,28px) * var(--azs))}.az-txt.s4{font-size:calc(clamp(19px,4.8vw,23px) * var(--azs))}
 .az-en{margin:.9em auto 0;padding-top:.8em;border-top:1px solid rgba(255,255,255,.14);font-family:"Noto Serif",Georgia,serif;font-weight:400;font-size:clamp(15px,4.1vw,18px);line-height:1.6;text-align:left;text-shadow:none;opacity:.9;max-width:38em}
-.az-en .az-enL{display:block;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:.35em}
+.az-en .az-enL{display:block;font:500 12px/1.4 system-ui,sans-serif;opacity:.6;margin-bottom:.35em}
 .az-en .trN{font:600 11px/1 system-ui,sans-serif;opacity:.6;margin-right:.35em}
 /* English: the meaning can run past the card; its last lines fade so the scroll shows */
 html.en .az-txt{padding-bottom:26px;-webkit-mask:linear-gradient(#000 calc(100% - 30px),transparent);mask:linear-gradient(#000 calc(100% - 30px),transparent)}
@@ -2961,6 +2961,10 @@ html.electron #su{justify-content:center;padding-top:44px}html.electron #su .su-
 #su .su-bd{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding-top:8px;padding-bottom:12px;scrollbar-width:none}
 #su .su-bd::-webkit-scrollbar{display:none}
 #su .su-hd{text-align:center;margin:6px 0 16px}
+#su .su-lang{display:flex;justify-content:center;gap:8px;margin:0 auto 14px}
+#su .su-lang button{all:unset;box-sizing:border-box;cursor:pointer;min-width:112px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(217,178,95,.35);color:var(--sug);font-size:calc(15px*var(--suz));text-align:center;transition:background-color .2s,border-color .2s}
+#su .su-lang button[aria-checked=true]{border-color:var(--sug);background:rgba(217,178,95,.16);font-weight:600}
+#su .su-lang button:focus-visible{outline:2px solid var(--sug);outline-offset:2px}
 #su .su-ic{width:calc(50px*var(--suz));height:calc(50px*var(--suz));margin:0 auto 8px;border-radius:16px;display:grid;place-items:center;border:1px solid rgba(217,178,95,.3);color:var(--sug);background:rgba(217,178,95,.06)}
 #su .su-ic svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #su h2:focus{outline:none}
@@ -4005,7 +4009,9 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
 <div id="measure"></div>
 
 <script>/* English: the interface's words load only when English is chosen; Arabic loads nothing more */
-try{if(localStorage.getItem("anora.lang")==="en"){document.write('<script src="en.js"><\/script>');document.documentElement.lang="en"}}catch(e){}</script>
+try{if(localStorage.getItem("anora.lang")==="en"){document.write('<script src="en.js"><\/script>');document.documentElement.lang="en";document.documentElement.dir="ltr";
+  /* the interface mirrored left to right: en.css (the main style through tools/flip_css.js) takes the main style's place */
+  const st=document.getElementById("appCss");if(st){document.write('<link rel="stylesheet" href="en.css">');st.media="not all"}}}catch(e){}</script>
 <script>/*ADHAN*/</script>
 <script>
 /*DATA*/
@@ -4041,7 +4047,9 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    names) before this script, and shows each ayah with a published English translation of its meanings ---------- */
 const LANG=store.get("anora.lang")==="en"&&window.ANORA_EN?"en":"ar",EN=LANG==="en"?window.ANORA_EN:null,
   /* in English, Arabic passages (tafsir, word meanings) are marked so they read right to left and are never translated */
-  LA=EN?' lang="ar" dir="rtl"':"";
+  LA=EN?' lang="ar" dir="rtl"':"",
+  /* a swipe toward the reading direction's end goes on: rightward in Arabic, leftward in English (the mushaf keeps Arabic's) */
+  SWD=EN?-1:1;
 /* the translations offered, as published by QuranEnc.com (kept word for word, with publisher, source and version) */
 const TRS={english_saheeh:"Saheeh International",english_rwwad:"Rowwad Translation Center"};
 let TRK=TRS[store.get("anora.tr")]?store.get("anora.tr"):"english_saheeh",TR=null,trLoad=null;
@@ -5296,7 +5304,7 @@ function renderFlow(){
   const id=pStart(cur);$("flInfo").textContent=`سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))} │ ${last>cur?`الصفحتان ${ar(cur)}–${ar(last)}`:`صفحة ${ar(cur)}`}`;
   /* set only when the reader had scrolled: writing it lays the whole page out at once, inside the frozen frame of the switch */
   if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");/* restarted without reading the layout back: the forced restyle of the whole new text sat inside the swipe */
-    try{if(renderFlow.an)renderFlow.an.cancel();renderFlow.an=b.animate([{opacity:0,transform:`translateX(${dir>0?-40:40}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}}
+    try{if(renderFlow.an)renderFlow.an.cancel();renderFlow.an=b.animate([{opacity:0,transform:`translateX(${dir*SWD>0?-40:40}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}}
 }
 /* a soft cross-fade for changes that repaint the whole screen (paper, cover, layout, large print) */
 /* light mode for slower phones (a Note 20 and its age): the screen held at 60 Hz, no paper grain, no glass blur,
@@ -5386,7 +5394,7 @@ $("flMinus").onclick=()=>flSize(-.1);$("flPlus").onclick=()=>flSize(.1);
   const end=e=>{if(!fd)return;const d=fd;fd=null;clearTimeout(d.lt);clearTimeout(d.pt);if(d.el)d.el.classList.remove("press");if(d.lp||e.type==="pointercancel")return;
     const dx=e.clientX-d.x,dy=e.clientY-d.y,dt=performance.now()-d.t;
     /* same direction as the book: finger to the right turns forward */
-    if(Math.abs(dx)>Math.max(50,Math.abs(dy)*1.6)&&dt<900){flowPage(dx>0?1:-1);return}
+    if(Math.abs(dx)>Math.max(50,Math.abs(dy)*1.6)&&dt<900){flowPage(dx*SWD>0?1:-1);return}
     {const f=Math.hypot(dx,dy)<8&&e.target.closest(".trF");if(f){const fs=f.parentNode.querySelector(".trFs");if(fs){const on=f.getAttribute("aria-expanded")!=="true";f.parentNode.querySelectorAll(".trF").forEach(b=>b.setAttribute("aria-expanded","false"));f.setAttribute("aria-expanded",String(on));fs.hidden=!on;fs.querySelectorAll(".trFn").forEach(n=>n.hidden=n.dataset.f!==f.dataset.f)}return}}
     if(Math.hypot(dx,dy)<8&&!e.target.closest(".flbar"))setCalm(!$("app").classList.contains("calm"))};
   fl.addEventListener("pointerup",end);fl.addEventListener("pointercancel",end);
@@ -6256,9 +6264,9 @@ let swAt=0;
   const end=e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y,dt=Math.max(1,performance.now()-g.t),m=g.m;g=null;sh.classList.remove("drag");
     if(!m)return;swAt=performance.now();
     if(m==="y"){sh.style.transform="";if(dy>100||dy/dt>.55)closeAyah();return}
-    const go=Math.abs(dx)>70||Math.abs(dx)/dt>.45,n=selA+(dx>0?1:-1);
+    const go=Math.abs(dx)>70||Math.abs(dx)/dt>.45,n=selA+(dx*SWD>0?1:-1);
     body.classList.add("sw");body.style.transform="";body.style.opacity="";
-    if(go)stepAyah(n,dx>0?1:-1)};
+    if(go)stepAyah(n,dx*SWD>0?1:-1)};
   sh.addEventListener("pointerup",end);sh.addEventListener("pointercancel",end);
   sh.addEventListener("click",e=>{if(performance.now()-swAt<350){e.stopPropagation();e.preventDefault()}},true);
 })();
@@ -6348,7 +6356,7 @@ $("lpBar").addEventListener("click",e=>{if(performance.now()-lpShownAt<300)retur
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("lpBar").hidden){e.stopImmediatePropagation();popClose()}},true);
 addEventListener("resize",()=>popClose(),{passive:true});
 function stepAyah(n,dir){if(n<1||n>NA)return;openAyah(n);showAyahPage(n);const b=$("sheet").querySelector(".shbody");b.classList.remove("sw");
-  b.animate([{transform:`translateX(${dir>0?-48:48}px)`,opacity:0},{transform:"none",opacity:1}],{duration:reduce?0:280,easing:"cubic-bezier(.2,.8,.2,1)"})}
+  b.animate([{transform:`translateX(${dir*SWD>0?-48:48}px)`,opacity:0},{transform:"none",opacity:1}],{duration:reduce?0:280,easing:"cubic-bezier(.2,.8,.2,1)"})}
 /* the sheet fades out for a moment after it closes (selA is already 0): taps on it then do nothing */
 $("sheet").addEventListener("click",e=>{if(!$("sheet").classList.contains("on")){e.stopPropagation();e.preventDefault()}},true);
 $("shPrev").onclick=()=>{if(selA)stepAyah(selA-1,-1)};
@@ -6633,7 +6641,8 @@ function pillTo(g){if(!g||!g.offsetWidth)return;let p=g.querySelector(".tpill");
   const z=g.offsetWidth?gr.width/g.offsetWidth:1;
   /* the pill takes its new size at once and glides there on the compositor (FLIP): a width transition laid the tab row out
      on every frame, and stuttered whenever the list under it was being built */
-  const w=br.width/z,tx=(br.left-gr.right+br.width)/z,ow=p._w,otx=p._tx;p._w=w;p._tx=tx;
+  /* the pill stands at the row's start: its right end in Arabic, its left end in English (en.css) */
+  const w=br.width/z,tx=(EN?br.left-gr.left:br.left-gr.right+br.width)/z,ow=p._w,otx=p._tx;p._w=w;p._tx=tx;
   p.style.width=w+"px";p.style.transform=`translateX(${tx}px)`;
   if(!fresh&&!reduce&&ow&&(Math.abs(ow-w)>.5||Math.abs(otx-tx)>.5)){try{p._a&&p._a.cancel();p._a=p.animate([{transform:`translateX(${otx}px) scaleX(${(ow/w).toFixed(4)})`},{transform:`translateX(${tx}px)`}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}}
 const TFZ=[1,1.12,1.25,1.4],TFZN=["عادي","كبير","أكبر","الأكبر"];let tfz=Math.max(0,TFZ.indexOf(+store.get("mushaf.tfz")||1));
@@ -9954,7 +9963,7 @@ function azShow(dir){
   const free=azCat.k==="free";$("azSub").textContent=free?"":`${ar(azI+1)} من ${ar(azList.length)}`;
   {const p=azSt.get().p[azCat.k];$("azDots").innerHTML=free?"":azList.map((y,i)=>`<i class="${azDoneN(y,p)?"d":p&&p[y.ix]?"h":""}${i===azI?" c":""}"></i>`).join("")}
   /* the next dhikr slides in from the side it was swiped to (an animation object: no class restart, no forced layout) */
-  if(dir&&!reduce){try{card.getAnimations().forEach(a=>a.cancel());card.animate([{opacity:0,transform:`translateX(${dir>0?-36:36}px)`},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}
+  if(dir&&!reduce){try{card.getAnimations().forEach(a=>a.cancel());card.animate([{opacity:0,transform:`translateX(${dir*SWD>0?-36:36}px)`},{opacity:1,transform:"none"}],{duration:300,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}
   azNavUI();azRing(false);
 }
 function azRing(tick){const x=azList[azI],n=x.n,r=$("azRing"),N=$("azN");/* the Arabic zero is a lone dot: before the first count the ring says "ابدأ" */N.textContent=azCount?ar(azCount):"ابدأ";N.classList.toggle("z",!azCount);$("azT").textContent=n?`من ${ar(n)}`:"تسبيحة";
@@ -10124,13 +10133,13 @@ $("azPrev").onclick=e=>{e.stopPropagation();azNext(-1)};$("azNextB").onclick=e=>
   run.addEventListener("pointermove",e=>{if(!pd||!pd.b)return;azPh=Math.max(-1,Math.min(.4,(e.clientX-pd.x)/AZB.sp));azDrawBeads()});
   const end=e=>{if(!pd)return;const d=pd;pd=null;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(e.type==="pointercancel"){azPh=0;azDrawBeads();return}
     if(d.b){if(dx<-AZB.sp*.45){azTap();return}const f=azPh,t0=performance.now();const st=now=>{const t=Math.min(1,(now-t0)/200);azPh=f*(1-t);azDrawBeads();if(t<1)azRaf=requestAnimationFrame(st)};azRaf=requestAnimationFrame(st);if(Math.hypot(dx,dy)<8)azTap();return}
-    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){azNext(dx>0?1:-1);return}
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){azNext(dx*SWD>0?1:-1);return}
     if(Math.hypot(dx,dy)<10&&!e.target.closest(".az-txt.scrolling"))azTap()};
   run.addEventListener("pointerup",end);run.addEventListener("pointercancel",end);
 }
 document.addEventListener("keydown",e=>{if(!azOpen)return;e.stopPropagation();
   if(e.key==="Escape"){if(!$("azQb").hidden){qbClose();return}if(!$("azCity").hidden){ptCityClose();return}if(!$("azPS").hidden){softHide($("azPS"));ptCard();return}if(!$("azList").hidden){softHide($("azList"));return}azCat?azHome():(azClose(),sxRet("az"));return}
-  if(!azCat)return;if(e.key===" "||e.key==="Enter"){/* a focused button (back, list, text size) is pressed, not counted */if(e.target.closest&&e.target.closest("button,a,input,select")&&e.target.id!=="azRing")return;e.preventDefault();azTap()}else if(e.key==="ArrowLeft")azNext(1);else if(e.key==="ArrowRight")azNext(-1)},true);
+  if(!azCat)return;if(e.key===" "||e.key==="Enter"){/* a focused button (back, list, text size) is pressed, not counted */if(e.target.closest&&e.target.closest("button,a,input,select")&&e.target.id!=="azRing")return;e.preventDefault();azTap()}else if(e.key==="ArrowLeft")azNext(SWD);else if(e.key==="ArrowRight")azNext(-SWD)},true);
 addEventListener("resize",()=>{if(!azOpen)return;azSky();if(azCat)azBeadsInit()});
 $("bAdhkar").onclick=()=>azOpenUI();
 $("bAz").onclick=()=>azOpenUI();$("fAz").onclick=()=>azOpenUI();
@@ -10661,12 +10670,12 @@ $("wb").addEventListener("click",e=>{if(!wbOpen||performance.now()-wbSwiped<450)
 {let pd=null;const el=$("wb");
   el.addEventListener("pointerdown",e=>{pd=e.target.closest("button,.wb-sum")?null:{x:e.clientX,y:e.clientY}});
   el.addEventListener("pointerup",e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd=null;
-    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&wbI>=0&&wbI<wbN){wbSwiped=performance.now();wbGo(wbI+(dx>0?1:-1))}});
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&wbI>=0&&wbI<wbN){wbSwiped=performance.now();wbGo(wbI+(dx*SWD>0?1:-1))}});
   el.addEventListener("pointercancel",()=>{pd=null})}
 document.addEventListener("keydown",e=>{if(!wbOpen)return;e.stopPropagation();
   if(e.key==="Escape"){wbClose();sxRet("wb");return}
   if(e.key===" "||e.key==="Enter"){if(e.target.closest&&e.target.closest("button"))return;e.preventDefault();wbGo(wbI+1)}
-  else if(e.key==="ArrowLeft")wbGo(wbI+1);else if(e.key==="ArrowRight")wbGo(wbI-1)},true);
+  else if(e.key==="ArrowLeft")wbGo(wbI+SWD);else if(e.key==="ArrowRight")wbGo(wbI-SWD)},true);
 /* with no word on it yet (the intro) the picture is only marked to be sized: its canvas is made when the first word comes */
 try{new ResizeObserver(()=>{if(wbOpen){if(wbCur)wbSize();else wbSzD=1}}).observe($("wbVis"))}catch(e){addEventListener("resize",()=>{if(wbOpen)wbSize()})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wbOpen)wbKick()});
@@ -11191,7 +11200,8 @@ function suRender(anim){if(!suOn)return;const z=$("su"),s=SU[suI],bd=$("suBd"),y
   $("suPrev").setAttribute("aria-hidden",String(!suI));$("suPrev").tabIndex=suI?0:-1;$("suX").setAttribute("aria-hidden",String(!suI||suI===n));$("suX").tabIndex=suI&&suI<n?0:-1;
   $("suGo").textContent=!suI?"ابدأ الإعداد":suI<n?"التالي":(suFirst?"ابدأ القراءة":"تمّ");$("suSk").hidden=!!suI;
   bd.classList.toggle("w0",!suI);/* the welcome step sits in the middle of a tall screen, its five steps as rows (no empty half) */
-  if(!suI){suRows=[];bd.innerHTML=`${$("su").dataset.lamp}<div class="su-hd"><h2 id="suT" tabindex="-1">إعداد أنورا</h2><p>في خمس خطوات قصيرة تختار ما تريد تفعيله وما لا تريده، مع شرح موجز لكل خيار.</p></div>
+  /* the language comes first: each name in its own language, and a choice reloads the app in it (the setup then goes on) */
+  if(!suI){suRows=[];bd.innerHTML=`<div class="su-lang" role="radiogroup" aria-label="اللغة · Language"><button type="button" role="radio" data-lang="ar" lang="ar" dir="rtl" aria-checked="${!EN}">العربية</button><button type="button" role="radio" data-lang="en" lang="en" dir="ltr" aria-checked="${!!EN}">English</button></div>${$("su").dataset.lamp}<div class="su-hd"><h2 id="suT" tabindex="-1">إعداد أنورا</h2><p>في خمس خطوات قصيرة تختار ما تريد تفعيله وما لا تريده، مع شرح موجز لكل خيار.</p></div>
     <div class="su-wl"><div>المظهر: لون الورق وحجم الكتابة</div><div>القراءة: تقليب الصفحة وألوان التجويد</div><div>البداية: ما يفتح عليه التطبيق</div><div>الصلاة والتذكير: المواقيت وأذكار الصباح والمساء</div><div>التلاوة: القارئ وتتبّع التلاوة بالصوت</div></div>`}
   else{suRows=s.rows();const pv=s.k==="look"?`<div class="su-pv" aria-hidden="true">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ<small>معاينة الورق</small></div>`:"";
     const sum=s.k==="done"?`<div class="su-wl">${suSum().map(([a,b])=>`<div><span>${a}: <b style="color:var(--sug);font-weight:600">${suEsc(b)}</b></span></div>`).join("")}</div>`:"";
@@ -11235,6 +11245,8 @@ function suDone(){store.set("mushaf.setup","1");const first=suFirst;suFirst=fals
 /* a new install sees it once (unless a test driver runs the page: ?setup asks for it) */
 const suWant=()=>(!store.get("mushaf.setup")&&!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]setup\b/.test(location.search);
 $("su").dataset.lamp=$("su").querySelector(".su-lamp").outerHTML;$("su").querySelector(".su-lamp").remove();
+$("suBd").addEventListener("click",e=>{const b=e.target.closest(".su-lang [data-lang]");if(!b)return;e.stopPropagation();const en=b.dataset.lang==="en";if(en===!!EN)return;
+  store.set("anora.lang",en?"en":"ar");$("suBd").querySelectorAll(".su-lang [data-lang]").forEach(x=>x.setAttribute("aria-checked",String(x===b)));setTimeout(()=>location.reload(),reduce?0:180)},true);
 $("suBd").addEventListener("click",suAct);$("suBd").addEventListener("change",suAct);
 $("suGo").onclick=()=>{if(suI<SU.length-1)suGo(suI+1);else suDone()};
 $("suPrev").onclick=()=>{if(suI)suGo(suI-1)};

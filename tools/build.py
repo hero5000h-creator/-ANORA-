@@ -112,7 +112,25 @@ if mjs is None or mcss is None:
         sys.exit('ANORA_WEB_MIN=1 but esbuild is missing: run npm ci first')
     print('esbuild not installed (npm ci): app.js and the style are written as they are')
     mjs, mcss = js, css
-app = app[:st] + '<style>' + mcss + app[se:a] + '<script src="app.js"></script>' + app[z + len('</script>'):]
+# ---- English: the same style mirrored left to right (tools/flip_css.js), loaded in place of the main style ----
+def flip(c):
+    try:
+        r = subprocess.run(['node', os.path.join(root, 'tools', 'flip_css.js')], input=c.encode('utf-8'), capture_output=True, cwd=root)
+    except FileNotFoundError:
+        return None
+    if r.returncode:
+        if b'Cannot find module' in r.stderr:
+            return None
+        sys.exit('flip_css.js failed:\n' + r.stderr.decode('utf-8', 'replace'))
+    return r.stdout.decode('utf-8')
+encss = flip(mcss)
+if encss is None:
+    if os.environ.get('ANORA_WEB_MIN') == '1':
+        sys.exit('ANORA_WEB_MIN=1 but rtlcss is missing: run npm ci first')
+    print('rtlcss not installed (npm ci): English uses the style as it is')
+    encss = mcss
+SCRIPTS['en.css'] = encss
+app = app[:st] + '<style id="appCss">' + mcss + app[se:a] + '<script src="app.js"></script>' + app[z + len('</script>'):]
 SCRIPTS['app.js'] = mjs
 print('app.js', len(mjs.encode('utf-8')), 'from', len(js.encode('utf-8')), '· style', len(mcss.encode('utf-8')), 'from', len(css.encode('utf-8')))
 www = os.path.join(root, 'www')
