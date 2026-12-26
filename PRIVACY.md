@@ -1,6 +1,6 @@
 # سياسة الخصوصية — أنورا (ANORA)
 
-آخر تحديث: ٢٤ ديسمبر ٢٠٢٦
+آخر تحديث: ٢٦ ديسمبر ٢٠٢٦
 
 أنورا مصحف مجاني، بلا إعلانات، وبلا حساب ولا تسجيل دخول.
 
@@ -36,6 +36,8 @@
 ## الإبلاغ عن خطأ
 زر «الإبلاغ عن خطأ» في الآية يفتح صفحة GitHub في متصفحك بنص جاهز تراه قبل الإرسال؛ لا يُرسل شيء إلا إذا أرسلته أنت بنفسك.
 
+وزر «أرسل تقرير خطأ» في قائمة «المزيد» يكتب فيه المستخدم ما حدث، ويرى التقرير كاملاً قبل أن يخرج من جهازه. يمكنه أن يرفق معه معلومات الجهاز (نسخة التطبيق، ونوع الجهاز ونظامه كما يذكره المتصفح، ومقاس الشاشة، واللغة، ورقم الصفحة المفتوحة) وآخر أخطاء التطبيق، أو أن يلغي إرفاقها. يحفظ التطبيق آخر ثمانية أخطاء برمجية على الجهاز وحده لهذا الغرض، ولا يرسلها تلقائياً أبداً. ثم يرسل المستخدم التقرير بنفسه عبر GitHub (ويكون فيه عاماً) أو ينسخه.
+
 ## الأطفال
 لا نجمع نحن بيانات من أحد، صغيراً كان أو كبيراً. وما ترسله مكتبة Quran Lab مذكور أعلاه، وهو لا يتضمن اسماً ولا صوتاً، ويمكن إطفاؤه من الإعدادات.
 
@@ -46,7 +48,7 @@
 
 # Privacy Policy — ANORA
 
-Last updated: 23 December 2026
+Last updated: 26 December 2026
 
 ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
@@ -64,6 +66,6 @@ ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
 **Notifications:** shown while a recitation plays, for lock-screen controls; and, only if you turn them on, a daily morning/evening adhkar reminder, a khatma wird reminder on the days you pick, and a notice at each prayer time. All are set on your device.
 
-**Error reports:** the «report a mistake» button opens a GitHub page in your browser with a ready text you see first; nothing is sent unless you send it yourself.
+**Error reports:** the «report a mistake» button opens a GitHub page in your browser with a ready text you see first; nothing is sent unless you send it yourself. The «send a bug report» button in the «More» menu lets you write what happened and shows the whole report before it leaves your device. You can attach device details (app version, the device model and system as the web view reports them, screen size, language, the open page) and the app's recent errors, or leave them out. The app keeps its last eight script errors on the device for this purpose only and never sends them by itself. You then send the report yourself on GitHub (where it is public) or copy it.
 
 **Contact:** https://github.com/hero5000h-creator/-ANORA-/issues
