@@ -20,6 +20,8 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "postcss": "^8.5.35",
+    "rtlcss": "^4.5.0"
   }
 }
