@@ -57,22 +57,23 @@ public class TasbihWidget extends AppWidgetProvider {
         SharedPreferences p = c.getSharedPreferences(AnoraWidget.PREFS, Context.MODE_PRIVATE);
         int ph = p.getInt("tzPh", 0), n = p.getInt("tzN", 0);
         boolean done = ph >= T.length;
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.wg_tasbih);
+        AnoraWidget.data(c); // reads the app's language
+        RemoteViews v = new RemoteViews(c.getPackageName(), AnoraWidget.EN ? R.layout.wg_tasbih_en : R.layout.wg_tasbih);
         if (done) {
             v.setTextViewText(R.id.tzName, "تَقَبَّلَ اللَّهُ");
             v.setTextViewText(R.id.tzCount, AnoraWidget.ar(100));
             v.setTextViewTextSize(R.id.tzCount, android.util.TypedValue.COMPLEX_UNIT_SP, 28);
-            v.setTextViewText(R.id.tzOf, "المس لتبدأ");
+            v.setTextViewText(R.id.tzOf, AnoraWidget.L("المس لتبدأ", "Tap to start"));
             v.setProgressBar(R.id.tzRing, 1, 1, false);
         } else {
             v.setTextViewText(R.id.tzName, T[ph]);
             // before the first tap the ring says what to do: the Arabic zero «٠» alone reads as an ornament
-            v.setTextViewText(R.id.tzCount, n == 0 ? "المس" : AnoraWidget.ar(n));
+            v.setTextViewText(R.id.tzCount, n == 0 ? AnoraWidget.L("المس", "Tap") : AnoraWidget.ar(n));
             v.setTextViewTextSize(R.id.tzCount, android.util.TypedValue.COMPLEX_UNIT_SP, n == 0 ? 22 : 28);
-            v.setTextViewText(R.id.tzOf, n == 0 ? "للتسبيح " + AnoraWidget.ar(N[ph]) + " مرة" : "من " + AnoraWidget.ar(N[ph]));
+            v.setTextViewText(R.id.tzOf, n == 0 ? AnoraWidget.L("للتسبيح " + AnoraWidget.ar(N[ph]) + " مرة", N[ph] + (N[ph] == 1 ? " time" : " times")) : AnoraWidget.L("من ", "of ") + AnoraWidget.ar(N[ph]));
             v.setProgressBar(R.id.tzRing, N[ph], n, false);
         }
-        v.setContentDescription(R.id.tzTap, done ? "تمّت المئة، المس لتبدأ من جديد" : T[ph] + "، " + n + " من " + N[ph] + "، المس للتسبيح");
+        v.setContentDescription(R.id.tzTap, done ? AnoraWidget.L("تمّت المئة، المس لتبدأ من جديد", "The hundred is done, tap to start again") : T[ph] + AnoraWidget.L("، ", ", ") + n + AnoraWidget.L(" من ", " of ") + N[ph] + AnoraWidget.L("، المس للتسبيح", ", tap to count"));
         v.setOnClickPendingIntent(R.id.tzTap, broadcast(c, TAP, 7311));
         v.setOnClickPendingIntent(R.id.tzReset, broadcast(c, RESET, 7312));
         for (int id : ids) m.updateAppWidget(id, v);

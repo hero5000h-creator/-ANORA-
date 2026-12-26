@@ -2090,5 +2090,11 @@
 "✎ أضف لوناً أو خصّص": "✎ Add a colour or customise",
 "✓ تمّ": "✓ Done",
 "✦ نجمته في سماء القرآن": "✦ Its star in the Quran Sky",
-"﴾ هنا:": "﴾ here:"
+"﴾ هنا:": "﴾ here:",
+"حان وقت صلاة الفجر": "It's time for Fajr",
+"حان وقت صلاة الظهر": "It's time for Dhuhr",
+"حان وقت صلاة العصر": "It's time for Asr",
+"حان وقت صلاة المغرب": "It's time for Maghrib",
+"حان وقت صلاة العشاء": "It's time for Isha",
+"حان وقت صلاة الجمعة": "It's time for Jumu'ah"
 }

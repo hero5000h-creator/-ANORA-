@@ -191,7 +191,7 @@ public class PlaybackService extends Service {
         session.setMetadata(new MediaMetadataCompat.Builder()
             .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
             .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, text)
-            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "أنورا")
+            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, AnoraWidget.L("أنورا", "ANORA"))
             .build());
         session.setPlaybackState(new PlaybackStateCompat.Builder()
             .setActions(PlaybackStateCompat.ACTION_PLAY | PlaybackStateCompat.ACTION_PAUSE | PlaybackStateCompat.ACTION_PLAY_PAUSE
@@ -216,8 +216,16 @@ public class PlaybackService extends Service {
     private void channel() {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm == null || nm.getNotificationChannel(CH) != null) return;
-        NotificationChannel c = new NotificationChannel(CH, "التلاوة", NotificationManager.IMPORTANCE_LOW);
+        if (nm == null) return;
+        AnoraWidget.data(this); // the app's language
+        String name = AnoraWidget.L("التلاوة", "Recitation");
+        NotificationChannel had = nm.getNotificationChannel(CH);
+        if (had != null) {
+            // the channel keeps its importance; only its name follows the app's language
+            if (!name.contentEquals(had.getName())) { had.setName(name); nm.createNotificationChannel(had); }
+            return;
+        }
+        NotificationChannel c = new NotificationChannel(CH, name, NotificationManager.IMPORTANCE_LOW);
         c.setShowBadge(false);
         nm.createNotificationChannel(c);
     }
@@ -228,6 +236,7 @@ public class PlaybackService extends Service {
     }
 
     private Notification build() {
+        AnoraWidget.data(this); // the app's language, for the buttons' words
         Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent po = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new NotificationCompat.Builder(this, CH)
@@ -241,10 +250,10 @@ public class PlaybackService extends Service {
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(android.R.drawable.ic_media_previous, "السابقة", pi(PREV))
-            .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? "إيقاف مؤقت" : "متابعة", pi(TOGGLE))
-            .addAction(android.R.drawable.ic_media_next, "التالية", pi(NEXT))
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "إنهاء", pi(STOP))
+            .addAction(android.R.drawable.ic_media_previous, AnoraWidget.L("السابقة", "Previous"), pi(PREV))
+            .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? AnoraWidget.L("إيقاف مؤقت", "Pause") : AnoraWidget.L("متابعة", "Play"), pi(TOGGLE))
+            .addAction(android.R.drawable.ic_media_next, AnoraWidget.L("التالية", "Next"), pi(NEXT))
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, AnoraWidget.L("إنهاء", "Stop"), pi(STOP))
             .setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
                 .setMediaSession(session.getSessionToken())
                 .setShowActionsInCompactView(0, 1, 2))

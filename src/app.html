@@ -4039,7 +4039,9 @@ const pStart=p=>PAGES[p-1], pEnd=p=>p<NP?PAGES[p]-1:NA;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){/* storage full: say so once, so a note or mark is not believed saved */if(!store.full){store.full=1;setTimeout(()=>{try{toast("تعذّر الحفظ: مساحة التخزين في الهاتف ممتلئة")}catch(x){}},0)}return false}if(WG_KEYS.has(k))wgPush();return true}};
 /* ---------- language: Arabic (the app's own) or English. English loads en.js (the words of the interface, the surah
    names) before this script, and shows each ayah with a published English translation of its meanings ---------- */
-const LANG=store.get("anora.lang")==="en"&&window.ANORA_EN?"en":"ar",EN=LANG==="en"?window.ANORA_EN:null;
+const LANG=store.get("anora.lang")==="en"&&window.ANORA_EN?"en":"ar",EN=LANG==="en"?window.ANORA_EN:null,
+  /* in English, Arabic passages (tafsir, word meanings) are marked so they read right to left and are never translated */
+  LA=EN?' lang="ar" dir="rtl"':"";
 /* the translations offered, as published by QuranEnc.com (kept word for word, with publisher, source and version) */
 const TRS={english_saheeh:"Saheeh International",english_rwwad:"Rowwad Translation Center"};
 let TRK=TRS[store.get("anora.tr")]?store.get("anora.tr"):"english_saheeh",TR=null,trLoad=null;
@@ -6183,9 +6185,9 @@ function tafsir(){if(!tfLoad)tfLoad=jsonOff("tafsir.json").then(d=>TF=d).catch((
 const escH=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function tfHTML(t){
   return t.split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
-    if(/^\[.*\]$/.test(l))return `<div class="lbl">${escH(l.slice(1,-1))}</div>`;
-    if(l==="تسمية السورة"||l==="من مقاصد السورة")return `<div class="lbl">${escH(l)}</div>`;
-    return `<p>${escH(l).replace(/﴿[^﴾]*﴾/g,m=>`<span class="q">${m}</span>`)}</p>`}).join("");
+    if(/^\[.*\]$/.test(l))return `<div class="lbl"${LA}>${escH(l.slice(1,-1))}</div>`;
+    if(l==="تسمية السورة"||l==="من مقاصد السورة")return `<div class="lbl"${LA}>${escH(l)}</div>`;
+    return `<p${LA}>${escH(l).replace(/﴿[^﴾]*﴾/g,m=>`<span class="q">${m}</span>`)}</p>`}).join("");
 }
 let sheetFocus=null,sheetAt=0;
 function openAyah(id){contHide();
@@ -6648,7 +6650,7 @@ function ghHTML(t){
   if(!t)return muted("لا كلمات غريبة في هذه الآية، ومعناها ظاهر من التفسير.");
   /* an entry with no meaning written (one ayah has only «.») is left out */
   return t.split(/\n+/).map(l=>l.trim()).filter(l=>l&&!/^﴿[^﴾]*﴾\s*:?\s*[.\s]*$/.test(l)).map(l=>{const m=l.match(/^(﴿[^﴾]*﴾)\s*:?\s*(.*)$/);
-    return m?`<div class="gw"><span class="q">${escH(m[1].slice(1,-1))}</span><span>${escH(m[2])}</span></div>`:`<p>${escH(l)}</p>`}).join("");
+    return m?`<div class="gw"${LA}><span class="q">${escH(m[1].slice(1,-1))}</span><span>${escH(m[2])}</span></div>`:`<p${LA}>${escH(l)}</p>`}).join("");
 }
 /* some tafsirs explain several ayat in one passage; say so, so the reader knows it is not about this ayah alone */
 function tfGrp(get,id){const v=get(id);if(!v)return"";const s=sOf(id);let a=id,b=id;
@@ -7336,7 +7338,14 @@ if(NATIVE)root.classList.add("native",PLAT);if(PLAT==="android")setTimeout(()=>n
 /* local-notifications 8.x opens Android's «Alarms & reminders» settings page on every schedule unless each notification says isExactNotification:false.
    The app does not hold SCHEDULE_EXACT_ALARM (removed in the manifest on purpose), so without this the page opened at every launch. */
 const natExactOff=(pl,m,o)=>pl==="LocalNotifications"&&m==="schedule"&&o&&Array.isArray(o.notifications)?Object.assign({},o,{notifications:o.notifications.map(n=>Object.assign({},n,{isExactNotification:false}))}):o;
-const nat=(pl,m,o)=>NATIVE&&CAP.nativePromise?CAP.nativePromise(pl,m,natExactOff(pl,m,o||{})):Promise.reject(new Error("web"));
+/* English: what the phone shows outside the app (notifications, their channels, the player in the notification
+   shade) gets the same English as the interface; Arabic passes through untouched */
+const natEn=(pl,m,o)=>{if(!EN||!o||!window.__tx)return o;const T=window.__tx,f=(x,ks)=>{const y=Object.assign({},x);for(const k of ks)if(typeof y[k]==="string")y[k]=T(y[k]);return y};
+  if(pl==="LocalNotifications"&&m==="schedule"&&Array.isArray(o.notifications))return Object.assign({},o,{notifications:o.notifications.map(x=>f(x,["title","body","largeBody","summaryText"]))});
+  if(pl==="LocalNotifications"&&m==="createChannel")return f(o,["name","description"]);
+  if(pl==="Playback"&&(m==="start"||m==="update"))return f(o,["title","text"]);
+  return o};
+const nat=(pl,m,o)=>NATIVE&&CAP.nativePromise?CAP.nativePromise(pl,m,natExactOff(pl,m,natEn(pl,m,o||{}))):Promise.reject(new Error("web"));
 const natOn=(pl,ev,fn)=>{try{NATIVE&&CAP.addListener&&CAP.addListener(pl,ev,fn)}catch(e){}};
 /* ---------- real recitation (MP3Quran.net, per-surah files + ayah timings) ---------- */
 /* reciters with ayah timings from MP3Quran.net (data/audio/<key>.json, made by tools/fetch_audio.py) */
@@ -7584,7 +7593,7 @@ let winPl="";
 function mediaSync(){if(PLAT==="electron"){const s=$("player").hidden||!player.id?"0":player.on?"2":"1";if(s!==winPl){winPl=s;nat("Window","player",{show:s!=="0",on:s==="2"}).catch(()=>{})}}
   const ms=navigator.mediaSession;if(!ms)return;try{
   if($("player").hidden||!player.id){ms.metadata=null;ms.playbackState="none";return}
-  ms.metadata=new MediaMetadata({title:`سورة ${SUR[sOf(player.id)][0]} │ الآية ${ar(aOf(player.id))}`,artist:RECS[reciter],album:"أنورا"});
+  {const T=EN&&window.__tx||(x=>x);ms.metadata=new MediaMetadata({title:T(`سورة ${SUR[sOf(player.id)][0]} │ الآية ${ar(aOf(player.id))}`),artist:T(RECS[reciter]),album:T("أنورا")})}
   ms.playbackState=player.on?"playing":"paused"}catch(e){}}
 try{const ms=navigator.mediaSession;if(ms){
   ms.setActionHandler("play",()=>{if(!$("player").hidden)setPlaying(true)});
@@ -10078,7 +10087,14 @@ function wgData(){const d=azSt.get(),cats={};
   /* the ayah of the day and the hijri date for the next fifteen days, so the widgets turn at midnight by themselves */
   const hj={},ayd=[],t0=today();for(let i=0;i<15;i++){const d=t0+i;hj[d]=hijri(new Date(Date.now()+i*864e5));const a=aydAt(d);
     ayd.push({d,id:a,t:qY(txt(a).replace(/[۞۩]/g,"").trim())+" ﴿"+ar(aOf(a))+"﴾",r:`سورة ${SUR[sOf(a)][0]} │ آية ${ar(aOf(a))}`})}
-  return {day:t0,azd:azDay(),page:cur,sur:SUR[s][0],pt,ptc:ptReady(P)?P.city||"موقعي":"",ptm,cats,free:AZ_FREE,hj,ayd}}
+  const w={day:t0,azd:azDay(),page:cur,sur:SUR[s][0],pt,ptc:ptReady(P)?P.city||"موقعي":"",ptm,cats,free:AZ_FREE,hj,ayd};
+  /* English: the widgets read lang and draw their own words in English; the dhikr and the ayah stay Arabic, the ayah
+     with its meaning from the chosen translation (once it has loaded) */
+  if(EN&&window.__tx){const T=window.__tx;w.lang="en";w.sur=EN.sur[s][0];w.ptc=T(w.ptc);w.ptm=T(w.ptm);
+    for(const k in cats){const c=cats[k];c.name=T(c.name);c.sub=T(c.sub);for(const z of ["nx","f0"])if(c[z])c[z].s=T(c[z].s)}
+    ayd.forEach(y=>{const a=y.id||aydAt(y.d);y.r=`${EN.sur[sOf(a)][0]} ${sOf(a)+1}:${aOf(a)}`;if(TR){const m=TR.a[a-1];if(m)y.e=m[0].replace(/\[\d+\]/g,"").trim()}});
+    if(!TR)trData().then(()=>wgPush(),()=>{})}
+  return w}
 function wgSend(){try{if(PLAT!=="android")return;nat("Widget","update",wgData()).catch(()=>{})}catch(e){}}
 function wgPush(now){try{if(PLAT!=="android")return}catch(e){return}clearTimeout(wgPush.t);if(now)wgSend();else wgPush.t=setTimeout(wgSend,1200)}
 /* a widget or notification opens its target on top: first close the full screens that would hide it */
@@ -10436,13 +10452,13 @@ function wbWord(id,j){const t=qY(AW[id][j]),W0=WD&&WD.W[id-1]&&WD.W[id-1][j];
     a,b,da:sg[0][1].split(" · ")[0],db:sg[bi][1].split(" · ")[0]}}
 function wbCardHTML(o){
   const big=o.mean?o.mean.tx:o.lem||o.t,lbl=o.mean?(o.mean.ph?`معنى ﴿${escH(o.mean.ph)}﴾`:"معناها"):o.lem?"أصل الكلمة":"";
-  let h=`<div class="wb-m${big.length>46?" long":""}">${lbl?`<small>${lbl}</small>`:""}<b>${escH(big)}</b>`+
+  let h=`<div class="wb-m${big.length>46?" long":""}">${lbl?`<small>${lbl}</small>`:""}<b${EN?' lang="ar" dir="rtl"':""}>${escH(big)}</b>`+
     `<p class="wb-sr">${o.mean?"المعنى من «الميسّر في غريب القرآن»":o.sg.length?"الأصل والجذر من مدوّنة القرآن الكريم اللغوية":""}</p></div><div class="wb-d">`;
-  if(o.root){const su=new Set(WD.byR[o.r].map(l=>sOf(l>>8))).size;h+=`<p class="wb-r"><small>الجذر</small><b>${escH(o.root)}</b></p>`;
+  if(o.root){const su=new Set(WD.byR[o.r].map(l=>sOf(l>>8))).size;h+=`<p class="wb-r"><small>الجذر</small><b${EN?' lang="ar" dir="rtl"':""}>${escH(o.root)}</b></p>`;
     h+=`<p class="wb-c">ورد الجذر في ${nPl(o.rootN)} من ${numW(su,"سورة واحدة","سورتين","سور","سورة")}</p>`}
   /* (council r59) a lone segment that only repeats the tag under the word («الٓمٓ حروف مقطّعة») is left out */
   if(o.sg.length&&!(o.sg.length===1&&/حروف مقط/.test(o.sg[0][1])))h+=`<p class="wb-s">${o.sg.map(([t,d])=>`<span><q>${escH(t)}</q>${escH(d)}</span>`).join("<i>+</i>")}</p>`;
-  if(o.mean&&o.lem)h+=`<p class="wb-c">أصل الكلمة: ${escH(o.lem)}</p>`;
+  if(o.mean&&o.lem)h+=`<p class="wb-c">أصل الكلمة: <span${EN?' lang="ar" dir="rtl"':""}>${escH(o.lem)}</span></p>`;
   return h+"</div>"}
 function wbSize(){const cv=$("wbCv"),r=cv.getBoundingClientRect();wbSzD=0;wbDpr=LITE.on?1:Math.min(1.75,devicePixelRatio||1);wbW=r.width;wbH=r.height;
   const cw=Math.max(1,Math.round(r.width*wbDpr)),ch=Math.max(1,Math.round(r.height*wbDpr));if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}wbCx=cv.getContext("2d");wbDraw(wbStopAt||performance.now())}
@@ -10539,15 +10555,18 @@ function wbSummary(){const z=$("wb");clearTimeout(wbAutoT);wbHalt();wbI=wbN;z.cl
   $("wbAy").querySelectorAll(".wbw").forEach((e,j)=>{e.classList.remove("on","dn");e.querySelector("small").textContent=wbNum(j)});
   $("wbStep").textContent="الآية كلمةً كلمة";
   const os=AW[wbA].map((_,j)=>wbWord(wbA,j)),S=$("wbSum");
-  S.innerHTML=`<div class="wb-tiles">${os.map((o,j)=>`<button class="wbt" data-j="${j}" style="--j:${Math.min(j,14)}"><canvas width="240" height="180" aria-hidden="true"></canvas><q>${escH(o.t)}</q><small>${escH(o.short)}</small></button>`).join("")}</div>`+
-    `<h3 class="wb-h">معنى الآية</h3><p class="wb-full" id="wbFull">…</p><p class="wb-src">التفسير الميسّر │ مجمع الملك فهد لطباعة المصحف الشريف</p>`+
+  S.innerHTML=`<div class="wb-tiles">${os.map((o,j)=>`<button class="wbt" data-j="${j}" style="--j:${Math.min(j,14)}"><canvas width="240" height="180" aria-hidden="true"></canvas><q>${escH(o.t)}</q><small${EN?' lang="ar" dir="rtl"':""}>${escH(o.short)}</small></button>`).join("")}</div>`+
+    /* English: the ayah's meaning from the chosen published translation in place of the Arabic tafsir */
+    (EN?`<h3 class="wb-h">معنى الآية</h3><p class="wb-full trEn" id="wbFull" dir="ltr" lang="en">…</p><p class="wb-src" dir="ltr">${TRS[TRK]} │ QuranEnc.com</p>`
+      :`<h3 class="wb-h">معنى الآية</h3><p class="wb-full" id="wbFull">…</p><p class="wb-src">التفسير الميسّر │ مجمع الملك فهد لطباعة المصحف الشريف</p>`)+
     `<div class="wb-btns"><button class="wb-btn" id="wbAgain">من جديد</button><button class="wb-btn solid" id="wbNextA">الآية التالية</button><button class="wb-btn" id="wbToPage">إلى المصحف</button><button class="wb-btn" id="wbQuiz">اختبرني بالمعاني</button></div>`;
   S.hidden=false;S.scrollTop=0;$("wbNextA").disabled=wbA>=NA;
   /* the small pictures are drawn once each (still), a few at a time so a long ayah never holds the screen */
   const cs=[...S.querySelectorAll(".wbt canvas")],g=wbGen;let k=0;
   const step=()=>{if(g!==wbGen||wbI!==wbN)return;const t0=performance.now();for(;k<cs.length&&performance.now()-t0<8;k++){const X=cs[k].getContext("2d");X.setTransform(1.5,0,0,1.5,0,0);try{WB_DRAW[os[k].k](X,160,120,6,os[k],false)}catch(e){}}if(k<cs.length)setTimeout(step,16)};
   setTimeout(step,reduce?0:120);
-  const id=wbA;tafsir().then(()=>{const f=$("wbFull");if(f&&wbA===id&&wbI===wbN)f.textContent=TF[id-1]||""},()=>{const f=$("wbFull");if(f)f.textContent="تعذّر تحميل التفسير."})}
+  const id=wbA;if(EN){trData().then(()=>{const f=$("wbFull");if(f&&wbA===id&&wbI===wbN)f.textContent=TR.a[id-1][0].replace(/\[\d+\]/g,"").trim()},()=>{const f=$("wbFull");if(f)f.textContent="Could not load the translation."});return}
+  tafsir().then(()=>{const f=$("wbFull");if(f&&wbA===id&&wbI===wbN)f.textContent=TF[id-1]||""},()=>{const f=$("wbFull");if(f)f.textContent="تعذّر تحميل التفسير."})}
 function wbClose(){if(!wbOpen)return;if(wbPlay)wbListenStop(true);wbOpen=false;wbGen++;clearTimeout(wbAutoT);clearTimeout(wbIntroT);wbHalt();wbCur=wbPrev=null;
   const z=$("wb");if(reduce)z.hidden=true;else{z.classList.remove("in");z.classList.add("out");clearTimeout(wbClose.t);wbClose.t=setTimeout(()=>{if(!wbOpen){z.hidden=true;z.classList.remove("out")}},240)}
   if(!azOpen)$("app").removeAttribute("aria-hidden")}
