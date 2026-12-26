@@ -1803,6 +1803,8 @@ html[data-theme="dark"] .dnb .dn-m{transform:none;opacity:1}
 .where{cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
 .where:active{transform:scale(.98)}
 .where small::after{content:" ⓘ";opacity:.55;font-size:.9em}
+.where small .wq{color:var(--gold);font-weight:600}
+.where small .wq::before{content:"";display:inline-block;width:1.1em;height:1.1em;vertical-align:-.22em;margin-inline-end:.2em;background:var(--o-hizb) center/contain no-repeat}
 #sInfo{position:fixed;inset:0;z-index:58;display:grid;place-items:center;padding:16px;background:var(--scrim);opacity:0;transition:opacity .25s}
 #sInfo[hidden]{display:none}
 #jdBox{position:fixed;inset:0;z-index:59;display:grid;place-items:center;padding:16px;background:var(--scrim);opacity:0;transition:opacity .25s}
@@ -2590,6 +2592,29 @@ html.uzL #noteBox .nb{zoom:var(--uz,1);width:min(560px,calc((100vw - 20px) / var
 #noteBox .nb-a button{min-height:46px;padding:0 24px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--bar-ink)}
 #noteBox .nb-a #nbS{background:var(--orn);border-color:var(--orn);color:var(--bar)}
 #noteBox .nb-a #nbD{margin-inline-start:auto;color:#b4473f}
+/* «أرسل تقرير خطأ»: a window at the top like the note box (the keyboard rises over the lower half); the report shows whole before it leaves */
+#errBox{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.38);display:flex;justify-content:center;align-items:flex-start;padding:calc(8px + max(var(--cutT,0px), env(safe-area-inset-top,0px))) 8px 8px;box-sizing:border-box;overflow:auto}
+#errBox[hidden]{display:none}
+#errBox:not([hidden]){animation:sdFade .2s ease-out}#errBox.out{animation:sdFadeO .18s ease-in forwards;pointer-events:none}#errBox.out .nb{animation:nbOut .18s cubic-bezier(.5,0,.75,.4) forwards}
+#errBox .nb{box-sizing:border-box;width:min(560px,100%);background:var(--bar);color:var(--bar-ink);border:1px solid var(--line);border-radius:16px;padding:8px 16px 12px;box-shadow:0 18px 50px -14px rgba(0,0,0,.55);display:grid;gap:8px;animation:nbIn .22s var(--ease)}
+html.uzL #errBox .nb{zoom:var(--uz,1);width:min(560px,calc((100vw - 20px) / var(--uz,1)))}
+#errBox .nb-h{display:flex;align-items:center;gap:8px;min-height:44px}
+#errBox .nb-h b{flex:1;font-family:var(--f-display);font-size:18px}
+#errBox #erX{width:44px;height:44px;justify-content:center}
+#errBox .er-l{margin:0;font-size:14px;line-height:1.7;color:var(--muted)}
+#errBox textarea{box-sizing:border-box;width:100%;min-height:96px;height:22vh;max-height:200px;resize:none;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink,inherit);font:inherit;font-size:16px;line-height:1.7}
+#errBox textarea:focus{outline:2px solid var(--orn);outline-offset:1px}
+#errBox .er-c{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;cursor:pointer}
+#errBox .er-c input{width:20px;height:20px;margin:0;accent-color:var(--orn);flex:none}
+#errBox details{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+#errBox summary{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+/* each line takes its own direction: Arabic labels read from the right, an English error message from the left */
+#errBox pre{margin:0 0 12px;max-height:160px;overflow:auto;font:12.5px/1.7 var(--f-ui,inherit);unicode-bidi:plaintext;text-align:start;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--bar-ink);user-select:text;-webkit-user-select:text}
+#errBox .nb-a{display:flex;flex-wrap:wrap;gap:8px}
+#errBox .nb-a button{min-height:46px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--bar-ink)}
+#errBox .nb-a .solid{background:var(--orn);border-color:var(--orn);color:var(--bar)}
+#errBox .er-n{margin:0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){#errBox,#errBox .nb{animation:none!important}}
 .note textarea[readonly]{cursor:text}
 /* round 19 (phones 6.2–6.9" and Fold 6–8): settings leave as softly as they came, on the cover screen and on the open Fold */
 #prefs.pOut{animation:menuOut .18s cubic-bezier(.5,0,.75,.4) forwards!important;pointer-events:none}
@@ -3559,6 +3584,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <button class="pclose" id="prefsX" aria-label="إغلاق الإعدادات"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>إغلاق</span></button>
       <button class="qlink" id="bSrc" style="margin-top:0"><svg viewBox="0 0 24 24"><path d="M5 4.5h9l5 5v10H5z"/><path d="M14 4.5v5h5M8.5 13h7M8.5 16.5h5"/></svg><span>المصادر والتراخيص</span></button>
       <button class="qlink" id="bDev" style="margin-top:0"><svg viewBox="0 0 24 24"><path d="M4.5 9.5h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 11h1.3a2.3 2.3 0 0 1 0 4.6h-1.6"/><path d="M8.5 3.5c-.8 1 .8 2-.1 3M12 3.5c-.8 1 .8 2-.1 3"/></svg><span>عن المطوّر │ اشترِ لي قهوة</span></button>
+      <button class="qlink" id="bBug" style="margin-top:0"><svg viewBox="0 0 24 24"><path d="M6 21V4.5M6 4.5h10.5l-2 4 2 4H6"/></svg><span>أرسل تقرير خطأ</span></button>
     </div>
     <i id="jprog" aria-hidden="true"></i>
     <button class="btn-index" id="bIndex" aria-haspopup="dialog" aria-label="الفهرس"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>الفهرس</span></button>
@@ -3672,13 +3698,13 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   </footer>
 </div>
 <div id="sDrop" hidden role="dialog" aria-modal="true" aria-label="البحث في المصحف" dir="rtl"><div class="sdP">
-  <div class="sdIn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="سورة، جزء، صفحة أو كلمة" autocomplete="off" aria-label="ابحث"><button id="sdX" class="ib" aria-label="إغلاق البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sdIn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sq" type="search" enterkeyhint="search" placeholder="سورة، جزء، حزب، صفحة أو كلمة" autocomplete="off" aria-label="ابحث"><button id="sdX" class="ib" aria-label="إغلاق البحث"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sdScope" role="radiogroup" aria-label="أين تبحث"><button data-scope="all" role="radio" aria-checked="true">كل القرآن</button><button data-scope="sur" role="radio" aria-checked="false" id="sdSur">هذه السورة</button><i></i></div>
   <div id="sres" class="list sres"></div></div></div>
 <div id="scrim" hidden></div><div id="warm" aria-hidden="true"></div>
 <div id="drawer" class="shut" role="dialog" aria-modal="true" aria-label="فهرس المصحف" dir="rtl">
   <div class="dh"><h2>الفهرس</h2><button class="ib" id="bClose" aria-label="إغلاق الفهرس"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="سورة، جزء، صفحة أو كلمة" aria-label="ابحث في الفهرس: سورة، جزء، صفحة أو كلمة" autocomplete="off"></div>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="سورة، جزء، حزب، صفحة أو كلمة" aria-label="ابحث في الفهرس: سورة، جزء، حزب، صفحة أو كلمة" autocomplete="off"></div>
   <section id="kh" aria-label="ختمتي"></section>
   <section id="recent" aria-label="آخر الأماكن" hidden><h3>آخر الأماكن</h3><div class="rcl" id="rcl"></div></section>
   <div class="tabs" role="tablist">
@@ -3971,6 +3997,13 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="measure"></div>
 
+<script>/* «أرسل تقرير خطأ»: the last few script errors, kept on this device only (anora.errs, outside the backup).
+   Nothing reads them but the report window, and nothing leaves the phone unless the person sends a report */
+try{const K="anora.errs",add=(m,w)=>{try{let L=JSON.parse(localStorage.getItem(K)||"[]");if(!Array.isArray(L))L=[];
+    const e={t:Date.now(),m:String(m||"").slice(0,180),w:String(w||"").slice(0,60)},z=L[L.length-1];
+    if(z&&z.m===e.m&&z.w===e.w){z.n=(z.n||1)+1;z.t=e.t}else L.push(e);localStorage.setItem(K,JSON.stringify(L.slice(-8)))}catch(x){}};
+  addEventListener("error",e=>{if(e&&e.message)add(e.message,String(e.filename||"").split("/").pop()+":"+(e.lineno||0)+":"+(e.colno||0))});
+  addEventListener("unhandledrejection",e=>{const r=e&&e.reason,st=r&&r.stack?String(r.stack).split("\n")[1]||"":"";add("promise: "+(r&&r.message||r),st.trim().replace(/^at\s+/,"").replace(/^.*\(/,"").replace(/\)$/,"").split("/").pop())})}catch(e){}</script>
 <script>/*ADHAN*/</script>
 <script>
 /*DATA*/
@@ -5148,18 +5181,26 @@ function ui(){fitGuard();
     /* a narrow phone with the search button in the row: drop the word "سورة" before a long name rather than cut the name */
     ui.ws=s2===s?s[0]:""}
   const pages=mode==="spread"?`الصفحتان ${ar(cur)}–${ar(Math.min(cur+1,NP))}`:`صفحة ${ar(cur)}`;
-  /* a new hizb that starts on the pages in view shows as a range, as the ayah sheet does */
-  const h1=(q>>2)+1,h2=(qOf(pEnd(mode==="spread"?Math.min(cur+1,NP):cur))>>2)+1;
-  const wm=$("wMeta");wm.textContent=`الجزء\u00a0${ar(jOf(id))} │ الحزب ${h2>h1?ar(h1)+"–"+ar(h2):ar(h1)} │ ${pages}`;$("where").setAttribute("aria-label",`${$("wSurah").textContent}، ${wm.textContent}، عن السورة`);
+  /* the hizb and its quarter, as readers and memorisers pace themselves by them (a printed mushaf writes «¼ الحزب ٣»):
+     where the pages in view begin, or, when a quarter, hizb or juz begins on them, that one in gold with a small copy of its
+     margin medallion. On a phone that medallion has only the narrow margin and is too small to read, so this is where
+     the reader sees it */
+  const qz=qOf(pEnd(mode==="spread"?Math.min(cur+1,NP):cur)),qn=QTR[q]===id?q:q<qz?q+1:-1,qk=qn<0?q:qn,
+    qLab=`${["","¼ ","½ ","¾ "][qk%4]}الحزب\u00a0${ar((qk>>2)+1)}`,qSay=qk%4?`${QLAB[qk%4]} ${ar((qk>>2)+1)}`:`الحزب ${ar((qk>>2)+1)}`,
+    qH=qn<0?qLab:`<span class="wq">${qLab}</span>`,jz=`الجزء\u00a0${ar(jOf(id))}`;
+  const wm=$("wMeta");wm.innerHTML=`${jz} │ ${qH} │ ${pages}`;
+  $("where").setAttribute("aria-label",`${$("wSurah").textContent}، ${jz}، ${qSay}${qn<0?"":"، يبدأ في هذه الصفحة"}، ${pages}، عن السورة`);
   /* on a narrow screen the page number already shows in the footer */
   /* the widths are read at the start of the next frame, where the layout is due anyway: read here they forced the whole
      page to be laid out in the middle of every turn */
-  {const short=`الجزء\u00a0${ar(jOf(id))} │ ${pages}`,least=mode==="spread"?pages:`الجزء\u00a0${ar(jOf(id))}`,sn=ui.ws;cancelAnimationFrame(ui.raf);
+  /* too long for the row: the page number goes first (the footer shows it), then the juz; the hizb stays */
+  {const fb=document.querySelector(".foot"),noPn=fb.classList.contains("playing")||fb.classList.contains("memo-on"),
+    short=noPn?`${qH} │ ${pages}`:`${jz} │ ${qH}`,least=qH,sn=ui.ws;cancelAnimationFrame(ui.raf);
     ui.raf=requestAnimationFrame(()=>{const ws=$("wSurah"),wb=ws.parentNode,over=()=>wb.scrollWidth>wb.clientWidth+.5;
       /* a long name in a full row of buttons: first the little diamonds go, then the word "سورة", then the name gets a size
          smaller; it is never cut */
       wb.classList.remove("t1","t2","t3","t4","t5");if(over()){wb.classList.add("t1");if(sn&&over())ws.textContent=sn;if(over())wb.classList.add("t2");if(over())wb.classList.add("t3");if(over())wb.classList.add("t4");if(over())wb.classList.add("t5")}
-      if(wm.scrollWidth>wm.clientWidth+1){wm.textContent=short;if(wm.scrollWidth>wm.clientWidth+1)wm.textContent=least}})}
+      if(wm.scrollWidth>wm.clientWidth+1){wm.innerHTML=short;if(wm.scrollWidth>wm.clientWidth+1)wm.innerHTML=least}})}
   {const j=jOf(id),a=pOf(JUZ[j-1]),b=j<30?pOf(JUZ[j])-1:NP,last=mode==="spread"?Math.min(cur+1,NP):cur;$("jprog").style.transform="scaleX("+Math.max(.04,Math.min(1,(last-a+1)/(b-a+1))).toFixed(3)+")"}
   $("range").value=cur;trkFill(cur);bump($("pnum"));$("pnum").innerHTML=`<b>${mode==="spread"&&cur<NP?ar(cur)+"–"+ar(cur+1):ar(cur)}</b><small>من ${ar(NP)}</small>`;
   khTrack();
@@ -6219,7 +6260,7 @@ function glossClose(){const c=$("gsCard");c.classList.remove("on");setTimeout(()
   book.querySelectorAll(".gsel").forEach(w=>w.classList.remove("gsel","on"));GS=null;if($("sheet").hidden)selA=0;paintHL()}
 $("gsX").onclick=glossClose;
 $("gsCopy").onclick=()=>{const sel=glossSel();if(!sel.length)return;const a0=sel[0].a,a1=sel[sel.length-1].a;
-  copyStr(`${sel.map(o=>AW[o.a][o.j]).join(" ")} [${SUR[sOf(a0)][0]}: ${ar(aOf(a0))}${a1!==a0?"–"+ar(aOf(a1)):""}]`,"نُسخت الكلمات")};
+  copyStr(`${outT(sel.map(o=>AW[o.a][o.j]).join(" "))} [${SUR[sOf(a0)][0]}: ${ar(aOf(a0))}${a1!==a0?"–"+ar(aOf(a1)):""}]`,"نُسخت الكلمات")};
 $("gsWb").onclick=()=>{const sel=glossSel();if(!sel.length)return;const a=sel[0].a;glossClose();wbOpenUI(a)};
 document.addEventListener("pointerdown",e=>{if(GS&&GS.done&&!e.target.closest("#gsCard"))glossClose()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&GS){e.stopImmediatePropagation();glossClose()}},true);
@@ -6264,7 +6305,11 @@ $("aReport").onclick=()=>{const id=selA;if(!id)return;const ver=APP_VER,tf=$("sh
   const u=`https://github.com/hero5000h-creator/-ANORA-/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&labels=report`;
   try{window.open(u,"_blank")||(location.href=u)}catch(e){location.href=u}};
 /* the ayah as people quote it: its text between the Quranic brackets, then the surah and ayah number */
-function ayahQ(id){return `﴿${txt(id)}﴾ [${SUR[sOf(id)][0]}: ${ar(aOf(id))}]`}
+function ayahQ(id){return `﴿${outT(txt(id))}﴾ [${SUR[sOf(id)][0]}: ${ar(aOf(id))}]`}
+/* text that leaves the app (copy, share): the mushaf's own marks for the open tanween (ٖ ٗ ٞ) and the Uthmani sukun (ۡ)
+   are drawn only by mushaf fonts; elsewhere (WhatsApp, notes) they show as a small alif or a stray sign (Mn 2026-12-26).
+   They become the usual tanween and sukun, which every Arabic font draws; letters and other marks stay as they are */
+const outT=t=>t.replace(/\u0656/g,"\u064D").replace(/\u0657/g,"\u064B").replace(/\u065E/g,"\u064C").replace(/\u06E1/g,"\u0652");
 /* the text without its vowels and Quranic marks, for people who paste it where the marks break (Mn 2026-12-12) */
 /* the Uthmani small alif becomes a written alif (الطاغين، أزواج) except in the words plain spelling writes without it
    (هذا، ذلك، لكن، أولئك، الرحمن، إله); صلوٰة → صلاة; a small yā' that is a letter (إبراهيم) is written */
@@ -6275,7 +6320,7 @@ const bareT=t=>t.replace(/\u0671/g,"\u0627").replace(/أ\u0653/g,"آ").replace(/
   .replace(/ـٔا/g,"آ").replace(/ـٔو/g,"ؤو").replace(/ـٔ/g,"ء").replace(/ءا/g,"آ").replace(/أا/g,"أ")
   .replace(/[\u0640\u0654]/g,"").replace(/اا/g,"ا").replace(/\s+/g," ").trim();
 /* several ayat in a row: one pair of Quranic brackets, each ayah followed by its number, then the surah and the range */
-function rangeQ(a,b,bare){const T=i=>bare?bareT(txt(i)):txt(i);
+function rangeQ(a,b,bare){const T=i=>bare?bareT(txt(i)):outT(txt(i));
   if(a===b)return `﴿${T(a)}﴾ [${SUR[sOf(a)][0]}: ${ar(aOf(a))}]`;
   const ids=[];for(let i=a;i<=b;i++)ids.push(i);
   return `﴿${ids.map(i=>`${T(i)} (${ar(aOf(i))})`).join(" ")}﴾ [${SUR[sOf(a)][0]}: ${ar(aOf(a))}–${ar(aOf(b))}]`}
@@ -8790,7 +8835,7 @@ $("mMic").onclick=()=>{LS.on?micStop():micStart()};
 document.addEventListener("keydown",e=>{if(e.key!=="Tab")return;
   const vis=x=>x&&!x.hidden&&getComputedStyle(x).display!=="none"&&x.getBoundingClientRect().width>0;
   /* the topmost open dialog first (the start screen and small cards sit over everything else) */
-  const box=["su","sx","colEd","recPick","easyBox","jdBox","keysBox","manBox","quiz","rmHm","shareBox","guide","sInfo","noteBox","az","wb","sky","sDrop","drawer","prefs","srcBox","repBox","sheet"].map(id=>$(id)).find(x=>vis(x)&&(x.id!=="sheet"||(x.classList.contains("on")&&!x.classList.contains("dock")))&&(x.id!=="drawer"||x.classList.contains("on")));if(!box)return;
+  const box=["su","sx","colEd","recPick","easyBox","jdBox","keysBox","manBox","quiz","rmHm","shareBox","guide","sInfo","noteBox","errBox","az","wb","sky","sDrop","drawer","prefs","srcBox","repBox","sheet"].map(id=>$(id)).find(x=>vis(x)&&(x.id!=="sheet"||(x.classList.contains("on")&&!x.classList.contains("dock")))&&(x.id!=="drawer"||x.classList.contains("on")));if(!box)return;
   const f=[...box.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&!x.closest("[hidden],[inert]")&&x.getClientRects().length);if(!f.length)return;
   const a=document.activeElement,i=f.indexOf(a);
   if(i<0||(!e.shiftKey&&i===f.length-1)||(e.shiftKey&&i===0)){e.preventDefault();(i<0?f[0]:e.shiftKey?f[f.length-1]:f[0]).focus()}},true);
@@ -9045,7 +9090,7 @@ function sdTips(){const r=sdRec.get(),c=a=>a.map(x=>`<button data-sq="${escH(x)}
 let sdScope=store.get("mushaf.sdScope")==="sur"?"sur":"all",sdS=0;
 function sdScopeUI(){const sc=document.querySelector(".sdScope");sc.classList.toggle("sur",sdScope==="sur");
   sc.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.scope===sdScope)));
-  $("sdSur").textContent=`سورة ${SUR[sdS][0]}`;$("sq").placeholder=sdScope==="sur"?`ابحث عن كلمة في سورة ${SUR[sdS][0]}`:"سورة، جزء، صفحة أو كلمة"}
+  $("sdSur").textContent=`سورة ${SUR[sdS][0]}`;$("sq").placeholder=sdScope==="sur"?`ابحث عن كلمة في سورة ${SUR[sdS][0]}`:"سورة، جزء، حزب، صفحة أو كلمة"}
 /* a common word has hundreds of rows («الله» 468, 256 ms to put them all in at once on a mid phone): the first 50 go in at
    once and the rest 50 at a time as the list nears its end */
 let sdMore=[];
@@ -9100,11 +9145,21 @@ function findHTML(raw){
   const q=strip(raw),num=parseInt(q.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)),10),cs=sOf(pStart(cur));let h="";
   const su=SUR.map((s,i)=>[s,i]).filter(([s,i])=>strip(s[0]).includes(q.replace(/^سوره\s*/,""))||num===i+1);
   if(su.length)h+=`<div class="grp"><span>السور</span><span>${ar(su.length)}</span></div>`+su.map(([s,i])=>surRow(s,i,cs)).join("");
-  if(num>=1&&num<=NP){h+=`<div class="grp"><span>انتقال</span><span></span></div>`;
-    if(num<=30){const id=JUZ[num-1];h+=`<button class="row" data-p="${pOf(id)}"><span class="star">${ar(num)}</span><span class="rn"><b>الجزء ${JNAMES[num-1]}</b><small><q>${words(id,4)}</q></small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`}
-    const id=pStart(num);h+=`<button class="row" data-p="${num}"><span class="star">${ar(num)}</span><span class="rn"><b>صفحة ${ar(num)}</b><small>سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))}</small></span><span class="pg-n"></span></button>`}
+  /* a word before the number: «حزب ١٢» opens that hizb and its three quarters; «الجزء ٣٠» and «صفحة ٢٥٥» (offered as
+     examples) go to that juz or page only */
+  const nw=/^(?:ال)?(حزب|جزء|صفحه)\s*(\d+)$/.exec(q.trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))),
+    hz=nw&&nw[1]==="حزب"?+nw[2]:0,jq=nw?(nw[1]==="جزء"?+nw[2]:0):num<=30?num:0,pq=nw?(nw[1]==="صفحه"?+nw[2]:0):num;
+  if(hz>=1&&hz<=60){h+=`<div class="grp"><span>انتقال</span><span></span></div>`;
+    for(let k=(hz-1)*4;k<hz*4;k++){const id=QTR[k],s=SUR[sOf(id)];h+=k%4
+      ?`<button class="sub" data-p="${pOf(id)}"><span class="qtag">${["","¼","½","¾"][k%4]}</span><span class="rn"><small>${QLAB[k%4]} │ ${s[0]} ${ar(aOf(id))}</small><q>${words(id,4)}</q></span><span class="pg-n">${ar(pOf(id))}</span></button>`
+      :`<button class="row" data-p="${pOf(id)}"><span class="star">${ar(hz)}</span><span class="rn"><b>الحزب ${ar(hz)}</b><small><q>${words(id,4)}</q> │ ${s[0]} ${ar(aOf(id))}</small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`}
+    return h}
+  if(jq>=1&&jq<=30||pq>=1&&pq<=NP){h+=`<div class="grp"><span>انتقال</span><span></span></div>`;
+    if(jq>=1&&jq<=30){const num=jq,id=JUZ[num-1];h+=`<button class="row" data-p="${pOf(id)}"><span class="star">${ar(num)}</span><span class="rn"><b>الجزء ${JNAMES[num-1]}</b><small><q>${words(id,4)}</q></small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`}
+    if(pq>=1&&pq<=NP){const num=pq,id=pStart(num);h+=`<button class="row" data-p="${num}"><span class="star">${ar(num)}</span><span class="rn"><b>صفحة ${ar(num)}</b><small>سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))}</small></span><span class="pg-n"></span></button>`}}
+  if(nw)return h||'<div class="empty">لا توجد نتيجة. اكتب اسم سورة، أو رقم جزء أو صفحة، أو «حزب» ورقمه، أو كلمة من القرآن.</div>';
   if(isNaN(num)&&norm(raw,false).n.replace(/ /g,"").length>=2){const t=searchHTML(raw);if(t.indexOf('class="grp"')>=0)h+=t;else if(!h)h=t}
-  return h||'<div class="empty">لا توجد نتيجة. اكتب اسم سورة، أو رقم جزء أو صفحة، أو كلمة من القرآن.</div>'}
+  return h||'<div class="empty">لا توجد نتيجة. اكتب اسم سورة، أو رقم جزء أو صفحة، أو «حزب» ورقمه، أو كلمة من القرآن.</div>'}
 /* ألواني: every highlighted ayah, grouped by colour (with the colour's own topic name, renamable) or by surah, searchable */
 let hlBy=store.get("mushaf.hlBy")==="s"?"s":"c",hlQ="";
 function hlTop(){const n=Object.keys(hl.get()).length;if(!n)return "";
@@ -9396,7 +9451,8 @@ $("devVer").textContent=APP_VER.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 const arD=t=>String(t).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 let penJS=0,penNat=0;addEventListener("pointermove",e=>{if(e.pointerType==="pen"&&!e.buttons)penJS++},{passive:true});
 {const h=window.__penHover;window.__penHover=(x,y)=>{if(x>=0)penNat++;return h&&h(x,y)}}
-if(NATIVE&&PLAT==="android"){nat("Display","info",{}).then(r=>{if(r&&r.ver){$("devVer").textContent=arD(r.ver)+" ("+arD(r.code)+")";$("penChkW").hidden=false}}).catch(()=>{})}
+let natVer="";
+if(NATIVE&&PLAT==="android"){nat("Display","info",{}).then(r=>{if(r&&r.ver){natVer=r.ver+" ("+r.code+")";$("devVer").textContent=arD(r.ver)+" ("+arD(r.code)+")";$("penChkW").hidden=false}}).catch(()=>{})}
 /* the pen check: hover the pen over the page for five seconds; it says whether the phone hands the hovering pen to the app */
 $("penChk").onclick=()=>{const b=$("penChk"),o=$("penRes");b.disabled=true;const j0=penJS,n0=penNat;let a0=null;
   nat("Display","info",{}).then(r=>{a0=r}).catch(()=>{});o.textContent="قرّب رأس القلم من الشاشة دون أن تلمسها، وحرّكه خمس ثوانٍ…";
@@ -9413,7 +9469,49 @@ function devOpen(){srcOpen();setTimeout(()=>{const si=$("srcBox").querySelector(
 function srcOpen(){showPrefs(false,"src");dockSide();const x=$("srcBox");x.hidden=false;getComputedStyle(x).opacity;x.classList.add("on");setTimeout(()=>$("srcX").focus({preventScroll:true,focusVisible:false}),60)}
 function srcClose(){const x=$("srcBox");if(x.hidden)return;x.classList.remove("on");setTimeout(()=>{if(!x.classList.contains("on")){x.querySelector(".si").scrollTo({top:0,behavior:"instant"});x.hidden=true}},reduce?0:root.classList.contains("thumb")?250:210)}
 $("bSrc").onclick=srcOpen;$("bDev").onclick=devOpen;$("prefsX").onclick=e=>{e.stopPropagation();showPrefs(false)};$("srcX").onclick=srcClose;$("srcBox").addEventListener("click",e=>{if(e.target.id==="srcBox")srcClose()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("srcBox").hidden){e.stopImmediatePropagation();srcClose()}},true);$("sInfo").addEventListener("click",e=>{if(e.target.id==="sInfo")sInfoClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("srcBox").hidden){e.stopImmediatePropagation();srcClose()}},true);
+/* «أرسل تقرير خطأ» (Mn 2026-12-26, instead of an automatic crash service): the person writes what happened and sees the
+   whole report before it leaves the phone. The app sends nothing itself: it opens a prefilled issue on the project's
+   GitHub, or the person's own mail app when REPORT_MAIL holds an address, or copies the text */
+const REPORT_MAIL="";
+const errsGet=()=>{try{const L=JSON.parse(localStorage.getItem("anora.errs")||"[]");return Array.isArray(L)?L.filter(e=>e&&e.m):[]}catch(e){return []}};
+const LL=a=>a;
+function bugInfo(){const D=x=>{const d=new Date(x),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+  const ua=navigator.userAgent.replace(/\s*\(KHTML[\s\S]*$/,"").replace(/^Mozilla\/5\.0\s*/,"").slice(0,140);
+  const t=[`${LL("النسخة","Version")}: ${natVer||APP_VER} · ${PLAT}`,`${LL("الجهاز","Device")}: ${ua}`,
+    `${LL("الشاشة","Screen")}: ${Math.round(innerWidth)}×${Math.round(innerHeight)} @${(+devicePixelRatio||1).toFixed(2)}`,
+    `${LL("اللغة","Language")}: ar · ${LL("الحركة","Motion")}: ${LITE.on?"lite":"full"} · ${LL("الصفحة","Page")}: ${cur}`];
+  const L=errsGet();t.push(L.length?`${LL("آخر أخطاء التطبيق","Recent app errors")}:`:LL("لم يُسجَّل خطأ في التطبيق على هذا الجهاز.","No app error was logged on this device."));
+  L.slice().reverse().forEach(e=>t.push(`- ${D(e.t)} ${e.m}${e.w?` (${e.w})`:""}${e.n>1?` ×${e.n}`:""}`));return t.join("\n")}
+function bugText(){const w=$("erT").value.trim(),inc=$("erI").checked;
+  return `${LL("ما حدث","What happened")}:\n${w}`+(inc?`\n\n${LL("معلومات الجهاز","Device details")}:\n${bugInfo()}`:"")}
+function bugOpen(){let bx=$("errBox");
+  if(!bx){bx=document.createElement("div");bx.id="errBox";bx.setAttribute("role","dialog");bx.setAttribute("aria-modal","true");bx.setAttribute("aria-labelledby","erH");
+    bx.innerHTML=`<div class="nb"><div class="nb-h"><b id="erH">أرسل تقرير خطأ</b><button class="ib" id="erX" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`+
+      `<p class="er-l">اكتب ما حدث وما كنت تفعله قبله. ترى التقرير كاملاً هنا، ولا يخرج من جهازك إلا إذا أرسلته أنت.</p>`+
+      `<textarea id="erT" dir="auto" maxlength="1500" aria-label="ما حدث" placeholder="مثلاً: ضغطت «استمع» في سورة البقرة فتوقف الصوت بعد آيتين"></textarea>`+
+      `<label class="er-c"><input type="checkbox" id="erI" checked><span>أرفق معلومات الجهاز وآخر أخطاء التطبيق</span></label>`+
+      `<details id="erD"><summary>ما الذي سيُرفق؟</summary><pre id="erP"></pre></details>`+
+      `<div class="nb-a"><button class="solid" id="erG">أرسل عبر GitHub</button><button id="erM" hidden>أرسل بالبريد</button><button id="erC">نسخ التقرير</button></div>`+
+      `<p class="er-n" id="erN">يحتاج الإرسال عبر GitHub إلى حساب فيه، ويظهر التقرير هناك للجميع، فلا تكتب فيه ما لا تحب أن يُنشر.</p></div>`;
+    document.body.appendChild(bx);
+    bx.addEventListener("click",e=>{e.stopPropagation();if(e.target===bx)bugClose()});bx.addEventListener("pointerdown",e=>e.stopPropagation());
+    $("erX").onclick=bugClose;$("erI").onchange=()=>{$("erD").hidden=!$("erI").checked};
+    const need=()=>{if($("erT").value.trim())return true;toast("اكتب ما حدث أولاً");$("erT").focus();return false};
+    $("erG").onclick=()=>{if(!need())return;const w=$("erT").value.trim(),title=`${LL("تقرير خطأ","Bug report")}: ${w.replace(/\s+/g," ").slice(0,60)}`;
+      /* a link longer than about 8000 characters is refused by GitHub: the oldest errors give way first */
+      let body=bugText(),u="";for(let i=0;i<12;i++){u=`https://github.com/hero5000h-creator/-ANORA-/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&labels=bug`;
+        if(u.length<7800)break;const L=body.split("\n");if(L.length<8)break;L.pop();body=L.join("\n")}
+      try{window.open(u,"_blank")||(location.href=u)}catch(e){location.href=u}bugClose()};
+    $("erM").onclick=()=>{if(!need()||!REPORT_MAIL)return;const u=`mailto:${REPORT_MAIL}?subject=${encodeURIComponent(LL("تقرير خطأ في أنورا","ANORA bug report"))}&body=${encodeURIComponent(bugText())}`;
+      try{location.href=u}catch(e){}bugClose()};
+    $("erC").onclick=()=>{if(!need())return;copyStr(bugText(),"نُسخ التقرير")};
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("errBox")&&!$("errBox").hidden){e.stopImmediatePropagation();bugClose()}},true)}
+  $("erM").hidden=!REPORT_MAIL;$("erP").textContent=bugInfo();$("erD").hidden=!$("erI").checked;$("erD").open=false;
+  bx.classList.remove("out");bx.hidden=false;setTimeout(()=>$("erT").focus({preventScroll:true}),60)}
+function bugClose(){const bx=$("errBox");if(!bx||bx.hidden||bx.classList.contains("out"))return;$("erT").blur();
+  if(reduce)bx.hidden=true;else{bx.classList.add("out");setTimeout(()=>{if(bx.classList.contains("out")){bx.hidden=true;bx.classList.remove("out")}},200)}}
+$("bBug").onclick=e=>{e.stopPropagation();showPrefs(false);setTimeout(bugOpen,reduce?0:120)};$("sInfo").addEventListener("click",e=>{if(e.target.id==="sInfo")sInfoClose()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sInfo").hidden){e.stopImmediatePropagation();sInfoClose()}},true);
 
 {let lastJ=0,hideT;const big=$("scrubBig");
@@ -11105,7 +11203,7 @@ try{new MutationObserver(()=>{if(suOn)suRender()}).observe($("recSelN"),{childLi
 document.addEventListener("keydown",e=>{if(!suOn||!$("recPick").hidden)return;if($("su").querySelector(".su-pk")){if(e.key==="Escape"){e.stopPropagation();e.preventDefault();suPickClose()}return}if(e.key==="Tab"||e.key==="Enter"||e.key===" "||(e.target.closest&&e.target.closest("select,input")&&e.key!=="Escape"))return;
   e.stopPropagation();e.preventDefault();if(e.key==="Escape"&&suI)suGo(suI-1)},true);
 const backSig=()=>[azOpen,azCat,indexOpen,skyFoc>=0,memo.on,RC.on,inkOn,$("sheet").classList.contains("on"),$("app").classList.contains("imm"),
-  $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","gsCard","noteBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azCity","azQb","azList","repBox","easyBox","jdBox","quiz","wb","sky","skyAy"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
+  $("lpBar").classList.contains("on"),...["sDrop","prefs","srcBox","shareBox","gsCard","noteBox","errBox","colEd","recPick","sInfo","guide","manBox","cont","azPS","azCity","azQb","azList","repBox","easyBox","jdBox","quiz","wb","sky","skyAy"].map(i=>{const e=$(i);return !!e&&!e.hidden&&!e.classList.contains("off")&&!e.classList.contains("out")&&(i!=="quiz"||e.classList.contains("on"))})].join();
 /* Android back, one step at a time:
    1 a panel opened from another one (sources or the guide from settings, the quiz or a reflection from the index)
      closes and the one it came from comes back
@@ -11119,8 +11217,9 @@ const menuUnder=Object.assign(()=>{showPrefs(true);if(!reduce)$("prefs").classLi
 const backOpen=s=>s.split(",").some(x=>x==="true");
 const vis=id=>{const e=$(id);return !!e&&!e.hidden&&!e.classList.contains("out")&&!e.classList.contains("off")};
 /* remember where a sub-panel was opened from (capture phase: before the button's own handler closes the parent) */
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#bSrc,#bDev,#bGuide,#qzOpen,#list [data-note]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#bSrc,#bDev,#bBug,#bGuide,#qzOpen,#list [data-note]");if(!t)return;
   if((t.id==="bSrc"||t.id==="bDev")&&vis("prefs"))backFrom.srcBox=menuUnder;
+  else if(t.id==="bBug"&&vis("prefs"))backFrom.errBox=menuUnder;
   else if(t.id==="bGuide"&&vis("prefs"))backFrom.manBox=menuUnder;
   else if(t.id==="qzOpen"&&indexOpen)backFrom.quiz=()=>openIndex();
   else if(t.dataset.note&&indexOpen)backFrom.sheet=()=>openIndex()},true);
