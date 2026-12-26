@@ -4073,12 +4073,15 @@ const TX_SKIP='[lang="ar"],#book .pg,.fltx,.fb,#shText,.trAr,q,.qtx,#rcTx,.an,#f
 /* arrows that point the way of reading turn round with it: chevrons drawn as SVG and the little «‹» signs */
 const TX_CHEV=new Set(["M15 6l-6 6 6 6","M9 6l6 6-6 6","M14.5 6l-6 6 6 6"]);
 const txFlip=e=>{if(e.tagName==="path"&&TX_CHEV.has(e.getAttribute("d"))&&!e.closest("#book")){const g=e.ownerSVGElement;if(g)g.classList.add("txFlip")}};
-function txEl(el){if(el.nodeType===3){const v=el.nodeValue;if(v==="‹"||v==="›"){el.nodeValue=v==="‹"?"›":"‹";return}if(/[\u0600-\u06FF]/.test(v)){const p=el.parentElement;if(p&&p.closest(TX_SKIP))return;const t=tx(v);if(t!==v)el.nodeValue=t}return}
+/* a «‹» turned round here changes the text node again: the observer then sees that change, and must not turn it back
+   (it did, endlessly, and froze the page, e.g. the adhkar row of «ورد اليوم» that ends in «‹») */
+const TX_FL=new WeakMap(),txChev=t=>{const v=t.nodeValue;if(TX_FL.get(t)===v)return;const r=v==="‹"?"›":"‹";TX_FL.set(t,r);t.nodeValue=r};
+function txEl(el){if(el.nodeType===3){const v=el.nodeValue;if(v==="‹"||v==="›"){txChev(el);return}if(/[\u0600-\u06FF]/.test(v)){const p=el.parentElement;if(p&&p.closest(TX_SKIP))return;const t=tx(v);if(t!==v)el.nodeValue=t}return}
   if(el.nodeType!==1||el.closest('[lang="ar"],script,style'))return;
   for(const a of ["aria-label","title","placeholder","alt"]){const v=el.getAttribute(a);if(v&&/[\u0600-\u06FF]/.test(v)){const t=tx(v);if(t!==v)el.setAttribute(a,t)}}
   const w=document.createTreeWalker(el,5,{acceptNode:n=>n.nodeType===1&&n.matches('[lang="ar"],script,style')?2:1});let n;const T=[],E=[];
   const sk=el.closest(TX_SKIP);txFlip(el);while(n=w.nextNode())if(n.nodeType===1){E.push(n);txFlip(n)}else if(!sk&&!n.parentElement.closest(TX_SKIP))T.push(n);
-  for(const t of T)if(t.nodeValue==="‹"||t.nodeValue==="›")t.nodeValue=t.nodeValue==="‹"?"›":"‹";
+  for(const t of T)if(t.nodeValue==="‹"||t.nodeValue==="›")txChev(t);
   for(const t of T){const v=t.nodeValue;if(/[\u0600-\u06FF]/.test(v)){const r=tx(v);if(r!==v)t.nodeValue=r}}
   for(const e of E)for(const a of ["aria-label","title","placeholder","alt"]){const v=e.getAttribute(a);if(v&&/[\u0600-\u06FF]/.test(v)){const r=tx(v);if(r!==v)e.setAttribute(a,r)}}}
 if(EN){window.__tx=tx;document.documentElement.lang="en";document.documentElement.dir="ltr";document.documentElement.classList.add("en");document.title="ANORA";
@@ -5525,8 +5528,9 @@ function rasterFonts(){if(RS.fp)return RS.fp;const css=rasterCSS(),U=[...new Set
     .then(L=>{let c=RS.css;for(const [u,d] of L)c=c.split(u).join(d);RS.css=c;RS.img.clear()}).catch(()=>{RS.fp=null})}
 /* page images are kept per book size (the player bar arriving or leaving changes it), so a size seen before needs none drawn again */
 const rk=p=>W+"x"+H+mode+":"+p;
-/* Latin names and licences in the sources list are kept whole and left to right, so «GPL-3.0» never breaks across lines among Arabic */
-(()=>{const box=$("srcBox");if(!box)return;const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),L=[];let n;while((n=tw.nextNode()))if(/[A-Za-z]/.test(n.nodeValue)&&!n.parentElement.closest("bdi,a,button,code"))L.push(n);
+/* Latin names and licences in the sources list are kept whole and left to right, so «GPL-3.0» never breaks across lines among Arabic
+   (Arabic only: in English the whole list is Latin, and kept whole it ran off the panel) */
+(()=>{const box=$("srcBox");if(!box||EN)return;const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),L=[];let n;while((n=tw.nextNode()))if(/[A-Za-z]/.test(n.nodeValue)&&!n.parentElement.closest("bdi,a,button,code"))L.push(n);
   L.forEach(t=>{const f=document.createDocumentFragment(),v=t.nodeValue,re=/[A-Za-z][\w.\-\/+]*(?: [A-Za-z0-9][\w.\-\/+]*)*/g;let i=0,m;
     while((m=re.exec(v))){f.append(v.slice(i,m.index));const b=document.createElement("bdi");b.dir="ltr";b.style.whiteSpace="nowrap";b.textContent=m[0];f.append(b);i=m.index+m[0].length}
     f.append(v.slice(i));t.replaceWith(f)})})();
@@ -9546,7 +9550,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sInfo").hidden)
 /* auto page turn: the page turns by itself every few seconds (the ring shows how long is left); a swipe
    or a jump restarts the count, the sheet or the index pause it, and the veil dims the screen at night */
 const AT={on:false,paused:false,sec:+store.get("mushaf.autoSec")||60,left:0,last:0,raf:0};
-const atLabel=()=>{$("atSec").textContent=AT.sec<60?`${ar(AT.sec)} ث`:`${ar(Math.floor(AT.sec/60))}:${ar(String(AT.sec%60).padStart(2,"0"))} د`};
+const atLabel=()=>{$("atSec").textContent=AT.sec<60?`${ar(AT.sec)} ${EN?"s":"ث"}`:`${ar(Math.floor(AT.sec/60))}:${ar(String(AT.sec%60).padStart(2,"0"))} ${EN?"min":"د"}`};
 function atStart(){AT.on=true;AT.paused=false;AT.left=AT.sec*1000;AT.last=performance.now();$("autoBar").hidden=false;root.classList.add("atOn");$("autoBar").classList.remove("paused","out");$("bAuto").setAttribute("aria-pressed","true");atLabel();azNudgeHide();hideHint();
   /* a few checks a second (the ring eases between them); it used to run every screen frame for as long as the
      auto turn was on, which kept the phone busy through a long reading */
