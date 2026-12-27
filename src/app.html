@@ -1958,6 +1958,8 @@ html[data-theme="dark"] .dnb .dn-m{transform:none;opacity:1}
 .mn{border:1px solid var(--line);border-radius:20px;padding:12px 16px 16px;background:color-mix(in srgb,var(--paper) 40%,var(--bar))}
 .mart{height:150px;display:grid;place-items:center;border-radius:16px;background:var(--paper);margin-bottom:8px;overflow:hidden}
 .mart svg{width:200px;height:150px;overflow:visible}
+/* phone on its side: the picture shrinks so the guide's words show under it */
+@media (max-height:500px){.mart{height:88px}.mart svg{width:118px;height:88px}}
 .mn h3{font-family:var(--f-display);font-size:21px;margin:2px 0 4px}
 .mlead{margin:0 0 8px;font-size:15px;line-height:1.85;color:var(--bar-ink)}
 .mn ol{margin:0;list-style-type:arabic-indic;padding-inline-start:24px;display:grid;gap:8px;font-size:15px;line-height:1.8;color:var(--muted)}
