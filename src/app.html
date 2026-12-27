@@ -1963,6 +1963,9 @@ html[data-theme="dark"] .dnb .dn-m{transform:none;opacity:1}
 .mn h3{font-family:var(--f-display);font-size:21px;margin:2px 0 4px}
 .mlead{margin:0 0 8px;font-size:15px;line-height:1.85;color:var(--bar-ink)}
 .mn ol{margin:0;list-style-type:arabic-indic;padding-inline-start:24px;display:grid;gap:8px;font-size:15px;line-height:1.8;color:var(--muted)}
+html.en .mn ol{list-style-type:decimal}
+/* English lines: no lone last word (impeccable «straggler») */
+html.en :is(.mn li,.mn p,#sx small,.posture small,.row small){text-wrap:pretty}
 .mn ol li::marker{color:var(--orn);font-weight:600}
 .mtry{margin-top:12px;height:40px;padding:0 20px;border-radius:20px;background:var(--sel);color:var(--orn);font-weight:600;font-size:15px}
 .mend{display:flex;gap:8px;justify-content:center;padding:8px 0 4px}
@@ -8371,7 +8374,7 @@ function rmHomeFill(){const id=rmLastId(),k=RM.last||"follow";
     $("rmErrL").innerHTML=E.map(x=>`<li><button data-e="${x.a}"><span class="t"><q>${escH(x.w.slice(0,3).join("، "))}</q><small>سورة ${SUR[sOf(x.a)][0]} │ الآية ${ar(aOf(x.a))}</small></span><span class="a">${numW(x.n,"خطأ واحد","خطآن","أخطاء","خطأً")}</span></button></li>`).join("")}
   /* word of the day, from the word-by-word glossary */
   {const b=$("rmWd");try{gharib().then(()=>{const x=wdToday();if(!x){b.hidden=true;return}
-    b.innerHTML=`<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5M9 8.5h6"/></svg></i><span><b>كلمة اليوم: <q>${escH(x[1])}</q></b><small>${escH(x[2].length>60?x[2].slice(0,58)+"…":x[2])}</small></span>`;
+    b.innerHTML=`<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5M9 8.5h6"/></svg></i><span><b>كلمة اليوم: <q>${escH(x[1])}</q></b><small${LA}>${escH(x[2].length>60?x[2].slice(0,58)+"…":x[2])}</small></span>`;
     b.hidden=false;b.onclick=()=>wdShow(x)},()=>{b.hidden=true})}catch(e){b.hidden=true}}
   hjFill();rmList()}
 function rmList(){const nm=x=>x.replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي"),
@@ -9472,7 +9475,7 @@ function recParts(H,A){const P=[];
   let rk=0;P.forEach(p=>{if(p.k==="q"&&sOf(p.a)===0&&aOf(p.a)<=2)rk++;p.r=rk});return P}
 function recSum(P){const q=P.filter(p=>p.k==="q"),rk=Math.max(0,...P.map(p=>p.r||0)),S=[...new Set(q.filter(p=>sOf(p.a)!==0).map(p=>SUR[sOf(p.a)][0]))];
   return (rk>=2?numW(rk,"ركعة واحدة","ركعتان","ركعات","ركعة")+(S.length?" │ ":""):"")+S.slice(0,3).join("، ")+(S.length>3?"…":"")}
-const REC_K={s:"سمع الله لمن حمده",m:"التسليم",n:"آمين",t:"تكبير",o:"كلام"};
+const REC_K=EN?{s:"Sami' Allahu liman hamidah",m:"Salam",n:"Amin",t:"Takbir",o:"Speech"}:{s:"سمع الله لمن حمده",m:"التسليم",n:"آمين",t:"تكبير",o:"كلام"};
 async function recPlay(id){const r=recList().find(x=>x.id===id);if(!r)return recOpen();let D;
   try{const f=await nat("Filesystem","readFile",{path:`rec/${id}.json`,directory:"DATA",encoding:"utf8"});D=JSON.parse(f.data)}catch(e){D={ms:[],a:[],parts:[]}}
   const {uri}=await nat("Filesystem","getUri",{path:`rec/${id}.${r.ext}`,directory:"DATA"});recStop();
@@ -10012,7 +10015,7 @@ function muListHTML(){
     const a0=Math.max(0,ks[0]-1),a1=Math.min(W.length-1,Math.max(ks[ks.length-1]+1,a0),a0+11);
     const ph=(a0?"… ":"")+W.slice(a0,a1+1).map((w,i)=>{const v=st.get(a0+i),t=escH(qY(w));return v===1?`<mark>${t}</mark>`:v===2?`<span class="mdf">${t}</span>`:t}).join(" ").replace(/<\/mark> <mark>/g," ")+(a1<W.length-1?" …":"");
     const tw=[...new Set(MUT.get(id).flatMap(e=>e.ms.flat()).filter(x=>x!==id))].sort((a,b)=>a-b);
-    const tl=tw.slice(0,3).map(x=>`${SUR[sOf(x)][0]} ${ar(aOf(x))}`).join("، ")+(tw.length>3?` و${numW(tw.length-3,"موضع آخر","موضعان آخران","مواضع أخرى","موضعًا آخر")}`:"");
+    const tl=tw.slice(0,3).map(x=>`${SUR[sOf(x)][0]} ${ar(aOf(x))}`).join("، ")+(tw.length>3?`${EN?" and ":" و"}${numW(tw.length-3,"موضع آخر","موضعان آخران","مواضع أخرى","موضعًا آخر")}`:"");
     h+=`<button class="row mu" data-p="${pOf(id)}" data-a="${id}" data-mu="1"><span class="star">${ar(aOf(id))}</span><span class="rn"><b>${SUR[sOf(id)][0]} │ الآية ${ar(aOf(id))}</b><q>${ph}</q><small>تشبه: ${tl}</small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`});
   if(!ids.length)h+='<div class="empty">لا متشابهات في هذا الجزء بهذا الاختيار</div>';
   return h}
@@ -10952,7 +10955,7 @@ async function azRemToggle(w){const r=azRemGet();r[w].on=!r[w].on;
   if(r[w].on){let ok=false;try{let p=await nat("LocalNotifications","checkPermissions");if(p.display!=="granted")p=await nat("LocalNotifications","requestPermissions");ok=p.display==="granted"}catch(e){}
     if(!ok){toast((PLAT==="electron"?"اسمح لأنورا بالإشعارات من إعدادات "+DESK:"اسمح لأنورا بالإشعارات من إعدادات الهاتف")+" حتى يصلك التذكير");r[w].on=false}}
   store.set("mushaf.azRem",JSON.stringify(r));azSetUI();await azRemApply();if(r[w].on)toast(`سيصلك تذكير ${AZ_REM[w].title} كل يوم الساعة ${ar(r[w].t)}`)}
-function azTmSay(){for(const id of ["azRemM","azRemE"]){const t=$(id),l=t.parentNode,m=/^(\d\d):(\d\d)$/.exec(t.value);if(m){const h=+m[1];l.firstElementChild.textContent=`${ar(h%12||12)}:${ar(m[2])} ${h<12?"ص":"م"}`}l.classList.toggle("off",t.disabled)}}
+function azTmSay(){for(const id of ["azRemM","azRemE"]){const t=$(id),l=t.parentNode,m=/^(\d\d):(\d\d)$/.exec(t.value);if(m){const h=+m[1];l.firstElementChild.textContent=`${ar(h%12||12)}:${ar(m[2])} ${h<12?(EN?"AM":"ص"):(EN?"PM":"م")}`}l.classList.toggle("off",t.disabled)}}
 for(const id of ["azRemM","azRemE"]){$(id).addEventListener("input",azTmSay);$(id).addEventListener("click",e=>{try{e.target.showPicker()}catch(x){}})}
 $("azRemMs").onclick=()=>azRemToggle("m");$("azRemEs").onclick=()=>azRemToggle("e");
 for(const [id,w] of [["azRemM","m"],["azRemE","e"]])$(id).addEventListener("change",e=>{const r=azRemGet();if(!/^\d\d:\d\d$/.test(e.target.value))return;r[w].t=e.target.value;store.set("mushaf.azRem",JSON.stringify(r));azRemApply()});
