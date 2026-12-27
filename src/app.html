@@ -970,6 +970,8 @@ html.en :is(#bookwrap,#book,.fltx,.fb,.trAr,#shText,q,#rcTx,#rmCq,.qtx,.an,.az-t
 #app.memo #book .lb [data-a].serr.s3:not(.hid){background:color-mix(in srgb,var(--tj-md) 16%,transparent);border-radius:4px;box-shadow:inset 0 -3px 0 var(--tj-md)}
 #flHear .fh-no{color:var(--muted);font-size:calc(13px * var(--uz,1));padding:0 8px;border-inline-start:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:0}
 #flHear .fh-no[hidden]{display:none}
+#flHear .fh-pz{color:var(--gold,#b8892b);font-weight:700;font-size:calc(13px * var(--uz,1));padding:0 10px;border-inline-start:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:0}
+#flHear .fh-pz[hidden]{display:none}
 .elNote{margin:8px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}
 #app.memo #book .lb [data-a].serr.hid{background:linear-gradient(var(--tj-md),var(--tj-md)) left 78%/100% 2px no-repeat}
 @keyframes miss{0%,100%{background-color:transparent}40%{background-color:color-mix(in srgb,var(--tj-md) 28%,transparent)}}
@@ -1220,6 +1222,7 @@ html.lite .tjv *{animation:none!important}
 .rm-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rm-b button{all:unset;box-sizing:border-box;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer}
 .rm-b button.q{border:0;color:var(--muted)}
+.rm-b button.go{grid-column:1/-1;background:var(--gold,#b8892b);color:#fff;border:0}
 .rm-b svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* a phone on its side: the dock and the card stand in a column at the side, so a mistake's card never covers the word it is about */
 @media (orientation:landscape) and (max-height:560px){#app.rm #rcBig{left:calc(40% + env(safe-area-inset-left,0px));box-shadow:0 0 0 100vmax var(--paper)}
@@ -3629,8 +3632,9 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <div class="posture" id="lbRow" hidden><span>الاستماع بنموذج Quran Lab<small id="lbSt"></small></span><button class="tg" id="bLb" role="switch" aria-checked="true" aria-label="الاستماع بنموذج Quran Lab"></button></div>
       <div class="posture" id="tlRow" hidden><span>فحص الحركات بنموذج Tilawa<small id="tlSt">نموذج Tilawa v6 المفتوح يصغي مع المتابعة ويفحص الحركات، على جهازك دون إنترنت</small></span><button class="tg" id="bTl" role="switch" aria-checked="true" aria-label="فحص الحركات بنموذج Tilawa"></button></div>
       <div class="posture" id="lsRow" hidden><span>مشاركة التلاوات مع Quran Lab<small>لا يُشارَك شيء من تلاوتك إلا إذا وافقت. من هنا ترى ما شاركته أو توقفه أو تحذفه</small></span><button class="pbtn" id="bLs">فتح</button></div>
-      <div class="posture" id="esRow" hidden><span>لا تكمل حتى أصحح الخطأ<small>الكلمة الحمراء توقف المتابعة وتعود كلمتين حتى تقرأها صحيحة. وإذا أطفأته بقيت حمراء واستمرت المتابعة</small></span><button class="tg" id="bEs" role="switch" aria-checked="true" aria-label="لا تكمل حتى أصحح الخطأ"></button></div>
+      <div id="esRow" hidden><h3>عند الخطأ</h3><div class="seg" id="esSeg" role="group" aria-label="ما يحدث عند الخطأ"><button class="sw" data-es="0">أكمل</button><button class="sw" data-es="1">انتظر التصحيح</button><button class="sw" data-es="2">أوقف الاستماع</button></div><p class="elNote" id="esNote"></p></div>
       <div class="posture" id="mdRow" hidden><span>تنبيه المدّ<small>يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي</small></span><button class="tg" id="bMd" role="switch" aria-checked="true" aria-label="تنبيه المدّ"></button></div>
+      <div id="msRow" hidden><h3>أسلوب المدّ في تلاوتك</h3><div class="seg" id="mstSeg" role="group" aria-label="أسلوب المدّ"><button class="sw" data-mst="t">توسّط المنفصل</button><button class="sw" data-mst="q">قصر المنفصل</button><button class="sw" data-mst="h">حدر</button></div><p class="elNote" id="mstNote"></p></div>
       <div class="posture" id="ebRow" hidden><span>اهتزاز وصوت عند الخطأ<small>هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء</small></span><button class="tg" id="bEb" role="switch" aria-checked="true" aria-label="اهتزاز وصوت عند الخطأ"></button></div>
       <div id="elRow" hidden><h3>شدة كشف الخطأ</h3><div class="seg" id="elSeg"><button class="sw" data-el="0">متساهل</button><button class="sw" data-el="1">عادي</button><button class="sw" data-el="2">صارم</button></div><p class="elNote" id="elNote"></p></div>
       <div id="fbRow" hidden><h3>توقيت التنبيه على الخطأ</h3><div class="seg" id="fbSeg"><button class="sw" data-fb="0">فوري</button><button class="sw" data-fb="1">متوازن</button><button class="sw" data-fb="2">متمهّل</button></div><p class="elNote" id="fbNote"></p></div>
@@ -8003,14 +8007,15 @@ $("bMemo").onclick=()=>{showPrefs(false);memo.range=null;const was=memo.on&&!mem
    microphone listens again from the same place. */
 const flH={id:0,au:null,was:false,t:0};
 function flHearEl(){let c=$("flHear");if(c)return c;c=document.createElement("div");c.id="flHear";c.hidden=true;c.setAttribute("role","group");
-  c.innerHTML='<button type="button" class="fh-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span></span></button><button type="button" class="fh-no">ليس خطأً</button><button type="button" class="fh-x" aria-label="إخفاء"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
+  c.innerHTML='<button type="button" class="fh-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span></span></button><button type="button" class="fh-pz" hidden>تابع من هنا</button><button type="button" class="fh-no">ليس خطأً</button><button type="button" class="fh-x" aria-label="إخفاء"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
   ["pointerdown","click"].forEach(t=>c.addEventListener(t,e=>e.stopPropagation()));
-  c.querySelector(".fh-go").onclick=()=>flHearPlay();c.querySelector(".fh-no").onclick=()=>markNotErr(LS.lastErr);c.querySelector(".fh-x").onclick=()=>flHearHide();$("app").append(c);return c}
+  c.querySelector(".fh-go").onclick=()=>flHearPlay();c.querySelector(".fh-no").onclick=()=>markNotErr(LS.lastErr);c.querySelector(".fh-pz").onclick=()=>errResume();c.querySelector(".fh-x").onclick=()=>flHearHide();$("app").append(c);return c}
 function flHearPlace(){const c=$("flHear");if(!c||c.hidden)return;const f=document.querySelector("#app>.foot"),r=f&&f.getBoundingClientRect();c.style.bottom=Math.max(12,r&&r.height?innerHeight-r.top+10:12)+"px"}
 function flHearShow(id){if(!id||!memo.follow)return;const c=flHearEl();if(flH.au&&flH.id!==id)return;flH.id=id;
   c.querySelector("span").textContent=flH.au?"إيقاف الاستماع":`اسمع الآية ${ar(aOf(id))} من القارئ`;c.classList.toggle("on",!!flH.au);
   c.querySelector(".fh-no").hidden=!(LS.lastErr&&LS.lastErr.isConnected&&LS.lastErr.classList.contains("err"));
   if(c.hidden){c.hidden=false;c.classList.remove("in");void c.offsetWidth;c.classList.add("in")}flHearPlace()}
+flHearShow.pz=()=>{const c=$("flHear");if(c)c.querySelector(".fh-pz").hidden=!(LS.pz&&!LS.on&&memo.follow)};
 function flHearHide(){flHearDone(true);const c=$("flHear");if(c)c.hidden=true;flH.id=0}
 function flHearPlay(){const id=flH.id;if(!id)return;if(flH.au){flHearDone();return}
   flH.was=LS.on;if(LS.on)micStop();if(player.on)setPlaying(false);
@@ -8304,6 +8309,7 @@ function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNot
   else if(d==="hear"&&w){flH.id=+w.dataset.a;flHearPlay()}
   else if(d==="mine"&&w)rmPlayMine(w);
   else if(d==="no"&&w){LS.lastErr=w;markNotErr(w);rmNote(null)}
+  else if(d==="go")errResume();
   else if(d==="x")rmNote(null)}
 const rmQ=t=>`<q>${escH(t)}</q>`;
 /* the madd in a word (U+0653): its kind and how many harakat it takes in Hafs from ash-Shatibiyya. The mushaf writes most
@@ -8322,6 +8328,8 @@ function rmMaddKind(t){t=String(t||"");const i=t.indexOf("\u0653");if(i<0)return
     k=L;break}
   /* يا and ها joined to the next word in writing only */
   if(k===T&&/^[^\u0621-\u064A]*((?:\u0627\u0654|[\u0648\u0641])[\u064B-\u0652]*)?[\u064A\u0647]\u064E\u0670\u0653/.test(t))k=M;
+  /* the reader's own way with the separated madd (أسلوب المدّ) */
+  if(k===M&&store.get("mushaf.mStyle")==="q")return {t:"مدّ منفصل",c:2,s:"حركتان (قصر المنفصل)"};
   return k}
 /* the word due holds a madd: its card comes up as the reader reaches it (unless a mistake card is open), its line fills
    at a steady pace of harakat as a guide, and when the engine has timed the word the line says if the madd was full */
@@ -8343,7 +8351,7 @@ function tjViz(k,n){const S=(b)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${
 /* the rule in two to four words, for a reader who cannot stop to read a sentence; the sentence opens on a touch */
 const TJ_CUE={ml:"ستّ حركات",mw:"أربع أو خمس حركات",mj:"أربع أو خمس، وحركتان وقفاً",md:"حركتان عند الوقف",gs:"غنّة حركتين",ik:"غنّة حركتين بلا نون صريحة",ig:"أدغِم مع غنّة حركتين",in:"أدغِم بلا غنّة",iq:"اقلبها ميماً مع غنّة",ms:"أخفِ الميم مع غنّة",mm:"ميم مشدّدة مع غنّة",qs:"نبرة خفيفة بلا حركة",qk:"نبرة أوضح عند الوقف"};
 /* what a word carries: its madd and its other rules, the same for the card, the name over the word and the colours */
-const RM_RC=new WeakMap();
+let RM_RC=new WeakMap();
 function rmRule(w){if(!w||!w.isConnected)return null;if(RM_RC.has(w))return RM_RC.get(w);
   let m=rmMaddKind(w.textContent);const T=tjWord(w),JN={ik:1,ig:1,iq:1,in:1,ms:1,mm:1,qk:1},cap=m?1:2;
   let ks=T?T.ks.filter(k=>TJ_HOW[k]&&TJ_RULES[k]&&(m?TJ_RULES[k][0]!=="md":true)):[];if(ks.length>cap)ks=ks.filter(k=>JN[k]).concat(ks.filter(k=>!JN[k])).slice(0,cap);
@@ -8420,7 +8428,7 @@ function rmPlayMine(w){const u=w&&RM.clips.get(mKey(w));if(!u)return;if(RM.au){R
   const was=LS.on;if(was)micStop();if(player.on)setPlaying(false);const a=new Audio(u);RM.au=a;
   const done=()=>{if(RM.au!==a)return;RM.au=null;if(was&&RM.on&&!LS.on)micStart();rmPaint()};a.onended=done;a.onerror=done;a.play().catch(done)}
 function rmErrNote(w){if(!w||!w.dataset.a)return null;const r=SESS.e.get(mKey(w)),h=r&&r.h||"",t=w.textContent.trim();
-  const mine=RM.clips.has(mKey(w)),btn=`<div class="rm-b${mine?" rm-b3":""}"><button data-do="hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>القارئ</button>${mine?`<button data-do="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12l9.5-6z"/></svg>تلاوتك</button>`:""}<button data-do="no" class="q">ليس خطأً</button></div>`;
+  const mine=RM.clips.has(mKey(w)),btn=`<div class="rm-b${mine?" rm-b3":""}"><button data-do="hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>القارئ</button>${mine?`<button data-do="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12l9.5-6z"/></svg>تلاوتك</button>`:""}<button data-do="no" class="q">ليس خطأً</button>${LS.pz===w&&!LS.on?`<button data-do="go" class="go">تابع من هنا</button>`:""}</div>`;
   if(h==="-")return{k:"skip",w,h:`<div class="rm-r"><div class="rm-t"><b>تجاوزت كلمة</b><small>وما زلتُ أتابعك</small></div><span class="rm-w e">${escH(t)}</span><button class="rm-s" data-do="back">ارجع إليها</button></div>`};
   if(h[0]==="\u064E"&&h.length>1){const hw=h.slice(1),v=rmVowelSay(t,hw);
     return{k:"vow",w,h:`<div class="rm-t"><b>${escH(v?v.t:"حركة قُرئت على غير وجهها")}</b><small>${escH(v?v.h:"راجع حركات الكلمة")}</small></div><div class="rm-c"><div class="no"><small>ما سمعته</small>${rmQ(hw)}</div><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`}}
@@ -8680,7 +8688,7 @@ function stopAt(el){el.classList.remove("chk");pvShow(0);
   let j=L.findIndex(x=>x[2]===el);
   /* a word of a page already turned away: red to revise, nothing to go back to */
   if(j<0){sErr(el);return}
-  sErr(el);LS.hold=el;LS.hEl=null;LS.hRun=0;LS.hF=0;LS.miss=0;LS.done=0;LS.pl=null;
+  sErr(el);LS.hold=el;LS.hEl=null;LS.hRun=0;LS.hF=0;LS.miss=0;LS.done=0;LS.pl=null;if(errMode()===2)errPause(el);
   {const j0=j;let c=0,k=j;while(k>0&&c<2){k--;if(!isMk(L[k][2]))c++}
     /* the words gone back over were read right once: read again, they are not marked a second time */
     LS.rw=new Set(L.slice(k,j0).map(x=>x[2]))}
@@ -8925,10 +8933,19 @@ document.querySelectorAll(".lic").forEach(d=>d.addEventListener("toggle",()=>{co
 /* ---------- mistakes while following (Android's own recogniser): stop on them or not, a buzz and a soft tone when a
    word turns red, how strict the check is, and "not a mistake" for a red the recogniser got wrong */
 const newEngine=()=>store.get("mushaf.flEng")!=="0";
-const errStop=()=>store.get("mushaf.errStop")!=="0",errBuzz=()=>store.get("mushaf.errBuzz")!=="0",errLvl=()=>{const v=store.get("mushaf.errLvl");return v==="0"?0:v==="2"?2:1};
+const errMode=()=>{const v=store.get("mushaf.errStop");return v==="0"?0:v==="2"?2:1},errStop=()=>errMode()>0,errBuzz=()=>store.get("mushaf.errBuzz")!=="0",errLvl=()=>{const v=store.get("mushaf.errLvl");return v==="0"?0:v==="2"?2:1};
 const EL_NOTE=["يُظهر بالأحمر الكلمات التي يُسمع بوضوح أنها كلمة أخرى فقط، ولا يحاسب على الحرف الواحد","الافتراضي: يُظهر الكلمة بالأحمر إذا قُرئت كلمة أخرى مكانها، أو تغيّر فيها حرف مدّ","يحاسب حتى على الكلمات القصيرة، وقد يُخطئ في التلوين بالأحمر أكثر"];
+/* what a mistake does (Mn 2026-12-27, from Ilmify): go on with the word in red, wait two words back until it is said right, or
+   stop listening there so the reader can look, hear it and go on from it with one touch */
+const ES_NOTE=["تبقى الكلمة حمراء وتستمر المتابعة دون توقف","تعود المتابعة كلمتين وتنتظر حتى تقرأ الكلمة صحيحة","يتوقف الاستماع عند الخطأ لتراجعه، ثم تلمس «تابع من هنا»"];
+/* «أوقف الاستماع»: the microphone rests a breath after the mistake (the recogniser's last seconds are taken first, for «تلاوتك»),
+   and «تابع من هنا» listens again from the same place: the follow-along still waits two words back */
+function errPause(el){LS.pz=el;clearTimeout(errPause.t);errPause.t=setTimeout(()=>{if(LS.pz!==el||!LS.on||!memo.follow)return;micStop();
+  toast("توقف الاستماع عند الخطأ. راجع الكلمة ثم المس «تابع من هنا»");if(el.dataset.a){flHearShow(+el.dataset.a);flHearShow.pz()}if(RM.on&&RM.note&&RM.note.w===el)rmNote(rmErrNote(el))},1300)}
+function errResume(){LS.pz=null;clearTimeout(errPause.t);if(memo.on&&memo.follow&&!LS.on)micStart();flHearShow.pz();if(RM.on&&RM.note&&/^(vow|word|err|skip)$/.test(RM.note.k))rmNote(null)}
+function esPaint(){const v=String(errMode());document.querySelectorAll("#esSeg [data-es]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.es===v)));$("esNote").textContent=ES_NOTE[+v]}
 function elPaint(){const v=String(errLvl());document.querySelectorAll("#elSeg [data-el]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.el===v)));$("elNote").textContent=EL_NOTE[+v]}
-["esRow","ebRow","elRow","fbRow","tqRow","mdRow","feRow"].forEach(id=>$(id).hidden=PLAT!=="android");
+["esRow","ebRow","elRow","fbRow","tqRow","mdRow","msRow","feRow"].forEach(id=>$(id).hidden=PLAT!=="android");
 /* «تلقين»: reciting from memory with the words hidden, a reader who stops on a word sees it a moment later, as a
    teacher prompts the next word. Shown only, never spoken: a spoken word would reach the microphone and be taken as
    recited. It is help, not a mistake (unlike «لمحة», which the reader asks for). The wait: 1.5, 3 or 5 seconds */
@@ -8958,7 +8975,13 @@ function fbPaint(){const v=String(fbLvl());document.querySelectorAll("#fbSeg [da
 fbPaint();
 $("fbSeg").addEventListener("click",e=>{const b=e.target.closest("[data-fb]");if(!b)return;e.stopPropagation();store.set("mushaf.fbT",b.dataset.fb);fbPaint()});
 $("tqSeg").addEventListener("click",e=>{const b=e.target.closest("[data-tq]");if(!b)return;e.stopPropagation();store.set("mushaf.tlqn",b.dataset.tq);tqPaint();if(LS.on)tqRun(true)});
-const maddOn=()=>store.get("mushaf.madd")!=="0";$("bMd").setAttribute("aria-checked",String(maddOn()));
+const maddStyle=()=>{const v=store.get("mushaf.mStyle");return v==="q"||v==="h"?v:"t"};
+const maddOn=()=>store.get("mushaf.madd")!=="0"&&maddStyle()!=="h";
+/* how the reader holds the separated madd (Mn 2026-12-27, from Ilmify): both are read in Hafs, four or five counts by
+   ash-Shatibiyya and two (qasr) by at-Tayyiba; «حدر» is quick revision with the madd alerts off (words and vowels still checked) */
+const MST_NOTE={t:"المنفصل أربع حركات أو خمس، من طريق الشاطبية",q:"المنفصل حركتان، من طريق طيّبة النشر، فلا يُنبَّه على قصره",h:"للمراجعة السريعة: يتوقف تنبيه المدّ، ويبقى فحص الكلمات والحركات"};
+function mstPaint(){const v=maddStyle();document.querySelectorAll("#mstSeg [data-mst]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mst===v)));$("mstNote").textContent=MST_NOTE[v]}
+mstPaint();$("mstSeg").addEventListener("click",e=>{const b=e.target.closest("[data-mst]");if(!b)return;e.stopPropagation();store.set("mushaf.mStyle",b.dataset.mst);mstPaint();RM_RC=new WeakMap()});$("bMd").setAttribute("aria-checked",String(maddOn()));
 $("bMd").onclick=e=>{e.stopPropagation();const on=!maddOn();store.set("mushaf.madd",on?"1":"0");$("bMd").setAttribute("aria-checked",String(on));toast(on?"تنبيه المدّ مفعّل":"تنبيه المدّ متوقف")};
 /* ---- a madd held too short ----
    At each pause the Quran recogniser sends how long each word of the phrase lasted ("%n:word:ms", up to the start
@@ -8968,14 +8991,17 @@ $("bMd").onclick=e=>{e.stopPropagation();const on=!maddOn();store.set("mushaf.ma
 function maddCheck(D){if(!memo.follow||!maddOn())return;const R=[];
   for(const d of D){const m=/^%(\d+):([^:]+):(\d+)$/.exec(d);if(!m)continue;
     const B=shownBefore(+m[1]+4);let el=null;for(const k of [0,1,-1,2,3,-2]){const e=B[B.length-1-(+m[1])-k];if(e&&mk(e.textContent)===m[2]){el=e;break}}if(!el)continue;
-    const n=mk(el.textContent).length;if(n<2)continue;R.push({el,rate:+m[3]/n,madd:/\u0653/.test(el.textContent),ms:+m[3]})}
+    const n=mk(el.textContent).length;if(n<2)continue;const md=/\u0653/.test(el.textContent);
+    /* qasr: a separated madd of two counts is no longer than a plain word, so it is neither judged nor counted as plain */
+    if(md&&maddStyle()==="q"){const K=rmMaddKind(el.textContent);if(K&&K.c===4&&!/متّصل/.test(K.t))continue}
+    R.push({el,rate:+m[3]/n,madd:md,ms:+m[3]})}
   const plain=R.filter(x=>!x.madd).map(x=>x.rate).sort((a,b)=>a-b);if(plain.length<3)return;const med=plain[plain.length>>1];
   for(const x of R){if(!x.madd||x.ms<120)continue;const k=mKey(x.el);
     if(RM.on)rmMaddJudged(x.el,x.rate>=med*1.15);
     if(x.rate<med*1.15){if(!LS.ms.has(k)){LS.ms.add(k);x.el.classList.add("msh");if(!RM.on&&!LS.msT){LS.msT=1;toast(`أطِل المدّ في «${x.el.textContent.trim()}»`)}}}
     else if(LS.ms.has(k)){LS.ms.delete(k);x.el.classList.remove("msh")}}}
-$("bEs").setAttribute("aria-checked",String(errStop()));$("bEb").setAttribute("aria-checked",String(errBuzz()));$("bFe").setAttribute("aria-checked",String(newEngine()));elPaint();
-$("bEs").onclick=e=>{e.stopPropagation();const on=!errStop();store.set("mushaf.errStop",on?"1":"0");$("bEs").setAttribute("aria-checked",String(on));toast(on?"الخطأ يوقف المتابعة حتى تصحّحه":"الخطأ يبقى أحمر والمتابعة تستمر")};
+esPaint();$("bEb").setAttribute("aria-checked",String(errBuzz()));$("bFe").setAttribute("aria-checked",String(newEngine()));elPaint();
+$("esSeg").onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-es]");if(!b)return;store.set("mushaf.errStop",b.dataset.es);esPaint()};
 $("bFe").onclick=e=>{e.stopPropagation();const on=!newEngine();store.set("mushaf.flEng",on?"1":"0");$("bFe").setAttribute("aria-checked",String(on))};
 $("bEb").onclick=e=>{e.stopPropagation();const on=!errBuzz();store.set("mushaf.errBuzz",on?"1":"0");$("bEb").setAttribute("aria-checked",String(on));if(on)errCue()};
 $("elSeg").addEventListener("click",e=>{const b=e.target.closest("[data-el]");if(!b)return;e.stopPropagation();store.set("mushaf.errLvl",b.dataset.el);elPaint()});
@@ -9109,7 +9135,7 @@ natOn("Speech","vowels",d=>{if(!LS.on||!memo.follow)return;const ws=LS.ph.get(d.
   if(d.u){try{vowelCheckU(ws,d.sym||[],d.prob||[])}catch(e){}return}
   hphGet().then(()=>{try{vowelCheck(ws,d.sym||[],d.prob||[])}catch(e){}})});
 natOn("Speech","error",d=>{if(!LS.on)return;const c=d&&d.code;if(c===9){micStop();toast("اسمح للتطبيق باستعمال الميكروفون من إعدادات الجهاز")}else if(c===-2){micStop();toast("انقطع الاستماع، اضغط الميكروفون لتكمل")}else if(c===-3){LS.q=false;LS.fb=true;LS.done=0;$("mSub").textContent=micMsg();toast(d.again?"توقف محرّك القرآن لأن الجهاز احتاج إلى الذاكرة، فأكملنا بمحرّك Google. وسيعود للعمل في المرة القادمة":(d.why&&console.warn("qasr fallback: "+String(d.why).slice(0,200)),"لم يعمل محرّك القرآن على هذا الجهاز، فأكملنا بمحرّك Google"))}else if(c===100)toast("لا يوجد اتصال بالإنترنت، وسأواصل الاستماع إليك من الجهاز نفسه");else if(c===12||c===13)toast("للاستماع بدون إنترنت حمّل اللغة العربية من إعدادات Google ← التعرّف على الكلام بلا إنترنت");else if(c===2||c===4)toast("الاستماع يحتاج إنترنت أو حزمة العربية بدون إنترنت من Google")});
-function micStart(){if(jdAsk())return;tqRun(true);HJ.seen=null;HJ.bad.clear();HJ.help.clear();LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
+function micStart(){if(jdAsk())return;LS.pz=null;clearTimeout(errPause.t);setTimeout(()=>flHearShow.pz&&flHearShow.pz(),0);tqRun(true);HJ.seen=null;HJ.bad.clear();HJ.help.clear();LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
   /* the Quran word list for telling a slip from a garbled word: built while the reader starts, not at the first slip */
   if(memo.follow&&!QLX&&!QLB)qSoon(qLexStep,700);
   const SR=PLAT==="electron"?null:window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -11546,7 +11572,7 @@ const SU=[
     act:(x,e)=>{if(e.type==="click"&&x.closest("[data-a=rec]"))rpOpen()},sum:["القارئ",$("recSelN").textContent]},
    suTg("bWl","إضاءة الكلمة مع التلاوة","إضاءة ناعمة تسير مع القارئ على الكلمة التي يقرؤها")];
    if(!$("bgRow").hidden)L.push(suTg("bBg","التلاوة في الخلفية","تستمر التلاوة إذا خرجت من التطبيق أو أطفأت الشاشة"));
-   if(!$("bFollow").hidden){const sub=[["vwRow","bVw","تنبيه الحركات","تصير الكلمة حمراء إذا قرأت حركتها على غير وجهها"],["esRow","bEs","لا تكمل حتى أصحح الخطأ","تتوقف المتابعة عند الخطأ وتعود كلمتين حتى تقرأها صحيحة"],["ebRow","bEb","اهتزاز وصوت عند الخطأ","هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء"]]
+   if(!$("bFollow").hidden){const sub=[["vwRow","bVw","تنبيه الحركات","تصير الكلمة حمراء إذا قرأت حركتها على غير وجهها"],["ebRow","bEb","اهتزاز وصوت عند الخطأ","هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء"]]
        .filter(([r])=>!$(r).hidden).map(([,id,t,n])=>{const on=$(id).getAttribute("aria-checked")==="true";return `<div class="su-r su-tg" data-a="${id}"><div class="su-t">${t}<small>${n}</small></div><button class="su-sw" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`}).join("");
      L.push({h:`<div class="su-t">تتبّع التلاوة بالصوت<small>اقرأ من حفظك، فيتابعك التطبيق كلمةً كلمة ويلوّن ما أخطأت فيه. يُطلب إذن الميكروفون أول مرة تضغط فيها «تتبّع التلاوة» فقط</small></div>${sub?`<div class="su-sub">${sub}</div>`:""}`,
        act:(x,e)=>{const a=e.type==="click"&&x.closest("[data-a]");if(a&&$(a.dataset.a))$(a.dataset.a).click()}})}
