@@ -32,6 +32,7 @@ html,body{background:#0f2a22}
   --display:"Amiri",serif;
 }
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{overflow-x:clip}
 body{font:16px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-x:clip;-webkit-font-smoothing:antialiased}
 ::selection{background:rgba(201,164,90,.32)}
 a{color:inherit;text-decoration:none}
@@ -87,13 +88,13 @@ h1 em{font-style:normal;color:color-mix(in srgb,var(--goldink) calc((1 - var(--k
 /* sections */
 section{padding-block:clamp(80px,10vw,128px)}
 h2{font:700 clamp(32px,4vw,48px)/1.35 var(--display)}
-.lede{margin-top:12px;max-width:34rem;color:var(--ink2);font-size:17px}
+.lede{margin-top:12px;text-wrap:pretty;max-width:34rem;color:var(--ink2);font-size:17px}
 .facts{background:var(--paper2);border-bottom:1px solid var(--line);padding-block:24px}
 .facts ul{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;list-style:none;font-size:15px;color:var(--ink2)}
 .facts li{display:flex;align-items:center;gap:8px}
 .facts b{font-weight:600;color:var(--ink)}
 
-.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:center}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,80px);align-items:center}
 .lead .shot{display:flex;justify-content:center;padding:40px 24px 0;background:var(--green);border-radius:24px;overflow:hidden;height:560px}
 .lead .shot img{width:min(100%,340px);align-self:flex-start}
 .ticks{margin-top:24px;list-style:none;display:grid;gap:12px;font-size:16px}
@@ -104,9 +105,9 @@ h2{font:700 clamp(32px,4vw,48px)/1.35 var(--display)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .card .t{padding:28px 28px 0}
 .card h3{font:700 26px/1.4 var(--display)}
-.card p{margin-top:8px;color:var(--ink2);font-size:16px;max-width:34rem}
-.card .im{margin-top:auto;padding-top:28px;display:flex;justify-content:center;gap:16px;height:340px;overflow:hidden}
-.card .im img{width:240px;align-self:flex-start}
+.card p{margin-top:8px;text-wrap:pretty;color:var(--ink2);font-size:16px;max-width:34rem}
+.card .im{margin-top:auto;padding-top:32px;display:flex;justify-content:center;gap:16px;height:380px;overflow:hidden}
+.card .im img{width:260px;align-self:flex-start}
 .c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:span 12;flex-direction:row;align-items:stretch}
 .c12 .t{flex:1;padding:40px;align-self:center}
 .c12 .im{flex:1;margin-top:0;padding:40px 40px 0;height:360px}
@@ -116,14 +117,12 @@ h2{font:700 clamp(32px,4vw,48px)/1.35 var(--display)}
 
 .devices{background:var(--green);color:#f3ecdc}
 .devices .lede{color:#c9d1c8}
-.dgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:center}
-.dgrid img{border-radius:16px;box-shadow:0 24px 48px rgba(0,0,0,.3)}
 .dlist{list-style:none;margin-top:28px}
 .dlist li{display:flex;justify-content:space-between;gap:16px;padding-block:16px;border-bottom:1px solid rgba(243,236,220,.12);font-size:16px}
 .dlist li:first-child{border-top:1px solid rgba(243,236,220,.12)}
 .dlist span{color:#c9d1c8;font-size:14px}
 
-.support{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:center}
+.support{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,80px);align-items:center}
 .goals{margin-top:24px;list-style:none;display:grid;gap:12px;font-size:16px}
 .goals li{display:flex;gap:12px;align-items:center}
 .acct{background:var(--card);border:1px solid rgba(201,164,90,.6);border-radius:20px;padding:32px}
@@ -139,9 +138,9 @@ h2{font:700 clamp(32px,4vw,48px)/1.35 var(--display)}
 .get img.ic{width:80px;height:80px;border-radius:20px;margin:0 auto 24px}
 .get .lede{margin-inline:auto}
 .get .cta{justify-content:center}
-.get .store.p{background:var(--green);color:#f3ecdc}
+.get .store.p{background:var(--green);color:#f3ecdc;transition:background-color .2s var(--ease)}
 .get .store.p:hover{background:var(--green2)}
-.get .store.s{border:1px solid rgba(31,42,36,.22)}
+.get .store.s{border:1px solid rgba(31,42,36,.22);transition:background-color .2s var(--ease)}
 .get .store.s:hover{background:rgba(31,42,36,.05)}
 .privacy{margin:32px auto 0;max-width:40rem;font-size:14px;color:var(--ink3)}
 footer{background:var(--paper2);border-top:1px solid var(--line);padding-block:24px;font-size:14px;color:var(--ink3)}
@@ -157,7 +156,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 @media (max-width:960px){
   .links{display:none}
   .hero{min-height:0}
-  .heroin{grid-template-columns:1fr;gap:0}
+  .heroin{grid-template-columns:minmax(0,1fr);gap:0}
   .copy{padding-block:24px 32px}
   .scene img{object-position:8% 30%}
   .shade{background:linear-gradient(to bottom,color-mix(in srgb,rgba(246,241,230,.82) calc((1 - var(--k))*100%),rgba(15,42,34,.72)) 0%,color-mix(in srgb,rgba(246,241,230,.3) calc((1 - var(--k))*100%),rgba(15,42,34,.25)) 75%)}
@@ -165,7 +164,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   .phone{width:min(70vw,300px);margin-bottom:-120px}
   .dock{position:static;margin-top:24px}
   .hero .heroin{display:flex;flex-direction:column}
-  .lead,.film,.dgrid,.support{grid-template-columns:1fr}
+  .lead,.film,.support{grid-template-columns:minmax(0,1fr)}
   .lead .shot{height:460px;order:-1}
   .c7,.c5{grid-column:span 12}
   .c12{flex-direction:column}.c12 .t{padding:28px 28px 0}.c12 .im{padding:28px 28px 0;height:340px}
@@ -188,6 +187,15 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 .hz-more{margin:40px 0 0;text-wrap:pretty;color:var(--ink2);max-width:720px;line-height:1.8}
 @media (max-width:900px){.hz-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}.hifz{margin:80px 0}}
 @media (max-width:520px){.hz-row h3{font-size:18px}.hz-row p{font-size:15px}}
+.dhead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,80px);align-items:end}
+.devices .dlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:0}
+.devices .dlist li{flex-direction:column;justify-content:flex-start;gap:4px;padding:16px;border:0;border-inline-start:1px solid rgba(243,236,220,.12)}
+.devices .dlist li:first-child{border-top:0}
+.lineup{display:block;width:100%;height:auto;margin-top:56px}
+.card .im.dev img{width:min(100%,320px)}
+.c12 .im.dev{align-items:center;height:auto;padding-bottom:40px}.c12 .im.dev img{width:min(100%,560px);align-self:center}
+@media (max-width:560px){.lineup{width:calc(100% + 40px);max-width:none;margin-inline:-20px}}
+@media (max-width:900px){.dhead{grid-template-columns:minmax(0,1fr);gap:32px}.devices .dlist{grid-template-columns:repeat(2,minmax(0,1fr))}.devices .dlist li:nth-child(odd){border-inline-start:0}.lineup{margin-top:40px}.c12 .im.dev{height:auto;padding-bottom:28px}}
 </style>
 </head>
 <body>
@@ -202,9 +210,9 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   <div class="wrap bar">
     <a class="logo" href="#top"><img src="img/icon.png" alt="" width="40" height="40">أنورا</a>
     <ul class="links">
+      <li><a href="#devices">الأجهزة</a></li>
       <li><a href="#features">المزايا</a></li>
       <li><a href="#film">الفيديو</a></li>
-      <li><a href="#devices">الأجهزة</a></li>
       <li><a href="#donate">تبرّع</a></li>
     </ul>
     <a class="btn q" href="#get">التنزيل</a>
@@ -242,12 +250,30 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 
 <div class="facts">
   <ul class="wrap">
-    <li><svg class="star"><use href="#st"/></svg><b>٦٠٤</b> صفحات برسم مصحف المدينة</li>
-    <li><svg class="star"><use href="#st"/></svg><b>٦</b> تفاسير</li>
-    <li><svg class="star"><use href="#st"/></svg><b>٤١</b> قارئاً</li>
-    <li><svg class="star"><use href="#st"/></svg>بلا إعلانات ولا حساب ولا تتبّع</li>
+    <li><svg class="star" aria-hidden="true"><use href="#st"/></svg><b>٦٠٤</b> صفحات برسم مصحف المدينة</li>
+    <li><svg class="star" aria-hidden="true"><use href="#st"/></svg><b>٦</b> تفاسير</li>
+    <li><svg class="star" aria-hidden="true"><use href="#st"/></svg><b>٤١</b> قارئاً</li>
+    <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>بلا إعلانات ولا حساب ولا تتبّع</li>
   </ul>
 </div>
+
+<section class="devices" id="devices">
+  <div class="wrap">
+    <div class="dhead">
+      <div>
+        <h2>على كل شاشة عندك</h2>
+        <p class="lede">الهاتف في يدك، والمصحف مفتوحاً صفحتين على اللوحي والحاسوب والجهاز القابل للطي</p>
+      </div>
+      <ul class="dlist">
+        <li>الهواتف<span>أندرويد</span></li>
+        <li>القابلة للطي<span>صفحتان متقابلتان</span></li>
+        <li>اللوحي وكروم بوك<span><bdi>Google Play</bdi></span></li>
+        <li>الحاسوب<span>ويندوز</span></li>
+      </ul>
+    </div>
+    <img class="lineup" src="img/lineup-night.webp" alt="أنورا على حاسوب بصفحتين متقابلتين، وعلى جهاز لوحي مع خطة الحفظ، وعلى هاتف وجهاز قابل للطي" width="1600" height="907" loading="lazy">
+  </div>
+</section>
 
 <section id="features">
   <div class="wrap">
@@ -256,10 +282,10 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
         <h2>اقرأ بصوتك، وأنورا يتابعك</h2>
         <p class="lede">يمشي معك كلمةً كلمة، ويقف عند الخطأ في الكلمة أو في الحركة ليعيدك إليها. يجري التعرّف بمحرّك أنورا داخل هاتفك بلا إنترنت، ولا يُسجَّل صوتك ولا يُرسَل.</p>
         <ul class="ticks">
-          <li><svg class="star"><use href="#st"/></svg>تنبيه على أخطاء الحركات</li>
-          <li><svg class="star"><use href="#st"/></svg>بطاقة للخطأ تُسمعك الصواب وتلاوتك متتاليتين</li>
-          <li><svg class="star"><use href="#st"/></svg>«استمع ثم ردّد» للحفظ</li>
-          <li><svg class="star"><use href="#st"/></svg>ملخّص لكل جلسة تلاوة</li>
+          <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>تنبيه على أخطاء الحركات</li>
+          <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>بطاقة للخطأ تُسمعك الصواب وتلاوتك متتاليتين</li>
+          <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>«استمع ثم ردّد» للحفظ</li>
+          <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>ملخّص لكل جلسة تلاوة</li>
         </ul>
         <span class="note">متاح على أندرويد</span>
       </div>
@@ -295,11 +321,11 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
       </article>
       <article class="card c7">
         <div class="t"><h3>كلمة بكلمة، وسماء القرآن</h3><p>معنى كل كلمة وجذرها ومواضعه، وكل جذر نجمة تدور حولها كلماته.</p></div>
-        <div class="im"><img src="img/wbw.webp" alt="وضع كلمة بكلمة على البسملة" width="620" height="1137"><img src="img/sky.webp" alt="سماء القرآن: جذر في الوسط وكلماته حوله" width="620" height="1137"></div>
+        <div class="im dev"><img src="img/fold-wbw.webp" alt="كلمة بكلمة على جهاز قابل للطي: البسملة ومعنى «بسم» وجذرها نجمةً تدور حولها كلماته" width="700" height="866" loading="lazy"></div>
       </article>
       <article class="card c12">
         <div class="t"><h3>أذكار يومك ومواقيت صلاتك</h3><p>أذكار الصباح والمساء والنوم وبعد الصلاة مع عدّاد، ومواقيت الصلاة واتجاه القبلة، وتختار مدينتك دون إذن الموقع. ومعها خطة الختمة وحدك أو مع جماعة.</p></div>
-        <div class="im"><img src="img/adhkar.webp" alt="شاشة الأذكار مع مواقيت الصلاة" width="620" height="1137"><img src="img/dhikr.webp" alt="ذكر من أذكار الصباح مع العدّاد" width="620" height="1137"></div>
+        <div class="im dev"><img src="img/tab-adhkar.webp" alt="أذكار النوم على جهاز لوحي مع المسبحة والعدّاد" width="1100" height="706" loading="lazy"></div>
       </article>
     </div>
   </div>
@@ -315,21 +341,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   </div>
 </section>
 
-<section class="devices" id="devices">
-  <div class="wrap dgrid">
-    <img src="img/tab.webp" alt="صفحتان متقابلتان من سورة البقرة على جهاز لوحي كالمصحف المفتوح" width="1100" height="733">
-    <div>
-      <h2>على كل شاشة عندك</h2>
-      <p class="lede">على الشاشة الواسعة تنفتح صفحتان متقابلتان كالمصحف الورقي</p>
-      <ul class="dlist">
-        <li>الهواتف<span>أندرويد</span></li>
-        <li>الهواتف القابلة للطي<span>صفحتان متقابلتان</span></li>
-        <li>الأجهزة اللوحية وكروم بوك<span><bdi>Google Play</bdi></span></li>
-        <li>الحاسوب<span>ويندوز</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
+
 
 <section id="donate">
   <div class="wrap support">
@@ -337,8 +349,8 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
       <h2>تبرّع لتطوير أنورا</h2>
       <p class="lede">أنورا مجاني وسيبقى بلا إعلانات، ويطوّره مطوّر واحد بجهد فردي. وتبرّعك يعين على:</p>
       <ul class="goals">
-        <li><svg class="star"><use href="#st"/></svg>تحسين التطبيق ومزاياه</li>
-        <li><svg class="star"><use href="#st"/></svg>إطلاقه على أجهزة أخرى</li>
+        <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>تحسين التطبيق ومزاياه</li>
+        <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>إطلاقه على أجهزة أخرى</li>
       </ul>
     </div>
     <div class="acct">
