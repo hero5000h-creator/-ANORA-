@@ -8308,6 +8308,8 @@ function rmNote(n){const c=$("rmCard");RM.note=n;clearTimeout(RM.nt);
 function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNote(null)}
   else if(d==="hear"&&w){flH.id=+w.dataset.a;flHearPlay()}
   else if(d==="mine"&&w)rmPlayMine(w);
+  else if(d==="word"&&w)rmPlayWord(w);
+  else if(d==="cmp"&&w)rmCompare(w);
   else if(d==="no"&&w){LS.lastErr=w;markNotErr(w);rmNote(null)}
   else if(d==="go")errResume();
   else if(d==="x")rmNote(null)}
@@ -8424,11 +8426,26 @@ function rmClipFor(w){if(!LS.nat||!w||!w.dataset.a)return;const k=mKey(w);
   setTimeout(()=>{nat("Speech","clip",{ms:4500}).then(r=>{if(!r||!r.wav)return;RM.clips.set(k,"data:audio/wav;base64,"+r.wav);
     if(RM.clips.size>20)RM.clips.delete(RM.clips.keys().next().value);
     if(RM.note&&RM.note.w===w&&(RM.note.k==="vow"||RM.note.k==="word"||RM.note.k==="err"))rmNote(rmErrNote(w))}).catch(()=>{})},700)}
-function rmPlayMine(w){const u=w&&RM.clips.get(mKey(w));if(!u)return;if(RM.au){RM.au.pause();RM.au=null}
-  const was=LS.on;if(was)micStop();if(player.on)setPlaying(false);const a=new Audio(u);RM.au=a;
-  const done=()=>{if(RM.au!==a)return;RM.au=null;if(was&&RM.on&&!LS.on)micStart();rmPaint()};a.onended=done;a.onerror=done;a.play().catch(done)}
+function rmPlayMine(w,then){const u=w&&RM.clips.get(mKey(w));if(!u){if(then)then();return}if(RM.au){RM.au.pause();RM.au=null}
+  const was=LS.on||!!then&&then.was;if(LS.on)micStop();if(player.on)setPlaying(false);const a=new Audio(u);RM.au=a;
+  const done=()=>{if(RM.au!==a)return;RM.au=null;if(then){then.was=was;then();return}if(was&&RM.on&&!LS.on&&!LS.pz)micStart();rmPaint()};a.onended=done;a.onerror=done;a.play().catch(done)}
+/* the word alone in the reciter's voice (Mn 2026-12-27, from Ilmify): from his word timings, so the reader hears just
+   what was due there; «قارن» plays the reader's own reading first and the reciter's word right after it */
+function rmPlayWord(w,was){if(!w||!w.dataset.a)return;const id=+w.dataset.a,i=+w.dataset.w;if(RM.au){RM.au.pause();RM.au=null}
+  was=was||LS.on;if(LS.on)micStop();if(player.on)setPlaying(false);
+  const fin=()=>{if(was&&RM.on&&!LS.on&&!LS.pz)micStart();rmPaint()};
+  const go=()=>{const g=seg(id),T=wlTimes(id);if(!g){toast("صوت هذه الآية غير متاح الآن");fin();return}
+    const rows=aud.surahs[sOf(id)+1],r=rows&&rows.find(x=>x[0]===aOf(id)),a0=r?r[1]:g.start;
+    const st=T&&i>=0&&T[i]!=null?T[i]:a0,en=T&&i>=0&&T[i+1]!=null?T[i+1]:g.end;
+    const a=new Audio();RM.au=a;a.preload="auto";
+    a.addEventListener("loadedmetadata",()=>{if(RM.au!==a)return;try{a.currentTime=Math.max(0,st-60)/1000}catch(e){}a.play().catch(()=>{if(RM.au===a){RM.au=null;toast("تعذّر تشغيل الصوت، تأكد من الإنترنت");fin()}})},{once:true});
+    a.addEventListener("error",()=>{if(RM.au===a){RM.au=null;toast("تعذّر تشغيل الصوت، تأكد من الإنترنت");fin()}});
+    const tick=()=>{if(RM.au!==a)return;if(a.ended||(a.currentTime*1000>=en+120&&a.currentTime*1000>st)){a.pause();RM.au=null;fin();return}setTimeout(tick,40)};setTimeout(tick,200);a.src=g.src};
+  Promise.all([aud||audData(reciter).then(d=>{if(d&&!aud)aud=d;return d}),wtLoad(reciter)]).then(()=>{if(aud)go();else{toast("تعذّر تحميل توقيت القارئ. تحقق من الاتصال");fin()}},()=>{toast("تعذّر تحميل توقيت القارئ. تحقق من الاتصال");fin()})}
+function rmCompare(w){const was=LS.on;const nx=()=>setTimeout(()=>rmPlayWord(w,nx.was||was),350);rmPlayMine(w,nx)}
 function rmErrNote(w){if(!w||!w.dataset.a)return null;const r=SESS.e.get(mKey(w)),h=r&&r.h||"",t=w.textContent.trim();
-  const mine=RM.clips.has(mKey(w)),btn=`<div class="rm-b${mine?" rm-b3":""}"><button data-do="hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>القارئ</button>${mine?`<button data-do="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12l9.5-6z"/></svg>تلاوتك</button>`:""}<button data-do="no" class="q">ليس خطأً</button>${LS.pz===w&&!LS.on?`<button data-do="go" class="go">تابع من هنا</button>`:""}</div>`;
+  const mine=RM.clips.has(mKey(w)),spk='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>',
+    btn=`<div class="rm-b${mine?" rm-b3":""}"><button data-do="word">${spk}الصواب</button>${mine?`<button data-do="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12l9.5-6z"/></svg>تلاوتك</button><button data-do="cmp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>قارِن</button>`:""}<button data-do="hear" class="q">الآية كاملة</button><button data-do="no" class="q">ليس خطأً</button>${LS.pz===w&&!LS.on?`<button data-do="go" class="go">تابع من هنا</button>`:""}</div>`;
   if(h==="-")return{k:"skip",w,h:`<div class="rm-r"><div class="rm-t"><b>تجاوزت كلمة</b><small>وما زلتُ أتابعك</small></div><span class="rm-w e">${escH(t)}</span><button class="rm-s" data-do="back">ارجع إليها</button></div>`};
   if(h[0]==="\u064E"&&h.length>1){const hw=h.slice(1),v=rmVowelSay(t,hw);
     return{k:"vow",w,h:`<div class="rm-t"><b>${escH(v?v.t:"حركة قُرئت على غير وجهها")}</b><small>${escH(v?v.h:"راجع حركات الكلمة")}</small></div><div class="rm-c"><div class="no"><small>ما سمعته</small>${rmQ(hw)}</div><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`}}
