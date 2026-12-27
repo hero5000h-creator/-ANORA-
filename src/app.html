@@ -9286,7 +9286,8 @@ function hpHeld(p,Q,lim){const S=new Set();for(let i=0;i<Math.min(lim==null?p.po
   (p.pre||[]).forEach(j=>{const a=JUZ[j-1],b=j<30?JUZ[j]-1:NA;for(let q=pOf(a);q<=pOf(b);q++)S.add(q)});return [...S].sort((x,y)=>x-y)}
 /* today's three portions (the new one only on a day of learning) */
 function hpToday(p){const t=today(),Q=hpSeq(p),h=(p.hist||{})[t]||{},learn=p.days.includes(hpWd(t));
-  const sab=learn&&p.pos<Q.length?(()=>{const i0=h.s?h.s[0]:p.pos,i1=Math.min(Q.length,i0+p.sab)-1;return {i0,i1,a:Q[i0][0],b:Q[i1][1],done:!!h.s}})():null;
+  const sab=learn&&p.pos<Q.length?(()=>{const i0=h.s?h.s[0]:p.pos,i1=Math.min(Q.length,i0+p.sab)-1;/* from Juz 'Amma backwards two portions can sit in two surahs: an-Nas then al-Falaq is al-Falaq's start to an-Nas's end in the mushaf */
+    let a=Infinity,b=0;for(let i=i0;i<=i1;i++){a=Math.min(a,Q[i][0]);b=Math.max(b,Q[i][1])}return {i0,i1,a,b,done:!!h.s}})():null;
   /* the recent review: the new portions of the last five days of learning before today */
   const lo=Math.max(0,(h.s?h.s[0]:p.pos)-p.sab*5),hi=(h.s?h.s[0]:p.pos)-1;
   const sbq=hi>=lo&&Q[hi]?{a:Q[lo][0],b:Q[hi][1],lo,hi,done:!!h.q}:null;
@@ -9413,12 +9414,18 @@ async function recAdd(file){if(REC.busy)return;if(file.size>512*1048576){toast("
   catch(e){const m=String(e&&e.message||e);REC.busy=false;try{await nat("Filesystem","deleteFile",{path,directory:"DATA"})}catch(x){}if(m!=="cancelled")toast(/[\u0600-\u06FF]/.test(m)?m:"تعذّر تجهيز التسجيل");recOpen()}}
 /* each word heard: its place in the mushaf (id*1000+word), or -1. The place is found from a run of words (bigrams
    of the whole Quran), then followed word by word; four words that fit nowhere near lose it, and it is looked for again */
-function recAlign(H){const X=qIndex(),N=X.ws.length,A=new Array(H.length).fill(-1);let pos=-1,miss=0,tried=-1;
+function recAlign(H){const X=qIndex(),N=X.ws.length,A=new Array(H.length).fill(-1);let pos=-1,miss=0,m0=-1;const tried=new Set();
   for(let i=0;i<H.length;i++){const w=H[i].w;
     if(pos>=0){let hit=-1;for(let d=0;d<4&&pos+d<N;d++)if(near(w,X.ws[pos+d])){hit=pos+d;break}
       if(hit>=0){A[i]=X.ids[hit]*1000+X.wi[hit];pos=hit+1;miss=0;continue}
-      if(++miss<4)continue;pos=-1;miss=0}
-    if(tried===i)continue;tried=i;const f=recFind(H.slice(i,i+10).map(x=>x.w),X);if(f){pos=f.g;miss=0;i+=f.k-1;tried=i+1}}
+      if(!miss++)m0=i;if(miss<3)continue;
+      /* lost: look again from the first word that did not fit (a new surah after al-Fatiha starts right there) */
+      pos=-1;miss=0;if(!tried.has(m0))i=m0}
+    if(tried.has(i))continue;tried.add(i);const f=recFind(H.slice(i,i+10).map(x=>x.w),X);if(f){pos=f.g;miss=0;i+=f.k-1}}
+  /* a run of one or two words is a phrase said between parts («سمع الله لمن حمده», «الله أكبر»), not recitation */
+  for(let i=0;i<A.length;){if(A[i]<0){i++;continue}let j=i+1,n=1;
+    for(;j<A.length;j++){if(A[j]<0){if(j+1<A.length&&A[j+1]>=0)continue;break}n++}
+    if(n<3)for(let k=i;k<j;k++)A[k]=-1;i=j}
   return A}
 /* {g: the mushaf place of heard word k, k}: the first word of the best fit of the run, or null while unsure */
 function recFind(W,X){let B=null;const R=[];
