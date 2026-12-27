@@ -9,7 +9,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="أنورا: القرآن الكريم">
 <meta property="og:description" content="مصحف المدينة على هاتفك وحاسوبك، يتابع تلاوتك وينبّهك على الخطأ. مجاني بلا إعلانات.">
-<meta property="og:image" content="https://hero5000h-creator.github.io/-ANORA-/img/og.jpg">
+<link rel="canonical" href="https://anora-quran.pages.dev/">
+<meta property="og:url" content="https://anora-quran.pages.dev/">
+<meta property="og:image" content="https://anora-quran.pages.dev/img/og.jpg">
 <meta property="og:locale" content="ar_AR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f2a22">
@@ -32,7 +34,7 @@ html,body{background:#0f2a22}
   --display:"Amiri",serif;
 }
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
-html{overflow-x:clip}
+html{overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body{font:16px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);background:var(--paper);overflow-x:clip;-webkit-font-smoothing:antialiased}
 ::selection{background:rgba(201,164,90,.32)}
 a{color:inherit;text-decoration:none}
@@ -119,7 +121,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 .sc.live video{-webkit-mask:linear-gradient(transparent 5%,#000 11%);mask:linear-gradient(transparent 5%,#000 11%)}
 .halo{position:absolute;left:50%;top:0;width:120%;aspect-ratio:1.25;translate:-50% -14%;z-index:2;pointer-events:none;mix-blend-mode:multiply;
   background:radial-gradient(closest-side,rgba(240,176,84,.75),rgba(246,205,140,.34) 45%,transparent);opacity:calc(.55 + var(--k)*.45)}
-.show[data-dark="1"] .halo{mix-blend-mode:screen;opacity:.4}
+.halo.nt{mix-blend-mode:screen;opacity:.4}
 .lamp{position:absolute;left:50%;top:0;width:9.6%;height:auto;translate:-50% 0;z-index:4;transform-origin:50% 0;animation:sway 7s ease-in-out 6 alternate}
 @keyframes sway{from{rotate:-1.1deg}to{rotate:1.1deg}}
 .arch.in .view{animation:lit 1.5s .25s cubic-bezier(.65,0,.2,1) both}
@@ -295,6 +297,26 @@ dialog.out::backdrop{animation:dimOut .34s ease both}dialog.out button{animation
   .acct{padding:8px 20px}
   .disc{left:-18%;top:30%}
 }
+/* an open fold or a tablet held upright: wide, but taller than it is wide */
+@media (min-width:700px) and (max-aspect-ratio:11/10){
+  .hero{min-height:0}
+  .hero .heroin{display:flex;flex-direction:column;align-items:center;gap:40px}
+  .copy{align-self:center;max-width:none;padding-block:clamp(32px,6vw,72px) 0;text-align:center}
+  h1{font-size:clamp(64px,9vw,92px)}
+  .sub{max-width:36rem;margin-inline:auto;font-size:21px}
+  .copy .cta{justify-content:center}
+  .show{flex-direction:row;align-self:center;align-items:center;gap:36px}
+  .arch{width:min(60vw,640px);height:auto;min-height:0;max-height:none}
+  .chips{flex:none;flex-direction:column;align-self:center;overflow:visible;gap:8px;margin:0;padding:0}
+  .chip{padding:0;padding-inline-start:16px;font-size:20px;min-height:52px}
+  .chip::before,.chip::after{inset:12px auto 12px;inset-inline-start:0;width:2px;height:auto}
+  .chip::after{transform:scaleY(0);transform-origin:top}.chip.on::after{transform:none}.chip.on.run::after{transform:scaleY(0)}
+  h2{font-size:clamp(52px,6.4vw,68px)}h3{font-size:28px}
+  .lede{font-size:20px}.path p,.arcade p,.tab span,.hours a,.dv{font-size:18.5px}
+  .tab b{font-size:27px}
+  .arcade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 36px;overflow:visible;margin-inline:auto;padding-inline:0;max-width:760px}
+  .stars{min-height:1100px}
+}
 @media (max-width:560px){.cta .store{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.tab span,dialog[open]::backdrop,dialog[open] button{animation:none!important}}
 .get{padding-top:0}.get img.ic{width:72px;height:auto;border-radius:0;margin:0 auto 32px}
@@ -347,7 +369,7 @@ dialog.out::backdrop{animation:dimOut .34s ease both}dialog.out button{animation
           <figure class="sc" style="--c:#071513" data-dark="1"><img src="img/a-sky.webp" alt="سماء القرآن: كل جذر نجمة، وأكبرها الأكثر وروداً" width="960" height="1102" loading="lazy"></figure>
           <figure class="sc" style="--c:#f7f2e4"><img src="img/a-adhkar.webp" alt="أذكار النوم مع مسبحة من خرز ذهبي" width="960" height="1102" loading="lazy"></figure>
           <figure class="sc" style="--c:#ffffff"><img src="img/a-mut.webp" alt="قائمة الآيات المتشابهة في القرآن مرتّبة بالأجزاء" width="960" height="1102" loading="lazy"></figure>
-          <div class="halo"></div>
+          <div class="halo"></div><div class="halo nt"></div>
         </div>
         <svg class="rim over" viewBox="-32 -32 704 1017" aria-hidden="true"><path d="M0 985V330C0 175 175 95 320 0C465 95 640 175 640 330V985Z" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="5"/><path d="M-9 985V328C-9 168 170 88 320 -11C470 88 649 168 649 328V985" fill="none" stroke="#d9b56a" stroke-width="2.5"/></svg>
         <img class="lamp" src="img/lamp.webp" alt="" width="110" height="425">
