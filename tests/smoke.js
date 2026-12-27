@@ -813,6 +813,21 @@ await p.goto(`http://localhost:${port}/index.html`);await p.waitForTimeout(3000)
     ok(await p.evaluate(()=>!document.getElementById("wb").hidden&&localStorage.getItem("mushaf.start")==="ask"),"start screen: switch off + «كلمة بكلمة» opens it and asks at every launch");
     await seeStart("wb");await p.keyboard.press("Escape");{const v=await seeMax();ok(v<.05,`word by word → back to the start screen: the mushaf never shows between them (worst ${v.toFixed(2)})`)}
     ok(await p.evaluate(()=>document.getElementById("wb").hidden&&!document.getElementById("sx").hidden),"start screen: back from a section opened there returns to the start screen, not the mushaf");
+    /* «دليل الاستخدام» on the start screen: the guide opens over it, back closes only the guide, «جرّبها» on the adhkar opens them
+       as their card would (back returns to the start screen), and «ابدأ القراءة» goes to the mushaf */
+    {await p.click("#sxMan");await p.waitForTimeout(600);
+      const g=await p.evaluate(()=>{const x=document.getElementById("manBox"),r=document.querySelector("#mn-start").getBoundingClientRect();return {open:!x.hidden,top:x.contains(document.elementFromPoint(r.left+r.width/2,r.top+40)),n:x.querySelectorAll(".mn").length,chips:x.querySelectorAll("#manChips button").length}});
+      ok(g.open&&g.top&&g.n===11&&g.chips===11,"start screen: «دليل الاستخدام» opens the guide on top, eleven sections with a chip each "+JSON.stringify(g));
+      const bk=await p.evaluate(()=>window.anoraBack());await p.waitForTimeout(400);
+      ok(bk&&await p.evaluate(()=>document.getElementById("manBox").hidden&&!document.getElementById("sx").hidden),"start screen: back closes the guide and stays on the start screen");
+      await p.click("#sxMan");await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('#mn-adhkar .mtry').click());await p.waitForTimeout(900);
+      ok(await p.evaluate(()=>!document.getElementById("az").hidden&&document.getElementById("sx").hidden&&document.getElementById("manBox").hidden),"start screen guide: «جرّبها» on the adhkar opens the adhkar");
+      /* the adhkar may open on the dhikr due now: back closes that first */
+      for(let i=0;i<3&&await p.evaluate(()=>!document.getElementById("az").hidden);i++){await p.keyboard.press("Escape");await p.waitForTimeout(700)}
+      ok(await p.evaluate(()=>document.getElementById("az").hidden&&!document.getElementById("sx").hidden),"start screen guide: back from the adhkar it opened returns to the start screen");
+      await p.click("#sxMan");await p.waitForTimeout(600);await p.click("#manDone");await p.waitForTimeout(900);
+      ok(await p.evaluate(()=>document.getElementById("sx").hidden&&document.getElementById("manBox").hidden),"start screen guide: «ابدأ القراءة» opens the mushaf");
+      await p.evaluate(()=>window.anoraBack());await p.waitForTimeout(700)}
     await p.click('#sx [data-sx="q"]');await p.waitForTimeout(1300);
     ok(await p.evaluate(()=>window.anoraBack()===true&&!document.getElementById("sx").hidden&&window.anoraBack()===false),"start screen: back on the bare page returns to it, and back there leaves");
     await p.waitForTimeout(400);await seeStart("sky");await p.click("#sxSky");{const v=await seeMax();ok(v<.05,`start screen → sky: the mushaf never shows between them (worst ${v.toFixed(2)})`)}await p.waitForTimeout(200);
