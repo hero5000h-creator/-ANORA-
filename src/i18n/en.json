@@ -33,7 +33,7 @@
 ": مدّ قصير، أطِله": ": short madd, lengthen it",
 "Google على الجهاز": "Google on the device",
 "[التفسير]": "[Tafsir]",
-"«التفسير»: ستة تفاسير، الميسّر والمختصر والسعدي والجلالين وابن كثير والبغوي.": "«Tafsir»: six tafsirs: Al-Muyassar, Al-Mukhtasar, As-Sa'di, Al-Jalalayn, Ibn Kathir and Al-Baghawi.",
+"«التفسير»: ثمانية تفاسير، الميسّر والمختصر والسعدي والجلالين وابن كثير والبغوي والطبري والقرطبي.": "«Tafsir»: eight tafsirs: Al-Muyassar, Al-Mukhtasar, As-Sa'di, Al-Jalalayn, Ibn Kathir, Al-Baghawi, Al-Tabari and Al-Qurtubi.",
 "«الكلمة»: معنى كل كلمة وجذرها وصرفها.": "«Word»: the meaning of each word, its root and its form.",
 "«المزيد»: معاني الغريب، والمتشابهات، و«تأمّلي» لتكتب خاطرتك.": "«More»: rare words, similar ayahs, and «My reflections» to write your thoughts.",
 "«تحميل»: حمّل السورة أو كل القرآن لتسمع بدون إنترنت.": "«Download»: download the surah or the whole Quran to listen offline.",
@@ -2165,5 +2165,11 @@
 "خافت": "Soft",
 "أعلى": "Louder",
 "مستوى الصوت الخلفي": "Background sound level",
-"أصوات تُولَّد في الجهاز، بلا تنزيل، وتهدأ حين تُسمِع التلاوة": "Sounds made on the device, with nothing to download; they soften while a recitation plays"
+"أصوات تُولَّد في الجهاز، بلا تنزيل، وتهدأ حين تُسمِع التلاوة": "Sounds made on the device, with nothing to download; they soften while a recitation plays",
+"الطبري": "Al-Tabari",
+"القرطبي": "Al-Qurtubi",
+"ابن جرير الطبري": "Ibn Jarir al-Tabari",
+"الإمام القرطبي": "Imam al-Qurtubi",
+"تفسير الطبري": "Tafsir al-Tabari",
+"تفسير القرطبي": "Tafsir al-Qurtubi"
 }
