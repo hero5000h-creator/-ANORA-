@@ -1246,6 +1246,14 @@ html.uzL :is(#rmHm .rh-sc,#rmHm .rh-top>*){zoom:var(--uz,1)}/* while reciting th
 .rh-none{margin:0;padding:16px;border-radius:16px;font-size:14px;color:var(--muted);background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .rh-q{display:block;box-sizing:border-box;width:100%;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--paper));color:var(--ink);font:inherit;font-size:15px}
 .rh-sl{list-style:none;padding:0;margin:8px auto 0}
+.hj-sum{display:grid;gap:8px}.hj-sum>b{font-size:15px;font-weight:600}
+.hj-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.hj-bar i{display:block;height:100%;background:var(--orn);transform-origin:right;border-radius:inherit}
+.hj-ct{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}.hj-ct span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;background:currentColor;vertical-align:1px}
+.hj-ct .m{color:var(--orn)}.hj-ct .r{color:#b5762a}.hj-ct .p{color:var(--muted)}
+.rh-sl .hj{flex:none;font-size:12px;padding:3px 8px;border-radius:999px;color:var(--muted);border:1px solid var(--line)}
+.rh-sl .hj.m{color:var(--orn);border-color:color-mix(in srgb,var(--orn) 40%,transparent)}.rh-sl .hj.r{color:#b5762a;border-color:color-mix(in srgb,#b5762a 40%,transparent)}
+#hjL li{display:flex;align-items:stretch}#hjL li>button:first-child{flex:1;min-width:0}
+#hjL .hj-x{flex:none;width:auto;padding:0 6px;font-size:12px;font-weight:400;color:var(--muted)}#hjL .hj-x.sure{color:#b5462a;max-width:96px;line-height:1.4}
 /* 114 rows (about 700 elements) were styled and laid out each time the screen opened, about a fifth of a second on a
    slow phone before its opening could play: rows out of view are skipped until scrolled to */
 .rh-sl>li{content-visibility:auto;contain-intrinsic-size:auto 65px}
@@ -3667,6 +3675,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <div class="rh-row rh-sw"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></i><span><b>أحكام التجويد أثناء التلاوة</b><small>يظهر حكم الكلمة وطريقة نطقه حين تصل إليها</small></span><button class="tg" id="rmTj" role="switch" aria-checked="true" aria-label="أحكام التجويد أثناء التلاوة"></button></div>
         <div class="rh-row rh-sw"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></i><span><b>تنبيه الآيات المتشابهة</b><small>عند الوصول إلى آية لها نظير، يظهر موضع نظيرتها وأين تختلفان</small></span><button class="tg" id="rmMs" role="switch" aria-checked="true" aria-label="تنبيه الآيات المتشابهة"></button></div>
         <section class="rh-rec" aria-labelledby="rmRecH"><h3 class="rh-h" id="rmRecH">سجلّي</h3><div id="rmRec"></div></section>
+        <section class="rh-rec" aria-labelledby="hjH"><h3 class="rh-h" id="hjH">رحلتي مع الحفظ</h3><div id="hjBox"></div></section>
         <section id="rmErrS" aria-labelledby="rmErrH" hidden><h3 class="rh-h" id="rmErrH">كلمات تحتاج إلى مراجعة</h3><ol id="rmErrL" class="rh-sl"></ol></section>
         <button id="rmWd" class="rh-row" hidden></button>
         <h3 class="rh-h">السور</h3>
@@ -7799,7 +7808,7 @@ const LS={rec:null,on:false,used:0,miss:0,se:new Set(),fx:new Set(),un:new Set()
 function sFix(w){const k=mKey(w);LS.se.delete(k);LS.fx.add(k);w.classList.remove("err","vw","chk");w.classList.add("fx");{const r=SESS.e.get(k);if(r)r.f=1}
   /* read right after all: its mistake card goes, or it would stay over the text and hold back every later card (r57) */
   if(RM.on&&RM.note&&RM.note.w===w&&RM.note.k!=="madd"&&!/^(tj|mg|ms)$/.test(RM.note.k))rmNote(null)}
-function sErr(w){const k=mKey(w),fresh=!LS.se.has(k);LS.se.add(k);w.classList.add("err");
+function sErr(w){const k=mKey(w),fresh=!LS.se.has(k);LS.se.add(k);w.classList.add("err");if(memo.follow&&w.dataset.a){HJ.bad.add(+w.dataset.a);hjDrop(+w.dataset.a)}
   if(memo.follow){LS.lastErr=w;if(fresh){errLogAdd(w);errCue();sessErr(w);if(RM.on)rmOnErr(w)}flHearShow(+w.dataset.a)}}
 const mKey=w=>w.dataset.a+":"+(w.dataset.w||"");
 /* parsed once per stored value: a page repaint while following asked for these for every word (the mistake log
@@ -7825,7 +7834,7 @@ function paintMemo(){
   {const act=memoAct();deckPages().forEach(p=>{if(p!==act&&cache.has(p))cache.get(p).querySelectorAll(".nx").forEach(w=>w.classList.remove("nx"))})}
   const ps=deckPages(),db=memo.db(),r=db[ps[0]];
   $("mTitle").textContent=memo.range?(memo.range.from===memo.range.to?(ECHO.ph==="say"?"ردّد: ":"")+repRef(memo.range.from):`${repRef(memo.range.from)}–${ar(aOf(memo.range.to))}`):(ps.length>1?`الصفحتان ${ar(ps[0])}–${ar(ps[1])}`:`صفحة ${ar(ps[0])}`);
-  if(memo.follow){try{accTick()}catch(e){}$("memo").classList.remove("done");$("mSub").textContent=LS.on?micMsg():"اضغط الميكروفون واقرأ، أو المس كلمة لتبدأ منها";flPill();rcRender();rmPaint();if(left===0)followNext();return}
+  if(memo.follow){try{accTick()}catch(e){}try{hjScan()}catch(e){}$("memo").classList.remove("done");$("mSub").textContent=LS.on?micMsg():"اضغط الميكروفون واقرأ، أو المس كلمة لتبدأ منها";flPill();rcRender();rmPaint();if(left===0)followNext();return}
   $("memo").classList.toggle("done",left===0);
   $("mSub").textContent=left===0?(memo.range?"كيف كان حفظك لهذا المقطع؟":"كيف كان حفظك لهذه الصفحة؟"):LS.on?"أسمعك… اقرأ من حفظك":r?`المراجعة رقم ${ar(r.n+1)} │ المس لكشف الكلمة التالية`:"المس لكشف الكلمة التالية، ومطوّلاً لكشف الآية";
 }
@@ -7937,7 +7946,7 @@ function glideBox(el,x,y,w,h,jump,ms,ez){let from=null;const b=el._bx;
 addEventListener("resize",()=>{if(memo.follow)setTimeout(flPill,120)});
 /* a tap on a word: start (again) from that word */
 function followFrom(x,y){const el=document.elementFromPoint(x,y),w=el&&el.closest&&el.closest(".lb [data-a]");if(w)followFromW(w)}
-function followFromW(w,keep){if(setMemo.fin){/* a word of the pages being replaced: the same word of the new ones */
+function followFromW(w,keep){HJ.seen=null;if(setMemo.fin){/* a word of the pages being replaced: the same word of the new ones */
     const p=[...cache].find(([,e])=>e.contains(w)),i=p?pageWords(p[0]).indexOf(w):-1;setMemo.flush();if(!w.isConnected){w=i>=0&&pageWords(p[0])[i];if(!w)return}}
   const ps=deckPages();let seen=false;for(const p of ps){const ws=pageWords(p),i=ws.indexOf(w);if(i>=0){memo.rev.set(p,i);seen=true}else memo.rev.set(p,seen?0:ws.length)}
   if(!seen)return;if(RM.on)RM.hs=w;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh,#book .chk,#book .pv").forEach(x=>x.classList.remove("msh","chk","pv"));LS.ck=null;if(!keep){LS.se.clear();LS.fx.clear();LS.un.clear()}LS.hold=null;LS.rw=null;LS.tail=null;LS.mv=null;if(LS.nat)nat("Speech","reset").catch(()=>{});if(!keep)document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
@@ -8107,11 +8116,11 @@ function rmHomeFill(){const id=rmLastId(),k=RM.last||"follow";
   {const b=$("rmWd");try{gharib().then(()=>{const x=wdToday();if(!x){b.hidden=true;return}
     b.innerHTML=`<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5M9 8.5h6"/></svg></i><span><b>كلمة اليوم: <q>${escH(x[1])}</q></b><small>${escH(x[2].length>60?x[2].slice(0,58)+"…":x[2])}</small></span>`;
     b.hidden=false;b.onclick=()=>wdShow(x)},()=>{b.hidden=true})}catch(e){b.hidden=true}}
-  rmList()}
+  hjFill();rmList()}
 function rmList(){const nm=x=>x.replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي"),
     q=nm(($("rmQ").value||"").trim()).replace(/^سوره\s+/,""),dig=+q.replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
-  $("rmSl").innerHTML=SUR.map((x,i)=>[x,i]).filter(([x,i])=>!q||(dig?i+1===dig:nm(x[0]).includes(q))).map(([x,i])=>{const a=rmAcc(i+1);
-    return `<li><button data-s="${i}"><span class="n">${ar(i+1)}</span><span class="t"><b>${escH(x[0])}</b><small>${x[2]?"مكية":"مدنية"} │ ${numW(x[1],"آية واحدة","آيتان","آيات","آية")}</small></span>${a>=0?`<span class="a" role="img" aria-label="دقّتك ${ar(a)}٪">${ar(a)}٪</span>`:""}</button></li>`}).join("");$("rmNo").textContent=$("rmSl").firstChild?"":"لا توجد سورة بهذا الاسم أو الرقم"}
+  $("rmSl").innerHTML=SUR.map((x,i)=>[x,i]).filter(([x,i])=>!q||(dig?i+1===dig:nm(x[0]).includes(q))).map(([x,i])=>{const a=rmAcc(i+1),h=hjStat(i);
+    return `<li><button data-s="${i}"><span class="n">${ar(i+1)}</span><span class="t"><b>${escH(x[0])}</b><small>${x[2]?"مكية":"مدنية"} │ ${numW(x[1],"آية واحدة","آيتان","آيات","آية")}</small></span>${h.k?`<span class="hj ${h.k}">${HJ_N[h.k]}</span>`:""}${a>=0?`<span class="a" role="img" aria-label="دقّتك ${ar(a)}٪">${ar(a)}٪</span>`:""}</button></li>`}).join("");$("rmNo").textContent=$("rmSl").firstChild?"":"لا توجد سورة بهذا الاسم أو الرقم"}
 /* begin at an ayah: the mushaf goes there unseen, the follow-along starts from its first word, the large text shows it */
 function rmBegin(id,k,once){id=+id||1;if(id<1||id>NA)id=1;k=k||RM.last||"follow";const p=pOf(id),r=$("rm"),t=mode==="spread"?(p%2?p:p-1):p;RM.hm=false;RM.w=null;RM.md="";
   rmInert(2);let tries=0;
@@ -8346,7 +8355,7 @@ function flHidePaint(){const on=flHideOn();$("app").classList.toggle("flhide",on
 flHidePaint();
 $("mHide").onclick=()=>{store.set("mushaf.flHide",flHideOn()?"0":"1");flHidePaint();rasterDirtyLazy();toast(flHideOn()?"الكلمات القادمة مخفية، و«لمحة» تكشف الكلمة وتُحسب خطأً":"الكلمات القادمة باهتة")};
 function peekDue(){const w=deckPages().map(p=>cache.has(p)&&pageWords(p)[memo.rev.get(p)||0]).find(Boolean);if(!w){toast("لم تبقَ كلمة مخفية في الصفحة");return null}
-  errLogAdd(w);paintMemo();
+  errLogAdd(w);HJ.help.add(+w.dataset.a);paintMemo();
   const twins=[w,...RC.pairs.filter(x=>x[0]===w).map(x=>x[1])];twins.forEach(x=>x.classList.add("pkw"));
   clearTimeout(peekDue.t);peekDue.t=setTimeout(()=>twins.forEach(x=>x.classList.remove("pkw")),2000);
   toast("حُسبت خطأً، وستعود إليك الصفحة غداً");return w}
@@ -8375,7 +8384,7 @@ $("mErr").onclick=()=>{const nx=deckPages().map(p=>cache.has(p)&&pageWords(p)[me
     {const pg=pOf(+nx.dataset.a),db=memo.db(),r=db[pg];if(r&&r.due>today()+1){r.due=today()+1;r.lv=Math.max(0,r.lv-1);memo.save(db)}}revealNext(pOf(+nx.dataset.a));toast("سُجّلت خطأً وكُشفت، وستظهر مظلَّلة في المراجعة");return}
   const w=memo.last;if(!w||w.classList.contains("hid")){toast("اكشف الكلمة أولاً ثم سجّلها");return}const E=mErrs(),k=mKey(w),had=E.has(k);had?E.delete(k):E.add(k);store.set("mushaf.memoErr",JSON.stringify([...E]));paintMemo();rasterDirtyLazy();toast(had?"أُزيلت العلامة عن الكلمة":"سُجّلت الكلمة، وستظهر مظلَّلة في المراجعة")};
 $("mHint").onclick=()=>{memo.hint=!memo.hint;store.set("mushaf.memoHint",memo.hint?"1":"0");$("app").classList.toggle("mhint",memo.hint);$("mHint").setAttribute("aria-pressed",String(memo.hint));paintMemo();rasterDirtyLazy()};
-$("mAll").onclick=()=>{deckPages().forEach(p=>memo.rev.set(p,pageWords(p).length));paintMemo()};
+$("mAll").onclick=()=>{HJ.seen=null;deckPages().forEach(p=>memo.rev.set(p,pageWords(p).length));paintMemo();HJ.seen=null};
 $("mReset").onclick=()=>{deckPages().forEach(p=>memo.rev.delete(p));LS.se.clear();LS.fx.clear();LS.un.clear();LS.hold=null;document.querySelectorAll("#book .err").forEach(w=>w.classList.remove("err"));paintMemo()};
 /* ---------- recitation check: read from memory and the page listens ----------
    Each word heard is matched to the next hidden word by its letters; a match shows it, a wrong word
@@ -8815,7 +8824,7 @@ function tqTick(){const ms=TQ_MS[tqLvl()];
   if(!w){TQ.w=null;return}
   if(w!==TQ.w){TQ.w=w;TQ.t=now;return}
   if(TQ.done===w||now-TQ.t<ms)return;
-  TQ.done=w;const twins=[w,...RC.pairs.filter(x=>x[0]===w).map(x=>x[1])];twins.forEach(x=>x.classList.add("pkw"));
+  TQ.done=w;HJ.help.add(+w.dataset.a);const twins=[w,...RC.pairs.filter(x=>x[0]===w).map(x=>x[1])];twins.forEach(x=>x.classList.add("pkw"));
   clearTimeout(tqTick.t);tqTick.t=setTimeout(()=>twins.forEach(x=>x.classList.remove("pkw")),2500)}
 function tqPaint(){const v=String(tqLvl());document.querySelectorAll("#tqSeg [data-tq]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tq===v)));$("tqNote").textContent=TQ_NOTE[+v]}
 tqPaint();
@@ -8850,6 +8859,37 @@ let errAC=null;function errCue(){if(!errBuzz())return;try{navigator.vibrate&&nav
 /* ---------- mistake history: every word that turned red while following, how often, and when last. It also joins
    the words marked to revise (memoErr: shaded in review), its page comes back for review tomorrow, and a word said
    wrong again and again is shaded stronger (s2: twice, s3: three times or more) */
+/* «رحلتي مع الحفظ» (from the «الكتاب» app): an ayah counts as held by heart only when it was recited whole, from its
+   first word to its end, with the words hidden («سمّع من حفظك» or «إخفاء»), and with no mistake and no help («لمحة», the
+   word prompt) on the way. mushaf.hifz {ayah id: day proved}. A later mistake on that ayah, words hidden, takes it off.
+   A surah is «محفوظة» when every ayah is proved, «تحتاج مراجعة» when its oldest proof is over 45 days old */
+const HJ={seen:null,st:new Set(),bad:new Set(),help:new Set(),sure:-1},HJ_N={p:"حفظ جزئي",m:"محفوظة",r:"تحتاج مراجعة"};
+const hjDb=jMemo("mushaf.hifz",o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{},"{}");
+function hjScan(){if(!LS.on||!flHideOn())return;const ps=deckPages();
+  /* the first look after a start, a tap on a word or «show all» only notes where things stand: those words were not recited */
+  if(!HJ.seen){HJ.seen=new Map(ps.map(p=>[p,memo.rev.get(p)||0]));HJ.st.clear();return}
+  const D=hjDb(),t=today();let ch=0;
+  for(const p of ps){if(!cache.has(p))continue;const ws=pageWords(p),n=Math.min(memo.rev.get(p)||0,ws.length),was=HJ.seen.has(p)?HJ.seen.get(p):0;HJ.seen.set(p,n);
+    for(let i=Math.min(was,n);i<n;i++){const w=ws[i],a=+w.dataset.a;if(!a||isMk(w))continue;const k=+w.dataset.w;
+      if(k===0)HJ.st.add(a);
+      /* the ayah's last word: proved if this session saw its first word, with no mistake and no help */
+      if(k===(AW[a]||[]).length-1&&HJ.st.has(a)&&!HJ.bad.has(a)&&!HJ.help.has(a)&&D[a]!==t){D[a]=t;ch=1}}}
+  if(ch)store.set("mushaf.hifz",JSON.stringify(D))}
+function hjDrop(a){if(!flHideOn())return;const D=hjDb();if(D[a]){delete D[a];store.set("mushaf.hifz",JSON.stringify(D))}}
+function hjStat(i){const D=hjDb(),a0=SUR[i][3],n=SUR[i][1];let k=0,old=1e9;for(let a=a0;a<a0+n;a++)if(D[a]){k++;old=Math.min(old,D[a])}
+  return {k:!k?"":k<n?"p":today()-old>45?"r":"m",n:k,of:n}}
+function hjFill(){const b=$("hjBox");if(!b)return;const S=SUR.map((x,i)=>({i,...hjStat(i)})),m=S.filter(x=>x.k==="m").length,r=S.filter(x=>x.k==="r").length,pp=S.filter(x=>x.k==="p").length;
+  if(!m&&!r&&!pp){b.innerHTML='<p class="rh-none">اختر «سمّع من حفظك» واقرأ: كل آية تتلوها كاملة صحيحة دون مساعدة تُسجَّل هنا، وتظهر حالة كل سورة</p>';return}
+  const L=S.filter(x=>x.k).sort((x,y)=>({r:0,p:1,m:2}[x.k]-{r:0,p:1,m:2}[y.k])||y.n/y.of-x.n/x.of).slice(0,6);
+  b.innerHTML=`<div class="hj-sum"><b>حفظت ${ar(m+r)} من ${ar(114)} سورة</b><div class="hj-bar" role="progressbar" aria-valuenow="${m+r}" aria-valuemin="0" aria-valuemax="114" aria-label="تقدّم الحفظ"><i style="transform:scaleX(${((m+r)/114).toFixed(4)})"></i></div>
+    <div class="hj-ct">${m?`<span class="m">محفوظة ${ar(m)}</span>`:""}${r?`<span class="r">تحتاج مراجعة ${ar(r)}</span>`:""}${pp?`<span class="p">حفظ جزئي ${ar(pp)}</span>`:""}</div></div>
+    <ol class="rh-sl" id="hjL">${L.map(x=>`<li><button data-hj="${x.i}"><span class="n">${ar(x.i+1)}</span><span class="t"><b>${escH(SUR[x.i][0])}</b><small>${x.k==="p"?`حفظت ${ar(x.n)} من ${numW(x.of,"آية واحدة","آيتين","آيات","آية")}`:x.k==="r"?"مرّ على آخر تسميع أكثر من ٤٥ يومًا":"كل آياتها مُثبتة"}</small></span><span class="hj ${x.k}">${HJ_N[x.k]}</span></button><button class="hj-x${HJ.sure===x.i?" sure":""}" data-hjx="${x.i}" aria-label="إلغاء حفظ سورة ${escH(SUR[x.i][0])}">${HJ.sure===x.i?"اضغط مرة أخرى للإلغاء":"إلغاء"}</button></li>`).join("")}</ol>`}
+$("hjBox").addEventListener("click",e=>{const x=e.target.closest("[data-hjx]");
+  if(x){const i=+x.dataset.hjx;if(HJ.sure!==i){HJ.sure=i;hjFill();clearTimeout(HJ.t);HJ.t=setTimeout(()=>{HJ.sure=-1;hjFill()},4000);return}
+    HJ.sure=-1;const D=hjDb(),a0=SUR[i][3];for(let a=a0;a<a0+SUR[i][1];a++)delete D[a];store.set("mushaf.hifz",JSON.stringify(D));hjFill();rmList();toast(`أُلغي حفظ سورة ${SUR[i][0]}، وتثبته من جديد بالتسميع`);return}
+  const b=e.target.closest("[data-hj]");if(!b)return;const i=+b.dataset.hj,D=hjDb(),a0=SUR[i][3];let a=a0;while(a<a0+SUR[i][1]-1&&D[a])a++;
+  /* reciting goes on from the first ayah not proved yet; a surah all proved starts again from its beginning */
+  rmBegin(hjStat(i).k==="p"?a:a0,"hide",true)});
 const errLog=jMemo("mushaf.errLog",o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{},"{}");
 /* how strong each memorised page is: 3 strong, 2 fair, 1 weak, 0 not reviewed yet. From its review step, an overdue
    review, and the words that turned red on it while following in the last month */
@@ -8940,7 +8980,7 @@ natOn("Speech","vowels",d=>{if(!LS.on||!memo.follow)return;const ws=LS.ph.get(d.
   if(d.u){try{vowelCheckU(ws,d.sym||[],d.prob||[])}catch(e){}return}
   hphGet().then(()=>{try{vowelCheck(ws,d.sym||[],d.prob||[])}catch(e){}})});
 natOn("Speech","error",d=>{if(!LS.on)return;const c=d&&d.code;if(c===9){micStop();toast("اسمح للتطبيق باستعمال الميكروفون من إعدادات الجهاز")}else if(c===-2){micStop();toast("انقطع الاستماع، اضغط الميكروفون لتكمل")}else if(c===-3){LS.q=false;LS.fb=true;LS.done=0;$("mSub").textContent=micMsg();toast(d.again?"توقف محرّك القرآن لأن الجهاز احتاج إلى الذاكرة، فأكملنا بمحرّك Google. وسيعود للعمل في المرة القادمة":(d.why&&console.warn("qasr fallback: "+String(d.why).slice(0,200)),"لم يعمل محرّك القرآن على هذا الجهاز، فأكملنا بمحرّك Google"))}else if(c===100)toast("لا يوجد اتصال بالإنترنت، وسأواصل الاستماع إليك من الجهاز نفسه");else if(c===12||c===13)toast("للاستماع بدون إنترنت حمّل اللغة العربية من إعدادات Google ← التعرّف على الكلام بلا إنترنت");else if(c===2||c===4)toast("الاستماع يحتاج إنترنت أو حزمة العربية بدون إنترنت من Google")});
-function micStart(){if(jdAsk())return;tqRun(true);LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
+function micStart(){if(jdAsk())return;tqRun(true);HJ.seen=null;HJ.bad.clear();HJ.help.clear();LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
   /* the Quran word list for telling a slip from a garbled word: built while the reader starts, not at the first slip */
   if(memo.follow&&!QLX&&!QLB)qSoon(qLexStep,700);
   const SR=PLAT==="electron"?null:window.SpeechRecognition||window.webkitSpeechRecognition;

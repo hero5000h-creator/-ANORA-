@@ -2124,5 +2124,16 @@
 "لا تظهر الكلمة المخفية إلا بزر «لمحة»": "A hidden word shows only when you tap “Peek”",
 "تظهر الكلمة التالية بعد توقّف قصير": "The next word shows after a short stop",
 "الافتراضي: تظهر الكلمة التالية إذا توقّفت ثلاث ثوانٍ": "Default: the next word shows if you stop for three seconds",
-"تظهر الكلمة التالية بعد خمس ثوانٍ من التوقّف": "The next word shows after you stop for five seconds"
+"تظهر الكلمة التالية بعد خمس ثوانٍ من التوقّف": "The next word shows after you stop for five seconds",
+"رحلتي مع الحفظ": "My memorisation journey",
+"حفظت": "You've memorised",
+"حفظ جزئي": "Partly memorised",
+"اضغط مرة أخرى للإلغاء": "Tap again to remove",
+"كل آياتها مُثبتة": "Every ayah proven",
+"مرّ على آخر تسميع أكثر من ٤٥ يومًا": "Last recited from memory over 45 days ago",
+"تقدّم الحفظ": "Memorisation progress",
+"إلغاء حفظ سورة": "Remove the memorised surah",
+"أُلغي حفظ سورة": "Removed the memorised surah",
+"، وتثبته من جديد بالتسميع": ", recite it from memory to prove it again",
+"اختر «سمّع من حفظك» واقرأ: كل آية تتلوها كاملة صحيحة دون مساعدة تُسجَّل هنا، وتظهر حالة كل سورة": "Choose “Recite from memory” and read: every ayah you recite whole and correct, with no help, is recorded here, with the state of each surah"
 }
