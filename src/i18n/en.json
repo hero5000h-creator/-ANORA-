@@ -2139,5 +2139,19 @@
 "توقيت التنبيه على الخطأ": "Mistake alert timing",
 "تنبيه بالاهتزاز والنغمة لحظة الخطأ": "Vibration and tone the moment a mistake is made",
 "تنبيه بعد لحظة قصيرة، ولا تنبيه إن صحّحت الكلمة بنفسك": "Alert after a short moment, and none if you correct the word yourself",
-"تنبيه واحد بعد إتمام الآية، فلا تنقطع تلاوتك": "One alert after you finish the ayah, so your recitation is not interrupted"
+"تنبيه واحد بعد إتمام الآية، فلا تنقطع تلاوتك": "One alert after you finish the ayah, so your recitation is not interrupted",
+"الأحكام الملوّنة": "Coloured rules",
+"المس الحكم لإخفاء لونه أو إظهاره": "Tap a rule to hide or show its colour",
+"المفضّلة": "Favourites",
+"كل السور": "All surahs",
+"أضف سورة": "Add Surah",
+"إلى المفضّلة": "to favourites",
+"أزل سورة": "Remove Surah",
+"من المفضّلة": "from favourites",
+"أُضيفت إلى المفضّلة": "Added to favourites",
+"أُزيلت من المفضّلة": "Removed from favourites",
+"إطار اسم السورة": "Surah name frame",
+"بالحبر": "Ink",
+"مذهّب": "Gilded",
+"بسيط": "Plain"
 }
