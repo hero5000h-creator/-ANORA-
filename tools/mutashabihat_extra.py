@@ -15,6 +15,12 @@ Short ayat rarely share five words in a row, so a second rule adds a pair whose 
     and make up at least SHORT_SHARE of the longer ayah, with at least MIN_RARE uncommon words among them,
   - and they share at least two words in a row somewhere (the app colours runs of two or more).
   For example ash-Shura 42:32 and ar-Rahman 55:24 («الجوار ... في البحر كالأعلام»), or al-Haqqah 69:34 and al-Fajr 89:18.
+A third rule catches a short phrase that comes back with one word changed, the commonest slip of all, even inside long ayat:
+  - two ayat each hold a run of PHRASE_LEN words, the same except for one word (or the same four words with a different
+    word beside them), and that pattern is found in at most MAX_AYAT ayat,
+  - with at least MIN_RARE uncommon words among the words they share.
+  For example Luqman 31:17 «إن ذلك من عزم الأمور», ash-Shura 42:43 «إن ذلك لمن عزم الأمور» and Al Imran 3:186
+  «فإن ذلك من عزم الأمور».
 Added entries carry a third item, 1, so the app can tell them apart from the huffaz' list:
   [[src ids], [[mut ids]], 1]. Run tools/mutashabihat.py first when refreshing the list; this script is
 idempotent and replaces any earlier added entries.
@@ -24,6 +30,7 @@ import collections, json, os, re
 
 MIN_RUN, MAX_AYAT, MIN_RARE, COMMON = 5, 3, 2, 150
 SHORT_MIN, SHORT_SHARE, SHORT_GRAM_AYAT = 4, 0.6, 60
+PHRASE_LEN = 5
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out_path = os.path.join(root, 'data', 'mutashabihat.json')
 
@@ -103,5 +110,18 @@ for a, b in sorted(short):
     c = common_in_order(A, B)
     if len(c) >= SHORT_MIN and len(c) >= SHORT_SHARE * max(len(A), len(B)) and sum(freq[w] < COMMON for w in c) >= MIN_RARE:
         extra.append([[a], [[b]], 1])
+# the third rule: a phrase of PHRASE_LEN words with one word changed
+taken |= {(e[0][0], e[1][0][0]) for e in extra}
+variants = collections.defaultdict(dict)
+for i, ws in enumerate(W):
+    for j in range(len(ws) - PHRASE_LEN + 1):
+        win = tuple(ws[j:j + PHRASE_LEN])
+        for k in range(PHRASE_LEN):
+            variants[(k,) + win[:k] + win[k + 1:]].setdefault(i + 1, set()).add(win[k])
+found = set()
+for key, by in variants.items():
+    if not 1 < len(by) <= MAX_AYAT or sum(freq[w] < COMMON for w in key[1:]) < MIN_RARE: continue
+    found |= {(a, b) for a in by for b in by if a < b and by[a] != by[b] and (a, b) not in taken and W[a - 1] != W[b - 1]}
+extra += [[[a], [[b]], 1] for a, b in sorted(found)]
 json.dump(data + extra, open(out_path, 'w', encoding='utf-8'), separators=(',', ':'))
 print(len(data), 'from the huffaz\' list,', len(extra), 'added from the mushaf text')
