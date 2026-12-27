@@ -3582,6 +3582,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <div class="posture" id="mdRow" hidden><span>تنبيه المدّ<small>يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي</small></span><button class="tg" id="bMd" role="switch" aria-checked="true" aria-label="تنبيه المدّ"></button></div>
       <div class="posture" id="ebRow" hidden><span>اهتزاز وصوت عند الخطأ<small>هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء</small></span><button class="tg" id="bEb" role="switch" aria-checked="true" aria-label="اهتزاز وصوت عند الخطأ"></button></div>
       <div id="elRow" hidden><h3>شدة كشف الخطأ</h3><div class="seg" id="elSeg"><button class="sw" data-el="0">متساهل</button><button class="sw" data-el="1">عادي</button><button class="sw" data-el="2">صارم</button></div><p class="elNote" id="elNote"></p></div>
+      <div id="fbRow" hidden><h3>توقيت التنبيه على الخطأ</h3><div class="seg" id="fbSeg"><button class="sw" data-fb="0">فوري</button><button class="sw" data-fb="1">متوازن</button><button class="sw" data-fb="2">متمهّل</button></div><p class="elNote" id="fbNote"></p></div>
       <div id="tqRow" hidden><h3>تلقين الكلمة عند التوقّف</h3><div class="seg" id="tqSeg"><button class="sw" data-tq="0">معطّل</button><button class="sw" data-tq="1">فوري</button><button class="sw" data-tq="2">متوازن</button><button class="sw" data-tq="3">متمهّل</button></div><p class="elNote" id="tqNote"></p></div>
       <div class="posture" id="feRow" hidden><span>محرّك المتابعة الجديد<small>أدقّ في كشف الكلمة المتروكة والكلمة المبدّلة. أطفئه للعودة إلى المحرّك السابق إن لاحظت خللًا في المتابعة</small></span><button class="tg" id="bFe" role="switch" aria-checked="true" aria-label="محرّك المتابعة الجديد"></button></div>
       <div class="tjk msk" id="msKey" hidden><span class="k1">اللون: عبارة لها نظيرة في موضع آخر</span><span class="k2">النقاط: الكلمة التي يختلف فيها اللفظ</span><span class="k3">المس الكلمة الملوّنة لترى نظيرتها</span></div>
@@ -7809,7 +7810,7 @@ function sFix(w){const k=mKey(w);LS.se.delete(k);LS.fx.add(k);w.classList.remove
   /* read right after all: its mistake card goes, or it would stay over the text and hold back every later card (r57) */
   if(RM.on&&RM.note&&RM.note.w===w&&RM.note.k!=="madd"&&!/^(tj|mg|ms)$/.test(RM.note.k))rmNote(null)}
 function sErr(w){const k=mKey(w),fresh=!LS.se.has(k);LS.se.add(k);w.classList.add("err");if(memo.follow&&w.dataset.a){HJ.bad.add(+w.dataset.a);hjDrop(+w.dataset.a)}
-  if(memo.follow){LS.lastErr=w;if(fresh){errLogAdd(w);errCue();sessErr(w);if(RM.on)rmOnErr(w)}flHearShow(+w.dataset.a)}}
+  if(memo.follow){LS.lastErr=w;if(fresh){errLogAdd(w);fbCue(w);sessErr(w);if(RM.on)rmOnErr(w)}flHearShow(+w.dataset.a)}}
 const mKey=w=>w.dataset.a+":"+(w.dataset.w||"");
 /* parsed once per stored value: a page repaint while following asked for these for every word (the mistake log
    is up to 800 entries, parsed again for each shaded word). Callers that change one save it right away. */
@@ -7834,7 +7835,7 @@ function paintMemo(){
   {const act=memoAct();deckPages().forEach(p=>{if(p!==act&&cache.has(p))cache.get(p).querySelectorAll(".nx").forEach(w=>w.classList.remove("nx"))})}
   const ps=deckPages(),db=memo.db(),r=db[ps[0]];
   $("mTitle").textContent=memo.range?(memo.range.from===memo.range.to?(ECHO.ph==="say"?"ردّد: ":"")+repRef(memo.range.from):`${repRef(memo.range.from)}–${ar(aOf(memo.range.to))}`):(ps.length>1?`الصفحتان ${ar(ps[0])}–${ar(ps[1])}`:`صفحة ${ar(ps[0])}`);
-  if(memo.follow){try{accTick()}catch(e){}try{hjScan()}catch(e){}$("memo").classList.remove("done");$("mSub").textContent=LS.on?micMsg():"اضغط الميكروفون واقرأ، أو المس كلمة لتبدأ منها";flPill();rcRender();rmPaint();if(left===0)followNext();return}
+  if(memo.follow){try{accTick()}catch(e){}try{hjScan()}catch(e){}if(FB.q.length)fbFlush();$("memo").classList.remove("done");$("mSub").textContent=LS.on?micMsg():"اضغط الميكروفون واقرأ، أو المس كلمة لتبدأ منها";flPill();rcRender();rmPaint();if(left===0)followNext();return}
   $("memo").classList.toggle("done",left===0);
   $("mSub").textContent=left===0?(memo.range?"كيف كان حفظك لهذا المقطع؟":"كيف كان حفظك لهذه الصفحة؟"):LS.on?"أسمعك… اقرأ من حفظك":r?`المراجعة رقم ${ar(r.n+1)} │ المس لكشف الكلمة التالية`:"المس لكشف الكلمة التالية، ومطوّلاً لكشف الآية";
 }
@@ -8717,7 +8718,7 @@ function nextDue(){const D=!memo.follow?[]:hiddenNext(40).map(x=>x[1]),o={next:D
   /* Tilawa's judge follows a passage of the mushaf: where the reader is, as ayah:word */
   if(tlOn()&&D[0]&&D[0].dataset.a)o.at=mKey(D[0]);return o}
 function biasWords(){return [...new Set(hiddenNext(40).map(x=>x[1].textContent.replace(/[ً-ٟۖ-ࣰۭ-ࣲـ]/g,"").replace(/ٰ/g,"ا").replace(/ٱ/g,"ا")).filter(w=>w.length>1))]}
-function micStop(){const was=LS.on;LS.on=false;tqRun(false);LS.hw=[];LS.hp="";$("mMic").classList.remove("on");$("mMic").setAttribute("aria-pressed","false");try{LS.rec&&LS.rec.stop()}catch(e){}if(was&&LS.nat)nat("Speech","stop").catch(()=>{});LS.nat=false;paintMemo()}
+function micStop(){const was=LS.on;LS.on=false;tqRun(false);if(FB.q.length)fbFlush();LS.hw=[];LS.hp="";$("mMic").classList.remove("on");$("mMic").setAttribute("aria-pressed","false");try{LS.rec&&LS.rec.stop()}catch(e){}if(was&&LS.nat)nat("Speech","stop").catch(()=>{});LS.nat=false;paintMemo()}
 /* Android: the WebView has no speech recognition, so the app's own plugin listens (Speech: heard {text,final}).
    Partial text arrives while the user is still reciting; its words are matched as they come, except the last
    one, which can still change; the final text of the phrase settles the rest. */
@@ -8810,7 +8811,7 @@ const newEngine=()=>store.get("mushaf.flEng")!=="0";
 const errStop=()=>store.get("mushaf.errStop")!=="0",errBuzz=()=>store.get("mushaf.errBuzz")!=="0",errLvl=()=>{const v=store.get("mushaf.errLvl");return v==="0"?0:v==="2"?2:1};
 const EL_NOTE=["يُظهر بالأحمر الكلمات التي يُسمع بوضوح أنها كلمة أخرى فقط، ولا يحاسب على الحرف الواحد","الافتراضي: يُظهر الكلمة بالأحمر إذا قُرئت كلمة أخرى مكانها، أو تغيّر فيها حرف مدّ","يحاسب حتى على الكلمات القصيرة، وقد يُخطئ في التلوين بالأحمر أكثر"];
 function elPaint(){const v=String(errLvl());document.querySelectorAll("#elSeg [data-el]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.el===v)));$("elNote").textContent=EL_NOTE[+v]}
-["esRow","ebRow","elRow","tqRow","mdRow","feRow"].forEach(id=>$(id).hidden=PLAT!=="android");
+["esRow","ebRow","elRow","fbRow","tqRow","mdRow","feRow"].forEach(id=>$(id).hidden=PLAT!=="android");
 /* «تلقين»: reciting from memory with the words hidden, a reader who stops on a word sees it a moment later, as a
    teacher prompts the next word. Shown only, never spoken: a spoken word would reach the microphone and be taken as
    recited. It is help, not a mistake (unlike «لمحة», which the reader asks for). The wait: 1.5, 3 or 5 seconds */
@@ -8828,6 +8829,17 @@ function tqTick(){const ms=TQ_MS[tqLvl()];
   clearTimeout(tqTick.t);tqTick.t=setTimeout(()=>twins.forEach(x=>x.classList.remove("pkw")),2500)}
 function tqPaint(){const v=String(tqLvl());document.querySelectorAll("#tqSeg [data-tq]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tq===v)));$("tqNote").textContent=TQ_NOTE[+v]}
 tqPaint();
+/* when the mistake's vibration and tone come: at once, after a short wait (none if the reader corrects the word
+   first), or once the reader has moved past the ayah. The red mark itself is never delayed. */
+const FB_NOTE=["تنبيه بالاهتزاز والنغمة لحظة الخطأ","تنبيه بعد لحظة قصيرة، ولا تنبيه إن صحّحت الكلمة بنفسك","تنبيه واحد بعد إتمام الآية، فلا تنقطع تلاوتك"],
+  fbLvl=()=>{const v=store.get("mushaf.fbT");return v==="1"?1:v==="2"?2:0},FB={q:[],t:0};
+function fbCue(w){const l=fbLvl();if(!l){errCue();return}FB.q.push({k:mKey(w),a:+w.dataset.a,t:Date.now()});if(l===1){clearTimeout(FB.t);FB.t=setTimeout(fbFlush,1500)}}
+function fbFlush(){const l=fbLvl(),now=Date.now(),cur=memo.last&&memo.last.dataset?+memo.last.dataset.a:0;let go=0;
+  FB.q=FB.q.filter(e=>{if(!LS.se.has(e.k))return false;if(!LS.on||!l||(l===1?now-e.t>=1500:cur&&cur!==e.a)){go=1;return false}return true});
+  if(go)errCue();clearTimeout(FB.t);if(l===1&&FB.q.length)FB.t=setTimeout(fbFlush,300)}
+function fbPaint(){const v=String(fbLvl());document.querySelectorAll("#fbSeg [data-fb]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fb===v)));$("fbNote").textContent=FB_NOTE[+v]}
+fbPaint();
+$("fbSeg").addEventListener("click",e=>{const b=e.target.closest("[data-fb]");if(!b)return;e.stopPropagation();store.set("mushaf.fbT",b.dataset.fb);fbPaint()});
 $("tqSeg").addEventListener("click",e=>{const b=e.target.closest("[data-tq]");if(!b)return;e.stopPropagation();store.set("mushaf.tlqn",b.dataset.tq);tqPaint();if(LS.on)tqRun(true)});
 const maddOn=()=>store.get("mushaf.madd")!=="0";$("bMd").setAttribute("aria-checked",String(maddOn()));
 $("bMd").onclick=e=>{e.stopPropagation();const on=!maddOn();store.set("mushaf.madd",on?"1":"0");$("bMd").setAttribute("aria-checked",String(on));toast(on?"تنبيه المدّ مفعّل":"تنبيه المدّ متوقف")};

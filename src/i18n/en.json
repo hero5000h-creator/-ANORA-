@@ -2135,5 +2135,9 @@
 "إلغاء حفظ سورة": "Remove the memorised surah",
 "أُلغي حفظ سورة": "Removed the memorised surah",
 "، وتثبته من جديد بالتسميع": ", recite it from memory to prove it again",
-"اختر «سمّع من حفظك» واقرأ: كل آية تتلوها كاملة صحيحة دون مساعدة تُسجَّل هنا، وتظهر حالة كل سورة": "Choose “Recite from memory” and read: every ayah you recite whole and correct, with no help, is recorded here, with the state of each surah"
+"اختر «سمّع من حفظك» واقرأ: كل آية تتلوها كاملة صحيحة دون مساعدة تُسجَّل هنا، وتظهر حالة كل سورة": "Choose “Recite from memory” and read: every ayah you recite whole and correct, with no help, is recorded here, with the state of each surah",
+"توقيت التنبيه على الخطأ": "Mistake alert timing",
+"تنبيه بالاهتزاز والنغمة لحظة الخطأ": "Vibration and tone the moment a mistake is made",
+"تنبيه بعد لحظة قصيرة، ولا تنبيه إن صحّحت الكلمة بنفسك": "Alert after a short moment, and none if you correct the word yourself",
+"تنبيه واحد بعد إتمام الآية، فلا تنقطع تلاوتك": "One alert after you finish the ayah, so your recitation is not interrupted"
 }
