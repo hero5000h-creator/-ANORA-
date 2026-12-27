@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn.q{border:1px solid color-mix(in srgb,rgba(31,42,36,.2) calc((1 - var(--k))*100%),rgba(243,236,220,.28))}
 .btn.q:hover{background:color-mix(in srgb,rgba(31,42,36,.06) calc((1 - var(--k))*100%),rgba(243,236,220,.08))}
 .heroin{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-.copy{max-width:540px;padding-block:24px 120px}
+.copy{max-width:540px;padding-block:24px 48px}
 h1{font:700 clamp(44px,5.4vw,76px)/1.35 var(--display)}h1,h2,h3{text-wrap:balance}
 h1 em{font-style:normal;color:color-mix(in srgb,var(--goldink) calc((1 - var(--k))*100%),#ddbb74)}
 .sub{margin-top:16px;max-width:30rem;font-size:18px;line-height:1.8;color:var(--hink2)}
@@ -72,11 +72,9 @@ h1 em{font-style:normal;color:color-mix(in srgb,var(--goldink) calc((1 - var(--k
 .store.p{background:color-mix(in srgb,var(--green) calc((1 - var(--k))*100%),#f3ecdc);color:color-mix(in srgb,#f3ecdc calc((1 - var(--k))*100%),var(--green))}
 .store.s{border:1px solid color-mix(in srgb,rgba(31,42,36,.22) calc((1 - var(--k))*100%),rgba(243,236,220,.3))}
 .store.s:hover{background:color-mix(in srgb,rgba(31,42,36,.05) calc((1 - var(--k))*100%),rgba(243,236,220,.08))}
-.stage{align-self:end;display:flex;justify-content:flex-start}
-.phone{position:relative;width:min(100%,320px);aspect-ratio:1258/2307;margin-bottom:-240px;filter:drop-shadow(0 24px 40px rgba(0,0,0,.32))}
 .phone img{position:absolute;inset:0;width:100%;height:100%}
 #pN{opacity:var(--k)}
-.dock{position:absolute;inset-inline-end:max(24px,calc(50% - 600px));bottom:32px}
+.dock{margin-top:24px}
 .toggle{display:grid;grid-template-columns:1fr 1fr;width:200px;height:48px;padding:4px;border-radius:12px;
   background:color-mix(in srgb,rgba(246,241,230,.7) calc((1 - var(--k))*100%),rgba(15,42,34,.55));border:1px solid color-mix(in srgb,rgba(31,42,36,.14) calc((1 - var(--k))*100%),rgba(243,236,220,.18));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .toggle button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-size:15px;font-weight:500}
@@ -146,7 +144,6 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   .scene img{object-position:8% 30%}
   .shade{background:linear-gradient(to bottom,color-mix(in srgb,rgba(246,241,230,.82) calc((1 - var(--k))*100%),rgba(15,42,34,.72)) 0%,color-mix(in srgb,rgba(246,241,230,.3) calc((1 - var(--k))*100%),rgba(15,42,34,.25)) 75%)}
   .stage{justify-content:center}
-  .phone{width:min(70vw,300px);margin-bottom:-120px}
   .dock{position:static;margin-top:24px}
   .film,.support{grid-template-columns:minmax(0,1fr)}
   .hero .heroin{display:flex;flex-direction:column}
@@ -247,6 +244,27 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 }
 .xp-m.swap{animation:mIn .35s var(--ease)}
 @keyframes mIn{from{opacity:0;translate:0 6px}}
+
+/* hero stage: the phone with real pieces of the app around it; they open out of the phone once, then follow the pointer a little */
+.stage{position:relative;align-self:center;height:min(78svh,720px);min-height:560px;--px:0;--py:0}
+.phone{position:absolute;left:50%;top:50%;width:min(42%,290px);aspect-ratio:560/1186;translate:-50% -50%;filter:drop-shadow(0 32px 48px rgba(0,0,0,.4))}
+.hc{position:absolute;height:auto;translate:calc(var(--px)*var(--z)*1px) calc(var(--py)*var(--z)*1px);transition:translate .4s var(--ease)}
+.hc[data-p="line"]{width:46%;left:-10%;top:8%;z-index:2}
+.hc[data-p="start"]{width:40%;right:-10%;top:14%;z-index:0}
+.hc[data-p="err"]{width:38%;left:-8%;top:46%;z-index:2}
+.hc[data-p="mut"]{width:44%;right:-12%;top:42%;z-index:2}
+.hc[data-p="player"]{width:48%;right:-2%;bottom:4%;z-index:2}
+.pop{animation:pop .7s var(--d,0s) var(--ease) both}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@media (max-width:900px){
+  .hero .stage{width:100%;height:auto;min-height:0;aspect-ratio:4/5;margin-top:8px;margin-bottom:32px}
+  .phone{width:52%}
+  .hc[data-p="line"]{width:60%;left:-2%;top:8%}
+  .hc[data-p="player"]{width:62%;right:-2%;bottom:6%}
+  .hc[data-p="err"]{width:50%;left:-3%;top:52%}
+  .hc[data-p="start"],.hc[data-p="mut"]{display:none}
+}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.hc{transition:none}}
 </style>
 </head>
 <body>
@@ -290,11 +308,16 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
     </div>
   </div>
     </div>
-    <div class="stage in2">
-      <div class="phone">
-        <img id="pD" src="img/day.webp" alt="صفحة من سورة البقرة في أنورا على ورق فاتح" width="620" height="1137">
-        <img id="pN" src="img/night.webp" alt="الصفحة نفسها في الوضع الليلي" width="620" height="1137">
+    <div class="stage" aria-hidden="false">
+      <div class="phone in2">
+        <img id="pD" src="img/x-page-day.webp" alt="صفحة من سورة البقرة في أنورا على ورق فاتح" width="560" height="1186">
+        <img id="pN" src="img/x-page-night.webp" alt="الصفحة نفسها في الوضع الليلي" width="560" height="1186">
       </div>
+      <img class="hc pop" style="--d:.45s;--z:14" data-p="line" src="img/c-line.webp" alt="تتبّع التلاوة: كلمة «هدى» مظلّلة وفوقها حكمها «إدغام بلا غنّة»" width="560" height="271">
+      <img class="hc pop" style="--d:.6s;--z:-10" data-p="start" src="img/c-start.webp" alt="ابدأ التلاوة من موضعك في المصحف" width="560" height="214">
+      <img class="hc pop" style="--d:.75s;--z:18" data-p="err" src="img/c-err.webp" alt="بطاقة الخطأ: راجع هذه الكلمة، مع الصواب والآية كاملة" width="560" height="410">
+      <img class="hc pop" style="--d:.9s;--z:-8" data-p="mut" src="img/c-mut.webp" alt="آية متشابهة من سورة لقمان مع رقم صفحتها" width="560" height="270">
+      <img class="hc pop" style="--d:1.05s;--z:12" data-p="player" src="img/c-player.webp" alt="مشغّل التلاوة: سورة الكهف بصوت مشاري العفاسي" width="560" height="167">
     </div>
   </div>
 </header>
@@ -546,6 +569,11 @@ const go=(sec,k)=>{const el=document.getElementById(sec);if(!el)return;if(XP[sec
 document.querySelectorAll('.fx').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const [sec,k]=a.dataset.go.split(':');history.replaceState(null,'','#'+sec+(+k>=0?'-'+k:''));go(sec,+k)}));
 const h=/^#(features|hifz|read)-(\d)$/.exec(location.hash);if(h)go(h[1],+h[2]);
 })();
+</script>
+<script>
+(()=>{const st=document.querySelector('.hero .stage');if(!st||!matchMedia('(pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+let raf=0;document.querySelector('.hero').addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const r=st.getBoundingClientRect();
+st.style.setProperty('--px',((e.clientX-r.left)/r.width-.5).toFixed(3));st.style.setProperty('--py',((e.clientY-r.top)/r.height-.5).toFixed(3))})})})();
 </script>
 </body>
 </html>
