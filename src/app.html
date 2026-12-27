@@ -329,7 +329,7 @@ html[data-theme="dark"][data-cover="green"]{--cover:#1d2622}html[data-theme="dar
 /* a phone held half open has little room above the hinge: a slimmer stand leaves the page larger */
 @media (max-width:599px){#app.table #rehal{left:-10px;right:-10px;top:-6px;bottom:-12px}#app.table #rehal::after{height:9px;bottom:2px}}
 :root[data-paper="night"],:root[data-paper="black"]{--wood-l:#4a3220;--wood-d:#2c1c10}
-.seg.c5{grid-template-columns:repeat(5,1fr);gap:8px}
+.seg.c5{grid-template-columns:repeat(5,1fr);gap:8px}.seg.c4{grid-template-columns:repeat(4,1fr)}.seg.c4 .sw{font-size:13px;padding:8px 2px}#ambV{margin-top:10px}
 .seg.c5 .sw{font-size:12px;padding:8px 2px}
 .sw i.cv{width:26px;height:30px;border-radius:4px 8px 8px 4px;border:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15),inset 0 0 0 3px color-mix(in srgb,var(--gold) 70%,transparent),inset 3px 0 0 3px rgba(0,0,0,.18)}
 #measure{position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none}
@@ -3552,6 +3552,8 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <button class="sw" data-cover="brown"><i class="cv" style="background:#6b4c2e"></i>بني</button>
         <button class="sw" data-cover="black"><i class="cv" style="background:#2b2926"></i>أسود</button>
       </div></div>
+      <div><h3>صوت خلفي للقراءة</h3><div class="seg c4" id="ambSeg"><button class="sw" data-amb="">بلا صوت</button><button class="sw" data-amb="rain">مطر</button><button class="sw" data-amb="wind">نسيم</button><button class="sw" data-amb="waves">أمواج</button><button class="sw" data-amb="river">نهر</button><button class="sw" data-amb="fire">موقد</button><button class="sw" data-amb="night">ليل</button></div>
+        <div class="rng" id="ambV" hidden><span>خافت</span><input type="range" id="ambR" min="5" max="100" step="1" value="40" aria-label="مستوى الصوت الخلفي"><span>أعلى</span></div><p class="elNote">أصوات تُولَّد في الجهاز، بلا تنزيل، وتهدأ حين تُسمِع التلاوة</p></div>
       <div class="adv"><h3>دفء الإضاءة</h3><div class="rng"><span>عادي</span><input type="range" id="warmR" min="0" max="100" step="1" value="0" aria-label="دفء الإضاءة"><span>دافئ</span></div></div>
       </section>
       <section class="pgrp" data-pg="read" hidden>
@@ -9732,6 +9734,52 @@ $("atMinus").onclick=e=>{e.stopPropagation();atStep(-1)};$("atPlus").onclick=e=>
 $("atDim").onclick=e=>{e.stopPropagation();const on=!root.classList.contains("dimmed");root.classList.toggle("dimmed",on);$("atDim").setAttribute("aria-pressed",String(on))};
 $("autoBar").addEventListener("pointerdown",e=>e.stopPropagation());
 /* ---------- comfort: warm light, screen kept awake, the sound of paper ---------- */
+/* ---------- background sounds while reading (an idea from «الكتاب»): made on the device with Web Audio from noise and
+   tones, so nothing is downloaded and no recording's licence applies. Quiet under a recitation, off when the app is hidden ---------- */
+const AMB={ctx:null,out:null,nodes:[],k:"",duck:1};
+function ambBuf(ctx,sec,fill){const n=Math.floor(ctx.sampleRate*sec),b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++)fill(b.getChannelData(c),ctx.sampleRate,c);
+  /* the loop's two ends are cross-faded so it never clicks where it starts again */
+  const F=Math.floor(ctx.sampleRate*.25);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<F;i++){const w=i/F;d[i]=d[i]*w+d[n-F+i]*(1-w)}}
+  const src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.loopEnd=sec-.25;return src}
+const ambBrown=(d)=>{let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}};
+const ambPink=(d)=>{let b0=0,b1=0,b2=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.11}};
+function ambLfo(ctx,f,amt,target,base){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=amt;o.connect(g);g.connect(target);target.value=base;o.start();return o}
+function ambMake(k){const c=AMB.ctx,N=[],flt=(t,f,q)=>{const x=c.createBiquadFilter();x.type=t;x.frequency.value=f;if(q)x.Q.value=q;return x},
+  chain=(src,...xs)=>{let a=src;xs.forEach(x=>{a.connect(x);a=x});a.connect(AMB.out);N.push(src,...xs);return xs[xs.length-1]},gn=v=>{const g=c.createGain();g.gain.value=v;return g};
+  if(k==="rain"){const s=ambBuf(c,6,ambPink);chain(s,flt("highpass",500),flt("lowpass",7000),gn(.9));
+    /* drops: sparse short taps over the hiss */
+    const d=ambBuf(c,5,(a,sr)=>{for(let i=0;i<a.length;i++)a[i]=0;for(let n=0;n<260;n++){const p=Math.floor(Math.random()*(a.length-400)),v=(Math.random()*.6+.2)*(Math.random()<.5?-1:1);for(let j=0;j<300;j++)a[p+j]+=v*Math.exp(-j/40)*(Math.random()*2-1)}});
+    chain(d,flt("bandpass",3200,.8),gn(.5));s.start();d.start()}
+  else if(k==="wind"){const s=ambBuf(c,8,ambBrown),f=flt("bandpass",500,.6),g=gn(.7);chain(s,f,g);N.push(ambLfo(c,.07,260,f.frequency,520),ambLfo(c,.11,.35,g.gain,.65));s.start()}
+  else if(k==="waves"){const s=ambBuf(c,8,ambBrown),f=flt("lowpass",900),g=gn(.6);chain(s,f,g);N.push(ambLfo(c,.09,.5,g.gain,.6),ambLfo(c,.09,500,f.frequency,1000));
+    const h=ambBuf(c,6,ambPink),hg=gn(.18);chain(h,flt("highpass",1500),hg);N.push(ambLfo(c,.09,.16,hg.gain,.18));s.start();h.start()}
+  else if(k==="river"){const s=ambBuf(c,6,ambPink),f=flt("bandpass",1300,.5),g=gn(1);chain(s,f,g);N.push(ambLfo(c,.6,250,f.frequency,1300),ambLfo(c,.23,.15,g.gain,.9));
+    const l=ambBuf(c,7,ambBrown);chain(l,flt("lowpass",400),gn(.5));s.start();l.start()}
+  else if(k==="fire"){const s=ambBuf(c,7,ambBrown);chain(s,flt("lowpass",350),gn(.55));
+    const d=ambBuf(c,6,(a)=>{for(let i=0;i<a.length;i++)a[i]=0;for(let n=0;n<140;n++){const p=Math.floor(Math.random()*(a.length-900)),v=Math.random()*.9+.1,L=60+Math.random()*500;for(let j=0;j<900;j++)a[p+j]+=v*Math.exp(-j/L*6)*(Math.random()*2-1)}});
+    chain(d,flt("highpass",900),flt("lowpass",5000),gn(.45));s.start();d.start()}
+  else if(k==="night"){const s=ambBuf(c,8,ambBrown);chain(s,flt("lowpass",600),gn(.25));
+    /* crickets: a far pair, each a 4.4-4.8 kHz tone in short pulses, three pulses to a chirp */
+    const d=ambBuf(c,6,(a,sr,ch)=>{const f=ch?4650:4420,ph=ch?.37:0;for(let i=0;i<a.length;i++){const t=i/sr,cy=(t+ph)%.9,pl=cy<.21?(cy%.07)/.07:1;const env=cy<.21&&pl<.6?Math.sin(Math.PI*pl/.6):0;a[i]=env*Math.sin(2*Math.PI*f*t)*.16}});
+    chain(d,gn(.5));s.start();d.start()}
+  return N}
+function ambSet(k,fade){k=k||"";AMB.k=k;store.set("mushaf.amb",k);$("ambV").hidden=!k;ambPaint();
+  const old=AMB.nodes;AMB.nodes=[];if(AMB.out&&old.length){const o=AMB.out,t=AMB.ctx.currentTime;o.gain.cancelScheduledValues(t);o.gain.setValueAtTime(o.gain.value,t);o.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>old.forEach(n=>{try{n.stop&&n.stop()}catch(e){}try{n.disconnect()}catch(e){}}),450)}
+  clearInterval(AMB.iv);AMB.iv=0;
+  if(!k||document.hidden)return;AMB.iv=setInterval(ambDuck,700);
+  setTimeout(()=>{if(AMB.k!==k)return;try{if(!AMB.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;AMB.ctx=new AC()}
+    if(AMB.ctx.state==="suspended")AMB.ctx.resume();const c=AMB.ctx;if(!AMB.out){AMB.out=c.createGain();AMB.out.connect(c.destination)}
+    AMB.nodes=ambMake(k);ambVol(fade===false?0:1.6)}catch(e){}},old.length?460:0)}
+function ambVol(sec){if(!AMB.out)return;const c=AMB.ctx,t=c.currentTime,v=(+store.get("mushaf.ambV")||40)/100*.5*AMB.duck;AMB.out.gain.cancelScheduledValues(t);AMB.out.gain.setValueAtTime(AMB.out.gain.value,t);AMB.out.gain.linearRampToValueAtTime(v,t+(sec||.15))}
+function ambPaint(){document.querySelectorAll("#ambSeg [data-amb]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.amb===AMB.k)))}
+$("ambSeg").addEventListener("click",e=>{const b=e.target.closest("[data-amb]");if(!b)return;e.stopPropagation();ambSet(b.dataset.amb)});
+$("ambR").value=+store.get("mushaf.ambV")||40;$("ambR").addEventListener("input",e=>{store.set("mushaf.ambV",e.target.value);ambVol()});
+AMB.k=store.get("mushaf.amb")||"";$("ambV").hidden=!AMB.k;ambPaint();
+/* a chosen sound comes back with the reader's first touch (a web view lets audio start only after one) */
+if(AMB.k)addEventListener("pointerdown",function f(){removeEventListener("pointerdown",f,true);if(AMB.k&&!AMB.nodes.length)ambSet(AMB.k)},true);
+document.addEventListener("visibilitychange",()=>{if(!AMB.k)return;if(document.hidden){if(AMB.ctx)AMB.ctx.suspend()}else if(AMB.ctx){AMB.ctx.resume()}});
+/* quieter under a recitation, so the reciter is heard first */
+function ambDuck(){const d=player.on?.35:1;if(d!==AMB.duck){AMB.duck=d;ambVol(1)}}
 function setWarm(v){v=Math.max(0,Math.min(100,+v||0));$("warm").classList.toggle("on",v>0);$("warm").style.opacity=(v/100*.32).toFixed(3);$("warmR").value=v;store.set("mushaf.warm",String(v))}
 $("warmR").addEventListener("input",e=>setWarm(e.target.value));
 let wakeOn=store.get("mushaf.wake")!=="0",wakeL=null;

@@ -2153,5 +2153,17 @@
 "إطار اسم السورة": "Surah name frame",
 "بالحبر": "Ink",
 "مذهّب": "Gilded",
-"بسيط": "Plain"
+"بسيط": "Plain",
+"صوت خلفي للقراءة": "Background sound while reading",
+"بلا صوت": "None",
+"مطر": "Rain",
+"نسيم": "Breeze",
+"أمواج": "Waves",
+"نهر": "River",
+"موقد": "Fireplace",
+"ليل": "Night",
+"خافت": "Soft",
+"أعلى": "Louder",
+"مستوى الصوت الخلفي": "Background sound level",
+"أصوات تُولَّد في الجهاز، بلا تنزيل، وتهدأ حين تُسمِع التلاوة": "Sounds made on the device, with nothing to download; they soften while a recitation plays"
 }
