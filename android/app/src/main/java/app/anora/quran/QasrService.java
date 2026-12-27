@@ -45,6 +45,11 @@ public class QasrService extends Service {
     static final int CLIPPED = 20;
     /** HINT (data: k = near | noisy | muted): something about the microphone's sound the reader can fix, at most once in 40 s each */
     static final int HINT = 21;
+    /** TRANSCRIBE (data: path, replyTo): a recording on the phone heard whole, for «تسجيلاتي»; TCANCEL stops it.
+     *  Replies TPROG (arg1: percent) as it goes and TDONE (data: w = words in the model's letters, ms = their starts,
+     *  dur; or err) at the end. */
+    static final int TRANSCRIBE = 8, TCANCEL = 9, TPROG = 22, TDONE = 23;
+    private static volatile int tapeRun = 0;
     static final int READY = 10, HEARD = 11, ERROR = 12, PHRASE = 13, VOWELS = 14, JUDGED = 15;
     static final String TAG = "qasr";
     static final String SELFTEST = "app.anora.quran.QASR_SELFTEST";
@@ -328,6 +333,16 @@ public class QasrService extends Service {
                 return true;
             case STOP:
                 end();
+                return true;
+            case TRANSCRIBE: {
+                final String path = m.getData() == null ? null : m.getData().getString("path");
+                final Messenger to = m.replyTo;
+                final int run = ++tapeRun;
+                new Thread(() -> transcribe(path, to, run), "anora-tape").start();
+                return true;
+            }
+            case TCANCEL:
+                tapeRun++;
                 return true;
             case CLIP: {
                 Bundle b = new Bundle();
@@ -687,6 +702,75 @@ public class QasrService extends Service {
      * a noisy room (the quiet between words stays loud), or no sound at all (a muted or covered microphone). Each is told
      * once, and again only after 40 s.
      */
+    private static void tapeSend(Messenger to, int what, int arg1, Bundle b) {
+        if (to == null) return;
+        Message m = Message.obtain(null, what, arg1, 0);
+        if (b != null) m.setData(b);
+        try { to.send(m); } catch (RemoteException ignored) {}
+    }
+
+    /** «تسجيلاتي»: the file decoded to 16 kHz mono, heard in windows of 16 s that overlap by 2 s; each word is kept by the
+     *  window in whose middle it starts, with its start in ms. */
+    private void transcribe(String path, Messenger to, int run) {
+        Bundle out = new Bundle();
+        try {
+            float[] x = Tape.decode(path, QuranAsr.RATE, () -> tapeRun != run, pc -> tapeSend(to, TPROG, pc / 4, null));
+            if (tapeRun != run) return;
+            if (x == null || x.length < QuranAsr.RATE * 2) { out.putString("err", "short"); tapeSend(to, TDONE, 0, out); return; }
+            QuranAsr a = model(this);
+            if (a == null) { out.putString("err", "model"); tapeSend(to, TDONE, 0, out); return; }
+            final int R = QuranAsr.RATE, WIN = 16 * R, HOP = 14 * R, EDGE = R;
+            java.util.ArrayList<String> words = new java.util.ArrayList<>();
+            java.util.ArrayList<Integer> ms = new java.util.ArrayList<>();
+            float[] win = new float[WIN];
+            for (int ws = 0; ws < x.length; ws += HOP) {
+                if (tapeRun != run) return;
+                int n = Math.min(WIN, x.length - ws);
+                if (n < R / 2) break;
+                double e = 0;
+                for (int i = 0; i < n; i++) { win[i] = x[ws + i]; e += x[ws + i] * x[ws + i]; }
+                tapeSend(to, TPROG, 25 + (int) (75L * ws / x.length), null);
+                if (Math.sqrt(e / n) < 0.004) continue;          // silence
+                float[][] lp = a.scores(win, n);
+                if (lp == null || lp.length == 0) continue;
+                double fms = n * 1000.0 / R / lp.length;
+                long lo = ws == 0 ? 0 : ws + EDGE, hi = ws + HOP + EDGE;
+                StringBuilder w = new StringBuilder();
+                int prev = -1, wStart = -1;
+                for (int f = 0; f <= lp.length; f++) {
+                    int best = QuranAsr.TOKEN_BLANK;
+                    if (f < lp.length) {
+                        float[] p = lp[f];
+                        for (int k = 1; k < p.length; k++) if (p[k] > p[best]) best = k;
+                    }
+                    boolean end = f == lp.length || (best != prev && best == QuranAsr.TOKEN_WORD);
+                    if (end && w.length() > 0) {
+                        long at = ws + (long) (wStart * fms * R / 1000);
+                        if (at >= lo && at < hi) { words.add(w.toString()); ms.add((int) (at * 1000L / R)); }
+                        w.setLength(0);
+                        wStart = -1;
+                    }
+                    if (f < lp.length && best != prev && best != QuranAsr.TOKEN_BLANK && best != QuranAsr.TOKEN_WORD && best - 1 < 29) {
+                        if (w.length() == 0) wStart = f;
+                        w.append(QuranAsr.letter(best));
+                    }
+                    prev = best;
+                }
+            }
+            if (tapeRun != run) return;
+            int[] m = new int[ms.size()];
+            for (int i = 0; i < m.length; i++) m[i] = ms.get(i);
+            out.putStringArray("w", words.toArray(new String[0]));
+            out.putIntArray("ms", m);
+            out.putInt("dur", (int) (x.length * 1000L / R));
+            tapeSend(to, TDONE, 0, out);
+        } catch (Throwable e) {
+            Log.e(TAG, "tape", e);
+            out.putString("err", e.getClass().getSimpleName());
+            tapeSend(to, TDONE, 0, out);
+        }
+    }
+
     static final class MicCheck {
         long n, quietFrom = -1;
         int clipRun, loudFloorRun;
