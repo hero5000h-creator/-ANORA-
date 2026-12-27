@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أنورا: القرآن الكريم</title>
 <meta name="claude:search" content="صفحة تعريفية عربية لتطبيق أنورا لقراءة القرآن الكريم: مشهد مشكاة في كوّة يتبدّل بين النهار والليل، ولقطات التطبيق ومزاياه، وفيديو تعريفي، ورقم حساب للتبرع لتطوير التطبيق، وأزرار التنزيل من Google Play ومتجر مايكروسوفت. ألوانها أخضر داكن وذهبي وورق فاتح. تشبه صفحات هبوط التطبيقات.">
-<meta name="description" content="أنورا: مصحف المدينة على هاتفك وحاسوبك، يتابع تلاوتك وينبّهك على الخطأ، مع ستة تفاسير و٤٢ قارئاً والأذكار. مجاني بلا إعلانات.">
+<meta name="description" content="أنورا: مصحف المدينة على هاتفك وحاسوبك، يتابع تلاوتك وينبّهك على الخطأ، مع خطة للحفظ وستة تفاسير وأكثر من ٤٠ قارئاً والأذكار. مجاني بلا إعلانات.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="أنورا: القرآن الكريم">
 <meta property="og:description" content="مصحف المدينة على هاتفك وحاسوبك، يتابع تلاوتك وينبّهك على الخطأ. مجاني بلا إعلانات.">
@@ -178,6 +178,16 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   .acct{padding:24px}
 }
 @media (prefers-reduced-motion:reduce){.in,.in2{animation:none}*{transition:none!important}}
+.hifz{margin:120px 0}
+.hz-h{max-width:640px;margin-bottom:48px}
+.hz-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.hz-row article{margin:0;display:flex;flex-direction:column;gap:20px}
+.hz-row img{width:100%;height:auto;display:block}
+.hz-row h3{font-size:20px;margin:0 0 8px}
+.hz-row p{margin:0;text-wrap:pretty;color:var(--ink2);font-size:16px;line-height:1.7}
+.hz-more{margin:40px 0 0;text-wrap:pretty;color:var(--ink2);max-width:720px;line-height:1.8}
+@media (max-width:900px){.hz-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}.hifz{margin:80px 0}}
+@media (max-width:520px){.hz-row h3{font-size:18px}.hz-row p{font-size:15px}}
 </style>
 </head>
 <body>
@@ -234,7 +244,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   <ul class="wrap">
     <li><svg class="star"><use href="#st"/></svg><b>٦٠٤</b> صفحات برسم مصحف المدينة</li>
     <li><svg class="star"><use href="#st"/></svg><b>٦</b> تفاسير</li>
-    <li><svg class="star"><use href="#st"/></svg><b>٤٢</b> قارئاً</li>
+    <li><svg class="star"><use href="#st"/></svg><b>٤١</b> قارئاً</li>
     <li><svg class="star"><use href="#st"/></svg>بلا إعلانات ولا حساب ولا تتبّع</li>
   </ul>
 </div>
@@ -247,6 +257,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
         <p class="lede">يمشي معك كلمةً كلمة، ويقف عند الخطأ في الكلمة أو في الحركة ليعيدك إليها. يجري التعرّف بمحرّك أنورا داخل هاتفك بلا إنترنت، ولا يُسجَّل صوتك ولا يُرسَل.</p>
         <ul class="ticks">
           <li><svg class="star"><use href="#st"/></svg>تنبيه على أخطاء الحركات</li>
+          <li><svg class="star"><use href="#st"/></svg>بطاقة للخطأ تُسمعك الصواب وتلاوتك متتاليتين</li>
           <li><svg class="star"><use href="#st"/></svg>«استمع ثم ردّد» للحفظ</li>
           <li><svg class="star"><use href="#st"/></svg>ملخّص لكل جلسة تلاوة</li>
         </ul>
@@ -255,17 +266,31 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
       <div class="shot"><img src="img/recite.webp" alt="وضع التلاوة يعلّم كلمة في سورة البقرة ويذكر حكمها" width="620" height="1137"></div>
     </div>
 
+    <div class="hifz" id="hifz">
+      <div class="hz-h">
+        <h2>رفيق الحافظ من الحفظ إلى المراجعة</h2>
+        <p class="lede">خطة تقسم لك الحفظ الجديد والمراجعة القريبة والبعيدة كل يوم، وتحفظ الكلمات التي تخطئ فيها لتعود إليها حتى تتقنها.</p>
+      </div>
+      <div class="hz-row">
+        <article><img src="img/hifz.webp" alt="خطة الحفظ والمراجعة: الحفظ الجديد لليوم وخريطة اثني عشر أسبوعاً" width="620" height="1313" loading="lazy"><div><h3>خطة الحفظ والمراجعة</h3><p>السبق والسبقي والمنزل في قائمة واحدة، وتذكير في الأيام التي بقي فيها شيء</p></div></article>
+        <article><img src="img/weak.webp" alt="كلماتي الضعيفة: كلمات من سورة البقرة وعدد مرات الخطأ في كل منها" width="620" height="1313" loading="lazy"><div><h3>كلماتي الضعيفة</h3><p>كل كلمة أخطأت فيها مع عدد مراتها، وتدريب آيةً آية حتى تتقنها</p></div></article>
+        <article><img src="img/mutall.webp" alt="صفحة المتشابهات مرتّبة بالأجزاء مع الآيات التي تشبه كل آية" width="620" height="1313" loading="lazy"><div><h3>المتشابهات كلها</h3><p>جزءاً جزءاً، من قائمة الحفّاظ أو كل ما يتشابه في المصحف</p></div></article>
+        <article><img src="img/rec.webp" alt="تسجيلاتي: إضافة تسجيل لصلاة أو تلاوة من الهاتف" width="620" height="1313" loading="lazy"><div><h3>تسجيلاتي</h3><p>أضف تسجيل صلاة إمامك فيعرض أنورا آياتها كلمةً كلمة، داخل هاتفك</p></div></article>
+      </div>
+      <p class="hz-more">ومعها: الآية مقطعَ فيديو بصوت القارئ لتشاركها، وتنبيه إذا كان الميكروفون قريباً جداً أو المكان صاخباً، واختيار طول المدّ المنفصل</p>
+    </div>
+
     <div class="grid">
       <article class="card c7">
         <div class="t"><h3>ستة تفاسير تحت إصبعك</h3><p>اضغط على الآية فترى تفسيرها: الميسّر والمختصر والسعدي والجلالين والبغوي وابن كثير، كلها بلا إنترنت.</p></div>
         <div class="im"><img src="img/tafsir.webp" alt="بطاقة الآية مع التفسير الميسّر" width="620" height="1137"></div>
       </article>
       <article class="card c5">
-        <div class="t"><h3>٤٢ قارئاً</h3><p>الحصري والمنشاوي والعفاسي وغيرهم، والآية تُظلَّل مع الصوت.</p></div>
+        <div class="t"><h3>٤١ قارئاً</h3><p>الحصري والمنشاوي والعفاسي وغيرهم، والآية تُظلَّل مع الصوت.</p></div>
         <div class="im"><img src="img/listen.webp" alt="صفحة سورة الكهف أثناء الاستماع والآية مظلّلة" width="620" height="1137"></div>
       </article>
       <article class="card c5">
-        <div class="t"><h3>المتشابهات ملوّنة</h3><p>المس الكلمة الملوّنة فترى الآيات التي تشبهها، وتنتقل إليها بنقرة.</p></div>
+        <div class="t"><h3>المتشابهات ملوّنة</h3><p>المس الكلمة الملوّنة فترى الآيات التي تشبهها، وتنتقل إليها بنقرة. وصفحة تجمعها كلها جزءاً جزءاً.</p></div>
         <div class="im"><img src="img/mut.webp" alt="نافذة الآيات المتشابهة فوق صفحة المصحف" width="620" height="1137"></div>
       </article>
       <article class="card c7">
@@ -273,7 +298,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
         <div class="im"><img src="img/wbw.webp" alt="وضع كلمة بكلمة على البسملة" width="620" height="1137"><img src="img/sky.webp" alt="سماء القرآن: جذر في الوسط وكلماته حوله" width="620" height="1137"></div>
       </article>
       <article class="card c12">
-        <div class="t"><h3>أذكار يومك ومواقيت صلاتك</h3><p>أذكار الصباح والمساء والنوم وبعد الصلاة مع عدّاد، ومواقيت الصلاة واتجاه القبلة، وتختار مدينتك دون إذن الموقع. ومعها وضع الحفظ وخطة الختمة وحدك أو مع جماعة.</p></div>
+        <div class="t"><h3>أذكار يومك ومواقيت صلاتك</h3><p>أذكار الصباح والمساء والنوم وبعد الصلاة مع عدّاد، ومواقيت الصلاة واتجاه القبلة، وتختار مدينتك دون إذن الموقع. ومعها خطة الختمة وحدك أو مع جماعة.</p></div>
         <div class="im"><img src="img/adhkar.webp" alt="شاشة الأذكار مع مواقيت الصلاة" width="620" height="1137"><img src="img/dhikr.webp" alt="ذكر من أذكار الصباح مع العدّاد" width="620" height="1137"></div>
       </article>
     </div>
