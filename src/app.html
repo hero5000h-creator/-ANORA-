@@ -7599,8 +7599,11 @@ function startAyah(resume,flow){
   const id=player.id,prev=playA;playA=id;paintHL();
   /* the reader turned away during the recitation (to look something up): the next ayah does not pull the page back.
      The page follows again once they come back to the ayah being recited, or press its title */
-  const shownP=q=>q===cur||(mode==="spread"&&q===cur+1),away=player.on&&prev&&id===prev+1&&!shownP(pOf(prev))&&!shownP(pOf(id))&&Date.now()-stAct<18e5;
-  if(!away)showAyahPage(id);
+  const shownP=q=>q===cur||(mode==="spread"&&q===cur+1),away=player.on&&prev&&id===prev+1&&!shownP(pOf(prev))&&!shownP(pOf(id))&&Date.now()-stAct<18e5&&!player.lag&&performance.now()-(player.cAt||-1e4)>4000;
+  /* in the background the page is not turned: a turn started there waits for screen frames that never come, kept the
+     book busy, and every later turn was dropped, so on return the page stood where the reader had left it and no longer
+     followed the reciter (Mn 2026-12-27). The page is brought to the recited ayah when the app is seen again (pgCatch) */
+  if(document.hidden){if(!away||player.lag)player.lag=1}else if(!away)showAyahPage(id);
   if(inTable)setTimeout(()=>tPanShow(id),reduce?0:800);
   if(inTable)setTimeout(()=>{renderDeck();const el=$("deckList").querySelector(`.dk[data-id="${id}"]`);el&&el.scrollIntoView({block:"nearest",behavior:reduce?"auto":"smooth"})},reduce?0:950);
   $("pTitle").textContent=`${SUR[sOf(id)][0]} — آية ${ar(aOf(id))}`+repTitle();store.set("mushaf.playLast",String(id));try{dlUI()}catch(e){}setTimeout(repPlace,reduce?0:700);if(ltfOn)ltfShow(id);
@@ -7699,7 +7702,9 @@ if(AU.queue)AU.addEventListener("advanced",()=>{const n=AU._qid;if(!player.on||!
 function auResync(){const g=player.seg;if(!player.on||!g||!aud||auSrc!==g.src||AU.readyState<1||AU.seeking||performance.now()-(player.sk||0)<2500)return false;const t=AU.currentTime*1000,s=sOf(player.id),rows=aud.surahs[s+1];if(!rows)return false;
   let a=0;for(const r of rows)if(r[0]>0&&(r[0]===1?0:r[1])<=t+50)a=r[0];if(!a)return false;const id=SST[s]+a-1;if(id===player.id)return false;
   player.id=id;startAyah(true);return true}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&player.on&&player.tick)player.tick()});
+/* back in the app: first the page goes to the ayah the reciter reached while it was away, then the player is read again */
+function pgCatch(){if(!player.lag)return;player.lag=0;if($("player").hidden||!player.id)return;player.cAt=performance.now();showAyahPage(player.id)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;pgCatch();if(player.on&&player.tick)player.tick()});
 /* rAF sleeps when the screen is off; timeupdate keeps the ayah steps going */
 AU.addEventListener("timeupdate",()=>{if(player.on&&player.tick&&document.hidden)player.tick()});
 AU.addEventListener("ended",()=>{if(player.on&&player.tick)player.tick()});
@@ -7724,7 +7729,7 @@ function barResize(ms){clearTimeout(barResize.t);if(reduce||!started){resize.hol
   /* a page turning to the ayah just started (playing from another page) finishes first: a new size cancels a turn */
   let n=0;const go=()=>{if((flip||busy)&&n++<12){resize.hold=performance.now()+300;barResize.t=setTimeout(go,120);return}resize.hold=0;if(!setMemo.fin)resize()};
   resize.hold=performance.now()+ms+200;barResize.t=setTimeout(go,ms)}
-function stopPlay(){const fIn=$("player").contains(document.activeElement);if(ECHO.ph==="listen")echoStop();ltfHide();wlHide();{const b=$("repBox");if(!b.hidden)softHide(b)}rep.on=false;repUI();player.on=false;pStop();AU.pause();if(PLAT==="android")nat("Playback","stop").catch(()=>{});mediaSync();playA=0;const pl=document.querySelector(".foot").classList.contains("playing");footOut($("player"));$("player").hidden=true;document.querySelector(".foot").classList.remove("playing");if(pl)barResize(320);else resize();paintHL();if(fIn)$("fListen").focus({preventScroll:true})}
+function stopPlay(){player.lag=0;const fIn=$("player").contains(document.activeElement);if(ECHO.ph==="listen")echoStop();ltfHide();wlHide();{const b=$("repBox");if(!b.hidden)softHide(b)}rep.on=false;repUI();player.on=false;pStop();AU.pause();if(PLAT==="android")nat("Playback","stop").catch(()=>{});mediaSync();playA=0;const pl=document.querySelector(".foot").classList.contains("playing");footOut($("player"));$("player").hidden=true;document.querySelector(".foot").classList.remove("playing");if(pl)barResize(320);else resize();paintHL();if(fIn)$("fListen").focus({preventScroll:true})}
 function setReciter(r){if(!RECS[r]||r===reciter)return;const was=player.on;
   reciter=r;store.set("mushaf.reciter",reciter);recUI();AU.pause();auSrc="";
   {const r=reciter;audData(r).then(d=>{if(r!==reciter)return;aud=d;if(!d){toast("تعذّر تحميل توقيت هذا القارئ. تحقق من الاتصال");return}if(was&&player.on)startAyah(false)});}toast(`القارئ: ${RECS[reciter]}`)}
