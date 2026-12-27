@@ -1223,6 +1223,7 @@ html.lite .tjv *{animation:none!important}
 .rm-b button{all:unset;box-sizing:border-box;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer}
 .rm-b button.q{border:0;color:var(--muted)}
 .wk-f{margin:2px 0 12px}
+#sbVid{flex:1}#sbVid.busy{color:var(--orn)}
 .hp h3{margin:14px 2px 8px;font-size:14px}
 .hp-n{display:block;margin:6px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}
 .hp-pg{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
@@ -3965,6 +3966,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   <div class="sbo"><button class="sbtf" id="sbTf" aria-pressed="true"><i></i>مع التفسير الميسّر</button><button class="sbtf" id="sbBare" aria-pressed="false"><i></i>النص دون تشكيل</button></div>
   <div class="sbb"><button class="ctb solid" id="sbShare">مشاركة الصورة</button><button class="ctb" id="sbSave">حفظ</button></div>
   <div class="sbb"><button class="ctb" id="sbText">مشاركة النص</button><button class="ctb" id="sbCopy">نسخ النص</button></div>
+  <div class="sbb"><button class="ctb sbv" id="sbVid">مقطع فيديو بصوت القارئ</button></div>
 </div></div>
 
 <section id="az" hidden role="dialog" aria-modal="true" aria-label="الأذكار" dir="rtl">
@@ -6627,26 +6629,74 @@ async function sbDraw(){
     const maxL=Math.max(1,Math.floor(room/(ts*1.7)));if(tfL.length>maxL){tfL=tfL.slice(0,maxL);tfL[maxL-1]=tfL[maxL-1].replace(/\s*\S+$/,"")+" …"}
     ah-=tfL.length*ts*1.7+90}
   /* the ayah: as large as fits, each full line set edge to edge like the page, the last line from the right */
-  const words=[];for(let i=id;i<=Math.max(id,sbTo);i++)words.push(...AW[i].map(w=>qY(w.replace(/[۞۩]/g,"").trim())).filter(Boolean),"۝"+ar(aOf(i)));
+  const words=[],wm=[];for(let i=id;i<=Math.max(id,sbTo);i++){AW[i].forEach((w,k)=>{const t=qY(w.replace(/[۞۩]/g,"").trim());if(t){words.push(t);wm.push([i,k])}});words.push("۝"+ar(aOf(i)));wm.push([i,-1])}
+  const box=[];sbDraw.box=box;sbDraw.cv=null;
   let size=Math.round(W*.075),lines=[],sp=0;sbFit=true;
   for(;;size-=2){if(size<(sbTo>id?Math.round(W*.03):26)){sbFit=false;return null}c.font=`${size}px ${QF}`;sp=c.measureText(" ").width;lines=[];let ln=[],lw=0;
     for(const w of words){const ww=c.measureText(w).width;if(ln.length&&lw+sp+ww>aw){lines.push(ln);ln=[w];lw=ww}else{lw+=(ln.length?sp:0)+ww;ln.push(w)}}if(ln.length)lines.push(ln);
     if(lines.length*size*1.85<=ah)break}
   c.fillStyle=S.ink;c.textAlign="right";const lh=size*1.85,y0=top+Math.max(0,(ah-lines.length*lh)/2)+lh/2;
+  let wi=0;
   lines.forEach((ln,i)=>{const ws=ln.map(w=>c.measureText(w).width),tot=ws.reduce((a,b)=>a+b,0),last=i===lines.length-1,
       gap=!last&&ln.length>1&&(aw-tot)/(ln.length-1)<=size*1.1?(aw-tot)/(ln.length-1):sp;let x=R;
     ln.forEach((w,k)=>{const y=y0+i*lh;
       /* the gilded ayah number, when the reader chose it for the page */
       if(root.dataset.an==="1"&&w.charCodeAt(0)===0x6DD){c.save();c.beginPath();c.arc(x-ws[k]/2,y+size*.04,ws[k]*.33,0,7);c.fillStyle=S.anf||S.tint;c.fill();c.restore();c.fillStyle=S.anc||S.ink;c.fillText(w,x,y);c.fillStyle=S.ink}
-      else c.fillText(w,x,y);x-=ws[k]+gap})});
+      else c.fillText(w,x,y);{const m=wm[wi++];if(m)box.push({a:m[0],k:m[1],x:x-ws[k],y:y-size*.62,w:ws[k],h:size*1.3})}x-=ws[k]+gap})});
   c.textAlign="center";
   if(tfL.length){const ty=top+ah+24;c.strokeStyle=S.gold;c.globalAlpha=.6;c.lineWidth=1.5;c.beginPath();c.moveTo(W/2-160,ty);c.lineTo(W/2+160,ty);c.stroke();c.globalAlpha=1;
     c.fillStyle=S.gold;c.font='700 26px "Amiri",serif';c.fillText("التفسير الميسّر",W/2,ty+30);
     c.fillStyle=S.ink;c.globalAlpha=.86;c.font=`${ts}px "Amiri",serif`;tfL.forEach((l,i)=>c.fillText(l,W/2,ty+66+i*ts*1.7+ts*.4));c.globalAlpha=1}
   /* reference, quiet */
   c.fillStyle=S.mut;c.font=`700 ${Math.round(W*.024)}px "Amiri",serif`;c.fillText(`سورة ${SUR[sOf(id)][0]} │ ${sbTo>id?`الآيات ${ar(aOf(id))}–${ar(aOf(sbTo))}`:`الآية ${ar(aOf(id))}`} │ تطبيق أنورا`,W/2,H-foot);
+  sbDraw.cv=cv;sbDraw.S=S;
   return new Promise(res=>cv.toBlob(b=>res(b),"image/png"));
 }
+/* ---- the ayah as a short video (Mn 2026-12-27, from Ilmify) ----
+   The card above with the reciter's voice, each word lit softly as he says it (his word timings). Made on the phone in
+   real time by the web view's recorder (MP4 where it can, else WebM); nothing is uploaded. At most two minutes. */
+const sbVid={on:false,stop:false};
+async function sbAudio(id){const g=seg(id);if(!g)throw new Error("seg");
+  if(/^https?:/.test(g.src)&&NATIVE&&PLAT!=="electron"){const pad=String(sOf(id)+1).padStart(3,"0"),path=`vid/${reciter}-${pad}.mp3`;
+    const {uri}=await nat("Filesystem","getUri",{path,directory:"CACHE"});let have=false;try{await nat("Filesystem","stat",{path,directory:"CACHE"});have=true}catch(e){}
+    if(!have){try{await nat("Filesystem","rmdir",{path:"vid",directory:"CACHE",recursive:true})}catch(e){}await nat("Filesystem","mkdir",{path:"vid",directory:"CACHE",recursive:true}).catch(()=>{});
+      await nat("FileTransfer","downloadFile",{url:g.src,path:uri})}
+    return (await fetch(CAP.convertFileSrc(uri))).arrayBuffer()}
+  const r=await fetch(g.src);if(!r.ok)throw new Error("http");return r.arrayBuffer()}
+function sbVidUI(t,busy){const b=$("sbVid");b.textContent=t;b.classList.toggle("busy",!!busy)}
+async function sbVideo(){if(sbVid.on){sbVid.stop=true;return}if(!sbFit||!sbDraw.cv)return;
+  const C=HTMLCanvasElement.prototype;if(!window.MediaRecorder||!C.captureStream||!(window.AudioContext||window.webkitAudioContext)){toast("صنع الفيديو غير متاح على هذا الجهاز");return}
+  const id=sbId,to=sbTo,base=sbDraw.cv,box=sbDraw.box.slice(),S=sbDraw.S;sbVid.on=true;sbVid.stop=false;sbVidUI("جارٍ التحضير… (المس للإيقاف)",true);
+  let ac=null,rec=null;const fail=m=>{sbVid.on=false;sbVidUI("مقطع فيديو بصوت القارئ");try{ac&&ac.close()}catch(e){}if(m)toast(m)};
+  try{if(!aud){const d=await audData(reciter);if(d&&!aud)aud=d}if(!aud)return fail("تعذّر تحميل توقيت القارئ. تحقق من الاتصال");await wtLoad(reciter);
+    const rows=aud.surahs[sOf(id)+1],r0=rows&&rows.find(x=>x[0]===aOf(id)),r1=rows&&rows.find(x=>x[0]===aOf(to));if(!r0||!r1)return fail("صوت هذه الآية غير متاح الآن");
+    const st=Math.max(0,r0[1]-150),en=r1[2]+250;if(en-st>120000)return fail("المقطع أطول من دقيقتين، قلّل الآيات");
+    let buf;try{buf=await sbAudio(id)}catch(e){return fail("تعذّر تحميل التلاوة، تأكد من الإنترنت")}if(sbVid.stop)return fail();
+    ac=new (window.AudioContext||window.webkitAudioContext)();const ab=await ac.decodeAudioData(buf);if(sbVid.stop)return fail();
+    /* the words' times: each ayah's own, or its time shared by how long each word sounds */
+    const T=[];for(let i=id;i<=to;i++){const t=wlTimes(i);if(!t)continue;t.forEach((ms,k)=>{const b=box.findIndex(x=>x.a===i&&x.k===k);if(b>=0)T.push([ms,b])})}T.sort((a,b)=>a[0]-b[0]);
+    const k=Math.min(1,720/base.width),vc=document.createElement("canvas");vc.width=Math.round(base.width*k/2)*2;vc.height=Math.round(base.height*k/2)*2;const c=vc.getContext("2d");
+    const draw=now=>{c.drawImage(base,0,0,vc.width,vc.height);let j=-1;for(let q=0;q<T.length;q++){if(T[q][0]<=now)j=q;else break}
+      if(j>=0){const b=box[T[j][1]],nx=T[j+1],f=Math.min(1,(now-T[j][0])/180);c.save();c.scale(k,k);c.globalAlpha=.22*f;c.fillStyle=S.gold;
+        const r=b.h*.22;c.beginPath();if(c.roundRect)c.roundRect(b.x-b.h*.08,b.y,b.w+b.h*.16,b.h,r);else c.rect(b.x-b.h*.08,b.y,b.w+b.h*.16,b.h);c.fill();
+        c.globalAlpha=.9*f;c.fillRect(b.x,b.y+b.h-3,b.w,3);c.restore()}
+      c.globalAlpha=.55;c.fillStyle=S.gold;c.fillRect(vc.width*(1-Math.min(1,(now-st)/(en-st))),vc.height-4,vc.width,4);c.globalAlpha=1};
+    const stream=vc.captureStream(30),dest=ac.createMediaStreamDestination(),src=ac.createBufferSource(),gn=ac.createGain();src.buffer=ab;src.connect(gn).connect(dest);
+    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"],mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
+    rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000}:{});const parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    const done=new Promise(res=>{rec.onstop=res});draw(st);rec.start(500);
+    const t0=ac.currentTime+.15,g=gn.gain;g.setValueAtTime(0,t0);g.linearRampToValueAtTime(1,t0+.12);g.setValueAtTime(1,t0+(en-st)/1000-.25);g.linearRampToValueAtTime(0,t0+(en-st)/1000);
+    src.start(t0,st/1000,(en-st)/1000);
+    await new Promise(res=>{const tick=()=>{const now=st+Math.max(0,ac.currentTime-t0)*1000;draw(now);sbVidUI(`يُصنع المقطع ${ar(Math.round(100*Math.min(1,(now-st)/(en-st))))}٪ (المس للإيقاف)`,true);
+      if(sbVid.stop||now>=en+120)res();else setTimeout(tick,1000/30)};tick()});
+    try{src.stop()}catch(e){}rec.stop();await done;try{ac.close()}catch(e){}
+    if(sbVid.stop)return fail("أُوقف صنع المقطع");
+    const ext=/mp4/.test(rec.mimeType||mime)?"mp4":"webm",blob=new Blob(parts,{type:(rec.mimeType||mime||"video/webm").split(";")[0]});sbVid.on=false;sbVidUI("مقطع فيديو بصوت القارئ");
+    if(blob.size<2000){toast("تعذّر صنع المقطع على هذا الجهاز");return}
+    const name=sbName().replace(/\.png$/,"."+ext);
+    if(natShareOK())await natShare({text:sbRef()},name,blob);else await saveBlob(name,blob,"حُفظ المقطع")}
+  catch(e){console.warn("video",e);fail("تعذّر صنع المقطع على هذا الجهاز")}}
 async function sbRender(){
   document.querySelectorAll("#sbFmt .sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fmt===sbFmt)));
   document.querySelectorAll("#sbSty .sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sty===sbSty)));
@@ -6670,7 +6720,8 @@ function shareOpen(id,to){if(!id)return;sbId=id;sbTo=Math.max(id,Math.min(to||id
   /* the picture is drawn once the box has opened: drawing it in the same moment held the opening for a fifth of a second */
   $("sbImg").classList.add("busy");clearTimeout(shareOpen.t);shareOpen.t=setTimeout(()=>{if(sbId!==id||$("shareBox").hidden)return;if(sbTf&&!TF)tafsir().then(()=>{if(sbId===id)sbRender()},()=>{});sbRender()},reduce?0:240)}
 $("sbTf").onclick=e=>{e.stopPropagation();sbTf=!sbTf;store.set("mushaf.sbtf",sbTf?"1":"0");$("sbTf").setAttribute("aria-pressed",String(sbTf));if(sbTf&&!TF)tafsir().then(sbRender,()=>{});sbRender()};
-function shareClose(){const x=$("shareBox");x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
+$("sbVid").onclick=e=>{e.stopPropagation();sbVideo()};
+function shareClose(){sbVid.stop=true;const x=$("shareBox");x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
 $("sbClose").onclick=shareClose;$("shareBox").addEventListener("click",e=>{if(e.target.id==="shareBox"){shareClose();return}
   const b=e.target.closest(".sw");if(!b)return;if(b.dataset.fmt){sbFmt=b.dataset.fmt;store.set("mushaf.sbfmt",sbFmt)}if(b.dataset.sty){sbSty=b.dataset.sty;store.set("mushaf.sbsty",sbSty)}sbRender()});
 const sbName=()=>`آية-${SUR[sOf(sbId)][0]}-${aOf(sbId)}${sbTo>sbId?"-"+aOf(sbTo):""}.png`,
