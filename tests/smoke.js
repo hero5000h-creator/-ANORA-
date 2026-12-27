@@ -73,12 +73,13 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(a.i===i100+1&&b2.i===i100&&b2.n==="٣",`${name}: adhkar swipe sideways moves to the next dhikr and back, the count of 3 kept ${a.i},${b2.i},${b2.n}`);
       ok(c.i===i100+1&&d.i===i100&&d.n==="٣",`${name}: adhkar arrows move to the next and previous dhikr, the count kept ${c.i},${d.i},${d.n}`);
       await p.evaluate(()=>{localStorage.removeItem("mushaf.az");__smk.az.close()});await p.waitForTimeout(500)}
-    /* several ayat shared at once (Mn 2026-12-12): from / to inside the surah, one quote, text without marks on request */
+    /* several ayat shared at once (Mn 2026-12-12): from / to inside the surah, one quote, text without marks on request;
+       copied marks are the usual tanween and sukun, not the mushaf-font ones (Mn 2026-12-26) */
     {const r=await p.evaluate(async()=>{__smk.shareOpen(4025,4028);await new Promise(z=>setTimeout(z,1500));const $=i=>document.getElementById(i);
        const o={t:$("sbTitle").textContent,tf:$("sbTf").hidden,to:$("sbTo").value,nTo:$("sbTo").options.length,img:!!$("sbImg").src&&!$("sbNote").hidden===false,
          q:__smk.rangeQ(4025,4028,false),b:__smk.rangeQ(4025,4028,true)};
        $("sbFrom").value="4030";$("sbFrom").dispatchEvent(new Event("change"));o.up=$("sbTo").value;document.getElementById("sbClose").click();await new Promise(z=>setTimeout(z,400));return o});
-     ok(r.t.includes("٤")&&r.tf&&r.to==="4028"&&r.nTo===34&&r.img&&/^﴿.*\(٥٥\).*\(٥٨\)﴾ \[ص: ٥٥–٥٨\]$/.test(r.q)&&r.b.startsWith("﴿هذا وإن للطاغين لشر مآب (٥٥)")&&r.b.includes("أزواج (٥٨)")&&r.up==="4030",`${name}: share several ayat: range, one quote, plain text (${JSON.stringify(r)})`)}
+     ok(r.t.includes("٤")&&r.tf&&r.to==="4028"&&r.nTo===34&&r.img&&/^﴿.*\(٥٥\).*\(٥٨\)﴾ \[ص: ٥٥–٥٨\]$/.test(r.q)&&/ابٍ \(٥٥\)/.test(r.q)&&!/[\u0656\u0657\u065E\u06E1]/.test(r.q)&&r.b.startsWith("﴿هذا وإن للطاغين لشر مآب (٥٥)")&&r.b.includes("أزواج (٥٨)")&&r.up==="4030",`${name}: share several ayat: range, one quote, plain text (${JSON.stringify(r)})`)}
     /* page turn: the page images for the curl must render (an invalid SVG once made every turn a flat fold),
        the rolled leaf must be the one used (one page and two), and every turn style must move exactly one page (spread: two) */
     {const dflt=await p.evaluate(()=>__smk.turn.pick()+(document.querySelector("#book canvas")?" canvas":""));
