@@ -94,23 +94,8 @@ h2{font:700 clamp(32px,4vw,48px)/1.35 var(--display)}
 .facts li{display:flex;align-items:center;gap:8px}
 .facts b{font-weight:600;color:var(--ink)}
 
-.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,80px);align-items:center}
-.lead .shot{display:flex;justify-content:center;padding:40px 24px 0;background:var(--green);border-radius:24px;overflow:hidden;height:560px}
-.lead .shot img{width:min(100%,340px);align-self:flex-start}
-.ticks{margin-top:24px;list-style:none;display:grid;gap:12px;font-size:16px}
-.ticks li{display:flex;gap:12px;align-items:center}
 .note{display:block;margin-top:20px;font-size:14px;color:var(--ink3)}
 
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;margin-top:48px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
-.card .t{padding:28px 28px 0}
-.card h3{font:700 26px/1.4 var(--display)}
-.card p{margin-top:8px;text-wrap:pretty;color:var(--ink2);font-size:16px;max-width:34rem}
-.card .im{margin-top:auto;padding-top:32px;display:flex;justify-content:center;gap:16px;height:380px;overflow:hidden}
-.card .im img{width:260px;align-self:flex-start}
-.c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:span 12;flex-direction:row;align-items:stretch}
-.c12 .t{flex:1;padding:40px;align-self:center}
-.c12 .im{flex:1;margin-top:0;padding:40px 40px 0;height:360px}
 
 .film{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,80px);align-items:center}
 .film video{width:100%;aspect-ratio:1;border-radius:20px;background:var(--paper2);box-shadow:0 8px 24px rgba(31,42,36,.1)}
@@ -163,39 +148,71 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   .stage{justify-content:center}
   .phone{width:min(70vw,300px);margin-bottom:-120px}
   .dock{position:static;margin-top:24px}
+  .film,.support{grid-template-columns:minmax(0,1fr)}
   .hero .heroin{display:flex;flex-direction:column}
-  .lead,.film,.support{grid-template-columns:minmax(0,1fr)}
-  .lead .shot{height:460px;order:-1}
-  .c7,.c5{grid-column:span 12}
-  .c12{flex-direction:column}.c12 .t{padding:28px 28px 0}.c12 .im{padding:28px 28px 0;height:340px}
 }
 @media (max-width:560px){
   .wrap{width:calc(100% - 40px)}
   .store{flex:1 1 100%;justify-content:center}
   .facts ul{justify-content:flex-start}
-  .card .im{height:300px}.card .im img{width:190px}
   .acct{padding:24px}
 }
 @media (prefers-reduced-motion:reduce){.in,.in2{animation:none}*{transition:none!important}}
-.hifz{margin:120px 0}
-.hz-h{max-width:640px;margin-bottom:48px}
-.hz-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-.hz-row article{margin:0;display:flex;flex-direction:column;gap:20px}
-.hz-row img{width:100%;height:auto;display:block}
-.hz-row h3{font-size:20px;margin:0 0 8px}
-.hz-row p{margin:0;text-wrap:pretty;color:var(--ink2);font-size:16px;line-height:1.7}
-.hz-more{margin:40px 0 0;text-wrap:pretty;color:var(--ink2);max-width:720px;line-height:1.8}
 @media (max-width:900px){.hz-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}.hifz{margin:80px 0}}
 @media (max-width:520px){.hz-row h3{font-size:18px}.hz-row p{font-size:15px}}
 .dhead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,6vw,80px);align-items:end}
 .devices .dlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:0}
 .devices .dlist li{flex-direction:column;justify-content:flex-start;gap:4px;padding:16px;border:0;border-inline-start:1px solid rgba(243,236,220,.12)}
 .devices .dlist li:first-child{border-top:0}
-.lineup{display:block;width:100%;height:auto;margin-top:56px}
-.card .im.dev img{width:min(100%,320px)}
-.c12 .im.dev{align-items:center;height:auto;padding-bottom:40px}.c12 .im.dev img{width:min(100%,560px);align-self:center}
-@media (max-width:560px){.lineup{width:calc(100% + 40px);max-width:none;margin-inline:-20px}}
-@media (max-width:900px){.dhead{grid-template-columns:minmax(0,1fr);gap:32px}.devices .dlist{grid-template-columns:repeat(2,minmax(0,1fr))}.devices .dlist li:nth-child(odd){border-inline-start:0}.lineup{margin-top:40px}.c12 .im.dev{height:auto;padding-bottom:28px}}
+@media (max-width:900px){.dhead{grid-template-columns:minmax(0,1fr);gap:32px}.devices .dlist{grid-template-columns:repeat(2,minmax(0,1fr))}.c12 .im.dev{height:auto;padding-bottom:28px}}
+.devices .dlist .dv{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border:0;border-inline-start:1px solid rgba(243,236,220,.12);background:none;color:inherit;font:inherit;font-size:16px;text-align:start;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease)}
+.devices .dlist .dv span{color:#c9d1c8;font-size:14px;transition:color .2s var(--ease)}
+.devices .dlist .dv:hover{background:rgba(243,236,220,.06)}
+.devices .dlist .dv[aria-pressed="true"]{background:var(--gold);color:var(--green);border-color:transparent}
+.devices .dlist .dv[aria-pressed="true"] span{color:var(--green)}
+.devices .dlist .dv:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.dstage{position:relative;aspect-ratio:1600/907;margin-top:56px}
+.dstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.97);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none}
+.dstage img.on{opacity:1;transform:none}
+@media (max-width:900px){.dstage{margin-top:40px}.devices .dlist .dv:nth-child(odd){border-inline-start:0}}
+@media (max-width:560px){.dstage{aspect-ratio:4/3}}
+
+/* feature explorer: a list of features beside one phone; a tap turns the phone to that screen */
+.xp{padding-block:120px}
+.xp-dark{background:var(--green);color:#f3ecdc}
+.xp-dark .lede,.xp-dark .note{color:#c9d1c8}
+.xp-in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(40px,6vw,80px);align-items:center}
+.xp-list{margin-top:40px;display:grid;gap:4px}
+.xp-i{display:block;width:100%;text-align:start;background:none;border:0;border-inline-start:2px solid rgba(201,164,90,.25);color:inherit;font:inherit;padding:16px 20px;cursor:pointer;transition:border-color .2s var(--ease),background-color .2s var(--ease)}
+.xp-i b{display:block;font:700 22px/1.4 var(--display)}
+.xp-d{display:grid;grid-template-rows:0fr}
+.xp-d>span{overflow:hidden;opacity:0;transition:opacity .3s var(--ease);color:var(--ink2);font-size:16px;line-height:1.7;text-wrap:pretty}
+.xp-dark .xp-d>span{color:#c9d1c8}
+.xp-i[aria-selected="true"]{border-color:var(--gold);background:rgba(201,164,90,.08)}
+.xp-i[aria-selected="true"] .xp-d{grid-template-rows:1fr}
+.xp-i[aria-selected="true"] .xp-d>span{padding-top:4px;opacity:1}
+.xp-i:hover{background:rgba(201,164,90,.06)}
+.xp-i:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.xp-m{display:none}
+.xp-stage{display:flex;justify-content:center}
+.xp-ph{position:relative;width:min(100%,340px);aspect-ratio:560/1186;filter:drop-shadow(0 24px 32px rgba(0,0,0,.28))}
+.xp-ph img{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 0 0 100%);transition:clip-path .45s var(--ease)}
+.xp-ph img.on{clip-path:inset(0 0 0 0);z-index:1}
+.xp-ph img.was{clip-path:inset(0 0 0 0);transition:none}
+@media (max-width:900px){
+  .xp{padding-block:80px}
+  .xp-in{grid-template-columns:minmax(0,1fr);gap:0}
+  .xp-t{display:contents}
+  .xp-t h2{order:1}.xp-t .lede{order:2}.xp-list{order:3}.xp-stage{order:4;margin-top:28px}.xp-m{order:5}.xp-t .note{order:6}
+  .xp-list{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:24px;padding-bottom:4px;scrollbar-width:none}
+  .xp-i{flex:none;width:auto;scroll-snap-align:start;border:1px solid rgba(201,164,90,.35);border-radius:999px;padding:8px 16px;min-height:44px}
+  .xp-i b{font:600 15px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif}
+  .xp-d{display:none}
+  .xp-i[aria-selected="true"]{background:var(--gold);color:var(--green);border-color:var(--gold)}
+  .xp-m{display:block;margin-top:24px;text-align:center;min-height:3.4em;color:var(--ink2);text-wrap:pretty}
+  .xp-dark .xp-m{color:#c9d1c8}
+  .xp-ph{width:min(62vw,280px)}
+}
 </style>
 </head>
 <body>
@@ -264,69 +281,95 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
         <h2>على كل شاشة عندك</h2>
         <p class="lede">الهاتف في يدك، والمصحف مفتوحاً صفحتين على اللوحي والحاسوب والجهاز القابل للطي</p>
       </div>
-      <ul class="dlist">
-        <li>الهواتف<span>أندرويد</span></li>
-        <li>القابلة للطي<span>صفحتان متقابلتان</span></li>
-        <li>اللوحي وكروم بوك<span><bdi>Google Play</bdi></span></li>
-        <li>الحاسوب<span>ويندوز</span></li>
-      </ul>
+      <div class="dlist" role="group" aria-label="اختر جهازاً لترى أنورا عليه">
+        <button type="button" class="dv" data-d="phone" aria-pressed="false">الهواتف<span>أندرويد</span></button>
+        <button type="button" class="dv" data-d="fold" aria-pressed="false">القابلة للطي<span>صفحتان متقابلتان</span></button>
+        <button type="button" class="dv" data-d="tab" aria-pressed="false">اللوحي وكروم بوك<span><bdi>Google Play</bdi></span></button>
+        <button type="button" class="dv" data-d="lap" aria-pressed="false">الحاسوب<span>ويندوز</span></button>
+      </div>
     </div>
-    <img class="lineup" src="img/lineup-night.webp" alt="أنورا على حاسوب بصفحتين متقابلتين، وعلى جهاز لوحي مع خطة الحفظ، وعلى هاتف وجهاز قابل للطي" width="1600" height="907" loading="lazy">
+    <div class="dstage" aria-live="polite">
+      <img class="on" data-d="all" src="img/lineup-night.webp" alt="أنورا على حاسوب بصفحتين متقابلتين، وعلى جهاز لوحي مع خطة الحفظ، وعلى هاتف وجهاز قابل للطي" width="1600" height="907" loading="lazy">
+      <img data-d="phone" src="img/dv-phone.webp" alt="أنورا على هاتف: صفحة من سورة البقرة بالوضع الليلي" width="420" height="890" loading="lazy">
+      <img data-d="fold" src="img/dv-fold.webp" alt="أنورا على جهاز قابل للطي: صفحة البقرة وبجانبها قائمة المتشابهات" width="700" height="866" loading="lazy">
+      <img data-d="tab" src="img/dv-tab.webp" alt="أنورا على جهاز لوحي: صفحتان متقابلتان مع خطة الحفظ والمراجعة" width="1300" height="834" loading="lazy">
+      <img data-d="lap" src="img/dv-lap.webp" alt="أنورا على حاسوب: صفحتان متقابلتان من الفاتحة والبقرة بالوضع الليلي" width="1500" height="856" loading="lazy">
+    </div>
   </div>
 </section>
 
-<section id="features">
-  <div class="wrap">
-    <div class="lead">
-      <div>
-        <h2>اقرأ بصوتك، وأنورا يتابعك</h2>
-        <p class="lede">يمشي معك كلمةً كلمة، ويقف عند الخطأ في الكلمة أو في الحركة ليعيدك إليها. يجري التعرّف بمحرّك أنورا داخل هاتفك بلا إنترنت، ولا يُسجَّل صوتك ولا يُرسَل.</p>
-        <ul class="ticks">
-          <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>تنبيه على أخطاء الحركات</li>
-          <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>بطاقة للخطأ تُسمعك الصواب وتلاوتك متتاليتين</li>
-          <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>«استمع ثم ردّد» للحفظ</li>
-          <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>ملخّص لكل جلسة تلاوة</li>
-        </ul>
-        <span class="note">متاح على أندرويد</span>
+<section class="xp xp-paper" id="features">
+  <div class="wrap xp-in">
+    <div class="xp-t">
+      <h2>اقرأ بصوتك، وأنورا يتابعك</h2>
+      <p class="lede">يجري التعرّف بمحرّك أنورا داخل هاتفك بلا إنترنت، ولا يُسجَّل صوتك ولا يُرسَل</p>
+      <div class="xp-list" role="tablist" aria-label="اقرأ بصوتك، وأنورا يتابعك" aria-orientation="vertical">
+          <button type="button" class="xp-i" role="tab" id="features-t0" aria-controls="features-s" aria-selected="true" tabindex="0" data-i="0"><b>يتابعك كلمةً كلمة</b><span class="xp-d"><span>يمشي معك في الآية، ويقف عند الخطأ في الكلمة أو في الحركة، ويذكر حكم التجويد حين تصل إليه</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="features-t1" aria-controls="features-s" aria-selected="false" tabindex="-1" data-i="1"><b>بطاقة لكل خطأ</b><span class="xp-d"><span>ترى الكلمة كما في المصحف، وتسمع الصواب بصوت القارئ، ثم تلاوتك والصواب متتاليين</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="features-t2" aria-controls="features-s" aria-selected="false" tabindex="-1" data-i="2"><b>أربع طرق للتلاوة</b><span class="xp-d"><span>اقرأ وأنا أتابعك، أو سمّع من حفظك، أو استمع ثم ردّد، أو استمع فقط</span></span></button>
       </div>
-      <div class="shot"><img src="img/recite.webp" alt="وضع التلاوة يعلّم كلمة في سورة البقرة ويذكر حكمها" width="620" height="1137"></div>
+      <p class="xp-m" aria-hidden="true"></p>
+        <p class="note">متاح على أندرويد</p>
     </div>
-
-    <div class="hifz" id="hifz">
-      <div class="hz-h">
-        <h2>رفيق الحافظ من الحفظ إلى المراجعة</h2>
-        <p class="lede">خطة تقسم لك الحفظ الجديد والمراجعة القريبة والبعيدة كل يوم، وتحفظ الكلمات التي تخطئ فيها لتعود إليها حتى تتقنها.</p>
+    <div class="xp-stage" id="features-s" role="tabpanel" aria-live="polite">
+      <div class="xp-ph">
+          <img src="img/x-recite.webp" alt="وضع التلاوة يعلّم كلمة في سورة البقرة ويذكر حكمها" width="560" height="1186" data-i="0" class="on" loading="lazy">
+          <img src="img/x-rmcard.webp" alt="بطاقة «راجع هذه الكلمة» عند خطأ في كلمة الصلاة" width="560" height="1186" data-i="1" loading="lazy">
+          <img src="img/x-rmhome.webp" alt="الصفحة الأولى لوضع التلاوة مع طرق القراءة الأربع" width="560" height="1186" data-i="2" loading="lazy">
       </div>
-      <div class="hz-row">
-        <article><img src="img/hifz.webp" alt="خطة الحفظ والمراجعة: الحفظ الجديد لليوم وخريطة اثني عشر أسبوعاً" width="620" height="1313" loading="lazy"><div><h3>خطة الحفظ والمراجعة</h3><p>السبق والسبقي والمنزل في قائمة واحدة، وتذكير في الأيام التي بقي فيها شيء</p></div></article>
-        <article><img src="img/weak.webp" alt="كلماتي الضعيفة: كلمات من سورة البقرة وعدد مرات الخطأ في كل منها" width="620" height="1313" loading="lazy"><div><h3>كلماتي الضعيفة</h3><p>كل كلمة أخطأت فيها مع عدد مراتها، وتدريب آيةً آية حتى تتقنها</p></div></article>
-        <article><img src="img/mutall.webp" alt="صفحة المتشابهات مرتّبة بالأجزاء مع الآيات التي تشبه كل آية" width="620" height="1313" loading="lazy"><div><h3>المتشابهات كلها</h3><p>جزءاً جزءاً، من قائمة الحفّاظ أو كل ما يتشابه في المصحف</p></div></article>
-        <article><img src="img/rec.webp" alt="تسجيلاتي: إضافة تسجيل لصلاة أو تلاوة من الهاتف" width="620" height="1313" loading="lazy"><div><h3>تسجيلاتي</h3><p>أضف تسجيل صلاة إمامك فيعرض أنورا آياتها كلمةً كلمة، داخل هاتفك</p></div></article>
-      </div>
-      <p class="hz-more">ومعها: الآية مقطعَ فيديو بصوت القارئ لتشاركها، وتنبيه إذا كان الميكروفون قريباً جداً أو المكان صاخباً، واختيار طول المدّ المنفصل</p>
     </div>
+  </div>
+</section>
 
-    <div class="grid">
-      <article class="card c7">
-        <div class="t"><h3>ستة تفاسير تحت إصبعك</h3><p>اضغط على الآية فترى تفسيرها: الميسّر والمختصر والسعدي والجلالين والبغوي وابن كثير، كلها بلا إنترنت.</p></div>
-        <div class="im"><img src="img/tafsir.webp" alt="بطاقة الآية مع التفسير الميسّر" width="620" height="1137"></div>
-      </article>
-      <article class="card c5">
-        <div class="t"><h3>٤١ قارئاً</h3><p>الحصري والمنشاوي والعفاسي وغيرهم، والآية تُظلَّل مع الصوت.</p></div>
-        <div class="im"><img src="img/listen.webp" alt="صفحة سورة الكهف أثناء الاستماع والآية مظلّلة" width="620" height="1137"></div>
-      </article>
-      <article class="card c5">
-        <div class="t"><h3>المتشابهات ملوّنة</h3><p>المس الكلمة الملوّنة فترى الآيات التي تشبهها، وتنتقل إليها بنقرة. وصفحة تجمعها كلها جزءاً جزءاً.</p></div>
-        <div class="im"><img src="img/mut.webp" alt="نافذة الآيات المتشابهة فوق صفحة المصحف" width="620" height="1137"></div>
-      </article>
-      <article class="card c7">
-        <div class="t"><h3>كلمة بكلمة، وسماء القرآن</h3><p>معنى كل كلمة وجذرها ومواضعه، وكل جذر نجمة تدور حولها كلماته.</p></div>
-        <div class="im dev"><img src="img/fold-wbw.webp" alt="كلمة بكلمة على جهاز قابل للطي: البسملة ومعنى «بسم» وجذرها نجمةً تدور حولها كلماته" width="700" height="866" loading="lazy"></div>
-      </article>
-      <article class="card c12">
-        <div class="t"><h3>أذكار يومك ومواقيت صلاتك</h3><p>أذكار الصباح والمساء والنوم وبعد الصلاة مع عدّاد، ومواقيت الصلاة واتجاه القبلة، وتختار مدينتك دون إذن الموقع. ومعها خطة الختمة وحدك أو مع جماعة.</p></div>
-        <div class="im dev"><img src="img/tab-adhkar.webp" alt="أذكار النوم على جهاز لوحي مع المسبحة والعدّاد" width="1100" height="706" loading="lazy"></div>
-      </article>
+<section class="xp xp-dark" id="hifz">
+  <div class="wrap xp-in">
+    <div class="xp-t">
+      <h2>رفيق الحافظ من الحفظ إلى المراجعة</h2>
+      <p class="lede">خطة تقسم لك الحفظ والمراجعة كل يوم، وتحفظ الكلمات التي تخطئ فيها لتعود إليها</p>
+      <div class="xp-list" role="tablist" aria-label="رفيق الحافظ من الحفظ إلى المراجعة" aria-orientation="vertical">
+          <button type="button" class="xp-i" role="tab" id="hifz-t0" aria-controls="hifz-s" aria-selected="true" tabindex="0" data-i="0"><b>خطة الحفظ والمراجعة</b><span class="xp-d"><span>السبق والسبقي والمنزل في قائمة واحدة، وتذكير في الأيام التي بقي فيها شيء</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="hifz-t1" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="1"><b>كلماتي الضعيفة</b><span class="xp-d"><span>كل كلمة أخطأت فيها مع عدد مراتها، وتدريب آيةً آية حتى تتقنها</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="hifz-t2" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="2"><b>المتشابهات كلها</b><span class="xp-d"><span>جزءاً جزءاً، من قائمة الحفّاظ أو كل ما يتشابه في المصحف</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="hifz-t3" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="3"><b>تسجيلاتي</b><span class="xp-d"><span>أضف تسجيل صلاة إمامك فيعرض أنورا آياتها كلمةً كلمة، داخل هاتفك</span></span></button>
+      </div>
+      <p class="xp-m" aria-hidden="true"></p>
+        <p class="note">ومعها: الآية مقطعَ فيديو بصوت القارئ، وتنبيه إذا كان الميكروفون قريباً جداً أو المكان صاخباً</p>
+    </div>
+    <div class="xp-stage" id="hifz-s" role="tabpanel" aria-live="polite">
+      <div class="xp-ph">
+          <img src="img/x-hifz.webp" alt="خطة الحفظ والمراجعة: الحفظ الجديد لليوم وخريطة اثني عشر أسبوعاً" width="560" height="1186" data-i="0" class="on" loading="lazy">
+          <img src="img/x-weak.webp" alt="كلماتي الضعيفة: كلمات من سورة البقرة وعدد مرات الخطأ في كل منها" width="560" height="1186" data-i="1" loading="lazy">
+          <img src="img/x-mutall.webp" alt="صفحة المتشابهات مرتّبة بالأجزاء" width="560" height="1186" data-i="2" loading="lazy">
+          <img src="img/x-rec.webp" alt="تسجيلاتي: إضافة تسجيل لصلاة أو تلاوة من الهاتف" width="560" height="1186" data-i="3" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="xp xp-paper" id="read">
+  <div class="wrap xp-in">
+    <div class="xp-t">
+      <h2>اقرأ وتدبّر واستمع</h2>
+      <p class="lede">كل ما تحتاجه حول الآية في مكانه، يعمل أغلبه بلا إنترنت</p>
+      <div class="xp-list" role="tablist" aria-label="اقرأ وتدبّر واستمع" aria-orientation="vertical">
+          <button type="button" class="xp-i" role="tab" id="read-t0" aria-controls="read-s" aria-selected="true" tabindex="0" data-i="0"><b>ستة تفاسير</b><span class="xp-d"><span>اضغط على الآية فترى تفسيرها: الميسّر والمختصر والسعدي والجلالين والبغوي وابن كثير</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t1" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="1"><b>٤١ قارئاً</b><span class="xp-d"><span>الحصري والمنشاوي والعفاسي وغيرهم، والآية تُظلَّل مع الصوت</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t2" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="2"><b>المتشابهات ملوّنة</b><span class="xp-d"><span>المس الكلمة الملوّنة فترى الآيات التي تشبهها، وتنتقل إليها بنقرة</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t3" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="3"><b>كلمة بكلمة</b><span class="xp-d"><span>معنى كل كلمة وجذرها وعدد مواضعه في القرآن</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t4" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="4"><b>سماء القرآن</b><span class="xp-d"><span>كل جذر نجمة تدور حولها كلماته</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t5" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="5"><b>الأذكار والمواقيت</b><span class="xp-d"><span>أذكار اليوم مع عدّاد، ومواقيت الصلاة واتجاه القبلة دون إذن الموقع</span></span></button>
+      </div>
+      <p class="xp-m" aria-hidden="true"></p>
+    </div>
+    <div class="xp-stage" id="read-s" role="tabpanel" aria-live="polite">
+      <div class="xp-ph">
+          <img src="img/x-tafsir.webp" alt="بطاقة الآية مع التفسير الميسّر" width="560" height="1186" data-i="0" class="on" loading="lazy">
+          <img src="img/x-listen.webp" alt="صفحة سورة الكهف أثناء الاستماع والآية مظلّلة" width="560" height="1186" data-i="1" loading="lazy">
+          <img src="img/x-mut.webp" alt="نافذة الآيات المتشابهة فوق صفحة المصحف" width="560" height="1186" data-i="2" loading="lazy">
+          <img src="img/x-wbw.webp" alt="وضع كلمة بكلمة على البسملة" width="560" height="1186" data-i="3" loading="lazy">
+          <img src="img/x-sky.webp" alt="سماء القرآن: جذر في الوسط وكلماته حوله" width="560" height="1186" data-i="4" loading="lazy">
+          <img src="img/x-adhkar.webp" alt="شاشة الأذكار مع مواقيت الصلاة" width="560" height="1186" data-i="5" loading="lazy">
+      </div>
     </div>
   </div>
 </section>
@@ -421,6 +464,20 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
     try{navigator.clipboard.writeText(num).then(()=>said('نُسخ الرقم. جزاك الله خيراً'),fail)}catch(e){fail()}
   });
 }
+</script>
+<script>
+(()=>{const bs=[...document.querySelectorAll('.devices .dv')],im=[...document.querySelectorAll('.dstage img')];
+bs.forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true',d=on?b.dataset.d:'all';
+bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b&&on)));im.forEach(i=>i.classList.toggle('on',i.dataset.d===d))}))})();
+</script>
+<script>
+(()=>{document.querySelectorAll('.xp').forEach(x=>{const bs=[...x.querySelectorAll('.xp-i')],im=[...x.querySelectorAll('.xp-ph img')],m=x.querySelector('.xp-m');
+const pick=(k,f)=>{const b=bs[k];bs.forEach(o=>{const on=o===b;o.setAttribute('aria-selected',on);o.tabIndex=on?0:-1});
+ const cur=im.find(i=>i.classList.contains('on')),nx=im[k];if(cur!==nx){im.forEach(i=>i.classList.remove('was'));if(cur){cur.classList.remove('on');cur.classList.add('was')}nx.loading='eager';nx.classList.add('on')}
+ if(m)m.textContent=b.querySelector('.xp-d').textContent;if(f){b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'})}};
+bs.forEach((b,k)=>{b.addEventListener('click',()=>pick(k));b.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1,ArrowLeft:1,ArrowRight:-1}[e.key];if(d){e.preventDefault();pick((k+d+bs.length)%bs.length,1)}})});
+if(m)m.textContent=bs[0].querySelector('.xp-d').textContent;
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){im.forEach(i=>i.loading='eager');o.disconnect()}},{rootMargin:'400px'}).observe(x)})})();
 </script>
 </body>
 </html>
