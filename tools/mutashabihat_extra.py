@@ -10,6 +10,11 @@ A pair is added when the two ayat
     is the kind a hafiz mixes up; one found in many is a formula such as «إن الله على كل شيء قدير»),
   - and the run holds at least MIN_RARE words that are not among the commonest words of the Quran,
   - and the two ayat are not word-for-word the same (a refrain), and the huffaz' list does not already link them.
+Short ayat rarely share five words in a row, so a second rule adds a pair whose words, in order, are mostly the same:
+  - the words the two have in common in the same order (longest common subsequence) number at least SHORT_MIN
+    and make up at least SHORT_SHARE of the longer ayah, with at least MIN_RARE uncommon words among them,
+  - and they share at least two words in a row somewhere (the app colours runs of two or more).
+  For example ash-Shura 42:32 and ar-Rahman 55:24 («الجوار ... في البحر كالأعلام»), or al-Haqqah 69:34 and al-Fajr 89:18.
 Added entries carry a third item, 1, so the app can tell them apart from the huffaz' list:
   [[src ids], [[mut ids]], 1]. Run tools/mutashabihat.py first when refreshing the list; this script is
 idempotent and replaces any earlier added entries.
@@ -18,6 +23,7 @@ Usage: python3 tools/mutashabihat_extra.py"""
 import collections, json, os, re
 
 MIN_RUN, MAX_AYAT, MIN_RARE, COMMON = 5, 3, 2, 150
+SHORT_MIN, SHORT_SHARE, SHORT_GRAM_AYAT = 4, 0.6, 60
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out_path = os.path.join(root, 'data', 'mutashabihat.json')
 
@@ -69,6 +75,33 @@ extra = []
 for a, b in sorted(pairs):
     ph = longest(a, b)
     if len(ph) >= MIN_RUN and ayat_with(ph) <= MAX_AYAT and sum(freq[w] < COMMON for w in ph) >= MIN_RARE:
+        extra.append([[a], [[b]], 1])
+# the second rule: short ayat that are mostly the same words in the same order
+def common_in_order(A, B):
+    T = [[0] * (len(B) + 1) for _ in range(len(A) + 1)]
+    for i in range(len(A)):
+        for j in range(len(B)):
+            T[i + 1][j + 1] = T[i][j] + 1 if A[i] == B[j] else max(T[i][j + 1], T[i + 1][j])
+    out, i, j = [], len(A), len(B)
+    while i and j:
+        if A[i - 1] == B[j - 1]: out.append(A[i - 1]); i -= 1; j -= 1
+        elif T[i - 1][j] >= T[i][j - 1]: i -= 1
+        else: j -= 1
+    return out
+
+taken = linked | {(e[0][0], e[1][0][0]) for e in extra}
+pairs2 = collections.defaultdict(set)
+for i, ws in enumerate(W):
+    for j in range(len(ws) - 1): pairs2[tuple(ws[j:j + 2])].add(i + 1)
+short = set()
+for ids in pairs2.values():
+    if 1 < len(ids) <= SHORT_GRAM_AYAT:  # a pair of words found in very many ayat is no sign of a twin
+        short |= {(a, b) for a in ids for b in ids if a < b and (a, b) not in taken and W[a - 1] != W[b - 1]}
+for a, b in sorted(short):
+    A, B = W[a - 1], W[b - 1]
+    if min(len(A), len(B)) < SHORT_SHARE * max(len(A), len(B)): continue
+    c = common_in_order(A, B)
+    if len(c) >= SHORT_MIN and len(c) >= SHORT_SHARE * max(len(A), len(B)) and sum(freq[w] < COMMON for w in c) >= MIN_RARE:
         extra.append([[a], [[b]], 1])
 json.dump(data + extra, open(out_path, 'w', encoding='utf-8'), separators=(',', ':'))
 print(len(data), 'from the huffaz\' list,', len(extra), 'added from the mushaf text')
