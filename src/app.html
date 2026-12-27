@@ -909,6 +909,18 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 .simr q b.mdf{font-weight:inherit;background:radial-gradient(circle,var(--ms3) 45%,transparent 55%) 0 86%/.24em .2em repeat-x}
 .mutgo{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:48px;margin:8px 0 4px;padding:8px 16px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--orn) 55%,transparent);background:color-mix(in srgb,var(--orn) 7%,transparent);color:var(--orn);font:600 14px var(--f-ui)}
 .mutgo small{font-weight:400;font-size:12px;color:var(--muted)}
+.mulink{display:block;width:100%;min-height:44px;margin:4px 0;padding:8px 12px;border-radius:12px;text-align:center;font-size:14px;color:var(--orn)}
+.mulink:active{background:color-mix(in srgb,var(--orn) 10%,transparent)}
+.mutset{display:grid;gap:6px;margin:4px 0 8px}.mutset small{font-size:12px;line-height:1.55;color:var(--muted)}
+/* «المتشابهات» in the index: back + title, which twins, a strip of the thirty ajza', then the ayat of the chosen juz */
+.mu-top{display:flex;align-items:center;gap:8px;padding:4px 4px 8px}.mu-top b{font-family:var(--f-display);font-size:19px;font-weight:600}.mu-top small{margin-inline-start:auto;font-size:12px;color:var(--muted)}
+.mu-seg{margin:0 4px 8px}.mu-seg .sw{min-height:40px;align-content:center}
+.mu-j{display:flex;gap:6px;overflow-x:auto;padding:2px 4px 10px;scrollbar-width:none;overscroll-behavior-x:contain}.mu-j::-webkit-scrollbar{display:none}
+.mu-j button{flex:0 0 auto;display:grid;justify-items:center;min-width:44px;min-height:44px;padding:4px 6px;border-radius:10px;border:1px solid var(--line);line-height:1.2}
+.mu-j button b{font-size:15px;font-weight:600}.mu-j button small{font-size:11px;color:var(--muted)}
+.mu-j button[aria-pressed="true"]{border-color:var(--orn);box-shadow:inset 0 0 0 1px var(--orn)}.mu-j button[aria-pressed="true"] b{color:var(--orn)}
+.row.mu .rn q{display:block;font-family:var(--f-quran);font-size:17px;line-height:1.8;quotes:none;margin:2px 0}
+.row.mu .rn q mark{background:none;color:var(--ms1);font-weight:inherit}.row.mu .rn q .mdf{font-weight:inherit;text-decoration:underline dotted var(--orn);text-underline-offset:6px}
 /* motion where things used to just appear (2026-11-04 review) */
 #moreSel:not([hidden]),#tfSel:not([hidden]),.tjk:not([hidden]),#dlBox:not([hidden]){animation:fadeUp .28s var(--ease) both}
 #player:not([hidden]),#memo:not([hidden]){animation:rise .32s var(--ease) both}
@@ -3602,6 +3614,8 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <div id="tqRow" hidden><h3>تلقين الكلمة عند التوقّف</h3><div class="seg" id="tqSeg"><button class="sw" data-tq="0">معطّل</button><button class="sw" data-tq="1">فوري</button><button class="sw" data-tq="2">متوازن</button><button class="sw" data-tq="3">متمهّل</button></div><p class="elNote" id="tqNote"></p></div>
       <div class="posture" id="feRow" hidden><span>محرّك المتابعة الجديد<small>أدقّ في كشف الكلمة المتروكة والكلمة المبدّلة. أطفئه للعودة إلى المحرّك السابق إن لاحظت خللًا في المتابعة</small></span><button class="tg" id="bFe" role="switch" aria-checked="true" aria-label="محرّك المتابعة الجديد"></button></div>
       <div class="tjk msk" id="msKey" hidden><span class="k1">اللون: عبارة لها نظيرة في موضع آخر</span><span class="k2">النقاط: الكلمة التي يختلف فيها اللفظ</span><span class="k3">المس الكلمة الملوّنة لترى نظيرتها</span></div>
+      <div class="mutset"><div class="seg two" id="mutSeg" role="group" aria-label="المتشابهات المعروضة"><button class="sw" data-ms="hf">قائمة الحفّاظ</button><button class="sw" data-ms="all">كل المتشابهات</button></div><small>قائمة الحفّاظ: ما جمعه القرّاء بأيديهم. كل المتشابهات: ومعها ما يشترك في عبارة طويلة نادرة من نصّ المصحف</small></div>
+      <div class="posture"><span>تصفّح المتشابهات<small>كل الآيات المتشابهة مرتّبة بالأجزاء</small></span><button class="pbtn" id="bMutAll">تصفّح</button></div>
       <div class="posture"><span>ألوان العلامات والتظليل<small>أضف ألوانك، وسمّها، واختر قوة ظهورها على الصفحة</small></span><button class="pbtn" id="bColEd">تخصيص</button></div>
       <div class="posture"><span>العلامات على الصفحة<small>خط ملوّن تحت الآيات المعلَّمة ونقطة عند الملاحظات</small></span><button class="tg" id="bMkShow" role="switch" aria-checked="true" aria-label="إظهار العلامات على الصفحة"></button></div>
       <div class="posture"><span>وضع نصف الفتح<small>المصحف فوق المفصل والتفسير تحته</small></span><button class="tg" id="bTable" role="switch" aria-checked="false" aria-label="معاينة وضع نصف الفتح"></button></div>
@@ -6874,7 +6888,7 @@ $("tfSel").onclick=e=>{const b=e.target.closest("button");if(!b)return;tfK=b.dat
 document.querySelectorAll(".shtabs button").forEach(b=>b.onclick=()=>{shK=b.dataset.k==="more"?moreK:b.dataset.k;if(selA)shBody(selA)});
 $("moreSel").onclick=e=>{const b=e.target.closest("button");if(!b)return;shK=b.dataset.m;if(selA)shBody(selA)};
 $("shText").addEventListener("click",e=>{const w=e.target.closest(".w");if(!w||!selA)return;wSel=+w.dataset.w;wxLemma=-1;wxN=WX_PAGE;shK="wd";shBody(selA)});
-$("shTafsir").addEventListener("click",e=>{if(wxClick(e))return;if(e.target.closest("#mutGo")){setMut(true);return}const b=e.target.closest(".simr");if(!b)return;const a=+b.dataset.a;openAyah(a);showAyahPage(a)});
+$("shTafsir").addEventListener("click",e=>{if(wxClick(e))return;if(e.target.closest("#mutGo")){setMut(true);return}{const m=e.target.closest("#muFromSh");if(m){const j=+m.dataset.j;closeAyah();setTimeout(()=>muOpen(j),reduce?0:280);return}}const b=e.target.closest(".simr");if(!b)return;const a=+b.dataset.a;openAyah(a);showAyahPage(a)});
 
 /* Arabic is matched on its letters only: harakat, Quranic marks, hamza seats and alif (including the small
    alif of the Uthmani script) are ignored, so a search typed in plain spelling finds the Uthmani text.
@@ -7007,6 +7021,7 @@ function simAll(id){const own=mutHTML(id,false),add=mutHTML(id,true),cur=own+add
   return (own?`<div class="simh"><b>من قائمة متشابهات الحفّاظ</b>${key}</div>${own}`:"")+
     (add?`<div class="simh"><b>${own?"متشابهات أخرى في اللفظ":"متشابهات في اللفظ"}</b>${own?"":key}</div>${add}`:"")+
     (cur&&rest?`<div class="simh"><b>مواضع أخرى تشترك في اللفظ</b></div>`:"")+rest+
+    (MUT?`<button class="mulink" id="muFromSh" data-j="${jOf(id)}">كل متشابهات الجزء ${JNAMES[jOf(id)-1]}</button>`:"")+
     (mutOn?"":`<button class="mutgo" id="mutGo"><span>لوّن المتشابهات على صفحات المصحف</span><small>يُطفأ من الإعدادات متى شئت</small></button>`)}
 function simHTML(id,skip,quiet){
   const L=similar(id).filter(g=>!skip||!skip.has(g.j+1));if(!L.length)return quiet?"":muted("لا توجد في القرآن آية تشبه هذه الآية في لفظها.");
@@ -7021,13 +7036,20 @@ function simHTML(id,skip,quiet){
    leaves out (al-Hajj 22:5 and Fussilat 41:39, for one), marked so the sheet shows them apart. Which words they share is read from the mushaf text itself:
    runs of two or more words found in both. The word where the wording parts from its twin gets a dotted line,
    because that is the spot where the tongue slips into the other ayah. */
-let mutOn=store.get("mushaf.mut")==="1",MUT=null,mutLoad=null;const MUTW=new Map();
-function mutData(){if(!mutLoad)mutLoad=fetch("mutashabihat.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const m=new Map(),seen=new Set();
+let mutOn=store.get("mushaf.mut")==="1",MUT=null,mutLoad=null,MUTD=null;const MUTW=new Map();
+/* which twins count: "hf" the huffaz' list only, "all" with those added from the mushaf text (Mn 2026-12-27) */
+let mutSet=store.get("mushaf.mutSet")==="hf"?"hf":"all";
+function mutData(){if(!mutLoad)mutLoad=fetch("mutashabihat.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{MUTD=d;return mutBuild()}).catch(()=>{mutLoad=null;throw 0});return mutLoad}
+function mutBuild(){const d=MUTD,m=new Map(),seen=new Set();
     const add=(id,s,ms,x)=>{const k=id+"|"+s+"|"+ms.join(";");if(seen.has(k))return;seen.add(k);let a=m.get(id);if(!a)m.set(id,a=[]);a.push({s,ms,x:!!x})};
     /* both ways: an ayah that only appears on the right side of an entry still knows its twin */
     /* a third item (1) marks twins found in the mushaf text by tools/mutashabihat_extra.py, not in the huffaz' list */
-    d.forEach(([s,ms,ex])=>{s.forEach(id=>add(id,s,ms,ex));ms.forEach(x=>x.forEach(id=>add(id,x,[s],ex)))});
-    MUT=m;MUTW.clear();return m}).catch(()=>{mutLoad=null;throw 0});return mutLoad}
+    d.forEach(([s,ms,ex])=>{if(ex&&mutSet==="hf")return;s.forEach(id=>add(id,s,ms,ex));ms.forEach(x=>x.forEach(id=>add(id,x,[s],ex)))});
+    MUT=m;MUTW.clear();return m}
+function setMutSet(v){if(v!=="hf")v="all";mutSet=v;store.set("mushaf.mutSet",v);mutSegs();if(!MUTD)return;mutBuild();
+  if(mutOn){rebuild();flowShown=false;if(flowActive())renderFlow();rasterDirtyLazy()}if(selA&&!$("sheet").hidden)shBody(selA);
+  if(indexOpen&&tab==="u"){const sc=$("list").scrollTop;renderList();$("list").scrollTop=sc}}
+function mutSegs(){document.querySelectorAll("[data-ms].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ms===mutSet)))}
 const mutN=w=>norm(w,false).n.replace(/[^ء-ي]/g,"");
 const mutWs=ids=>{const r=[];ids.forEach(id=>AW[id].forEach((w,i)=>{const n=mutN(w);if(n)r.push({id,i,n})}));return r};
 /* words of A and B that sit in a run of at least two words found in both (one, when an ayah is that short) */
@@ -7852,6 +7874,8 @@ function tjPaint(){const o=tjOff();["md","gh","qa","s"].forEach(k=>$("app").clas
 tjPaint();
 $("tjKey").addEventListener("click",e=>{const b=e.target.closest("[data-tj]");if(!b)return;e.stopPropagation();const k=b.dataset.tj,o=tjOff(),i=o.indexOf(k);i<0?o.push(k):o.splice(i,1);store.set("mushaf.tjOff",o.join(","));tjPaint();rasterDirtyLazy()});
 $("bMut").onclick=e=>{e.stopPropagation();setMut(!mutOn)};
+$("mutSeg").addEventListener("click",e=>{const b=e.target.closest("[data-ms]");if(b){e.stopPropagation();setMutSet(b.dataset.ms)}});mutSegs();
+$("bMutAll").onclick=e=>{e.stopPropagation();showPrefs(false);setTimeout(()=>muOpen(),reduce?0:200)};
 $("bColEd").onclick=e=>{e.stopPropagation();ceOpen("hl")};
 $("bTable").onclick=e=>{e.stopPropagation();tableSim=!tableSim;store.set("mushaf.table",tableSim?"1":"");showPrefs(false);resize()};
 
@@ -9432,6 +9456,34 @@ function hlRows(){const d=hl.get(),nm=hl.names(),q=strip(hlQ.trim());
     h+=`<div class="hlg" style="--c:${c.c}"><i></i><input data-hren="${c.k}" value="${escH(nm[c.k])}" aria-label="اسم موضوع اللون"><b>${ar(g.length)}</b></div>`+g.map(row).join("")});
   else{let ls=0;ids.forEach(id=>{const su=sOf(id);if(su!==ls){ls=su;h+=`<div class="grp"><span>سورة ${SUR[su][0]}</span><span>${ar(ids.filter(x=>sOf(x)===su).length)}</span></div>`}h+=row(id)})}
   return h}
+/* ---------- «المتشابهات»: every ayah with a twin, juz by juz (Mn 2026-12-27), inside the index under «الحفظ» ---------- */
+let muJ=0;
+function muOpen(j){tab="u";muJ=j||jOf(pStart(cur));$("q").value="";document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.t==="r")));
+  if(!indexOpen){openIndex();afterLayout($("list"),muChip);return}
+  renderList(true);afterLayout($("list"),()=>{pillTo(document.querySelector(".tabs"));$("list").scrollTop=0;muChip()})}
+function muBack(){tab="r";renderList(true);afterLayout($("list"),()=>{$("list").scrollTop=0})}
+/* the chosen juz's chip scrolled into the middle of its strip */
+function muChip(){const s=$("muJ"),c=s&&s.querySelector('[aria-pressed="true"]');if(c)s.scrollLeft+=c.getBoundingClientRect().left-s.getBoundingClientRect().left-(s.clientWidth-c.offsetWidth)/2}
+function muListHTML(){
+  if(!MUT){mutData().then(()=>{if(indexOpen&&tab==="u"){renderList();afterLayout($("list"),muChip)}},()=>{if(indexOpen&&tab==="u")$("list").innerHTML='<div class="empty">تعذّر تحميل المتشابهات</div>'});
+    return '<div class="empty">جارٍ تحميل المتشابهات…</div>'}
+  const by=Array.from({length:30},()=>[]);
+  for(const id of MUT.keys())if(mutWords(id))by[jOf(id)-1].push(id);
+  if(!muJ)muJ=jOf(pStart(cur));
+  const tot=by.reduce((n,a)=>n+a.length,0),ids=by[muJ-1].sort((a,b)=>a-b);
+  let h=`<div class="mu-top"><button class="ib" id="muBack" aria-label="رجوع إلى الحفظ"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>المتشابهات</b><small>${numW(tot,"آية واحدة","آيتان","آيات","آية")}</small></div>
+    <div class="seg two mu-seg" role="group" aria-label="المتشابهات المعروضة"><button class="sw" data-ms="hf" aria-pressed="${mutSet==="hf"}">قائمة الحفّاظ</button><button class="sw" data-ms="all" aria-pressed="${mutSet==="all"}">كل المتشابهات</button></div>
+    <div class="mu-j" id="muJ" role="group" aria-label="الأجزاء">${by.map((a,i)=>`<button data-mj="${i+1}" aria-pressed="${i+1===muJ}" aria-label="الجزء ${JNAMES[i]}: ${numW(a.length,"آية واحدة","آيتان","آيات","آية")}"><b>${ar(i+1)}</b><small>${ar(a.length)}</small></button>`).join("")}</div>
+    <div class="grp"><span>الجزء ${JNAMES[muJ-1]}</span><span>${numW(ids.length,"آية واحدة","آيتان","آيات","آية")}</span></div>`;
+  ids.forEach(id=>{const st=mutWords(id),W=AW[id],ks=[...st.keys()].filter(k=>st.get(k)===1).sort((a,b)=>a-b);
+    /* the shared phrase with a word on each side, at most twelve words */
+    const a0=Math.max(0,ks[0]-1),a1=Math.min(W.length-1,Math.max(ks[ks.length-1]+1,a0),a0+11);
+    const ph=(a0?"… ":"")+W.slice(a0,a1+1).map((w,i)=>{const v=st.get(a0+i),t=escH(qY(w));return v===1?`<mark>${t}</mark>`:v===2?`<span class="mdf">${t}</span>`:t}).join(" ").replace(/<\/mark> <mark>/g," ")+(a1<W.length-1?" …":"");
+    const tw=[...new Set(MUT.get(id).flatMap(e=>e.ms.flat()).filter(x=>x!==id))].sort((a,b)=>a-b);
+    const tl=tw.slice(0,3).map(x=>`${SUR[sOf(x)][0]} ${ar(aOf(x))}`).join("، ")+(tw.length>3?` و${numW(tw.length-3,"موضع آخر","موضعان آخران","مواضع أخرى","موضعًا آخر")}`:"");
+    h+=`<button class="row mu" data-p="${pOf(id)}" data-a="${id}" data-mu="1"><span class="star">${ar(aOf(id))}</span><span class="rn"><b>${SUR[sOf(id)][0]} │ الآية ${ar(aOf(id))}</b><q>${ph}</q><small>تشبه: ${tl}</small></span><span class="pg-n"><em>صفحة</em>${ar(pOf(id))}</span></button>`});
+  if(!ids.length)h+='<div class="empty">لا متشابهات في هذا الجزء بهذا الاختيار</div>';
+  return h}
 function renderList(anim){
   const raw=$("q").value.trim(),L=$("list");$("drawer").classList.toggle("searching",!!raw);
   /* the rows are new elements each time, so their rise plays without forcing a layout of the old list first */
@@ -9462,6 +9514,7 @@ function renderList(anim){
     if(!q&&PLAT!=="electron")h+=`<button class="row" id="spOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.8 10.8a6.2 6.2 0 0 0 12.4 0M12 17v3"/></svg></span><span class="rn"><b>اختبرني بصوتي</b><small>موضع عشوائي من محفوظك، أكمل منه بصوتك واحصل على درجة</small></span><span class="pg-n"></span></button>`;
     if(!q&&PLAT!=="electron")h+=`<button class="row" id="ecOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5v5h3l4 3.5V6l-4 3.5z"/><path d="M14.5 9a4 4 0 0 1 0 6M17 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><span class="rn"><b>استمع ثم ردّد</b><small>آية آية: يقرؤها القارئ ثم تردّدها، من أول الصفحة المفتوحة</small></span><span class="pg-n"></span></button>`;
     if(!q&&PLAT!=="electron")h+=`<button class="row" id="rmRow"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="rn"><b>وضع التلاوة</b><small>اقرأ بصوتك فيتابعك كلمةً كلمة، مع أحكام التجويد وتنبيه المتشابهات</small></span><span class="pg-n"></span></button>`;
+    if(!q)h+=`<button class="row" id="muOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></span><span class="rn"><b>المتشابهات</b><small>الآيات المتشابهة في اللفظ، مرتّبة بالأجزاء</small></span><span class="pg-n"></span></button>`;
     if(!q){const A=accGet(),t=today(),rows=[];
       for(const s in A){const ds=Object.keys(A[s]).map(Number).filter(d=>d>t-30).sort((a,b)=>a-b);if(!ds.length)continue;
         const pts=ds.slice(-12).map(d=>{const [n,e]=A[s][d];return n?Math.max(0,Math.round(100*(n-e)/n)):null}).filter(v=>v!=null);if(!pts.length)continue;
@@ -9480,6 +9533,8 @@ function renderList(anim){
     const L1=later.filter(p=>db[p].lv<=1),L2=later.filter(p=>db[p].lv>=2&&db[p].lv<=3),L3=later.filter(p=>db[p].lv>=4);
     [["حفظ جديد",L1],["قريب",L2],["متين",L3]].forEach(([n,a])=>{if(a.length)h+=`<div class="grp"><span>${n}</span><span>${ar(a.length)}</span></div>`+a.map(row).join("")});
     if(!h)h='<div class="empty">لم تبدأ الحفظ بعد. افتح الصفحة التي تحفظها واضغط زر الحفظ في الأعلى، ثم قيّم حفظك في آخرها لتظهر هنا مواعيد مراجعتها.</div>';
+  }else if(tab==="u"){
+    h=muListHTML();
   }else if(tab==="c"){
     h=hlTop()+`<div id="hlRows">${hlRows()}</div>`;
   }else if(tab==="q"){
@@ -9513,8 +9568,10 @@ $("list").addEventListener("change",e=>{const k=e.target.dataset&&e.target.datas
 $("list").addEventListener("click",e=>{if(e.target.closest("#hlQ,[data-hren]"))return;{const fv=e.target.closest("[data-fav]");if(fv){const i=+fv.dataset.fav,F=sFav(),k=F.indexOf(i),on=k<0;on?F.push(i):F.splice(k,1);store.set("mushaf.sFav",F.join(","));const sc=$("list").scrollTop,top=fv.getBoundingClientRect().top;renderList();
   /* keep the tapped row where the finger is, though the favourites above it grew or shrank */
   const nb=[...$("list").querySelectorAll(`[data-fav="${i}"]`)].pop();$("list").scrollTop=sc+(nb?nb.getBoundingClientRect().top-top:0);toast(on?"أُضيفت إلى المفضّلة":"أُزيلت من المفضّلة");return}}if(e.target.closest("#srApx")){srApx=true;const sc=$("list").scrollTop;renderList();$("list").scrollTop=sc;return}const hb=e.target.closest("[data-hby]");if(hb){hlBy=hb.dataset.hby;store.set("mushaf.hlBy",hlBy);document.querySelectorAll("[data-hby]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.hby===hlBy)));$("hlRows").innerHTML=hlRows();return}const mf=e.target.closest("[data-mf]");if(mf){mFilt=mf.dataset.mf;const sc=$("list").scrollTop;renderList(true);$("list").scrollTop=sc;return}const jm=e.target.closest("[data-jm]");if(jm){const j=+jm.dataset.jm;jmOpen=jmOpen===j?0:j;const old=$("list").querySelector(".jmap");if(old){const t=document.createElement("div");t.innerHTML=jmapHTML();const n=t.firstElementChild;old.replaceWith(n);n.classList.add("re")}return}
-  if(e.target.closest("#qzOpen")){closeIndex();setTimeout(quizOpen,reduce?0:280);return}if(e.target.closest("#spOpen")){closeIndex();setTimeout(spotStart,reduce?0:280);return}if(e.target.closest("#rmRow")){closeIndex();setTimeout(rmHome,reduce?0:280);return}if(e.target.closest("#ecOpen")){const id=pStart(deckPages()[0]||cur);closeIndex();setTimeout(()=>echoStart(id),reduce?0:280);return}const b=e.target.closest("[data-p]");if(!b)return;closeIndex();const a=+b.dataset.a||0;if(b.dataset.memo&&!memo.on)setTimeout(()=>setMemo(true),reduce?0:300);
+  if(e.target.closest("#qzOpen")){closeIndex();setTimeout(quizOpen,reduce?0:280);return}if(e.target.closest("#spOpen")){closeIndex();setTimeout(spotStart,reduce?0:280);return}if(e.target.closest("#rmRow")){closeIndex();setTimeout(rmHome,reduce?0:280);return}if(e.target.closest("#muOpen")){muOpen();return}if(e.target.closest("#muBack")){muBack();return}{const mj=e.target.closest("[data-mj]");if(mj){muJ=+mj.dataset.mj;renderList();$("list").scrollTop=0;muChip();return}const ms=e.target.closest("[data-ms]");if(ms){setMutSet(ms.dataset.ms);return}}if(e.target.closest("#ecOpen")){const id=pStart(deckPages()[0]||cur);closeIndex();setTimeout(()=>echoStart(id),reduce?0:280);return}const b=e.target.closest("[data-p]");if(!b)return;closeIndex();const a=+b.dataset.a||0;if(b.dataset.memo&&!memo.on)setTimeout(()=>setMemo(true),reduce?0:300);
   if(b.dataset.note){setTimeout(()=>{goTo(+b.dataset.p);shK="nt";setTimeout(()=>openAyah(a),reduce?0:350)},reduce?0:260);return}
+  /* an ayah from «المتشابهات»: its page, then the ayah window on its twins */
+  if(b.dataset.mu){setTimeout(()=>{goTo(+b.dataset.p);setTimeout(()=>{lastMs=performance.now();openAyah(a)},reduce?0:350)},reduce?0:260);return}
   setTimeout(()=>{goTo(+b.dataset.p);if(a){selA=a;paintHL();setTimeout(()=>{if(selA===a&&$("sheet").hidden){selA=0;paintHL()}},2600)}},reduce?0:260)});
 
 /* ---------- calm reading stats: minutes with the mushaf and pages that stayed open a few seconds ---------- */
