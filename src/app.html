@@ -4924,7 +4924,7 @@ async function autoFlip(kind,target){
   const st=turnSt();
   if(st==="none"){hideHint();try{azNudgeHide()}catch(e){}jumpTurn(target);return}
   busy=true;hzPing();hideHint();paperFx();try{azNudgeHide()}catch(e){}
-  if(st==="slide"){const f=setupSlide(kind,target);f.auto=1;await tween(f,mode==="spread"?580:520,t=>[f.dir*f.vw*eSlide(t),0]);finish(f,true);busy=false;flipNext();return}
+  if(st==="slide"){const f=setupSlide(kind,target);f.auto=1;f.landing=1;await tween(f,mode==="spread"?580:520,t=>[f.dir*f.vw*eSlide(t),0]);finish(f,true);busy=false;flipNext();return}
   const f=setupFlip(kind,target), sx=f.reverse?2*W:0, ex=f.reverse?0:2*W;f.auto=1;
   /* the corner rises early and is laid down flat before the leaf arrives, so it lands without a slap */
   if(f.wait){await f.ready;if(flip!==f)return}
@@ -5065,7 +5065,9 @@ function release(e){
     if(f.jump){if(done){try{azNudgeHide()}catch(e){}jumpTurn(f.target);if(typeof atRestart==="function")atRestart()}return}
     const end=done?f.dir*f.vw:0,dist=Math.abs(end-x);
     const dur=Math.max(280,Math.min(560,dist/Math.max(.9,Math.abs(v))*1.6)),ease=eHand(Math.max(0,Math.min(2.4,(done?Math.abs(v):0)*dur/Math.max(1,dist))));
-    busy=true;if(done){paperFx();try{azNudgeHide()}catch(e){}if(typeof atRestart==="function")atRestart()}
+    /* a gliding page is a landing leaf too: the next finger lays it down where it was going and turns on from there,
+       as a flick on a list does. Before, every touch during the glide was refused, so a quick reader lost every second swipe */
+    busy=true;f.landing=done?1:-1;if(done){paperFx();try{azNudgeHide()}catch(e){}if(typeof atRestart==="function")atRestart()}
     tween(f,dist<1?0:dur,t=>[x+(end-x)*ease(t),0]).then(()=>{if(flip!==f){busy=false;return}finish(f,done);busy=false;flipNext()});return}
   cancelAnimationFrame(f.fr);f.fr=0;
   if(flip!==f)return;
