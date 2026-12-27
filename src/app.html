@@ -2982,7 +2982,7 @@ html.electron #su{justify-content:center;padding-top:44px}html.electron #su .su-
 #su .su-bd{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding-top:8px;padding-bottom:12px;scrollbar-width:none}
 #su .su-bd::-webkit-scrollbar{display:none}
 #su .su-hd{text-align:center;margin:6px 0 16px}
-#su .su-lang{display:flex;justify-content:center;gap:8px;margin:0 auto 14px}
+#su .su-lang{display:flex;justify-content:center;gap:8px;margin:0 auto 14px}#su .su-lang[hidden]{display:none}
 #su .su-lang button{all:unset;box-sizing:border-box;cursor:pointer;min-width:112px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(217,178,95,.35);color:var(--sug);font-size:calc(15px*var(--suz));text-align:center;transition:background-color .2s,border-color .2s}
 #su .su-lang button[aria-checked=true]{border-color:var(--sug);background:rgba(217,178,95,.16);font-weight:600}
 #su .su-lang button:focus-visible{outline:2px solid var(--sug);outline-offset:2px}
@@ -4036,7 +4036,10 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
 <div id="measure"></div>
 
 <script>/* English: the interface's words load only when English is chosen; Arabic loads nothing more */
-try{if(localStorage.getItem("anora.lang")==="en"){document.write('<script src="en.js"><\/script>');document.documentElement.lang="en";document.documentElement.dir="ltr";
+/* Mn 2026-12-27: English is put aside for now and the app ships Arabic only. Its choice (settings and first run) is
+   hidden and a stored "en" is not read; set this to true to bring English back as it was */
+var ANORA_EN_ON=false;
+try{if(ANORA_EN_ON&&localStorage.getItem("anora.lang")==="en"){document.write('<script src="en.js"><\/script>');document.documentElement.lang="en";document.documentElement.dir="ltr";
   /* the interface mirrored left to right: en.css (the main style through tools/flip_css.js) takes the main style's place */
   const st=document.getElementById("appCss");if(st){document.write('<link rel="stylesheet" href="en.css">');st.media="not all"}}}catch(e){}</script>
 <script>/*ADHAN*/</script>
@@ -4072,7 +4075,7 @@ const pStart=p=>PAGES[p-1], pEnd=p=>p<NP?PAGES[p]-1:NA;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){/* storage full: say so once, so a note or mark is not believed saved */if(!store.full){store.full=1;setTimeout(()=>{try{toast("تعذّر الحفظ: مساحة التخزين في الهاتف ممتلئة")}catch(x){}},0)}return false}if(WG_KEYS.has(k))wgPush();return true}};
 /* ---------- language: Arabic (the app's own) or English. English loads en.js (the words of the interface, the surah
    names) before this script, and shows each ayah with a published English translation of its meanings ---------- */
-const LANG=store.get("anora.lang")==="en"&&window.ANORA_EN?"en":"ar",EN=LANG==="en"?window.ANORA_EN:null,
+const LANG=window.ANORA_EN_ON&&store.get("anora.lang")==="en"&&window.ANORA_EN?"en":"ar",EN=LANG==="en"?window.ANORA_EN:null,
   /* in English, Arabic passages (tafsir, word meanings) are marked so they read right to left and are never translated */
   LA=EN?' lang="ar" dir="rtl"':"",
   /* a swipe toward the reading direction's end goes on: rightward in Arabic, leftward in English (the mushaf keeps Arabic's) */
@@ -4648,6 +4651,10 @@ function resize(){if(!started)return;
       try{wrap.animate([{transform:`${base} translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(4)})`},{transform:base}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});resize.gl=performance.now()+320/* the next pages wait for the glide */}catch(e){}}}
 }
 function layoutIdle(){
+  /* the ayahs with their meanings (English's first view, and the large print) cover the mushaf whole: its pages are
+     neither built nor laid out under them. Each page change there built the hidden page and its neighbours (a long
+     task of about 90 ms per turn on a slow phone); leaving that view calls this again and builds them */
+  let fa=false;try{fa=flowActive()}catch(e){}if(fa){clearTimeout(layoutIdle.t);lzDrop();ui();return}
   /* the pages staying on show are never parked in between: that would re-style their whole text */
   park(mode==="spread"?[get(cur),get(cur+1)]:[get(cur)]);
   if(mode==="spread"){place(get(cur),W);place(get(cur+1),0)}
@@ -4948,6 +4955,9 @@ async function autoFlip(kind,target){
   if(target===undefined){if(!canGo(kind))return;target=cur+(kind==="fwd"?1:-1)*(mode==="spread"?2:1)}
   if(target===cur) return;
   const st=turnSt();
+  /* over the ayahs with their meanings (a key, a volume key, auto turn, a search result) the text slides in as a
+     swipe brings it, instead of a whole page turn played out of sight under them */
+  if(flowActive()){hideHint();try{azNudgeHide()}catch(e){}flowDir=target>cur?1:-1;flowShown=false;zoomReset(true);if(typeof atRestart==="function")atRestart();jumpTurn(target);return}
   if(st==="none"){hideHint();try{azNudgeHide()}catch(e){}jumpTurn(target);return}
   busy=true;hzPing();hideHint();paperFx();try{azNudgeHide()}catch(e){}
   if(st==="slide"){const f=setupSlide(kind,target);f.auto=1;f.landing=1;await tween(f,mode==="spread"?580:520,t=>[f.dir*f.vw*eSlide(t),0]);finish(f,true);busy=false;flipNext();return}
@@ -6895,17 +6905,18 @@ function hitRow(r){
    Harakat, Quranic marks and the hamza seat are ignored, and the Uthmani spellings are allowed both ways:
    the small (dagger) alif may be read as an alif or left out (الكتاب / الرحمن), and a small waw or ya as a letter or not. */
 const SMALL={"ۥ":"و","ۦ":"ي","ۧ":"ي"},WDROP=/[ً-ٟۖ-ۭـء]/;
-function wForms(w){const f=[];
-  for(const dag of [0,1])for(const sm of [0,1]){let n="";
-    for(let i=0;i<w.length;i++){const c=w[i];
-      if(c==="و"&&w[i+1]==="ٰ"&&dag)continue; // صلوٰة read صلاة
-      if(c==="ٰ"){if(dag)n+="ا";continue}
-      if(SMALL[c]){if(sm)n+=SMALL[c];continue}
-      if("أإآٱ".includes(c)){n+="ا";continue}
-      if(WDROP.test(c)||/[^؀-ۿ]/.test(c))continue;
-      n+=MAPC[c]||c}
-    if(n&&!f.includes(n))f.push(n)}
-  return f}
+/* each letter is classed once (WFK): kept as itself, mapped, dropped, or a small alif / small waw-ya whose reading
+   differs between the four forms. The four forms are built in one pass; read letter by letter four times over (two
+   regex tests per letter) this was half of the word index's cost, about 0.4 s of a slow phone's idle time */
+const WFK=new Map();
+function wfk(c){let k=WFK.get(c);if(k===undefined){k=c==="ٰ"?1:SMALL[c]?2:"أإآٱ".includes(c)?"ا":(WDROP.test(c)||/[^؀-ۿ]/.test(c))?"":(MAPC[c]||c);WFK.set(c,k)}return k}
+function wForms(w){let a="",b="",c="",d="";/* a: neither, b: small waw/ya read, c: small alif read, d: both */
+  for(let i=0;i<w.length;i++){const ch=w[i],k=wfk(ch);
+    if(k===1){c+="ا";d+="ا";continue}
+    if(k===2){const x=SMALL[ch];b+=x;d+=x;continue}
+    if(ch==="و"&&w[i+1]==="ٰ"){a+=k;b+=k;continue}/* صلوٰة read صلاة: the waw goes where the small alif is read */
+    a+=k;b+=k;c+=k;d+=k}
+  const f=[];for(const n of [a,b,c,d])if(n&&!f.includes(n))f.push(n);return f}
 let WX=null,WXB=null;
 /* the word index takes about a second to build on a mid-range phone, which the first search used to wait for:
    it is now built a few milliseconds at a time while the app sits idle, and a search before it is done finishes it */
@@ -7362,7 +7373,7 @@ uzSet(store.get("mushaf.uz")||"1");
 /* language: the choice is kept and the app starts again in it (English loads its words before the app's own script) */
 {const lp=()=>{document.querySelectorAll("#langSeg [data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===LANG)));
     document.querySelectorAll("#trSeg [data-tr]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tr===TRK)))};
-  lp();$("trRow").hidden=!EN;
+  lp();$("trRow").hidden=!EN;if(!window.ANORA_EN_ON)$("langSeg").parentElement.hidden=true;
   $("langSeg").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;e.stopPropagation();if(b.dataset.lang===LANG)return;
     store.set("anora.lang",b.dataset.lang);toast(b.dataset.lang==="en"?"Switching to English…":"جارٍ التحويل إلى العربية…");setTimeout(()=>location.reload(),350)});
   $("trSeg").addEventListener("click",e=>{const b=e.target.closest("[data-tr]");if(!b)return;e.stopPropagation();if(b.dataset.tr===TRK)return;
@@ -11412,7 +11423,7 @@ function suRender(anim){if(!suOn)return;const z=$("su"),s=SU[suI],bd=$("suBd"),y
   $("suGo").textContent=!suI?"ابدأ الإعداد":suI<n?"التالي":(suFirst?"ابدأ القراءة":"تمّ");$("suSk").hidden=!!suI;
   bd.classList.toggle("w0",!suI);/* the welcome step sits in the middle of a tall screen, its five steps as rows (no empty half) */
   /* the language comes first: each name in its own language, and a choice reloads the app in it (the setup then goes on) */
-  if(!suI){suRows=[];bd.innerHTML=`<div class="su-lang" role="radiogroup" aria-label="اللغة · Language"><button type="button" role="radio" data-lang="ar" lang="ar" dir="rtl" aria-checked="${!EN}">العربية</button><button type="button" role="radio" data-lang="en" lang="en" dir="ltr" aria-checked="${!!EN}">English</button></div>${$("su").dataset.lamp}<div class="su-hd"><h2 id="suT" tabindex="-1">إعداد أنورا</h2><p>في خمس خطوات قصيرة تختار ما تريد تفعيله وما لا تريده، مع شرح موجز لكل خيار.</p></div>
+  if(!suI){suRows=[];bd.innerHTML=`<div class="su-lang"${window.ANORA_EN_ON?"":" hidden"} role="radiogroup" aria-label="اللغة · Language"><button type="button" role="radio" data-lang="ar" lang="ar" dir="rtl" aria-checked="${!EN}">العربية</button><button type="button" role="radio" data-lang="en" lang="en" dir="ltr" aria-checked="${!!EN}">English</button></div>${$("su").dataset.lamp}<div class="su-hd"><h2 id="suT" tabindex="-1">إعداد أنورا</h2><p>في خمس خطوات قصيرة تختار ما تريد تفعيله وما لا تريده، مع شرح موجز لكل خيار.</p></div>
     <div class="su-wl"><div>المظهر: لون الورق وحجم الكتابة</div><div>القراءة: تقليب الصفحة وألوان التجويد</div><div>البداية: ما يفتح عليه التطبيق</div><div>الصلاة والتذكير: المواقيت وأذكار الصباح والمساء</div><div>التلاوة: القارئ وتتبّع التلاوة بالصوت</div></div>`}
   else{suRows=s.rows();const pv=s.k==="look"?`<div class="su-pv" aria-hidden="true">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ<small>معاينة الورق</small></div>`:"";
     const sum=s.k==="done"?`<div class="su-wl">${suSum().map(([a,b])=>`<div><span>${a}: <b style="color:var(--sug);font-weight:600">${suEsc(b)}</b></span></div>`).join("")}</div>`:"";
@@ -11515,7 +11526,10 @@ root.dir=EN?"ltr":"rtl";root.lang=EN?"en":"ar";
    weak phone), and they came twice a few seconds after every start */
 function bakeTex(){const cs=getComputedStyle(root),out={};
   const V=["--grain","--fiber"].map(v=>[v,/url\(\s*"(data:image\/svg\+xml[^"]*)"/.exec(cs.getPropertyValue(v))]).filter(x=>x[1]);let left=V.length;
-  const fin=()=>{if(--left>0)return;Object.keys(out).forEach(v=>root.style.setProperty(v,`url(${out[v]})`))};
+  /* given to the four layers that draw them, not to the root: a custom property changed on the root restyled every
+     element of the app (about 1,100, a 75 ms stall on a slow phone two seconds after it opened) */
+  const fin=()=>{if(--left>0)return;const k=Object.keys(out);if(!k.length)return;const st=document.createElement("style");st.id="texB";
+    st.textContent="#bookwrap::after,.pg::before,#flow::before,.acard::before{"+k.map(v=>v+":url("+out[v]+")").join(";")+"}";document.head.appendChild(st)};
   V.forEach(([v,m])=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth||180;c.height=im.naturalHeight||180;c.getContext("2d").drawImage(im,0,0);
     c.toBlob(b=>{if(b)out[v]=URL.createObjectURL(b);fin()},"image/png");return}catch(e){}fin()};im.onerror=fin;im.src=m[1]})}
 /* the opening screen's rosette is drawn by the main thread (a stroke's dash moves): the app's first build (a second on
