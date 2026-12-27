@@ -232,3 +232,34 @@ html:root .si-h .si-n{right:0}
 html:root .row.cur .star{background:var(--k-sel);border-color:var(--k-sel);color:var(--k-seltx);transform:none}
 html:root .rn b{font-weight:600;font-size:17px}
 html:root :is(.gcard h2,#easyQ,.rp-h b,.src-h b){font-family:var(--f-ui);font-weight:600;letter-spacing:0}
+
+/* English translation view, «طبعة المدينة» (Mn 2026-12-26): only under html.en, so Arabic stays exactly as it was.
+   Bars on the paper with a gold hairline, icon buttons without rings, gold dot and slider, «Listen» outlined in gold,
+   surah bands in gold with green knotwork (--o-suraEn), ayah numbers and dividers in gold */
+html:root.en{--md-g:#a08c62;--md-gd:#8a7550;--md-hd:#8a7a58;--md-pp:var(--paper)}
+html:root.en:is([data-paper="night"],[data-paper="black"],[data-paper="sky"]){--md-g:#ad9a72;--md-gd:#c2ad83;--md-hd:#a99a7a}
+html:root.en body::before{background:var(--md-pp)}
+html:root.en #app>:is(.bar,.foot),html:root.en.phoneM #app>:is(.bar,.foot){--k-sf:var(--md-pp);background:var(--md-pp)}
+html:root.en #app>.bar,html:root.en.phoneM #app>.bar{border-bottom:1px solid color-mix(in srgb,var(--md-g) 45%,transparent)}
+html:root.en #app>.foot,html:root.en.phoneM #app>.foot{border-top:1px solid color-mix(in srgb,var(--md-g) 45%,transparent)}
+html:root.en #app>:is(.bar,.foot) .ib:not(.lsn),html:root.en.phoneM #app>.bar .ib,html:root.en.phoneM #bPrefs,html:root.en.phoneM .btn-index,
+html:root.en .flbar .ib{border-color:transparent;background:transparent}
+html:root.en .where b,html:root.en.phoneM .where b,html:root.en #wSurah{font-family:"Noto Serif",Georgia,serif;font-weight:700;font-size:20px}
+html:root.en.phoneM .where b,html:root.en.phoneM #wSurah{font-size:18px}
+html:root.en.phoneM:not(.uzL) .where b,html:root.en.phoneM:not(.uzL) #wSurah{font-size:min(18px,4.6vw)}
+html:root.en .ib.azb.due::after{background:var(--md-g)}
+html:root.en .trk>i,html:root.en.phoneM .trk>i{background:var(--md-g)}
+html:root.en #range::-webkit-slider-thumb,html:root.en.phoneM #range::-webkit-slider-thumb{width:20px;height:20px;background:var(--md-pp);border:2px solid var(--md-g);box-shadow:none}
+html:root.en #fListen{background:transparent;color:var(--k-ink);border:1.5px solid var(--md-g);box-shadow:none}
+html:root.en #fListen svg{fill:var(--md-g)}
+html:root.en .pnum,html:root.en.phoneM .pnum{background:color-mix(in srgb,var(--md-g) 12%,var(--md-pp))}
+html:root.en .flbar{background:var(--md-pp);border-bottom:1px solid color-mix(in srgb,var(--md-g) 45%,transparent)}
+/* the name over its meaning, both inside the band's name field, so long names like Al-Mumtahanah fit at 360 px */
+html.en .fh[lang="en"]{flex-direction:column;gap:2px;height:calc(60px * var(--flz,1));background-image:var(--o-suraEn,var(--o-head));color:var(--ink);font-weight:700;font-size:calc(15px * var(--flz,1));line-height:1.15;letter-spacing:0}
+html.en .fh[lang="en"] small{font-style:normal;color:var(--md-hd);font-size:calc(11px * var(--flz,1))}
+html.en .fh[lang="en"] small::before{content:none}
+html.en .trN{color:var(--md-gd);border-color:color-mix(in srgb,var(--md-g) 55%,transparent)}
+html.en .tra{border-bottom-color:color-mix(in srgb,var(--md-g) 30%,transparent)}
+/* council r60: the size buttons lose their frame (they keep 72x44 to tap), the Bismillah meaning reads at 4.5:1 */
+html:root.en #flow .ib.fz{border-color:transparent;background:transparent}
+html.en .trB{color:color-mix(in srgb,var(--ink) 80%,transparent)}

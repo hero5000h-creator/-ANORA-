@@ -56,7 +56,7 @@ ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
 **On your device:** your reading place, bookmarks, highlights, notes, memorisation progress, khatma and settings stay on your phone. Android's own backup of your account may include them (downloaded recitations are excluded). You can also export them to a file yourself.
 
-**Internet:** recitations stream from MP3Quran.net servers (with their permission), which see your IP address and the file requested, like any website. All fonts ship inside the app; none is fetched from the internet. In versions that include it, Quran Lab's model connects as described below. Nothing else is sent.
+**Internet:** recitations stream from MP3Quran.net servers (with their permission), which see your IP address and the file requested, like any website. The tafsirs of Al-Tabari and Al-Qurtubi are downloaded from GitHub (raw.githubusercontent.com), one surah at a time, the first time you open one, and kept on your device; GitHub sees your IP address and the file requested. All fonts ship inside the app; none is fetched from the internet. In versions that include it, Quran Lab's model connects as described below. Nothing else is sent.
 
 **Microphone:** used only when you tap the recite button in memorisation mode, «follow my recitation», or start «listen then repeat», so the app can recognise what you recite, reveal the words and flag a slip. Recognition runs on your phone with ANORA's own offline recogniser. If that recogniser cannot run on your device, your phone's speech recognition service (for example Google's) may be used instead, under that service's policy. ANORA does not record, store or send your voice.
 
