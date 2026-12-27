@@ -2,7 +2,7 @@
    test build once: recitation that stops right after it starts. Run: node tests/smoke.js (after npm run build) */
 const {chromium}=require("playwright");const fs=require("fs"),path=require("path"),http=require("http");
 const WWW=path.join(__dirname,"..","www"),TONE=fs.readFileSync(path.join(__dirname,"tone.mp3"));
-const SMOKE=require("./hook")(WWW,"smoke","window.__smk={rmMaddKind:t=>rmMaddKind(t),shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),followTile:()=>followTile(),rm:()=>RM,rmStart:k=>rmStart(k),rc:()=>RC,bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),natExactOff:(a,b,c)=>natExactOff(a,b,c),azDay:()=>azDay(),az:{open:()=>azOpenUI(),start:k=>azStart(k),close:()=>azClose(),L:()=>azList,I:()=>azI,go:t=>azGo(t,0)},statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))},recAlign:H=>recAlign(H),recParts:(H,A)=>recParts(H,A),hpToday:p=>hpToday(p),hpSeq:p=>hpSeq(p),errMode:()=>errMode(),SSTx:SST,wkAll:()=>wkAll()};");
+const SMOKE=require("./hook")(WWW,"smoke","window.__smk={rmMaddKind:t=>rmMaddKind(t),shareOpen:(a,b)=>shareOpen(a,b),rangeQ:(a,b,c)=>rangeQ(a,b,c),hphGet:()=>hphGet(),wordSound:e=>wordSound(e),audData,playFrom,P:()=>player,aud:()=>aud,AU,setPlaying,stop:()=>stopPlay(),SST,openAyah,nativeAudio:!(AU instanceof HTMLMediaElement),qY,AW,NA,setRate,rcss:rasterCSS,ltf:id=>ltfShow(id),turn:{pick:turnPick,rasterPage,setupFlip,render,finish,cur:()=>cur,mode:()=>mode,W:()=>W},LS:()=>LS,mk:w=>mk(w),qx:w=>qLex().has(w),spot:()=>SPOT,spotStart:()=>spotStart(),goTo:p=>goTo(p),pStrMap:()=>pStrMap(),today:()=>today(),khToday:k=>khToday(k),QTR,pOf,pStart:p=>pStart(p),setFollow:o=>setFollow(o),khRemGet:()=>khRemGet(),echo:()=>ECHO,find:()=>FIND,openIndex:()=>openIndex(),findWhere:W=>findWhere(W),echoStart:id=>echoStart(id),followTile:()=>followTile(),rm:()=>RM,rmStart:k=>rmStart(k),rc:()=>RC,bkLocal:k=>BK_LOCAL(k),ptDefM:(g,n)=>ptDefM(g,n),natExactOff:(a,b,c)=>natExactOff(a,b,c),azDay:()=>azDay(),az:{open:()=>azOpenUI(),start:k=>azStart(k),close:()=>azClose(),L:()=>azList,I:()=>azI,go:t=>azGo(t,0)},statsGet:()=>stats.get(),notesSet:(i,t)=>notes.set(i,t),mutTwin:(id,w)=>{const m=MUT&&mutWords(id);return !!(m&&(w==null||m.get(w)))},recAlign:H=>recAlign(H),recParts:(H,A)=>recParts(H,A),hpToday:p=>hpToday(p),hpSeq:p=>hpSeq(p),errMode:()=>errMode(),SSTx:SST,wkAll:()=>wkAll()};");
 const types={".html":"text/html",".js":"text/javascript",".json":"application/json",".woff2":"font/woff2",".ttf":"font/ttf",".css":"text/css"};
 const srv=http.createServer((q,r)=>{const f=path.join(WWW,decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{"content-type":types[path.extname(f)]||"application/octet-stream"});r.end(b)})}).listen(0);
@@ -36,6 +36,11 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
     await p.route(/\.mp3(\?|$)/,r=>{const h=r.request().headers().range,B=TONE;if(h){const m=/bytes=(\d+)-(\d*)/.exec(h),a=+m[1],e=m[2]?+m[2]:B.length-1;
       return r.fulfill({status:206,headers:{"content-type":"audio/mpeg","accept-ranges":"bytes","content-range":`bytes ${a}-${e}/${B.length}`},body:B.subarray(a,e+1)})}
       r.fulfill({status:200,headers:{"content-type":"audio/mpeg","accept-ranges":"bytes"},body:B})});
+    /* leaving the app: the page is hidden and gets no screen frames (requestAnimationFrame waits for the return) */
+    await p.addInitScript(()=>{window.__H=false;const rq=window.requestAnimationFrame.bind(window),Q=[];
+      Object.defineProperty(document,"hidden",{get:()=>window.__H});Object.defineProperty(document,"visibilityState",{get:()=>window.__H?"hidden":"visible"});
+      window.requestAnimationFrame=f=>{if(window.__H){Q.push(f);return -Q.length}return rq(f)};
+      window.__vis=on=>{window.__H=!on;document.dispatchEvent(new Event("visibilitychange"));if(on)Q.splice(0).forEach(f=>rq(f))}});
     await p.goto(`http://localhost:${port}/smoke.html`);await p.waitForTimeout(4000);
     /* the tafsir shown while listening is the ayah's own: a surah's first ayah does not open on the surah introduction */
     {const t=await p.evaluate(async()=>{__smk.ltf(8);await new Promise(r=>setTimeout(r,1500));const B=document.getElementById("ltfB").textContent;document.getElementById("ltf").hidden=true;return B});
@@ -221,6 +226,16 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
         window.__L.Playbackaction({a:"next",n:5,t:Date.now()-5000});await W(300);const late=P.id;
         window.__L.Playbackaction({a:"next",n:6,t:Date.now()});await W(300);const out=[id,late,P.id,window.__ack];__smk.playFrom(window.__id0);await W(1200);return out});
       ok(r[1]===r[0]&&r[2]===r[0]+1&&r[3]===6,`${name}: late notification "next" ignored, fresh one done and confirmed (${r})`)}
+    /* the reciter goes on to the next page while the app is in the background: back in the app, the page shows the
+       ayah being heard, not the place it was left at, and keeps following (Mn 2026-12-27) */
+    {const r=await p.evaluate(async()=>{const S=__smk.SST[1],P=__smk.P,W=z=>new Promise(r=>setTimeout(r,z)),on=id=>{const q=__smk.pOf(id),c=__smk.turn.cur();return q===c||(__smk.turn.mode()==="spread"&&q===c+1)};
+        __smk.playFrom(S+3);await W(1500);__vis(false);await W(200);
+        for(let k=0;k<4;k++){const g=P().seg;__smk.AU.currentTime=(g.end-400)/1000;await W(700)}
+        const a=P().id-S+1;__vis(true);await W(2200);const seen=on(P().id);
+        const g=P().seg;__smk.AU.currentTime=(g.end-400)/1000;await W(1200);const out=[a,seen,P().id-S+1,on(P().id)];__smk.stop();await W(500);
+        /* the start of the Quran was shown: the hizb note of the pages below is seen once more now, not in a later check */
+        __smk.goTo(51);await W(2500);document.getElementById("toast").classList.remove("on");__smk.playFrom(window.__id0);await W(2000);return out});
+      ok(r[0]>=7&&r[1]&&r[3],`${name}: back from the background, the page shows the ayah being recited and follows (${r})`)}
     /* the system pausing the player (headphones unplugged, a call) pauses the app too */
     {const r=await p.evaluate(async()=>{window.__L.Audiohalt&&window.__L.Audiohalt({reason:3});await new Promise(z=>setTimeout(z,300));const off=!__smk.P().on;__smk.setPlaying(true);await new Promise(z=>setTimeout(z,800));return [off,__smk.P().on&&!__smk.AU.paused]});
       ok(r[0]&&r[1],`${name}: a system pause pauses the app, and play resumes (${r})`)}
