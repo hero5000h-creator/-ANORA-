@@ -261,11 +261,14 @@ h3{font:700 clamp(23px,2.2vw,28px)/1.5 var(--display)}
 .get .roofbox{position:relative;height:clamp(140px,18vw,240px)}
 footer{background:var(--day);border:0;color:#3c4740}
 
-dialog{margin:auto;border:0;padding:0;background:none;max-width:none;max-height:none;color:var(--cream)}
+dialog{margin:auto;overflow:visible;border:0;padding:0;background:none;max-width:none;max-height:none;color:var(--cream)}
 dialog::backdrop{background:rgba(4,10,8,.88)}
 dialog img{max-height:86svh;width:auto;max-width:92vw;border-radius:16px}
 dialog button{display:block;margin:12px auto 0;min-height:44px;padding:0 24px;font-size:16px}
-dialog[open]{animation:mIn .3s var(--ease)}
+dialog img{transform-origin:0 0;will-change:transform}
+dialog[open]::backdrop{animation:dimIn .45s var(--ease) both}dialog[open] button{animation:dimIn .3s .28s var(--ease) both}
+dialog.out::backdrop{animation:dimOut .34s ease both}dialog.out button{animation:dimOut .15s ease both}
+@keyframes dimIn{from{opacity:0}}@keyframes dimOut{to{opacity:0}}
 :is(.path li,.arcade li):target{animation:lamp 1.6s var(--ease)}
 @keyframes lamp{0%,60%{filter:brightness(1.18)}}
 
@@ -293,7 +296,7 @@ dialog[open]{animation:mIn .3s var(--ease)}
   .disc{left:-18%;top:30%}
 }
 @media (max-width:560px){.cta .store{width:100%;justify-content:center}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.tab span,dialog[open]{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.tab span,dialog[open]::backdrop,dialog[open] button{animation:none!important}}
 .get{padding-top:0}.get img.ic{width:72px;height:auto;border-radius:0;margin:0 auto 32px}
 .get::before{content:"";position:absolute;left:50%;top:0;width:min(720px,100%);aspect-ratio:1.3;translate:-50% 0;background:radial-gradient(closest-side,rgba(240,176,84,.34),transparent)}
 
@@ -580,9 +583,26 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',
  const T=t.classList.contains('tab')&&innerWidth>900?t.closest('section'):t;T.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start',inline:'start'})}))})();
 
 /* any screen opens large */
-(()=>{const d=document.getElementById('zoom'),i=d.querySelector('img');
-document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',()=>{i.src=b.dataset.zoom;i.alt=b.dataset.alt||b.querySelector('img').alt;d.showModal()}));
-d.addEventListener('click',()=>d.close())})();
+(()=>{const d=document.getElementById('zoom'),i=d.querySelector('img'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let from=null,thumb=null,busy=false;
+/* where the picture sits in its card, as a transform and a clip of the large one */
+const start=()=>{const b=i.getBoundingClientRect(),v=from.getBoundingClientRect(),t=thumb&&thumb.getBoundingClientRect(),top=t?t.top+parseFloat(getComputedStyle(thumb).paddingTop):0;
+if(!t||!t.width||v.bottom<0||v.top>innerHeight)return{transform:'translateY(24px) scale(.92)',opacity:0,clipPath:'inset(0 round 16px)'};
+const k=t.width/b.width,c=n=>Math.max(0,n)/k;
+return{transform:`translate(${t.left-b.left}px,${top-b.top}px) scale(${k})`,opacity:1,clipPath:`inset(${c(v.top-top)}px ${c(t.right-v.right)}px ${c(top+b.height*k-v.bottom)}px ${c(v.left-t.left)}px round ${16/k}px)`}};
+const end={transform:'none',opacity:1,clipPath:'inset(0 round 16px)'};
+const run=(a,b,ms,ease)=>i.animate([a,b],{duration:ms,easing:ease,fill:'both'});
+document.querySelectorAll('[data-zoom]').forEach(b=>b.addEventListener('click',async()=>{if(busy||d.open)return;busy=true;from=b;thumb=b.querySelector('img');
+i.src=b.dataset.zoom;i.alt=b.dataset.alt||thumb.alt;try{await i.decode()}catch(e){}
+d.classList.remove('out');d.showModal();
+if(!still.matches){const a=run(start(),end,520,'cubic-bezier(.22,1,.36,1)');if(thumb)thumb.style.opacity=0;await a.finished;a.cancel()}
+busy=false}));
+const close=async()=>{if(busy||!d.open)return;busy=true;
+if(!still.matches){d.classList.add('out');const a=run(end,start(),340,'cubic-bezier(.4,0,.2,1)');await a.finished;if(thumb)thumb.style.opacity='';d.close();a.cancel()}else d.close();
+d.classList.remove('out');busy=false};
+d.addEventListener('click',close);d.addEventListener('cancel',e=>{e.preventDefault();close()});
+/* a browser may close it without asking (second Escape) */
+d.addEventListener('close',()=>{if(thumb)thumb.style.opacity=''})})();
 
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,ar=n=>String(n).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]);
 
