@@ -357,6 +357,13 @@ public class SpeechPlugin extends Plugin {
                 notifyListeners("judged", o);
                 return true;
             }
+            case QasrService.HINT: {
+                if (!qOn) return true;
+                JSObject o = new JSObject();
+                o.put("k", m.getData() == null ? "" : m.getData().getString("k", ""));
+                notifyListeners("hint", o);
+                return true;
+            }
             case QasrService.CLIPPED: {
                 PluginCall c = clips.remove(m.arg1);
                 if (c == null) return true;

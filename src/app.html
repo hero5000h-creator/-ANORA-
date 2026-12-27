@@ -970,6 +970,8 @@ html.en :is(#bookwrap,#book,.fltx,.fb,.trAr,#shText,q,#rcTx,#rmCq,.qtx,.an,.az-t
 #app.memo #book .lb [data-a].serr.s3:not(.hid){background:color-mix(in srgb,var(--tj-md) 16%,transparent);border-radius:4px;box-shadow:inset 0 -3px 0 var(--tj-md)}
 #flHear .fh-no{color:var(--muted);font-size:calc(13px * var(--uz,1));padding:0 8px;border-inline-start:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:0}
 #flHear .fh-no[hidden]{display:none}
+#flHear .fh-pz{color:var(--gold,#b8892b);font-weight:700;font-size:calc(13px * var(--uz,1));padding:0 10px;border-inline-start:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:0}
+#flHear .fh-pz[hidden]{display:none}
 .elNote{margin:8px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}
 #app.memo #book .lb [data-a].serr.hid{background:linear-gradient(var(--tj-md),var(--tj-md)) left 78%/100% 2px no-repeat}
 @keyframes miss{0%,100%{background-color:transparent}40%{background-color:color-mix(in srgb,var(--tj-md) 28%,transparent)}}
@@ -1220,6 +1222,67 @@ html.lite .tjv *{animation:none!important}
 .rm-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rm-b button{all:unset;box-sizing:border-box;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer}
 .rm-b button.q{border:0;color:var(--muted)}
+.wk-f{margin:2px 0 12px}
+#sbVid{flex:1}
+.rc-l{display:flex;flex-direction:column;gap:6px;max-height:min(50vh,440px);overflow:auto}
+.rc-r{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.rc-r .rn{display:flex;flex-direction:column;gap:2px;min-width:0}.rc-r small{color:var(--muted);font-size:12px}
+.rc-i svg,.rc-c svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rc-i{color:var(--orn);flex:none}
+.rc-e{text-align:center;padding:14px 6px;line-height:1.7}
+.rc-st{list-style:none;margin:6px 0 10px;padding:0;display:flex;flex-direction:column;gap:10px}
+.rc-st li{color:var(--muted);padding-inline-start:26px;position:relative;font-size:14px}
+.rc-st li::before{content:"";position:absolute;inset-inline-start:4px;top:.35em;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor}
+.rc-st li.on{color:var(--ink);font-weight:600}.rc-st li.on::before{background:var(--orn);border-color:var(--orn);animation:rcPulse 1.2s ease-in-out infinite}
+.rc-st li.ok{color:var(--ink)}.rc-st li.ok::before{background:currentColor}
+@keyframes rcPulse{50%{opacity:.35}}
+.rc-tx{font-family:var(--f-quran);font-size:calc(26px * var(--uz,1));line-height:2;text-align:center;min-height:4.2em;max-height:40vh;overflow:auto;padding:6px 4px}
+.rc-tx span{transition:color .18s}.rc-tx span.dn{color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.rc-tx span.on{color:var(--orn);background:color-mix(in srgb,var(--orn) 16%,transparent);border-radius:6px;box-shadow:0 0 0 3px color-mix(in srgb,var(--orn) 16%,transparent)}
+.rc-tx .rc-n{font-size:.7em;color:var(--muted)}
+.rc-ref{text-align:center;color:var(--muted);font-size:12px;margin:0 0 8px}
+.rc-ps{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.rc-ps .chip{flex:none;white-space:nowrap}
+#rcSeek{width:100%;accent-color:var(--orn)}
+.rc-tm{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;direction:ltr}
+.rc-c{display:flex;justify-content:center;align-items:center;gap:22px;margin:6px 0 4px}
+.rc-c .rc-pp{width:56px;height:56px;border-radius:50%;background:var(--orn);color:#fff}
+.rc-pl .qz-f{flex-wrap:wrap}#sbVid.busy{color:var(--orn)}
+.hp h3{margin:14px 2px 8px;font-size:14px}
+.hp-n{display:block;margin:6px 2px 0;color:var(--muted);font-size:12px;line-height:1.5}
+.hp-pg{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}
+.hp-pg input{width:90px;min-height:40px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:transparent;color:inherit;font:inherit;text-align:center}
+.hp-j{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.hp-j .chip{min-width:0;padding:0;justify-content:center}
+.hp-c{padding:12px 14px;border-radius:14px;margin-bottom:8px;background:color-mix(in srgb,var(--ink) 4%,transparent);border-inline-start:3px solid var(--orn)}
+.hp-c.ok{border-inline-start-color:color-mix(in srgb,var(--orn) 40%,transparent);opacity:.8}
+.hp-ct{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hp-ct b{font-size:15px}.hp-ct small{color:var(--muted);font-size:12px}
+.hp-r{margin:6px 0 10px;font-size:14px;line-height:1.6}
+.hp-b{display:flex;gap:8px}.hp-b button{flex:1;min-height:40px}
+.hp-rest,.hp-away{color:var(--muted);font-size:13px;line-height:1.6;margin:4px 2px 10px}
+.hp-away{color:var(--ink)}
+.hp-hm{margin:12px 2px 4px}.hp-hm small{color:var(--muted);font-size:12px}
+.hp-g{display:grid;grid-template-rows:repeat(7,10px);grid-auto-flow:column;grid-auto-columns:10px;gap:3px;margin-top:6px;direction:ltr;justify-content:end}
+.hp-g i{border-radius:2px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.hp-g i.l1{background:color-mix(in srgb,var(--orn) 40%,transparent)}.hp-g i.l2{background:color-mix(in srgb,var(--orn) 70%,transparent)}.hp-g i.l3{background:var(--orn)}
+.hp-g i.td{outline:1.5px solid var(--ink);outline-offset:-1px}
+.hp-rem small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.rh-wk{all:unset;cursor:pointer;display:block;margin:6px 2px 0;padding:8px 0;font-size:13px;font-weight:600;color:var(--orn)}
+.wk-l{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,460px);overflow:auto;margin:0 -4px;padding:0 4px}
+.wk-r{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.wk-r.m{opacity:.78}
+.wk-w{all:unset;flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.wk-w q{quotes:none;font-family:var(--f-quran);font-size:calc(22px * var(--uz,1));line-height:1.6;color:var(--tj-md)}
+.wk-r.m .wk-w q{color:var(--ink)}
+.wk-w small{color:var(--muted);font-size:12px}
+.wk-a{display:flex;flex-direction:column;gap:4px;flex:none}
+.wk-a button{all:unset;cursor:pointer;min-height:34px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;text-align:center;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.wk-a button.q{border:0;color:var(--muted);font-weight:500}
+.wk-e{text-align:center;padding:18px 6px}
+.wk-sum{text-align:center;margin:0 0 10px}
+#app.memo #book .lb [data-a].wkw:not(.hid){box-shadow:inset 0 -2px 0 var(--tj-md);border-radius:3px}
+.rm-b button.go{grid-column:1/-1;background:var(--gold,#b8892b);color:#fff;border:0}
 .rm-b svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* a phone on its side: the dock and the card stand in a column at the side, so a mistake's card never covers the word it is about */
 @media (orientation:landscape) and (max-height:560px){#app.rm #rcBig{left:calc(40% + env(safe-area-inset-left,0px));box-shadow:0 0 0 100vmax var(--paper)}
@@ -3629,8 +3692,9 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <div class="posture" id="lbRow" hidden><span>الاستماع بنموذج Quran Lab<small id="lbSt"></small></span><button class="tg" id="bLb" role="switch" aria-checked="true" aria-label="الاستماع بنموذج Quran Lab"></button></div>
       <div class="posture" id="tlRow" hidden><span>فحص الحركات بنموذج Tilawa<small id="tlSt">نموذج Tilawa v6 المفتوح يصغي مع المتابعة ويفحص الحركات، على جهازك دون إنترنت</small></span><button class="tg" id="bTl" role="switch" aria-checked="true" aria-label="فحص الحركات بنموذج Tilawa"></button></div>
       <div class="posture" id="lsRow" hidden><span>مشاركة التلاوات مع Quran Lab<small>لا يُشارَك شيء من تلاوتك إلا إذا وافقت. من هنا ترى ما شاركته أو توقفه أو تحذفه</small></span><button class="pbtn" id="bLs">فتح</button></div>
-      <div class="posture" id="esRow" hidden><span>لا تكمل حتى أصحح الخطأ<small>الكلمة الحمراء توقف المتابعة وتعود كلمتين حتى تقرأها صحيحة. وإذا أطفأته بقيت حمراء واستمرت المتابعة</small></span><button class="tg" id="bEs" role="switch" aria-checked="true" aria-label="لا تكمل حتى أصحح الخطأ"></button></div>
+      <div id="esRow" hidden><h3>عند الخطأ</h3><div class="seg" id="esSeg" role="group" aria-label="ما يحدث عند الخطأ"><button class="sw" data-es="0">أكمل</button><button class="sw" data-es="1">انتظر التصحيح</button><button class="sw" data-es="2">أوقف الاستماع</button></div><p class="elNote" id="esNote"></p></div>
       <div class="posture" id="mdRow" hidden><span>تنبيه المدّ<small>يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي</small></span><button class="tg" id="bMd" role="switch" aria-checked="true" aria-label="تنبيه المدّ"></button></div>
+      <div id="msRow" hidden><h3>أسلوب المدّ في تلاوتك</h3><div class="seg" id="mstSeg" role="group" aria-label="أسلوب المدّ"><button class="sw" data-mst="t">توسّط المنفصل</button><button class="sw" data-mst="q">قصر المنفصل</button><button class="sw" data-mst="h">حدر</button></div><p class="elNote" id="mstNote"></p></div>
       <div class="posture" id="ebRow" hidden><span>اهتزاز وصوت عند الخطأ<small>هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء</small></span><button class="tg" id="bEb" role="switch" aria-checked="true" aria-label="اهتزاز وصوت عند الخطأ"></button></div>
       <div id="elRow" hidden><h3>شدة كشف الخطأ</h3><div class="seg" id="elSeg"><button class="sw" data-el="0">متساهل</button><button class="sw" data-el="1">عادي</button><button class="sw" data-el="2">صارم</button></div><p class="elNote" id="elNote"></p></div>
       <div id="fbRow" hidden><h3>توقيت التنبيه على الخطأ</h3><div class="seg" id="fbSeg"><button class="sw" data-fb="0">فوري</button><button class="sw" data-fb="1">متوازن</button><button class="sw" data-fb="2">متمهّل</button></div><p class="elNote" id="fbNote"></p></div>
@@ -3731,7 +3795,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <div class="rh-row rh-sw"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></i><span><b>تنبيه الآيات المتشابهة</b><small>عند الوصول إلى آية لها نظير، يظهر موضع نظيرتها وأين تختلفان</small></span><button class="tg" id="rmMs" role="switch" aria-checked="true" aria-label="تنبيه الآيات المتشابهة"></button></div>
         <section class="rh-rec" aria-labelledby="rmRecH"><h3 class="rh-h" id="rmRecH">سجلّي</h3><div id="rmRec"></div></section>
         <section class="rh-rec" aria-labelledby="hjH"><h3 class="rh-h" id="hjH">رحلتي مع الحفظ</h3><div id="hjBox"></div></section>
-        <section id="rmErrS" aria-labelledby="rmErrH" hidden><h3 class="rh-h" id="rmErrH">كلمات تحتاج إلى مراجعة</h3><ol id="rmErrL" class="rh-sl"></ol></section>
+        <section id="rmErrS" aria-labelledby="rmErrH" hidden><h3 class="rh-h" id="rmErrH">كلمات تحتاج إلى مراجعة</h3><ol id="rmErrL" class="rh-sl"></ol><button id="rmWk" class="rh-wk">كل كلماتي الضعيفة والتدريب عليها</button></section>
         <button id="rmWd" class="rh-row" hidden></button>
         <h3 class="rh-h">السور</h3>
         <input id="rmQ" class="rh-q" type="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="ابحث عن سورة" autocomplete="off">
@@ -3926,6 +3990,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   <div class="sbo"><button class="sbtf" id="sbTf" aria-pressed="true"><i></i>مع التفسير الميسّر</button><button class="sbtf" id="sbBare" aria-pressed="false"><i></i>النص دون تشكيل</button></div>
   <div class="sbb"><button class="ctb solid" id="sbShare">مشاركة الصورة</button><button class="ctb" id="sbSave">حفظ</button></div>
   <div class="sbb"><button class="ctb" id="sbText">مشاركة النص</button><button class="ctb" id="sbCopy">نسخ النص</button></div>
+  <div class="sbb"><button class="ctb sbv" id="sbVid">مقطع فيديو بصوت القارئ</button></div>
 </div></div>
 
 <section id="az" hidden role="dialog" aria-modal="true" aria-label="الأذكار" dir="rtl">
@@ -6588,26 +6653,74 @@ async function sbDraw(){
     const maxL=Math.max(1,Math.floor(room/(ts*1.7)));if(tfL.length>maxL){tfL=tfL.slice(0,maxL);tfL[maxL-1]=tfL[maxL-1].replace(/\s*\S+$/,"")+" …"}
     ah-=tfL.length*ts*1.7+90}
   /* the ayah: as large as fits, each full line set edge to edge like the page, the last line from the right */
-  const words=[];for(let i=id;i<=Math.max(id,sbTo);i++)words.push(...AW[i].map(w=>qY(w.replace(/[۞۩]/g,"").trim())).filter(Boolean),"۝"+ar(aOf(i)));
+  const words=[],wm=[];for(let i=id;i<=Math.max(id,sbTo);i++){AW[i].forEach((w,k)=>{const t=qY(w.replace(/[۞۩]/g,"").trim());if(t){words.push(t);wm.push([i,k])}});words.push("۝"+ar(aOf(i)));wm.push([i,-1])}
+  const box=[];sbDraw.box=box;sbDraw.cv=null;
   let size=Math.round(W*.075),lines=[],sp=0;sbFit=true;
   for(;;size-=2){if(size<(sbTo>id?Math.round(W*.03):26)){sbFit=false;return null}c.font=`${size}px ${QF}`;sp=c.measureText(" ").width;lines=[];let ln=[],lw=0;
     for(const w of words){const ww=c.measureText(w).width;if(ln.length&&lw+sp+ww>aw){lines.push(ln);ln=[w];lw=ww}else{lw+=(ln.length?sp:0)+ww;ln.push(w)}}if(ln.length)lines.push(ln);
     if(lines.length*size*1.85<=ah)break}
   c.fillStyle=S.ink;c.textAlign="right";const lh=size*1.85,y0=top+Math.max(0,(ah-lines.length*lh)/2)+lh/2;
+  let wi=0;
   lines.forEach((ln,i)=>{const ws=ln.map(w=>c.measureText(w).width),tot=ws.reduce((a,b)=>a+b,0),last=i===lines.length-1,
       gap=!last&&ln.length>1&&(aw-tot)/(ln.length-1)<=size*1.1?(aw-tot)/(ln.length-1):sp;let x=R;
     ln.forEach((w,k)=>{const y=y0+i*lh;
       /* the gilded ayah number, when the reader chose it for the page */
       if(root.dataset.an==="1"&&w.charCodeAt(0)===0x6DD){c.save();c.beginPath();c.arc(x-ws[k]/2,y+size*.04,ws[k]*.33,0,7);c.fillStyle=S.anf||S.tint;c.fill();c.restore();c.fillStyle=S.anc||S.ink;c.fillText(w,x,y);c.fillStyle=S.ink}
-      else c.fillText(w,x,y);x-=ws[k]+gap})});
+      else c.fillText(w,x,y);{const m=wm[wi++];if(m)box.push({a:m[0],k:m[1],x:x-ws[k],y:y-size*.62,w:ws[k],h:size*1.3})}x-=ws[k]+gap})});
   c.textAlign="center";
   if(tfL.length){const ty=top+ah+24;c.strokeStyle=S.gold;c.globalAlpha=.6;c.lineWidth=1.5;c.beginPath();c.moveTo(W/2-160,ty);c.lineTo(W/2+160,ty);c.stroke();c.globalAlpha=1;
     c.fillStyle=S.gold;c.font='700 26px "Amiri",serif';c.fillText("التفسير الميسّر",W/2,ty+30);
     c.fillStyle=S.ink;c.globalAlpha=.86;c.font=`${ts}px "Amiri",serif`;tfL.forEach((l,i)=>c.fillText(l,W/2,ty+66+i*ts*1.7+ts*.4));c.globalAlpha=1}
   /* reference, quiet */
   c.fillStyle=S.mut;c.font=`700 ${Math.round(W*.024)}px "Amiri",serif`;c.fillText(`سورة ${SUR[sOf(id)][0]} │ ${sbTo>id?`الآيات ${ar(aOf(id))}–${ar(aOf(sbTo))}`:`الآية ${ar(aOf(id))}`} │ تطبيق أنورا`,W/2,H-foot);
+  sbDraw.cv=cv;sbDraw.S=S;
   return new Promise(res=>cv.toBlob(b=>res(b),"image/png"));
 }
+/* ---- the ayah as a short video (Mn 2026-12-27, from Ilmify) ----
+   The card above with the reciter's voice, each word lit softly as he says it (his word timings). Made on the phone in
+   real time by the web view's recorder (MP4 where it can, else WebM); nothing is uploaded. At most two minutes. */
+const sbVid={on:false,stop:false};
+async function sbAudio(id){const g=seg(id);if(!g)throw new Error("seg");
+  if(/^https?:/.test(g.src)&&NATIVE&&PLAT!=="electron"){const pad=String(sOf(id)+1).padStart(3,"0"),path=`vid/${reciter}-${pad}.mp3`;
+    const {uri}=await nat("Filesystem","getUri",{path,directory:"CACHE"});let have=false;try{await nat("Filesystem","stat",{path,directory:"CACHE"});have=true}catch(e){}
+    if(!have){try{await nat("Filesystem","rmdir",{path:"vid",directory:"CACHE",recursive:true})}catch(e){}await nat("Filesystem","mkdir",{path:"vid",directory:"CACHE",recursive:true}).catch(()=>{});
+      await nat("FileTransfer","downloadFile",{url:g.src,path:uri})}
+    return (await fetch(CAP.convertFileSrc(uri))).arrayBuffer()}
+  const r=await fetch(g.src);if(!r.ok)throw new Error("http");return r.arrayBuffer()}
+function sbVidUI(t,busy){const b=$("sbVid");b.textContent=t;b.classList.toggle("busy",!!busy)}
+async function sbVideo(){if(sbVid.on){sbVid.stop=true;return}if(!sbFit||!sbDraw.cv)return;
+  const C=HTMLCanvasElement.prototype;if(!window.MediaRecorder||!C.captureStream||!(window.AudioContext||window.webkitAudioContext)){toast("صنع الفيديو غير متاح على هذا الجهاز");return}
+  const id=sbId,to=sbTo,base=sbDraw.cv,box=sbDraw.box.slice(),S=sbDraw.S;sbVid.on=true;sbVid.stop=false;sbVidUI("جارٍ التحضير… (المس للإيقاف)",true);
+  let ac=null,rec=null;const fail=m=>{sbVid.on=false;sbVidUI("مقطع فيديو بصوت القارئ");try{ac&&ac.close()}catch(e){}if(m)toast(m)};
+  try{if(!aud){const d=await audData(reciter);if(d&&!aud)aud=d}if(!aud)return fail("تعذّر تحميل توقيت القارئ. تحقق من الاتصال");await wtLoad(reciter);
+    const rows=aud.surahs[sOf(id)+1],r0=rows&&rows.find(x=>x[0]===aOf(id)),r1=rows&&rows.find(x=>x[0]===aOf(to));if(!r0||!r1)return fail("صوت هذه الآية غير متاح الآن");
+    const st=Math.max(0,r0[1]-150),en=r1[2]+250;if(en-st>120000)return fail("المقطع أطول من دقيقتين، قلّل الآيات");
+    let buf;try{buf=await sbAudio(id)}catch(e){return fail("تعذّر تحميل التلاوة، تأكد من الإنترنت")}if(sbVid.stop)return fail();
+    ac=new (window.AudioContext||window.webkitAudioContext)();const ab=await ac.decodeAudioData(buf);if(sbVid.stop)return fail();
+    /* the words' times: each ayah's own, or its time shared by how long each word sounds */
+    const T=[];for(let i=id;i<=to;i++){const t=wlTimes(i);if(!t)continue;t.forEach((ms,k)=>{const b=box.findIndex(x=>x.a===i&&x.k===k);if(b>=0)T.push([ms,b])})}T.sort((a,b)=>a[0]-b[0]);
+    const k=Math.min(1,720/base.width),vc=document.createElement("canvas");vc.width=Math.round(base.width*k/2)*2;vc.height=Math.round(base.height*k/2)*2;const c=vc.getContext("2d");
+    const draw=now=>{c.drawImage(base,0,0,vc.width,vc.height);let j=-1;for(let q=0;q<T.length;q++){if(T[q][0]<=now)j=q;else break}
+      if(j>=0){const b=box[T[j][1]],nx=T[j+1],f=Math.min(1,(now-T[j][0])/180);c.save();c.scale(k,k);c.globalAlpha=.22*f;c.fillStyle=S.gold;
+        const r=b.h*.22;c.beginPath();if(c.roundRect)c.roundRect(b.x-b.h*.08,b.y,b.w+b.h*.16,b.h,r);else c.rect(b.x-b.h*.08,b.y,b.w+b.h*.16,b.h);c.fill();
+        c.globalAlpha=.9*f;c.fillRect(b.x,b.y+b.h-3,b.w,3);c.restore()}
+      c.globalAlpha=.55;c.fillStyle=S.gold;c.fillRect(vc.width*(1-Math.min(1,(now-st)/(en-st))),vc.height-4,vc.width,4);c.globalAlpha=1};
+    const stream=vc.captureStream(30),dest=ac.createMediaStreamDestination(),src=ac.createBufferSource(),gn=ac.createGain();src.buffer=ab;src.connect(gn).connect(dest);
+    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"],mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
+    rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000}:{});const parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    const done=new Promise(res=>{rec.onstop=res});draw(st);rec.start(500);
+    const t0=ac.currentTime+.15,g=gn.gain;g.setValueAtTime(0,t0);g.linearRampToValueAtTime(1,t0+.12);g.setValueAtTime(1,t0+(en-st)/1000-.25);g.linearRampToValueAtTime(0,t0+(en-st)/1000);
+    src.start(t0,st/1000,(en-st)/1000);
+    await new Promise(res=>{const tick=()=>{const now=st+Math.max(0,ac.currentTime-t0)*1000;draw(now);sbVidUI(`يُصنع المقطع ${ar(Math.round(100*Math.min(1,(now-st)/(en-st))))}٪ (المس للإيقاف)`,true);
+      if(sbVid.stop||now>=en+120)res();else setTimeout(tick,1000/30)};tick()});
+    try{src.stop()}catch(e){}rec.stop();await done;try{ac.close()}catch(e){}
+    if(sbVid.stop)return fail("أُوقف صنع المقطع");
+    const ext=/mp4/.test(rec.mimeType||mime)?"mp4":"webm",blob=new Blob(parts,{type:(rec.mimeType||mime||"video/webm").split(";")[0]});sbVid.on=false;sbVidUI("مقطع فيديو بصوت القارئ");
+    if(blob.size<2000){toast("تعذّر صنع المقطع على هذا الجهاز");return}
+    const name=sbName().replace(/\.png$/,"."+ext);
+    if(natShareOK())await natShare({text:sbRef()},name,blob);else await saveBlob(name,blob,"حُفظ المقطع")}
+  catch(e){console.warn("video",e);fail("تعذّر صنع المقطع على هذا الجهاز")}}
 async function sbRender(){
   document.querySelectorAll("#sbFmt .sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.fmt===sbFmt)));
   document.querySelectorAll("#sbSty .sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sty===sbSty)));
@@ -6631,7 +6744,8 @@ function shareOpen(id,to){if(!id)return;sbId=id;sbTo=Math.max(id,Math.min(to||id
   /* the picture is drawn once the box has opened: drawing it in the same moment held the opening for a fifth of a second */
   $("sbImg").classList.add("busy");clearTimeout(shareOpen.t);shareOpen.t=setTimeout(()=>{if(sbId!==id||$("shareBox").hidden)return;if(sbTf&&!TF)tafsir().then(()=>{if(sbId===id)sbRender()},()=>{});sbRender()},reduce?0:240)}
 $("sbTf").onclick=e=>{e.stopPropagation();sbTf=!sbTf;store.set("mushaf.sbtf",sbTf?"1":"0");$("sbTf").setAttribute("aria-pressed",String(sbTf));if(sbTf&&!TF)tafsir().then(sbRender,()=>{});sbRender()};
-function shareClose(){const x=$("shareBox");x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
+$("sbVid").onclick=e=>{e.stopPropagation();sbVideo()};
+function shareClose(){sbVid.stop=true;const x=$("shareBox");x.classList.remove("on");setTimeout(()=>{x.hidden=true},reduce?0:260)}
 $("sbClose").onclick=shareClose;$("shareBox").addEventListener("click",e=>{if(e.target.id==="shareBox"){shareClose();return}
   const b=e.target.closest(".sw");if(!b)return;if(b.dataset.fmt){sbFmt=b.dataset.fmt;store.set("mushaf.sbfmt",sbFmt)}if(b.dataset.sty){sbSty=b.dataset.sty;store.set("mushaf.sbsty",sbSty)}sbRender()});
 const sbName=()=>`آية-${SUR[sOf(sbId)][0]}-${aOf(sbId)}${sbTo>sbId?"-"+aOf(sbTo):""}.png`,
@@ -6654,7 +6768,7 @@ async function saveBlob(name,blob,ok){if(natShareOK()){await natShare({title:nam
   if(dl){try{await dl.save({filename:name,data:blob});toast(ok)}catch(e){if(e&&e.code==="declined")return;toast(e&&e.code==="rate_limited"?"لحظة وحاول مرة أخرى":"الحفظ غير متاح هنا")}return}
   try{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(ok)}catch(e){toast("الحفظ غير متاح هنا")}}
 /* keys that describe this phone only (downloaded audio, motion level, audio engine) stay out of a backup and are never restored */
-const BK_LOCAL=k=>/^mushaf\.(dlb?\.|webAudio|lite)/.test(k);
+const BK_LOCAL=k=>/^mushaf\.(dlb?\.|webAudio|lite|recs$)/.test(k);
 function backupData(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("mushaf.")&&!BK_LOCAL(k))d[k]=localStorage.getItem(k)}}catch(e){}
   return {app:"mushaf",v:1,at:new Date().toISOString(),data:d}}
 $("bkOut").onclick=async e=>{e.stopPropagation();const b=backupData();
@@ -7173,7 +7287,7 @@ function quizOpen(){
 }
 /* Escape and the Android back button close the quiz (back used to send the app away with the quiz still open) */
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("quiz").hidden&&$("quiz").classList.contains("on")){e.stopImmediatePropagation();quizClose()}},true);
-function quizClose(){const sh=$("quiz");if(sh.hidden)return;if(RM.on&&RM.hm&&sh.contains(document.activeElement))$("rmHm").focus({preventScroll:true});sh.classList.remove("on");{const s=$("sheet");if(s.hidden||s.classList.contains("dock"))$("ascrim").hidden=true}setTimeout(()=>{if(!sh.classList.contains("on"))sh.hidden=true},reduce?0:340)}
+function quizClose(){const sh=$("quiz");if(sh.hidden)return;if(REC.au)recStop();if(RM.on&&RM.hm&&sh.contains(document.activeElement))$("rmHm").focus({preventScroll:true});sh.classList.remove("on");{const s=$("sheet");if(s.hidden||s.classList.contains("dock"))$("ascrim").hidden=true}setTimeout(()=>{if(!sh.classList.contains("on"))sh.hidden=true},reduce?0:340)}
 function qzRender(){
   const b=$("qzBody"),m=$("qzMeta"),has=Object.keys(memo.db()).length>0;
   if(!QZ.qs.length){if(QZ.scope==="m"&&!has)QZ.scope="s";
@@ -8008,14 +8122,15 @@ $("bMemo").onclick=()=>{showPrefs(false);memo.range=null;const was=memo.on&&!mem
    microphone listens again from the same place. */
 const flH={id:0,au:null,was:false,t:0};
 function flHearEl(){let c=$("flHear");if(c)return c;c=document.createElement("div");c.id="flHear";c.hidden=true;c.setAttribute("role","group");
-  c.innerHTML='<button type="button" class="fh-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span></span></button><button type="button" class="fh-no">ليس خطأً</button><button type="button" class="fh-x" aria-label="إخفاء"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
+  c.innerHTML='<button type="button" class="fh-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><span></span></button><button type="button" class="fh-pz" hidden>تابع من هنا</button><button type="button" class="fh-no">ليس خطأً</button><button type="button" class="fh-x" aria-label="إخفاء"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
   ["pointerdown","click"].forEach(t=>c.addEventListener(t,e=>e.stopPropagation()));
-  c.querySelector(".fh-go").onclick=()=>flHearPlay();c.querySelector(".fh-no").onclick=()=>markNotErr(LS.lastErr);c.querySelector(".fh-x").onclick=()=>flHearHide();$("app").append(c);return c}
+  c.querySelector(".fh-go").onclick=()=>flHearPlay();c.querySelector(".fh-no").onclick=()=>markNotErr(LS.lastErr);c.querySelector(".fh-pz").onclick=()=>errResume();c.querySelector(".fh-x").onclick=()=>flHearHide();$("app").append(c);return c}
 function flHearPlace(){const c=$("flHear");if(!c||c.hidden)return;const f=document.querySelector("#app>.foot"),r=f&&f.getBoundingClientRect();c.style.bottom=Math.max(12,r&&r.height?innerHeight-r.top+10:12)+"px"}
 function flHearShow(id){if(!id||!memo.follow)return;const c=flHearEl();if(flH.au&&flH.id!==id)return;flH.id=id;
   c.querySelector("span").textContent=flH.au?"إيقاف الاستماع":`اسمع الآية ${ar(aOf(id))} من القارئ`;c.classList.toggle("on",!!flH.au);
   c.querySelector(".fh-no").hidden=!(LS.lastErr&&LS.lastErr.isConnected&&LS.lastErr.classList.contains("err"));
   if(c.hidden){c.hidden=false;c.classList.remove("in");void c.offsetWidth;c.classList.add("in")}flHearPlace()}
+flHearShow.pz=()=>{const c=$("flHear");if(c)c.querySelector(".fh-pz").hidden=!(LS.pz&&!LS.on&&memo.follow)};
 function flHearHide(){flHearDone(true);const c=$("flHear");if(c)c.hidden=true;flH.id=0}
 function flHearPlay(){const id=flH.id;if(!id)return;if(flH.au){flHearDone();return}
   flH.was=LS.on;if(LS.on)micStop();if(player.on)setPlaying(false);
@@ -8075,7 +8190,7 @@ function followFromW(w,keep){HJ.seen=null;if(setMemo.fin){/* a word of the pages
   if(!seen)return;if(RM.on)RM.hs=w;LS.accB=null;LS.miss=0;LS.done=0;LS.lit=[];LS.ms.clear();document.querySelectorAll("#book .msh,#book .chk,#book .pv").forEach(x=>x.classList.remove("msh","chk","pv"));LS.ck=null;if(!keep){LS.se.clear();LS.fx.clear();LS.un.clear()}LS.hold=null;LS.rw=null;LS.tail=null;LS.mv=null;if(LS.nat)nat("Speech","reset").catch(()=>{});if(!keep)document.querySelectorAll("#book .err").forEach(x=>x.classList.remove("err"));skipMarks();paintMemo();rasterDirtyLazy();
   if(LS.nat)nat("Speech","bias",{words:biasWords(),...nextDue()}).catch(()=>{})}
 /* the page (or both pages) recited: turn on, after a breath so the last word is seen coloured */
-function followNext(){if(followNext.t||SPOT.end||ECHO.ph==="say"||ECHO.ph==="show")return;const ps=deckPages(),last=ps[ps.length-1];
+function followNext(){if(followNext.t||SPOT.end||ECHO.ph==="say"||ECHO.ph==="show"||WK.on)return;const ps=deckPages(),last=ps[ps.length-1];
   if(last>=NP){toast("صدق الله العظيم، ختمت القراءة");return}
   followNext.t=setTimeout(()=>{followNext.t=0;if(!memo.on||!memo.follow||deckPages()[0]!==ps[0])return;LS.tail=shownBefore(8);goTo(last+1);
     setTimeout(()=>{if(memo.on&&memo.follow){paintMemo();if(LS.nat)nat("Speech","bias",{words:biasWords(),...nextDue()}).catch(()=>{})}},reduce?60:900)},reduce?200:650)}
@@ -8308,7 +8423,10 @@ function rmNote(n){const c=$("rmCard");RM.note=n;clearTimeout(RM.nt);
 function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNote(null)}
   else if(d==="hear"&&w){flH.id=+w.dataset.a;flHearPlay()}
   else if(d==="mine"&&w)rmPlayMine(w);
+  else if(d==="word"&&w)rmPlayWord(w);
+  else if(d==="cmp"&&w)rmCompare(w);
   else if(d==="no"&&w){LS.lastErr=w;markNotErr(w);rmNote(null)}
+  else if(d==="go")errResume();
   else if(d==="x")rmNote(null)}
 const rmQ=t=>`<q>${escH(t)}</q>`;
 /* the madd in a word (U+0653): its kind and how many harakat it takes in Hafs from ash-Shatibiyya. The mushaf writes most
@@ -8327,6 +8445,8 @@ function rmMaddKind(t){t=String(t||"");const i=t.indexOf("\u0653");if(i<0)return
     k=L;break}
   /* يا and ها joined to the next word in writing only */
   if(k===T&&/^[^\u0621-\u064A]*((?:\u0627\u0654|[\u0648\u0641])[\u064B-\u0652]*)?[\u064A\u0647]\u064E\u0670\u0653/.test(t))k=M;
+  /* the reader's own way with the separated madd (أسلوب المدّ) */
+  if(k===M&&store.get("mushaf.mStyle")==="q")return {t:"مدّ منفصل",c:2,s:"حركتان (قصر المنفصل)"};
   return k}
 /* the word due holds a madd: its card comes up as the reader reaches it (unless a mistake card is open), its line fills
    at a steady pace of harakat as a guide, and when the engine has timed the word the line says if the madd was full */
@@ -8348,7 +8468,7 @@ function tjViz(k,n){const S=(b)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${
 /* the rule in two to four words, for a reader who cannot stop to read a sentence; the sentence opens on a touch */
 const TJ_CUE={ml:"ستّ حركات",mw:"أربع أو خمس حركات",mj:"أربع أو خمس، وحركتان وقفاً",md:"حركتان عند الوقف",gs:"غنّة حركتين",ik:"غنّة حركتين بلا نون صريحة",ig:"أدغِم مع غنّة حركتين",in:"أدغِم بلا غنّة",iq:"اقلبها ميماً مع غنّة",ms:"أخفِ الميم مع غنّة",mm:"ميم مشدّدة مع غنّة",qs:"نبرة خفيفة بلا حركة",qk:"نبرة أوضح عند الوقف"};
 /* what a word carries: its madd and its other rules, the same for the card, the name over the word and the colours */
-const RM_RC=new WeakMap();
+let RM_RC=new WeakMap();
 function rmRule(w){if(!w||!w.isConnected)return null;if(RM_RC.has(w))return RM_RC.get(w);
   let m=rmMaddKind(w.textContent);const T=tjWord(w),JN={ik:1,ig:1,iq:1,in:1,ms:1,mm:1,qk:1},cap=m?1:2;
   let ks=T?T.ks.filter(k=>TJ_HOW[k]&&TJ_RULES[k]&&(m?TJ_RULES[k][0]!=="md":true)):[];if(ks.length>cap)ks=ks.filter(k=>JN[k]).concat(ks.filter(k=>!JN[k])).slice(0,cap);
@@ -8421,11 +8541,26 @@ function rmClipFor(w){if(!LS.nat||!w||!w.dataset.a)return;const k=mKey(w);
   setTimeout(()=>{nat("Speech","clip",{ms:4500}).then(r=>{if(!r||!r.wav)return;RM.clips.set(k,"data:audio/wav;base64,"+r.wav);
     if(RM.clips.size>20)RM.clips.delete(RM.clips.keys().next().value);
     if(RM.note&&RM.note.w===w&&(RM.note.k==="vow"||RM.note.k==="word"||RM.note.k==="err"))rmNote(rmErrNote(w))}).catch(()=>{})},700)}
-function rmPlayMine(w){const u=w&&RM.clips.get(mKey(w));if(!u)return;if(RM.au){RM.au.pause();RM.au=null}
-  const was=LS.on;if(was)micStop();if(player.on)setPlaying(false);const a=new Audio(u);RM.au=a;
-  const done=()=>{if(RM.au!==a)return;RM.au=null;if(was&&RM.on&&!LS.on)micStart();rmPaint()};a.onended=done;a.onerror=done;a.play().catch(done)}
+function rmPlayMine(w,then){const u=w&&RM.clips.get(mKey(w));if(!u){if(then)then();return}if(RM.au){RM.au.pause();RM.au=null}
+  const was=LS.on||!!then&&then.was;if(LS.on)micStop();if(player.on)setPlaying(false);const a=new Audio(u);RM.au=a;
+  const done=()=>{if(RM.au!==a)return;RM.au=null;if(then){then.was=was;then();return}if(was&&RM.on&&!LS.on&&!LS.pz)micStart();rmPaint()};a.onended=done;a.onerror=done;a.play().catch(done)}
+/* the word alone in the reciter's voice (Mn 2026-12-27, from Ilmify): from his word timings, so the reader hears just
+   what was due there; «قارن» plays the reader's own reading first and the reciter's word right after it */
+function rmPlayWord(w,was){if(!w||!w.dataset.a)return;const id=+w.dataset.a,i=+w.dataset.w;if(RM.au){RM.au.pause();RM.au=null}
+  was=was||LS.on;if(LS.on)micStop();if(player.on)setPlaying(false);
+  const fin=()=>{if(was&&RM.on&&!LS.on&&!LS.pz)micStart();rmPaint()};
+  const go=()=>{const g=seg(id),T=wlTimes(id);if(!g){toast("صوت هذه الآية غير متاح الآن");fin();return}
+    const rows=aud.surahs[sOf(id)+1],r=rows&&rows.find(x=>x[0]===aOf(id)),a0=r?r[1]:g.start;
+    const st=T&&i>=0&&T[i]!=null?T[i]:a0,en=T&&i>=0&&T[i+1]!=null?T[i+1]:g.end;
+    const a=new Audio();RM.au=a;a.preload="auto";
+    a.addEventListener("loadedmetadata",()=>{if(RM.au!==a)return;try{a.currentTime=Math.max(0,st-60)/1000}catch(e){}a.play().catch(()=>{if(RM.au===a){RM.au=null;toast("تعذّر تشغيل الصوت، تأكد من الإنترنت");fin()}})},{once:true});
+    a.addEventListener("error",()=>{if(RM.au===a){RM.au=null;toast("تعذّر تشغيل الصوت، تأكد من الإنترنت");fin()}});
+    const tick=()=>{if(RM.au!==a)return;if(a.ended||(a.currentTime*1000>=en+120&&a.currentTime*1000>st)){a.pause();RM.au=null;fin();return}setTimeout(tick,40)};setTimeout(tick,200);a.src=g.src};
+  Promise.all([aud||audData(reciter).then(d=>{if(d&&!aud)aud=d;return d}),wtLoad(reciter)]).then(()=>{if(aud)go();else{toast("تعذّر تحميل توقيت القارئ. تحقق من الاتصال");fin()}},()=>{toast("تعذّر تحميل توقيت القارئ. تحقق من الاتصال");fin()})}
+function rmCompare(w){const was=LS.on;const nx=()=>setTimeout(()=>rmPlayWord(w,nx.was||was),350);rmPlayMine(w,nx)}
 function rmErrNote(w){if(!w||!w.dataset.a)return null;const r=SESS.e.get(mKey(w)),h=r&&r.h||"",t=w.textContent.trim();
-  const mine=RM.clips.has(mKey(w)),btn=`<div class="rm-b${mine?" rm-b3":""}"><button data-do="hear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>القارئ</button>${mine?`<button data-do="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12l9.5-6z"/></svg>تلاوتك</button>`:""}<button data-do="no" class="q">ليس خطأً</button></div>`;
+  const mine=RM.clips.has(mKey(w)),spk='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg>',
+    btn=`<div class="rm-b${mine?" rm-b3":""}"><button data-do="word">${spk}الصواب</button>${mine?`<button data-do="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12l9.5-6z"/></svg>تلاوتك</button><button data-do="cmp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>قارِن</button>`:""}<button data-do="hear" class="q">الآية كاملة</button><button data-do="no" class="q">ليس خطأً</button>${LS.pz===w&&!LS.on?`<button data-do="go" class="go">تابع من هنا</button>`:""}</div>`;
   if(h==="-")return{k:"skip",w,h:`<div class="rm-r"><div class="rm-t"><b>تجاوزت كلمة</b><small>وما زلتُ أتابعك</small></div><span class="rm-w e">${escH(t)}</span><button class="rm-s" data-do="back">ارجع إليها</button></div>`};
   if(h[0]==="\u064E"&&h.length>1){const hw=h.slice(1),v=rmVowelSay(t,hw);
     return{k:"vow",w,h:`<div class="rm-t"><b>${escH(v?v.t:"حركة قُرئت على غير وجهها")}</b><small>${escH(v?v.h:"راجع حركات الكلمة")}</small></div><div class="rm-c"><div class="no"><small>ما سمعته</small>${rmQ(hw)}</div><div class="ok"><small>في المصحف</small>${rmQ(t)}</div></div>${btn}`}}
@@ -8453,7 +8588,7 @@ $("rmTj").onclick=()=>{const on=!rmTjOn();store.set("mushaf.rmTj",on?"1":"0");rm
 $("rmCont").onclick=()=>rmBegin(rmLastId(),RM.last);
 $("rmFind").onclick=()=>rmBegin(rmLastId(),"follow",true);
 $("rmSl").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)rmBegin(SUR[+b.dataset.s][3],RM.last)});
-$("rmErrL").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b)rmBegin(+b.dataset.e,RM.last==="hide"?"hide":"follow",true)});
+$("rmWk").addEventListener("click",()=>wkOpen("o"));$("rmErrL").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b)rmBegin(+b.dataset.e,RM.last==="hide"?"hide":"follow",true)});
 $("rmQ").addEventListener("input",()=>rmList());
 /* back (Escape, the Android back button): from reciting to the screen's home, from the home out */
 document.addEventListener("keydown",e=>{if(!RM.on||$("quiz").classList.contains("on")||!$("jdBox").hidden)return;
@@ -8685,7 +8820,7 @@ function stopAt(el){el.classList.remove("chk");pvShow(0);
   let j=L.findIndex(x=>x[2]===el);
   /* a word of a page already turned away: red to revise, nothing to go back to */
   if(j<0){sErr(el);return}
-  sErr(el);LS.hold=el;LS.hEl=null;LS.hRun=0;LS.hF=0;LS.miss=0;LS.done=0;LS.pl=null;
+  sErr(el);LS.hold=el;LS.hEl=null;LS.hRun=0;LS.hF=0;LS.miss=0;LS.done=0;LS.pl=null;if(errMode()===2)errPause(el);
   {const j0=j;let c=0,k=j;while(k>0&&c<2){k--;if(!isMk(L[k][2]))c++}
     /* the words gone back over were read right once: read again, they are not marked a second time */
     LS.rw=new Set(L.slice(k,j0).map(x=>x[2]))}
@@ -8840,12 +8975,17 @@ function nextDue(){const D=!memo.follow?[]:hiddenNext(40).map(x=>x[1]),o={next:D
   /* Tilawa's judge follows a passage of the mushaf: where the reader is, as ayah:word */
   if(tlOn()&&D[0]&&D[0].dataset.a)o.at=mKey(D[0]);return o}
 function biasWords(){return [...new Set(hiddenNext(40).map(x=>x[1].textContent.replace(/[ً-ٟۖ-ࣰۭ-ࣲـ]/g,"").replace(/ٰ/g,"ا").replace(/ٱ/g,"ا")).filter(w=>w.length>1))]}
-function micStop(){const was=LS.on;LS.on=false;tqRun(false);if(FB.q.length)fbFlush();LS.hw=[];LS.hp="";$("mMic").classList.remove("on");$("mMic").setAttribute("aria-pressed","false");try{LS.rec&&LS.rec.stop()}catch(e){}if(was&&LS.nat)nat("Speech","stop").catch(()=>{});LS.nat=false;paintMemo()}
+function micStop(){const was=LS.on;LS.on=false;clearInterval(LS.idleIv);LS.idleIv=0;tqRun(false);if(FB.q.length)fbFlush();LS.hw=[];LS.hp="";$("mMic").classList.remove("on");$("mMic").setAttribute("aria-pressed","false");try{LS.rec&&LS.rec.stop()}catch(e){}if(was&&LS.nat)nat("Speech","stop").catch(()=>{});LS.nat=false;paintMemo()}
 /* Android: the WebView has no speech recognition, so the app's own plugin listens (Speech: heard {text,final}).
    Partial text arrives while the user is still reciting; its words are matched as they come, except the last
    one, which can still change; the final text of the phrase settles the rest. */
 LS.done=0;
-natOn("Speech","heard",d=>{if(!LS.on||!d||!d.text)return;setMemo.flush();
+/* the microphone's sound (Mn 2026-12-27, from Ilmify): a short line under the title says what the reader can fix */
+const MIC_HINT={near:"أبعِد الهاتف قليلًا عن فمك",noisy:"المكان مزعج، والمكان الهادئ يعين على المتابعة",muted:"لا يصلني صوت، تأكد أن الميكروفون غير مكتوم أو مغطّى"};
+natOn("Speech","hint",d=>{const t=d&&MIC_HINT[d.k];if(!t||!LS.on)return;LS.hintT=Date.now();LS.hint=t;
+  if(RM.on&&!RM.note)rmNote({k:"hint",w:null,h:`<div class="rm-r"><div class="rm-t"><b>${escH(t)}</b></div><button class="rm-s q" data-do="x">حسناً</button></div>`});else $("mSub").textContent=micMsg();
+  clearTimeout(LS.hintTo);LS.hintTo=setTimeout(()=>{LS.hint="";if(RM.on&&RM.note&&RM.note.k==="hint")rmNote(null);if(memo.on)$("mSub").textContent=LS.on?micMsg():$("mSub").textContent},6000)});
+natOn("Speech","heard",d=>{if(!LS.on||!d||!d.text)return;LS.heardT=Date.now();setMemo.flush();
   /* the app's own recogniser: each final is new whole words; a partial is the one word being said, lit at once
      when it is exactly the word due (then the final that carries it skips it) */
   if(d.engine==="q"&&String(d.text).trim()[0]==="#"){phraseCheck(String(d.text).trim().slice(1).split(/\s+/).filter(Boolean));return}
@@ -8930,10 +9070,19 @@ document.querySelectorAll(".lic").forEach(d=>d.addEventListener("toggle",()=>{co
 /* ---------- mistakes while following (Android's own recogniser): stop on them or not, a buzz and a soft tone when a
    word turns red, how strict the check is, and "not a mistake" for a red the recogniser got wrong */
 const newEngine=()=>store.get("mushaf.flEng")!=="0";
-const errStop=()=>store.get("mushaf.errStop")!=="0",errBuzz=()=>store.get("mushaf.errBuzz")!=="0",errLvl=()=>{const v=store.get("mushaf.errLvl");return v==="0"?0:v==="2"?2:1};
+const errMode=()=>{const v=store.get("mushaf.errStop");return v==="0"?0:v==="2"?2:1},errStop=()=>errMode()>0,errBuzz=()=>store.get("mushaf.errBuzz")!=="0",errLvl=()=>{const v=store.get("mushaf.errLvl");return v==="0"?0:v==="2"?2:1};
 const EL_NOTE=["يُظهر بالأحمر الكلمات التي يُسمع بوضوح أنها كلمة أخرى فقط، ولا يحاسب على الحرف الواحد","الافتراضي: يُظهر الكلمة بالأحمر إذا قُرئت كلمة أخرى مكانها، أو تغيّر فيها حرف مدّ","يحاسب حتى على الكلمات القصيرة، وقد يُخطئ في التلوين بالأحمر أكثر"];
+/* what a mistake does (Mn 2026-12-27, from Ilmify): go on with the word in red, wait two words back until it is said right, or
+   stop listening there so the reader can look, hear it and go on from it with one touch */
+const ES_NOTE=["تبقى الكلمة حمراء وتستمر المتابعة دون توقف","تعود المتابعة كلمتين وتنتظر حتى تقرأ الكلمة صحيحة","يتوقف الاستماع عند الخطأ لتراجعه، ثم تلمس «تابع من هنا»"];
+/* «أوقف الاستماع»: the microphone rests a breath after the mistake (the recogniser's last seconds are taken first, for «تلاوتك»),
+   and «تابع من هنا» listens again from the same place: the follow-along still waits two words back */
+function errPause(el){LS.pz=el;clearTimeout(errPause.t);errPause.t=setTimeout(()=>{if(LS.pz!==el||!LS.on||!memo.follow)return;micStop();
+  toast("توقف الاستماع عند الخطأ. راجع الكلمة ثم المس «تابع من هنا»");if(el.dataset.a){flHearShow(+el.dataset.a);flHearShow.pz()}if(RM.on&&RM.note&&RM.note.w===el)rmNote(rmErrNote(el))},1300)}
+function errResume(){LS.pz=null;clearTimeout(errPause.t);if(memo.on&&memo.follow&&!LS.on)micStart();flHearShow.pz();if(RM.on&&RM.note&&/^(vow|word|err|skip)$/.test(RM.note.k))rmNote(null)}
+function esPaint(){const v=String(errMode());document.querySelectorAll("#esSeg [data-es]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.es===v)));$("esNote").textContent=ES_NOTE[+v]}
 function elPaint(){const v=String(errLvl());document.querySelectorAll("#elSeg [data-el]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.el===v)));$("elNote").textContent=EL_NOTE[+v]}
-["esRow","ebRow","elRow","fbRow","tqRow","mdRow","feRow"].forEach(id=>$(id).hidden=PLAT!=="android");
+["esRow","ebRow","elRow","fbRow","tqRow","mdRow","msRow","feRow"].forEach(id=>$(id).hidden=PLAT!=="android");
 /* «تلقين»: reciting from memory with the words hidden, a reader who stops on a word sees it a moment later, as a
    teacher prompts the next word. Shown only, never spoken: a spoken word would reach the microphone and be taken as
    recited. It is help, not a mistake (unlike «لمحة», which the reader asks for). The wait: 1.5, 3 or 5 seconds */
@@ -8963,7 +9112,13 @@ function fbPaint(){const v=String(fbLvl());document.querySelectorAll("#fbSeg [da
 fbPaint();
 $("fbSeg").addEventListener("click",e=>{const b=e.target.closest("[data-fb]");if(!b)return;e.stopPropagation();store.set("mushaf.fbT",b.dataset.fb);fbPaint()});
 $("tqSeg").addEventListener("click",e=>{const b=e.target.closest("[data-tq]");if(!b)return;e.stopPropagation();store.set("mushaf.tlqn",b.dataset.tq);tqPaint();if(LS.on)tqRun(true)});
-const maddOn=()=>store.get("mushaf.madd")!=="0";$("bMd").setAttribute("aria-checked",String(maddOn()));
+const maddStyle=()=>{const v=store.get("mushaf.mStyle");return v==="q"||v==="h"?v:"t"};
+const maddOn=()=>store.get("mushaf.madd")!=="0"&&maddStyle()!=="h";
+/* how the reader holds the separated madd (Mn 2026-12-27, from Ilmify): both are read in Hafs, four or five counts by
+   ash-Shatibiyya and two (qasr) by at-Tayyiba; «حدر» is quick revision with the madd alerts off (words and vowels still checked) */
+const MST_NOTE={t:"المنفصل أربع حركات أو خمس، من طريق الشاطبية",q:"المنفصل حركتان، من طريق طيّبة النشر، فلا يُنبَّه على قصره",h:"للمراجعة السريعة: يتوقف تنبيه المدّ، ويبقى فحص الكلمات والحركات"};
+function mstPaint(){const v=maddStyle();document.querySelectorAll("#mstSeg [data-mst]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mst===v)));$("mstNote").textContent=MST_NOTE[v]}
+mstPaint();$("mstSeg").addEventListener("click",e=>{const b=e.target.closest("[data-mst]");if(!b)return;e.stopPropagation();store.set("mushaf.mStyle",b.dataset.mst);mstPaint();RM_RC=new WeakMap()});$("bMd").setAttribute("aria-checked",String(maddOn()));
 $("bMd").onclick=e=>{e.stopPropagation();const on=!maddOn();store.set("mushaf.madd",on?"1":"0");$("bMd").setAttribute("aria-checked",String(on));toast(on?"تنبيه المدّ مفعّل":"تنبيه المدّ متوقف")};
 /* ---- a madd held too short ----
    At each pause the Quran recogniser sends how long each word of the phrase lasted ("%n:word:ms", up to the start
@@ -8973,14 +9128,17 @@ $("bMd").onclick=e=>{e.stopPropagation();const on=!maddOn();store.set("mushaf.ma
 function maddCheck(D){if(!memo.follow||!maddOn())return;const R=[];
   for(const d of D){const m=/^%(\d+):([^:]+):(\d+)$/.exec(d);if(!m)continue;
     const B=shownBefore(+m[1]+4);let el=null;for(const k of [0,1,-1,2,3,-2]){const e=B[B.length-1-(+m[1])-k];if(e&&mk(e.textContent)===m[2]){el=e;break}}if(!el)continue;
-    const n=mk(el.textContent).length;if(n<2)continue;R.push({el,rate:+m[3]/n,madd:/\u0653/.test(el.textContent),ms:+m[3]})}
+    const n=mk(el.textContent).length;if(n<2)continue;const md=/\u0653/.test(el.textContent);
+    /* qasr: a separated madd of two counts is no longer than a plain word, so it is neither judged nor counted as plain */
+    if(md&&maddStyle()==="q"){const K=rmMaddKind(el.textContent);if(K&&K.c===4&&!/متّصل/.test(K.t))continue}
+    R.push({el,rate:+m[3]/n,madd:md,ms:+m[3]})}
   const plain=R.filter(x=>!x.madd).map(x=>x.rate).sort((a,b)=>a-b);if(plain.length<3)return;const med=plain[plain.length>>1];
   for(const x of R){if(!x.madd||x.ms<120)continue;const k=mKey(x.el);
     if(RM.on)rmMaddJudged(x.el,x.rate>=med*1.15);
     if(x.rate<med*1.15){if(!LS.ms.has(k)){LS.ms.add(k);x.el.classList.add("msh");if(!RM.on&&!LS.msT){LS.msT=1;toast(`أطِل المدّ في «${x.el.textContent.trim()}»`)}}}
     else if(LS.ms.has(k)){LS.ms.delete(k);x.el.classList.remove("msh")}}}
-$("bEs").setAttribute("aria-checked",String(errStop()));$("bEb").setAttribute("aria-checked",String(errBuzz()));$("bFe").setAttribute("aria-checked",String(newEngine()));elPaint();
-$("bEs").onclick=e=>{e.stopPropagation();const on=!errStop();store.set("mushaf.errStop",on?"1":"0");$("bEs").setAttribute("aria-checked",String(on));toast(on?"الخطأ يوقف المتابعة حتى تصحّحه":"الخطأ يبقى أحمر والمتابعة تستمر")};
+esPaint();$("bEb").setAttribute("aria-checked",String(errBuzz()));$("bFe").setAttribute("aria-checked",String(newEngine()));elPaint();
+$("esSeg").onclick=e=>{e.stopPropagation();const b=e.target.closest("[data-es]");if(!b)return;store.set("mushaf.errStop",b.dataset.es);esPaint()};
 $("bFe").onclick=e=>{e.stopPropagation();const on=!newEngine();store.set("mushaf.flEng",on?"1":"0");$("bFe").setAttribute("aria-checked",String(on))};
 $("bEb").onclick=e=>{e.stopPropagation();const on=!errBuzz();store.set("mushaf.errBuzz",on?"1":"0");$("bEb").setAttribute("aria-checked",String(on));if(on)errCue()};
 $("elSeg").addEventListener("click",e=>{const b=e.target.closest("[data-el]");if(!b)return;e.stopPropagation();store.set("mushaf.errLvl",b.dataset.el);elPaint()});
@@ -9038,7 +9196,7 @@ function accAdd(s,n,e){if(!(s>=1&&s<=114))return;const A=accGet(),t=today(),S=A[
 /* called as the follow-along paints: what moved on since the last paint was recited (a tap on a word or a jump resets the base) */
 function accTick(){if(!memo.on||!memo.follow)return;const n=memoSum(),d=LS.accB==null?0:n-LS.accB;LS.accB=n;
   if(d>0&&d<40&&memo.last&&memo.last.dataset.a){accAdd(sOf(+memo.last.dataset.a)+1,d,0);sessWords(d,+memo.last.dataset.a)}}
-function errLogAdd(w){if(memo.follow&&w.dataset.a)accAdd(sOf(+w.dataset.a)+1,0,1);const k=mKey(w),L=errLog(),r=L[k]||{n:0,a:+w.dataset.a};r.n++;r.d=today();r.t=w.textContent;L[k]=r;
+function errLogAdd(w){if(memo.follow&&w.dataset.a)accAdd(sOf(+w.dataset.a)+1,0,1);const k=mKey(w),L=errLog(),r=L[k]||{n:0,a:+w.dataset.a};r.n++;r.d=today();r.t=w.textContent;if(r.m||r.ok){delete r.m;r.ok=0}L[k]=r;
   const ks=Object.keys(L);if(ks.length>800)ks.sort((x,y)=>L[x].d-L[y].d).slice(0,ks.length-800).forEach(x=>delete L[x]);store.set("mushaf.errLog",JSON.stringify(L));
   const E=mErrs();E.add(k);store.set("mushaf.memoErr",JSON.stringify([...E]));
   const pg=pOf(+w.dataset.a),db=memo.db(),d=db[pg];if(d&&d.due>today()+1){r.pv={p:pg,due:d.due,lv:d.lv,acc:memo.follow?1:0};store.set("mushaf.errLog",JSON.stringify(L));d.due=today()+1;d.lv=Math.max(0,d.lv-1);memo.save(db)}
@@ -9053,6 +9211,287 @@ function mistakeUndo(w){const k=mKey(w),L=errLog();SESS.e.delete(k);if(L[k]){con
 /* "not a mistake": the reader knows they said it right. The red goes, the page goes on from the word, and the
    recogniser is not believed again on this word (kept per word place) */
 const notErr=new Set((()=>{try{return JSON.parse(store.get("mushaf.notErr")||"[]")}catch(e){return []}})());
+/* ---- «كلماتي الضعيفة» (Mn 2026-12-27, from Ilmify) ----
+   Every word that turned red while following, as a book: to practise (open), mastered, or all. «أتقنتها» puts a word
+   aside, «كانت صحيحة» takes a false red out for good, and the practice reads the ayat of the open words one by one:
+   a word read right twice, on two runs, is mastered by itself. A word said wrong again comes back (errLogAdd). */
+const WK={on:false,q:[],i:0,iv:0,t:0,res:[],f:"o"};
+const wkAll=()=>{const L=errLog();return Object.keys(L).filter(k=>L[k]&&L[k].a&&!notErr.has(k)).map(k=>Object.assign({k},L[k]))};
+function wkSave(fn){const L=errLog();fn(L);store.set("mushaf.errLog",JSON.stringify(L))}
+function wkMaster(k,on){wkSave(L=>{const r=L[k];if(!r)return;if(on){r.m=today()}else{delete r.m;r.ok=0}});
+  const E=mErrs();if(on?E.delete(k):(E.add(k),true))store.set("mushaf.memoErr",JSON.stringify([...E]))}
+function wkWasRight(k){notErr.add(k);store.set("mushaf.notErr",JSON.stringify([...notErr].slice(-600)));wkSave(L=>{delete L[k]});
+  const E=mErrs();if(E.delete(k))store.set("mushaf.memoErr",JSON.stringify([...E]))}
+function wkOpen(f){if(f)WK.f=f;const sh=$("quiz"),A=wkAll(),O=A.filter(r=>!r.m),M=A.filter(r=>r.m),F=WK.f;
+  const L=(F==="o"?O:F==="m"?M:A).sort((a,b)=>(F==="m"?(b.m||0)-(a.m||0):0)||b.n-a.n||(b.d||0)-(a.d||0)).slice(0,120);
+  $("qzTitle").textContent="كلماتي الضعيفة";$("qzMeta").textContent=`${ar(O.length)} للتدريب │ ${ar(M.length)} أتقنتها`;
+  const tab=(k,t)=>`<button class="sw" data-wf="${k}" aria-pressed="${F===k}">${t}</button>`;
+  const row=r=>{const ok=r.ok||0;return `<div class="wk-r${r.m?" m":""}" data-k="${r.k}"><button class="wk-w" data-wgo="${r.a}" aria-label="افتح في المصحف"><q>${escH((r.t||"").trim())}</q><small>${escH(SUR[sOf(r.a)][0])} ${ar(aOf(r.a))} │ ${r.n>2&&r.n<11?ar(r.n)+" مرات":r.n===2?"مرتين":"مرة"}${!r.m&&ok?` │ قُرئت صحيحة ${ar(ok)} من ${ar(2)}`:""}</small></button>
+    <span class="wk-a">${r.m?`<button data-wx="u">أعِدها للتدريب</button>`:`<button data-wx="m">أتقنتها</button><button data-wx="r" class="q">كانت صحيحة</button>`}</span></div>`};
+  const empty=F==="o"?(A.length?"أتقنت كل الكلمات التي أخطأت فيها، بارك الله فيك":"لا كلمات ضعيفة بعد. ما تخطئ فيه في تتبّع التلاوة يظهر هنا لتراجعه بهدوء"):F==="m"?"ما تضع عليه «أتقنتها» يظهر هنا":"لا كلمات بعد";
+  $("qzBody").innerHTML=`<div class="seg wk-f" role="group" aria-label="الكلمات المعروضة">${tab("o","للتدريب")}${tab("m","أتقنتها")}${tab("a","الكل")}</div>
+    ${L.length?`<div class="wk-l">${L.map(row).join("")}</div>`:`<p class="kh-p wk-e">${empty}</p>`}
+    <p class="elNote">«أتقنتها»: راجعتها وثبتت. «كانت صحيحة»: إنذار خاطئ، فلا تُحسب خطأً بعد ذلك. والكلمة التي تقرؤها صحيحة مرتين في التدريب تنتقل وحدها إلى «أتقنتها»</p>
+    <div class="qz-f"><button class="kh-x" id="wkX">إغلاق</button>${O.length&&PLAT!=="electron"?`<button class="kh-go" id="wkGo">تدرّب عليها (${ar(Math.min(10,new Set(O.map(r=>r.a)).size))} ${new Set(O.map(r=>r.a)).size>1?"آيات":"آية"})</button>`:""}</div>`;
+  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+$("qzBody").addEventListener("click",e=>{if(!$("qzBody").querySelector(".wk-f"))return;
+  const f=e.target.closest("[data-wf]");if(f){wkOpen(f.dataset.wf);return}
+  if(e.target.closest("#wkX")){quizClose();return}
+  if(e.target.closest("#wkGo")){quizClose();setTimeout(wkStart,reduce?0:300);return}
+  const x=e.target.closest("[data-wx]"),r=e.target.closest(".wk-r");
+  if(x&&r){const k=r.dataset.k,d=x.dataset.wx;if(d==="m")wkMaster(k,true);else if(d==="u")wkMaster(k,false);else if(d==="r")wkWasRight(k);
+    toast(d==="m"?"نُقلت إلى «أتقنتها»":d==="u"?"أُعيدت إلى التدريب":"حُذفت، ولن تُحسب خطأً بعد ذلك");wkOpen();return}
+  const g=e.target.closest("[data-wgo]");if(g){const a=+g.dataset.wgo;quizClose();setTimeout(()=>{goTo(pOf(a));selA=a;paintHL();setTimeout(()=>{if(selA===a&&$("sheet").hidden){selA=0;paintHL()}},2600)},reduce?0:300)}});
+function wkStart(){const O=wkAll().filter(r=>!r.m),by=new Map();O.forEach(r=>by.set(r.a,(by.get(r.a)||0)+r.n));
+  WK.q=[...by.keys()].sort((a,b)=>by.get(b)-by.get(a)).slice(0,10).sort((a,b)=>a-b);if(!WK.q.length)return;
+  if(RM.on)rmChrome(false);spotStop();if(ECHO.on)echoStop();WK.on=true;WK.i=0;WK.res=[];WK.t=Date.now();wkStep()}
+function wkStep(){const id=WK.q[WK.i],p=pOf(id);let tries=0;stopPlay();
+  const go=()=>{if(!WK.on)return;const pg=cache.get(p);if((!pg||!deckPages().includes(p))&&++tries<40){if(tries===1)goTo(p);setTimeout(go,100);return}if(!pg){wkStop();return}
+    setFollow(true);memo.range={from:id,to:id};const ws=pageWords(p),w=ws[0];if(!w){wkStop();return}
+    const ks=new Set(wkAll().filter(r=>!r.m&&r.a===id).map(r=>r.k));ws.forEach(x=>x.classList.toggle("wkw",ks.has(mKey(x))));
+    followFromW(w);toast(`تدريب ${ar(WK.i+1)} من ${ar(WK.q.length)}: اقرأ ${SUR[sOf(id)][0]} ${ar(aOf(id))}، وانتبه للكلمة المعلَّمة`);clearInterval(WK.iv);WK.iv=setInterval(wkTick,400)};
+  setTimeout(go,reduce?0:350)}
+function wkTick(){if(!WK.on)return;const id=WK.q[WK.i];
+  if(!memo.on||!memo.follow||!memo.range||memo.range.from!==id){wkStop();return}
+  const p=pOf(id),ws=pageWords(p);if(!ws.length)return wkStop();if((memo.rev.get(p)||0)<ws.length)return;
+  clearInterval(WK.iv);WK.iv=0;const L=errLog();let good=0,bad=0,mast=0;
+  wkSave(LL=>{for(const w of ws){const k=mKey(w),r=LL[k];if(!r||r.m||notErr.has(k))continue;
+    if(LS.se.has(k)||LS.fx.has(k)){bad++;continue}good++;r.ok=(r.ok||0)+1;if(r.ok>=2){r.m=today();mast++}}});
+  if(mast){const E=mErrs(),M=errLog();let ch=false;for(const k of [...E])if(M[k]&&M[k].m){E.delete(k);ch=true}if(ch)store.set("mushaf.memoErr",JSON.stringify([...E]))}
+  WK.res.push({a:id,good,bad,mast});ws.forEach(x=>x.classList.remove("wkw"));
+  if(WK.i+1<WK.q.length){WK.i++;toast(bad?"راجع ما احمرّ، ثم ننتقل":mast?"أحسنت، أتقنت "+numW(mast,"كلمة","كلمتين","كلمات","كلمة"):"أحسنت");setTimeout(()=>{if(WK.on)wkStep()},reduce?300:1300)}
+  else setTimeout(wkEnd,reduce?100:900)}
+function wkStop(){if(!WK.on)return;WK.on=false;clearInterval(WK.iv);WK.iv=0;document.querySelectorAll("#book .wkw").forEach(x=>x.classList.remove("wkw"))}
+function wkEnd(){const R=WK.res;wkStop();if(memo.on&&memo.follow)setFollow(false);
+  const g=R.reduce((t,x)=>t+x.good,0),b=R.reduce((t,x)=>t+x.bad,0),m=R.reduce((t,x)=>t+x.mast,0);
+  wkOpen("o");$("qzTitle").textContent="انتهى التدريب";
+  $("qzBody").insertAdjacentHTML("afterbegin",`<p class="kh-p wk-sum">${ar(R.length)} ${R.length>1?"آيات":"آية"} │ قرأتها صحيحة: ${numW(g,"كلمة واحدة","كلمتان","كلمات","كلمة")}${b?` │ تحتاج إلى عناية: ${numW(b,"كلمة واحدة","كلمتان","كلمات","كلمة")}`:""}${m?`<br><b>أتقنت ${numW(m,"كلمة واحدة","كلمتين","كلمات","كلمة")}، بارك الله فيك</b>`:""}</p>`)}
+/* ---- «خطة الحفظ والمراجعة» (Mn 2026-12-27, from Ilmify) ----
+   Three daily portions, as the huffaz keep them: the new portion (السبق), the recent review of what was learnt in the last
+   days (السبقي) and the long revision that goes round all that is held (المنزل). The new portion is cut in quarter pages
+   that never cross a surah or a page; it moves on only when it is marked done, so days away leave no pile behind them.
+   Rest days keep the review only. A reminder comes at the chosen time on a day whose portions are still open. */
+const HP_KEY="mushaf.hplan";
+const hpGet=()=>{const p=jget(HP_KEY,null);return p&&p.v===1?p:null};
+const hpSet=p=>{store.set(HP_KEY,JSON.stringify(p));hpRemApply()};
+const hpWd=t=>((t+4)%7)+1;/* 1 Sunday … 7 Saturday, as the wird reminder's days */
+let HPQ=null;
+/* the quarter pages in the plan's order: from a page to the end, or from an-Nas back to an-Naba, each surah read forward */
+function hpSeq(p){const k=p.dir+":"+(p.dir==="f"?p.start:0);if(HPQ&&HPQ.k===k)return HPQ.q;
+  const len=id=>AW[id]?AW[id].join("").length+1:1;let tot=0;for(let i=1;i<=NA;i++)tot+=len(i);const Q=tot/NP/4;
+  const out=[],cut=(a,b)=>{let f=a,acc=0;for(let i=a;i<=b;i++){acc+=len(i);const nx=i+1;if(i===b||acc>=Q*.85||pOf(nx)!==pOf(i)){out.push([f,i]);f=nx;acc=0}}};
+  const sEnd=s=>s<114?SST[s]-1:NA;
+  if(p.dir==="r"){for(let s=114;s>=78;s--)cut(SST[s-1],sEnd(s))}
+  else{let a=PAGES[Math.max(1,Math.min(NP,p.start||1))-1];for(let s=sOf(a)+1;s<=114;s++){cut(Math.max(a,SST[s-1]),sEnd(s))}}
+  HPQ={k,q:out};return out}
+const hpRef=(a,b)=>sOf(a)===sOf(b)?`${SUR[sOf(a)][0]} ${ar(aOf(a))}${b!==a?"–"+ar(aOf(b)):""}`:`${SUR[sOf(a)][0]} ${ar(aOf(a))} – ${SUR[sOf(b)][0]} ${ar(aOf(b))}`;
+const hpPg=(a,b)=>{const x=Math.min(pOf(a),pOf(b)),y=Math.max(pOf(a),pOf(b));return x===y?`صفحة ${ar(x)}`:`الصفحات ${ar(x)}–${ar(y)}`};
+/* the pages held: what the plan has taught and the juz known before it */
+function hpHeld(p,Q,lim){const S=new Set();for(let i=0;i<Math.min(lim==null?p.pos:lim,Q.length);i++){S.add(pOf(Q[i][0]));S.add(pOf(Q[i][1]))}
+  (p.pre||[]).forEach(j=>{const a=JUZ[j-1],b=j<30?JUZ[j]-1:NA;for(let q=pOf(a);q<=pOf(b);q++)S.add(q)});return [...S].sort((x,y)=>x-y)}
+/* today's three portions (the new one only on a day of learning) */
+function hpToday(p){const t=today(),Q=hpSeq(p),h=(p.hist||{})[t]||{},learn=p.days.includes(hpWd(t));
+  const sab=learn&&p.pos<Q.length?(()=>{const i0=h.s?h.s[0]:p.pos,i1=Math.min(Q.length,i0+p.sab)-1;/* from Juz 'Amma backwards two portions can sit in two surahs: an-Nas then al-Falaq is al-Falaq's start to an-Nas's end in the mushaf */
+    let a=Infinity,b=0;for(let i=i0;i<=i1;i++){a=Math.min(a,Q[i][0]);b=Math.max(b,Q[i][1])}return {i0,i1,a,b,done:!!h.s}})():null;
+  /* the recent review: the new portions of the last five days of learning before today */
+  const lo=Math.max(0,(h.s?h.s[0]:p.pos)-p.sab*5),hi=(h.s?h.s[0]:p.pos)-1;
+  const sbq=hi>=lo&&Q[hi]?{a:Q[lo][0],b:Q[hi][1],lo,hi,done:!!h.q}:null;
+  const sp=new Set();if(sbq)for(let i=lo;i<=hi;i++){sp.add(pOf(Q[i][0]));sp.add(pOf(Q[i][1]))}
+  const held=hpHeld(p,Q,h.s?h.s[0]:p.pos).filter(q=>!sp.has(q));
+  let man=null;if(held.length&&p.man){const c=h.m?h.m[0]:(p.mc||0)%held.length,n=Math.min(p.man,held.length),pg=[];for(let i=0;i<n;i++)pg.push(held[(c+i)%held.length]);man={c,pg,done:!!h.m}}
+  return {t,learn,sab,sbq,man,Q}}
+function hpMark(k){const p=hpGet();if(!p)return;const d=hpToday(p),h=p.hist[d.t]||(p.hist[d.t]={});
+  if(k==="s"&&d.sab){if(h.s){p.pos=h.s[0];delete h.s}else{h.s=[d.sab.i0,d.sab.i1];p.pos=d.sab.i1+1}}
+  else if(k==="q"&&d.sbq){if(h.q)delete h.q;else h.q=1}
+  else if(k==="m"&&d.man){const L=hpHeld(p,d.Q,h.s?h.s[0]:p.pos).length||1;if(h.m){p.mc=h.m[0];delete h.m}else{h.m=[d.man.c];p.mc=(d.man.c+d.man.pg.length)%L}}
+  if(!Object.keys(h).length)delete p.hist[d.t];
+  /* a year of days at most */
+  const ks=Object.keys(p.hist).map(Number).sort((a,b)=>a-b);ks.slice(0,Math.max(0,ks.length-370)).forEach(x=>delete p.hist[x]);
+  hpSet(p);const n=hpToday(p);if((!n.sab||n.sab.done)&&(!n.sbq||n.sbq.done)&&(!n.man||n.man.done)&&(k==="s"?h.s:k==="q"?h.q:h.m))toast("ما شاء الله، أتممت ورد اليوم");hpOpen()}
+function hpOpen(edit){const sh=$("quiz"),p=hpGet();
+  if(!p||edit){hpEdit(p);}else{const d=hpToday(p),Q=d.Q;
+    $("qzTitle").textContent="خطة الحفظ والمراجعة";
+    const left=Math.max(0,Q.length-p.pos),rate=p.sab*p.days.length/7,eta=left&&rate?Math.ceil(left/rate):0;
+    $("qzMeta").textContent=left?`حفظت ${ar(Math.round(100*p.pos/Q.length))}٪ │ تتمّها بعد نحو ${numW(eta,"يوم واحد","يومين","أيام","يومًا")}`:"أتممت الحفظ الجديد في هذه الخطة، بارك الله فيك";
+    const card=(k,t,sub,ref,a,done,open)=>`<div class="hp-c${done?" ok":""}" data-hk="${k}"><div class="hp-ct"><b>${t}</b><small>${sub}</small></div><p class="hp-r">${ref}</p><div class="hp-b">${open}<button class="${done?"kh-x":"kh-go"}" data-hd="${k}">${done?"أُنجز ✓":"تم"}</button></div></div>`;
+    const last=Object.keys(p.hist||{}).map(Number).filter(x=>x<d.t).sort((a,b)=>b-a)[0];
+    const away=last&&d.t-last>=3?`<p class="hp-away">مرحبًا بعودتك. الخطة تكمل من حيث توقفت، دون أن يتراكم عليك ما فات</p>`:"";
+    let h=away;
+    if(d.sab)h+=card("s","الحفظ الجديد (السبق)",hpPg(d.sab.a,d.sab.b),hpRef(d.sab.a,d.sab.b),d.sab.a,d.sab.done,`<button class="kh-x" data-ho="s">احفظ</button>`);
+    else if(!d.learn)h+=`<p class="hp-rest">اليوم يوم مراجعة فقط، بلا حفظ جديد</p>`;
+    if(d.sbq)h+=card("q","المراجعة القريبة (السبقي)",hpPg(d.sbq.a,d.sbq.b),hpRef(d.sbq.a,d.sbq.b),d.sbq.a,d.sbq.done,`<button class="kh-x" data-ho="q">سمّع</button>`);
+    if(d.man)h+=card("m","المراجعة البعيدة (المنزل)",numW(d.man.pg.length,"صفحة واحدة","صفحتان","صفحات","صفحة"),d.man.pg.length===1?`صفحة ${ar(d.man.pg[0])}`:d.man.pg[d.man.pg.length-1]-d.man.pg[0]===d.man.pg.length-1?`الصفحات ${ar(d.man.pg[0])}–${ar(d.man.pg[d.man.pg.length-1])}`:`الصفحات ${d.man.pg.map(ar).join("، ")}`,0,d.man.done,`<button class="kh-x" data-ho="m">سمّع</button>`);
+    if(!d.sab&&!d.sbq&&!d.man)h+=`<p class="hp-rest">لا شيء لليوم بعد. ابدأ حفظك الجديد في يوم من أيام الحفظ</p>`;
+    /* twelve weeks: a cell a day, filled by how many of the day's portions were done */
+    let cells="";for(let t=d.t-83;t<=d.t;t++){const x=p.hist[t]||{},n=(x.s?1:0)+(x.q?1:0)+(x.m?1:0);cells+=`<i class="l${n}${t===d.t?" td":""}"></i>`}
+    h+=`<div class="hp-hm"><small>آخر اثني عشر أسبوعًا</small><div class="hp-g" aria-hidden="true">${cells}</div></div>`;
+    h+=hpRemHTML();
+    h+=`<div class="qz-f"><button class="kh-x" id="hpEd">عدّل الخطة</button><button class="kh-go" id="hpX">إغلاق</button></div>`;
+    $("qzBody").innerHTML=`<div class="hp">${h}</div>`}
+  if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+const HP_SAB=[[1,"ربع صفحة"],[2,"نصف صفحة"],[4,"صفحة"],[8,"صفحتان"]],HP_MAN=[[0,"بلا"],[5,"٥ صفحات"],[10,"نصف جزء"],[20,"جزء"],[40,"جزآن"]];
+function hpEdit(p){const o=p||{v:1,dir:"r",start:1,sab:2,days:[1,2,3,4,5,7],man:10,pre:[],pos:0,mc:0,hist:{}};hpEdit.o=JSON.parse(JSON.stringify(o));
+  $("qzTitle").textContent=p?"عدّل الخطة":"خطة الحفظ والمراجعة";$("qzMeta").textContent="حفظ جديد كل يوم، ومراجعة قريبة، ومراجعة بعيدة لما تحفظه";hpEditPaint()}
+function hpEditPaint(){const o=hpEdit.o,seg=(k,L,v)=>`<div class="seg hp-s" role="group">${L.map(([x,t])=>`<button class="sw" data-hs="${k}" data-v="${x}" aria-pressed="${String(v)===String(x)}">${t}</button>`).join("")}</div>`;
+  $("qzBody").innerHTML=`<div class="hp hp-e">
+    <h3>من أين تبدأ؟</h3>${seg("dir",[["r","من جزء عمّ"],["f","من صفحة تختارها"]],o.dir)}
+    ${o.dir==="f"?`<label class="hp-pg">من الصفحة <input type="number" inputmode="numeric" id="hpStart" min="1" max="${NP}" value="${o.start}" dir="ltr"></label>`:`<small class="hp-n">من سورة الناس إلى سورة النبأ، كل سورة من أولها</small>`}
+    <h3>الحفظ الجديد كل يوم</h3>${seg("sab",HP_SAB,o.sab)}
+    <h3>أيام الحفظ</h3><div class="kh-wd" role="group" aria-label="أيام الحفظ">${KWD.map(([d,l])=>`<button class="chip" data-hw="${d}" aria-pressed="${o.days.includes(d)}" aria-label="${WDN[d]}">${l}</button>`).join("")}</div><small class="hp-n">في الأيام الأخرى مراجعة فقط</small>
+    <h3>المراجعة البعيدة كل يوم</h3>${seg("man",HP_MAN,o.man)}
+    <h3>ما تحفظه من قبل</h3><div class="hp-j" role="group" aria-label="الأجزاء التي تحفظها">${Array.from({length:30},(_,i)=>`<button class="chip" data-hj="${i+1}" aria-pressed="${o.pre.includes(i+1)}">${ar(i+1)}</button>`).join("")}</div><small class="hp-n">تدخل في المراجعة البعيدة مع ما تحفظه في الخطة</small>
+    <div class="qz-f">${hpGet()?`<button class="kh-x" id="hpDel">احذف الخطة</button>`:`<button class="kh-x" id="hpX">إلغاء</button>`}<button class="kh-go" id="hpSave">احفظ الخطة</button></div></div>`}
+function hpRemGet(){const r=jget("mushaf.hpRem",{});return {on:!!r.on,t:/^\d\d:\d\d$/.test(r.t)?r.t:"05:30"}}
+function hpRemHTML(){if(!NATIVE)return "";const r=hpRemGet();return `<div class="kh-rem hp-rem"><div class="kh-row" style="justify-content:space-between"><span>تذكير بورد الحفظ<small>يصل فقط إن بقي من ورد اليوم شيء</small></span><span class="kh-rt"><input type="time" dir="ltr" id="hpRemT" value="${r.t}" aria-label="وقت التذكير"${r.on?"":" disabled"}><button class="tg" id="hpRemS" role="switch" aria-checked="${r.on}" aria-label="تذكير بورد الحفظ"></button></span></div></div>`}
+let hpChan=false;
+function hpRemApply(){return hpRemApply.q=(hpRemApply.q||Promise.resolve()).then(hpRemRun,hpRemRun)}
+/* one notification for each of the next seven days; today's is left out once its portions are done */
+async function hpRemRun(){if(!NATIVE)return;try{await nat("LocalNotifications","cancel",{notifications:[0,1,2,3,4,5,6,7].map(i=>({id:7300+i}))})}catch(e){}
+  const r=hpRemGet(),p=hpGet();if(!r.on||!p)return;
+  if(!hpChan&&PLAT==="android"){try{await nat("LocalNotifications","createChannel",{id:"hifz",name:"ورد الحفظ",description:"تذكير بورد الحفظ والمراجعة إن بقي منه شيء",importance:3,visibility:1});hpChan=true}catch(e){}}
+  const [hh,mm]=r.t.split(":").map(Number),d=hpToday(p),open=(d.sab&&!d.sab.done)||(d.sbq&&!d.sbq.done)||(d.man&&!d.man.done),list=[];
+  for(let i=0;i<8;i++){const at=new Date();at.setDate(at.getDate()+i);at.setHours(hh,mm,0,0);if(at.getTime()<=Date.now()+30000)continue;if(i===0&&!open)continue;
+    list.push({id:7300+i,title:"ورد الحفظ",body:"حفظك الجديد ومراجعتك لليوم في انتظارك",channelId:"hifz",smallIcon:"ic_stat_anora",iconColor:"#D9B46C",extra:{hifz:1},schedule:{at:at.toISOString(),allowWhileIdle:true}})}
+  if(list.length)try{await nat("LocalNotifications","schedule",{notifications:list})}catch(e){}}
+if(NATIVE)setTimeout(()=>{if(hpRemGet().on)hpRemApply()},4500);
+async function hpRemToggle(){const r=hpRemGet();r.on=!r.on;
+  if(r.on){let ok=false;try{let q=await nat("LocalNotifications","checkPermissions");if(q.display!=="granted")q=await nat("LocalNotifications","requestPermissions");ok=q.display==="granted"}catch(e){}
+    if(!ok){toast("اسمح لأنورا بالإشعارات من إعدادات الهاتف حتى يصلك التذكير");r.on=false}}
+  store.set("mushaf.hpRem",JSON.stringify(r));await hpRemApply();hpOpen();if(r.on)toast(`سيصلك التذكير الساعة ${ar(r.t)} إن بقي من ورد اليوم شيء`)}
+/* open a portion: the new one in «وضع الحفظ» (words hidden), the reviews in the follow-along from memory */
+function hpGo(k){const p=hpGet();if(!p)return;const d=hpToday(p);let a=0,b=0;
+  if(k==="s"&&d.sab){a=d.sab.a;b=d.sab.b}else if(k==="q"&&d.sbq){a=Math.min(d.sbq.a,d.sbq.b);b=Math.max(d.sbq.a,d.sbq.b)}else if(k==="m"&&d.man){a=PAGES[d.man.pg[0]-1];b=d.man.pg[0]<NP?PAGES[d.man.pg[0]]-1:NA}
+  if(!a)return;quizClose();setTimeout(()=>{goTo(pOf(a));setTimeout(()=>{if(k==="s"){memo.range={from:a,to:b};if(!memo.on||memo.follow)setMemo(true);else paintMemo();toast("احفظ "+hpRef(a,b)+"، المس الصفحة لتظهر الكلمة التالية")}
+    else rmBegin(a,"hide",true)},reduce?0:420)},reduce?0:300)}
+$("qzBody").addEventListener("click",e=>{const root=$("qzBody").querySelector(".hp");if(!root)return;
+  if(e.target.closest("#hpX")){quizClose();return}
+  if(e.target.closest("#hpEd")){hpOpen(true);return}
+  if(e.target.closest("#hpRemS")){hpRemToggle();return}
+  const hd=e.target.closest("[data-hd]");if(hd){hpMark(hd.dataset.hd);return}
+  const ho=e.target.closest("[data-ho]");if(ho){hpGo(ho.dataset.ho);return}
+  const o=hpEdit.o;if(!o||!root.classList.contains("hp-e"))return;
+  const s=e.target.closest("[data-hs]");if(s){const k=s.dataset.hs,v=s.dataset.v;o[k]=k==="dir"?v:+v;hpEditPaint();return}
+  const w=e.target.closest("[data-hw]");if(w){const d=+w.dataset.hw;o.days=o.days.includes(d)?o.days.filter(x=>x!==d):o.days.concat(d);w.setAttribute("aria-pressed",String(o.days.includes(d)));return}
+  const j=e.target.closest("[data-hj]");if(j){const d=+j.dataset.hj;o.pre=o.pre.includes(d)?o.pre.filter(x=>x!==d):o.pre.concat(d).sort((a,b)=>a-b);j.setAttribute("aria-pressed",String(o.pre.includes(d)));return}
+  if(e.target.closest("#hpDel")){store.set(HP_KEY,"");hpRemApply();quizClose();toast("حُذفت الخطة");return}
+  if(e.target.closest("#hpSave")){const old=hpGet(),i=$("hpStart");if(i)o.start=Math.max(1,Math.min(NP,+i.value||1));
+    if(!o.days.length){toast("اختر يومًا واحدًا على الأقل للحفظ");return}
+    /* a new starting place begins the plan again; the days done stay in the calendar */
+    if(old&&(old.dir!==o.dir||(o.dir==="f"&&old.start!==o.start))){o.pos=0;o.mc=0}
+    hpSet(o);toast("حُفظت الخطة");hpOpen()}});
+$("qzBody").addEventListener("change",e=>{if(e.target.id==="hpRemT"){const r=hpRemGet();r.t=e.target.value||r.t;store.set("mushaf.hpRem",JSON.stringify(r));hpRemApply()}});
+/* ---- «تسجيلاتي» (Mn 2026-12-27, from Ilmify) ----
+   A prayer or recitation the reader recorded (their imam, a teacher, themselves), added from the phone's files. The
+   app's own recogniser hears it whole on the phone (TapePlugin → QasrService), the words heard are lined up with the
+   mushaf, and it plays back with each word lit as the imam says it, cut into its parts: rak'ahs, al-Fatiha, the
+   surahs, takbir and amin. Nothing leaves the phone. The audio and its words are kept in the app's own storage. */
+const REC={list:null,cur:null,au:null,t:0,busy:false};
+const recList=()=>REC.list||(REC.list=jget("mushaf.recs",[]).filter(r=>r&&r.id));
+const recSave=()=>store.set("mushaf.recs",JSON.stringify(REC.list||[]));
+const recOK=()=>PLAT==="android"&&NATIVE&&!!(CAP.isPluginAvailable&&CAP.isPluginAvailable("Tape"));
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return ar(m)+":"+ar(String(s%60).padStart(2,"0"))};
+function recSheet(){const sh=$("quiz");if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
+function recOpen(){recStop();REC.cur=null;const L=recList();$("qzTitle").textContent="تسجيلاتي";$("qzMeta").textContent="صلاة إمامك أو تلاوة سجّلتها، تُعرض كلمةً كلمة";
+  const row=r=>`<button class="rc-r" data-rid="${r.id}"><span class="rc-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3"/></svg></span><span class="rn"><b>${escH(r.title)}</b><small>${new Date(r.d).toLocaleDateString("ar-SA-u-ca-gregory-nu-arab",{day:"numeric",month:"long"})} │ ${mmss(r.dur)}${r.sum?" │ "+escH(r.sum):""}</small></span></button>`;
+  $("qzBody").innerHTML=`<div class="rc">${L.length?`<div class="rc-l">${L.map(row).join("")}</div>`:`<p class="kh-p rc-e">أضف تسجيلًا لصلاة أو تلاوة من ملفات هاتفك. يجد أنورا آياته، ويقسمه إلى ركعاته، ويضيء كل كلمة حين يقولها الإمام.</p>`}
+    <p class="elNote">يُسمع التسجيل على هاتفك فقط، ولا يُرفع إلى أي مكان. يصلح لأي ملف صوتي، أو لصوت مقطع فيديو، حتى ٩٠ دقيقة.</p>
+    <div class="qz-f"><button class="kh-x" id="rcX">إغلاق</button><button class="kh-go" id="rcAdd">أضف تسجيلًا</button></div></div>`;recSheet()}
+function recPick(){if(!recOK()){toast("هذه الميزة متاحة في تطبيق أندرويد");return}let f=$("rcFile");
+  if(!f){f=document.createElement("input");f.type="file";f.id="rcFile";f.accept="audio/*,video/*";f.hidden=true;document.body.append(f);f.onchange=()=>{const x=f.files[0];f.value="";if(x)recAdd(x)}}f.click()}
+function recProg(step,pc){const S=["قراءة الملف","سماع التلاوة","إيجاد الآيات","تتبّع الكلمات","تسمية التسجيل"];
+  $("qzTitle").textContent="يُجهَّز التسجيل";$("qzMeta").textContent=`الخطوة ${ar(step+1)} من ${ar(S.length)}`;
+  $("qzBody").innerHTML=`<div class="rc"><ol class="rc-st">${S.map((t,i)=>`<li class="${i<step?"ok":i===step?"on":""}">${t}${i===step&&pc!=null?` <small>${ar(Math.round(pc))}٪</small>`:""}</li>`).join("")}</ol><div class="qz-f"><button class="kh-x" id="rcCancel">إلغاء</button></div></div>`;recSheet()}
+async function recWrite(path,blob){const CH=3<<20;for(let o=0;o<blob.size;o+=CH){if(!REC.busy)throw new Error("cancelled");const data=await blobB64(blob.slice(o,o+CH));
+    await nat("Filesystem",o?"appendFile":"writeFile",{path,data,directory:"DATA",recursive:true});recProg(0,100*Math.min(1,(o+CH)/blob.size))}}
+natOn("Tape","progress",d=>{if(REC.busy&&d)recProg(1,d.pc)});
+async function recAdd(file){if(REC.busy)return;if(file.size>512*1048576){toast("الملف أكبر من ٥١٢ ميغابايت");return}
+  const id=Date.now().toString(36),ext=((file.name||"").match(/\.([a-z0-9]{2,4})$/i)||[,"m4a"])[1].toLowerCase(),path=`rec/${id}.${ext}`;REC.busy=true;recProg(0,0);
+  try{await recWrite(path,file);const {uri}=await nat("Filesystem","getUri",{path,directory:"DATA"});recProg(1,0);
+    let r;try{r=await nat("Tape","transcribe",{path:uri})}catch(e){const m=String(e&&(e.message||e));throw new Error(/short/.test(m)?"التسجيل أقصر من أن يُسمع (أقل من ثانيتين)":/cancel/.test(m)?"cancelled":/model/.test(m)?"لم يعمل محرّك القرآن على هذا الجهاز":"تعذّرت قراءة هذا الملف")}
+    if(!REC.busy)throw new Error("cancelled");recProg(2);await new Promise(x=>setTimeout(x,60));
+    const H=(r.w||[]).map((w,i)=>({w:mk(w),ms:r.ms[i]})).filter(x=>x.w),A=recAlign(H);recProg(3);await new Promise(x=>setTimeout(x,60));
+    const parts=recParts(H,A),qw=A.filter(x=>x>=0).length,tier=qw>=20&&qw>=H.length*.45?"w":qw>=6?"a":"x";recProg(4);
+    const fat=parts.filter(p=>p.k==="q"&&p.a<=SST[0]+1&&p.a>=SST[0]).length;
+    const sum=recSum(parts),title=(fat>=2?"صلاة":"تلاوة")+(parts.find(p=>p.k==="q")?" │ "+SUR[sOf(parts.find(p=>p.k==="q").a)][0]:"");
+    await nat("Filesystem","writeFile",{path:`rec/${id}.json`,data:JSON.stringify({ms:H.map(x=>x.ms),a:A,parts}),directory:"DATA",encoding:"utf8",recursive:true});
+    const L=recList();L.unshift({id,ext,title:file.name&&!/^(audio|video|rec|record|voice|ptt)[-_ ]?\d/i.test(file.name)?file.name.replace(/\.[^.]+$/,"").slice(0,40):title,d:Date.now(),dur:r.dur||0,tier,sum});recSave();
+    REC.busy=false;recPlay(id);if(tier!=="w")toast(tier==="a"?"لم تُضبط الكلمات كلها، فتُعرض الآية التي يقرؤها":"لم أستطع متابعة الآيات في هذا التسجيل، فيُشغَّل صوتًا فقط")}
+  catch(e){const m=String(e&&e.message||e);REC.busy=false;try{await nat("Filesystem","deleteFile",{path,directory:"DATA"})}catch(x){}if(m!=="cancelled")toast(/[\u0600-\u06FF]/.test(m)?m:"تعذّر تجهيز التسجيل");recOpen()}}
+/* each word heard: its place in the mushaf (id*1000+word), or -1. The place is found from a run of words (bigrams
+   of the whole Quran), then followed word by word; four words that fit nowhere near lose it, and it is looked for again */
+function recAlign(H){const X=qIndex(),N=X.ws.length,A=new Array(H.length).fill(-1);let pos=-1,miss=0,m0=-1;const tried=new Set();
+  for(let i=0;i<H.length;i++){const w=H[i].w;
+    if(pos>=0){let hit=-1;for(let d=0;d<4&&pos+d<N;d++)if(near(w,X.ws[pos+d])){hit=pos+d;break}
+      if(hit>=0){A[i]=X.ids[hit]*1000+X.wi[hit];pos=hit+1;miss=0;continue}
+      if(!miss++)m0=i;if(miss<3)continue;
+      /* lost: look again from the first word that did not fit (a new surah after al-Fatiha starts right there) */
+      pos=-1;miss=0;if(!tried.has(m0))i=m0}
+    if(tried.has(i))continue;tried.add(i);const f=recFind(H.slice(i,i+10).map(x=>x.w),X);if(f){pos=f.g;miss=0;i+=f.k-1}}
+  /* a run of one or two words is a phrase said between parts («سمع الله لمن حمده», «الله أكبر»), not recitation */
+  for(let i=0;i<A.length;){if(A[i]<0){i++;continue}let j=i+1,n=1;
+    for(;j<A.length;j++){if(A[j]<0){if(j+1<A.length&&A[j+1]>=0)continue;break}n++}
+    if(n<3)for(let k=i;k<j;k++)A[k]=-1;i=j}
+  return A}
+/* {g: the mushaf place of heard word k, k}: the first word of the best fit of the run, or null while unsure */
+function recFind(W,X){let B=null;const R=[];
+  for(let j=0;j<3&&j+1<W.length;j++){const P=X.bg.get(ck(W[j])+" "+ck(W[j+1]));if(!P||P.length>600)continue;
+    for(const g of P){const st=align(W.slice(j),X.ws.slice(g,g+(W.length-j)*2+4));if(!st.length)continue;const n=st.reduce((s,x)=>s+x[3],0),at=g+st[0][2];
+      R.push([at,n]);if(!B||n>B.n)B={n,g:at,k:j+st[0][0]}}}
+  if(!B||B.n<4||R.some(([g,n])=>Math.abs(g-B.g)>4&&n>=B.n))return null;return B}
+/* the parts: a stretch of Quran (one surah at a time), or what lies between (takbir, tasmi', amin, salam, other words) */
+function recParts(H,A){const P=[];
+  let i=0;while(i<H.length){if(A[i]>=0){const s0=sOf(Math.floor(A[i]/1000));let j=i,last=i;while(j<H.length&&(A[j]<0?j-last<6:sOf(Math.floor(A[j]/1000))===s0&&Math.floor(A[j]/1000)>=Math.floor(A[last]/1000)-1)){if(A[j]>=0)last=j;j++}
+      P.push({k:"q",from:H[i].ms,to:H[last].ms+900,a:Math.floor(A[i]/1000),b:Math.floor(A[last]/1000),i0:i,i1:last});i=last+1}
+    else{let j=i;while(j<H.length&&A[j]<0)j++;
+      /* the gap, phrase by phrase: «الله أكبر», «سمع الله لمن حمده», «آمين», «السلام عليكم», and other words (three or more) */
+      const T=H.slice(i,j).map(x=>x.w);let o=-1;const flush=e=>{if(o>=0&&e-o>=3)P.push({k:"o",from:H[i+o].ms,to:H[i+e-1].ms+900});o=-1};
+      for(let q=0;q<T.length;){const two=T[q]+" "+(T[q+1]||""),four=T.slice(q,q+4).join(" ");let k="",n=1;
+        if(/^سمع ?الله ?لمن ?حمده/.test(four)){k="s";n=4}else if(/^السلام ?عليكم/.test(two)){k="m";n=2}else if(/^امين$/.test(T[q])){k="n"}else if(/^الله اكبر$/.test(two)){k="t";n=2}
+        if(k){flush(q);const last=P[P.length-1];if(last&&last.k===k&&H[i+q].ms-last.to<3000)last.to=H[i+q+n-1].ms+900;else P.push({k,from:H[i+q].ms,to:H[i+Math.min(T.length,q+n)-1].ms+900});q+=n}else{if(o<0)o=q;q++}}
+      flush(T.length);i=j}}
+  /* rak'ahs: each al-Fatiha from its start opens one */
+  let rk=0;P.forEach(p=>{if(p.k==="q"&&sOf(p.a)===0&&aOf(p.a)<=2)rk++;p.r=rk});return P}
+function recSum(P){const q=P.filter(p=>p.k==="q"),rk=Math.max(0,...P.map(p=>p.r||0)),S=[...new Set(q.filter(p=>sOf(p.a)!==0).map(p=>SUR[sOf(p.a)][0]))];
+  return (rk>=2?numW(rk,"ركعة واحدة","ركعتان","ركعات","ركعة")+(S.length?" │ ":""):"")+S.slice(0,3).join("، ")+(S.length>3?"…":"")}
+const REC_K={s:"سمع الله لمن حمده",m:"التسليم",n:"آمين",t:"تكبير",o:"كلام"};
+async function recPlay(id){const r=recList().find(x=>x.id===id);if(!r)return recOpen();let D;
+  try{const f=await nat("Filesystem","readFile",{path:`rec/${id}.json`,directory:"DATA",encoding:"utf8"});D=JSON.parse(f.data)}catch(e){D={ms:[],a:[],parts:[]}}
+  const {uri}=await nat("Filesystem","getUri",{path:`rec/${id}.${r.ext}`,directory:"DATA"});recStop();
+  REC.cur={r,D};const au=new Audio(CAP.convertFileSrc(uri));REC.au=au;au.preload="auto";
+  $("qzTitle").textContent=r.title;$("qzMeta").textContent=(r.sum?r.sum+" │ ":"")+mmss(r.dur);
+  const chip=(p,i)=>`<button class="chip rc-p" data-pi="${i}">${p.k==="q"?(p.r&&sOf(p.a)===0?`الركعة ${ar(p.r)}: `:"")+SUR[sOf(p.a)][0]+(sOf(p.a)===sOf(p.b)?` ${ar(aOf(p.a))}${p.b!==p.a?"–"+ar(aOf(p.b)):""}`:""):REC_K[p.k]}</button>`;
+  $("qzBody").innerHTML=`<div class="rc rc-pl"><div class="rc-tx" id="recTx" aria-live="off"></div><p class="rc-ref" id="recRef"></p>
+    ${D.parts.length?`<div class="rc-ps" role="group" aria-label="أجزاء التسجيل">${D.parts.map(chip).join("")}</div>`:""}
+    <input type="range" id="rcSeek" min="0" max="${Math.max(1,r.dur)}" value="0" step="100" aria-label="الموضع في التسجيل" dir="ltr">
+    <div class="rc-tm"><span id="rcT0">${mmss(0)}</span><span>${mmss(r.dur)}</span></div>
+    <div class="rc-c"><button class="ib" data-rc="f" aria-label="تقدّم ١٥ ثانية"><svg viewBox="0 0 24 24"><path d="M13 6.5a6.5 6.5 0 1 0 5.6 3.2"/><path d="M18.5 4v5.5H13"/></svg></button><button class="ib rc-pp" data-rc="p" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path d="M8.5 6v12l9.5-6z"/></svg></button><button class="ib" data-rc="b" aria-label="رجوع ١٥ ثانية"><svg viewBox="0 0 24 24"><path d="M11 6.5a6.5 6.5 0 1 1-5.6 3.2"/><path d="M5.5 4v5.5H11"/></svg></button></div>
+    <div class="qz-f"><button class="kh-x" id="rcBack">تسجيلاتي</button><button class="kh-x" id="rcMu">في المصحف</button><button class="kh-x q" id="rcDel">احذف</button></div></div>`;
+  recSheet();recPaint(0);au.ontimeupdate=()=>{};au.onended=()=>recPP(false);clearInterval(REC.t);REC.t=setInterval(()=>{if(REC.au===au&&!au.paused)recPaint(au.currentTime*1000)},90)}
+function recAt(ms){const D=REC.cur&&REC.cur.D;if(!D)return -1;let lo=0,hi=D.ms.length-1,k=-1;while(lo<=hi){const m=(lo+hi)>>1;if(D.ms[m]<=ms){k=m;lo=m+1}else hi=m-1}
+  while(k>=0&&D.a[k]<0&&ms-D.ms[k]<4000)k--;return k>=0&&D.a[k]>=0&&ms-D.ms[k]<4000?k:-1}
+function recPaint(ms){const C=REC.cur;if(!C)return;const tx=$("recTx");if(!tx)return;const k=recAt(ms),v=k>=0?C.D.a[k]:-1,id=v>=0?Math.floor(v/1000):0,wi=v>=0?v%1000:-1,tier=C.r.tier;
+  $("rcSeek").value=String(Math.round(ms));$("rcT0").textContent=mmss(ms);
+  {const p=C.D.parts.findIndex(x=>ms>=x.from-300&&ms<=x.to);document.querySelectorAll(".rc-p").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===p)));
+    if(!id){const P=C.D.parts[p];tx.dataset.id="";tx.textContent=P&&P.k!=="q"?REC_K[P.k]:tier==="x"?"صوت فقط":"…";$("recRef").textContent="";return}}
+  if(tx.dataset.id!==String(id)){tx.dataset.id=String(id);tx.innerHTML=AW[id].map((w,i)=>`<span data-i="${i}">${escH(qY(w))}</span>`).join(" ")+` <span class="rc-n">${ar(aOf(id))}</span>`;$("recRef").textContent=`${SUR[sOf(id)][0]} │ الآية ${ar(aOf(id))}`}
+  if(tier==="w")tx.querySelectorAll("span[data-i]").forEach(s=>{const i=+s.dataset.i;s.classList.toggle("on",i===wi);s.classList.toggle("dn",i<wi)})}
+function recPP(on){const a=REC.au;if(!a)return;if(on==null)on=a.paused;if(on){if(player.on)setPlaying(false);a.play().catch(()=>toast("تعذّر تشغيل التسجيل"))}else a.pause();
+  const b=document.querySelector(".rc-pp");if(b){b.setAttribute("aria-label",on?"إيقاف مؤقت":"تشغيل");b.innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8.5 6v12l9.5-6z"/></svg>'}}
+function recSeek(ms){const a=REC.au;if(!a)return;try{a.currentTime=Math.max(0,ms)/1000}catch(e){}recPaint(Math.max(0,ms))}
+function recStop(){clearInterval(REC.t);REC.t=0;if(REC.au){try{REC.au.pause();REC.au.removeAttribute("src");REC.au.load()}catch(e){}REC.au=null}}
+$("qzBody").addEventListener("click",e=>{if(!$("qzBody").querySelector(".rc"))return;
+  if(e.target.closest("#rcX")){quizClose();return}
+  if(e.target.closest("#rcAdd")){recPick();return}
+  if(e.target.closest("#rcCancel")){REC.busy=false;nat("Tape","cancel").catch(()=>{});recOpen();return}
+  const r=e.target.closest("[data-rid]");if(r){recPlay(r.dataset.rid);return}
+  if(e.target.closest("#rcBack")){recOpen();return}
+  const c=e.target.closest("[data-rc]");if(c&&REC.au){const a=REC.au,d=c.dataset.rc;if(d==="p")recPP();else recSeek(a.currentTime*1000+(d==="f"?15000:-15000));return}
+  const p=e.target.closest("[data-pi]");if(p&&REC.cur){const P=REC.cur.D.parts[+p.dataset.pi];if(P){recSeek(P.from-200);recPP(true)}return}
+  if(e.target.closest("#rcMu")&&REC.cur){const k=recAt(REC.au?REC.au.currentTime*1000:0),v=k>=0?REC.cur.D.a[k]:(REC.cur.D.a.find(x=>x>=0)||-1);if(v<0){toast("لا آية في هذا الموضع");return}
+    const id=Math.floor(v/1000);recPP(false);quizClose();setTimeout(()=>{goTo(pOf(id));selA=id;paintHL();setTimeout(()=>{if(selA===id&&$("sheet").hidden){selA=0;paintHL()}},2600)},reduce?0:300);return}
+  if(e.target.closest("#rcDel")&&REC.cur){const x=REC.cur.r;toastA(`سيُحذف «${x.title}» من هاتفك`,"احذف",async()=>{recStop();REC.list=recList().filter(y=>y.id!==x.id);recSave();
+      for(const f of [`rec/${x.id}.${x.ext}`,`rec/${x.id}.json`])try{await nat("Filesystem","deleteFile",{path:f,directory:"DATA"})}catch(err){}recOpen()});return}});
+$("qzBody").addEventListener("input",e=>{if(e.target.id==="rcSeek")recSeek(+e.target.value)});
 function markNotErr(el){if(!el||!el.isConnected)return;const k=mKey(el);notErr.add(k);store.set("mushaf.notErr",JSON.stringify([...notErr].slice(-600)));
   LS.se.delete(k);el.classList.remove("err","vw","chk");mistakeUndo(el);
   if(LS.hold===el){const nx=hiddenNext(60),hI=nx.findIndex(x=>x[1]===el);if(hI>=0){for(let q=0;q<=hI;q++){revealNext(nx[q][0]);LS.lit.push(nx[q][1])}skipMarks()}
@@ -9114,7 +9553,10 @@ natOn("Speech","vowels",d=>{if(!LS.on||!memo.follow)return;const ws=LS.ph.get(d.
   if(d.u){try{vowelCheckU(ws,d.sym||[],d.prob||[])}catch(e){}return}
   hphGet().then(()=>{try{vowelCheck(ws,d.sym||[],d.prob||[])}catch(e){}})});
 natOn("Speech","error",d=>{if(!LS.on)return;const c=d&&d.code;if(c===9){micStop();toast("اسمح للتطبيق باستعمال الميكروفون من إعدادات الجهاز")}else if(c===-2){micStop();toast("انقطع الاستماع، اضغط الميكروفون لتكمل")}else if(c===-3){LS.q=false;LS.fb=true;LS.done=0;$("mSub").textContent=micMsg();toast(d.again?"توقف محرّك القرآن لأن الجهاز احتاج إلى الذاكرة، فأكملنا بمحرّك Google. وسيعود للعمل في المرة القادمة":(d.why&&console.warn("qasr fallback: "+String(d.why).slice(0,200)),"لم يعمل محرّك القرآن على هذا الجهاز، فأكملنا بمحرّك Google"))}else if(c===100)toast("لا يوجد اتصال بالإنترنت، وسأواصل الاستماع إليك من الجهاز نفسه");else if(c===12||c===13)toast("للاستماع بدون إنترنت حمّل اللغة العربية من إعدادات Google ← التعرّف على الكلام بلا إنترنت");else if(c===2||c===4)toast("الاستماع يحتاج إنترنت أو حزمة العربية بدون إنترنت من Google")});
-function micStart(){if(jdAsk())return;tqRun(true);HJ.seen=null;HJ.bad.clear();HJ.help.clear();LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
+/* ninety seconds with nothing heard: the microphone rests, to spare the battery (Mn 2026-12-27, from Ilmify) */
+function micIdle(){if(!LS.on){clearInterval(LS.idleIv);LS.idleIv=0;return}if(flH.au||player.on||ECHO.ph==="listen"||document.hidden){LS.heardT=Date.now();return}
+  if(Date.now()-(LS.heardT||Date.now())>90000){micStop();toast("توقف الاستماع بعد دقيقة ونصف من الصمت حفاظًا على البطارية. المس الميكروفون لتكمل")}}
+function micStart(){if(jdAsk())return;LS.pz=null;LS.heardT=Date.now();clearInterval(LS.idleIv);LS.idleIv=setInterval(micIdle,5000);clearTimeout(errPause.t);setTimeout(()=>flHearShow.pz&&flHearShow.pz(),0);tqRun(true);HJ.seen=null;HJ.bad.clear();HJ.help.clear();LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
   /* the Quran word list for telling a slip from a garbled word: built while the reader starts, not at the first slip */
   if(memo.follow&&!QLX&&!QLB)qSoon(qLexStep,700);
   const SR=PLAT==="electron"?null:window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -9124,13 +9566,13 @@ function micStart(){if(jdAsk())return;tqRun(true);HJ.seen=null;HJ.bad.clear();HJ
   if(!SR){no(PLAT==="electron"?"التسميع بالصوت متاح في تطبيق الهاتف، ولم يُتح بعد في نسخة "+DESK+". ويمكنك التسميع بإظهار الكلمات واحدة تلو الأخرى.":"التسميع بالصوت غير متاح في هذا المتصفح. جرّبه في Chrome، وسيكون مدمجاً في التطبيق.");return}
   const r=new SR();r.lang="ar-SA";r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
   LS.rec=r;LS.on=true;LS.used=0;LS.miss=0;
-  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;heardWords(bestAlt([...e.results[i]].map(x=>x.transcript)).trim().split(/\s+/),true)}};
+  r.onresult=e=>{LS.heardT=Date.now();for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;heardWords(bestAlt([...e.results[i]].map(x=>x.transcript)).trim().split(/\s+/),true)}};
   r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture")no("لم يُسمح بالميكروفون هنا. في التطبيق سيطلب الإذن مرة واحدة.");else if(e.error!=="no-speech"&&e.error!=="aborted")no("انقطع الاستماع، اضغط الميكروفون لتكمل.")};
   r.onend=()=>{if(LS.on){try{r.start()}catch(e){micStop()}}};
   try{r.start()}catch(e){no("تعذّر تشغيل الاستماع.");return}
   $("mMic").classList.add("on");$("mMic").setAttribute("aria-pressed","true");$("mSub").textContent=micMsg();
 }
-const micMsg=()=>{const eng=LS.q?"محرّك القرآن":LS.dev?"Google على الجهاز":LS.nat?"Google":"",hw=memo.follow&&LS.hw?LS.hw.concat(LS.hp?[LS.hp]:[]).slice(-4):[];
+const micMsg=()=>{if(LS.hint&&Date.now()-(LS.hintT||0)<6000)return LS.hint;const eng=LS.q?"محرّك القرآن":LS.dev?"Google على الجهاز":LS.nat?"Google":"",hw=memo.follow&&LS.hw?LS.hw.concat(LS.hp?[LS.hp]:[]).slice(-4):[];
   /* stopped on a red word: what to do, first */
   if(memo.follow&&LS.hold)return "أعد الكلمة الحمراء صحيحة"+(hw.length?" │ سمعت: "+hw.slice(-2).join(" "):"");
   if(hw.length)return (eng?eng+" │ ":"")+"سمعت: "+hw.join(" ");
@@ -9548,6 +9990,10 @@ function renderList(anim){
     const due=ps.filter(p=>db[p].due<=t),later=ps.filter(p=>db[p].due>t);
     if(!q)h+=`<button class="row" id="qzOpen"><span class="star" style="color:var(--orn)">؟</span><span class="rn"><b>اختبرني</b><small>عشرة أسئلة سريعة: الآية التالية، أكمل الآية، في أي سورة</small></span><span class="pg-n"></span></button>`;
     if(!q&&PLAT!=="electron")h+=`<button class="row" id="spOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="10.5" rx="3"/><path d="M5.8 10.8a6.2 6.2 0 0 0 12.4 0M12 17v3"/></svg></span><span class="rn"><b>اختبرني بصوتي</b><small>موضع عشوائي من محفوظك، أكمل منه بصوتك واحصل على درجة</small></span><span class="pg-n"></span></button>`;
+    if(!q){const P=hpGet();let sub="حفظ جديد كل يوم، ومراجعة قريبة وبعيدة، وتذكير إن بقي شيء";if(P){const d=hpToday(P),n=[d.sab,d.sbq,d.man].filter(Boolean),dn=n.filter(x=>x.done).length;sub=n.length?(dn===n.length?"أتممت ورد اليوم":`ورد اليوم: ${ar(dn)} من ${ar(n.length)}`)+(d.sab?" │ "+hpRef(d.sab.a,d.sab.b):""):"لا ورد اليوم"}
+      h+=`<button class="row" id="hpOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M8 13.5l2.5 2.5 5-5"/></svg></span><span class="rn"><b>خطة الحفظ والمراجعة</b><small>${escH(sub)}</small></span><span class="pg-n"></span></button>`}
+    if(!q&&PLAT!=="electron"){const W=wkAll(),o=W.filter(r=>!r.m).length;if(W.length)h+=`<button class="row" id="wkOpen"><span class="star sp-ic" style="color:var(--tj-md)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V19.5H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h11M9 8.5h6"/></svg></span><span class="rn"><b>كلماتي الضعيفة</b><small>${o?numW(o,"كلمة واحدة","كلمتان","كلمات","كلمة")+" للتدريب":"أتقنت كل ما أخطأت فيه"} │ تدرّب عليها آية آية</small></span><span class="pg-n"></span></button>`}
+    if(!q&&recOK())h+=`<button class="row" id="rcOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3"/></svg></span><span class="rn"><b>تسجيلاتي</b><small>صلاة إمامك أو تلاوة سجّلتها، تُعرض كلمةً كلمة مع ركعاتها</small></span><span class="pg-n"></span></button>`;
     if(!q&&PLAT!=="electron")h+=`<button class="row" id="ecOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5v5h3l4 3.5V6l-4 3.5z"/><path d="M14.5 9a4 4 0 0 1 0 6M17 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><span class="rn"><b>استمع ثم ردّد</b><small>آية آية: يقرؤها القارئ ثم تردّدها، من أول الصفحة المفتوحة</small></span><span class="pg-n"></span></button>`;
     if(!q&&PLAT!=="electron")h+=`<button class="row" id="rmRow"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="rn"><b>وضع التلاوة</b><small>اقرأ بصوتك فيتابعك كلمةً كلمة، مع أحكام التجويد وتنبيه المتشابهات</small></span><span class="pg-n"></span></button>`;
     if(!q)h+=`<button class="row" id="muOpen"><span class="star sp-ic" style="color:var(--orn)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></span><span class="rn"><b>المتشابهات</b><small>الآيات المتشابهة في اللفظ، مرتّبة بالأجزاء</small></span><span class="pg-n"></span></button>`;
@@ -9604,7 +10050,7 @@ $("list").addEventListener("change",e=>{const k=e.target.dataset&&e.target.datas
 $("list").addEventListener("click",e=>{if(e.target.closest("#hlQ,[data-hren]"))return;{const fv=e.target.closest("[data-fav]");if(fv){const i=+fv.dataset.fav,F=sFav(),k=F.indexOf(i),on=k<0;on?F.push(i):F.splice(k,1);store.set("mushaf.sFav",F.join(","));const sc=$("list").scrollTop,top=fv.getBoundingClientRect().top;renderList();
   /* keep the tapped row where the finger is, though the favourites above it grew or shrank */
   const nb=[...$("list").querySelectorAll(`[data-fav="${i}"]`)].pop();$("list").scrollTop=sc+(nb?nb.getBoundingClientRect().top-top:0);toast(on?"أُضيفت إلى المفضّلة":"أُزيلت من المفضّلة");return}}if(e.target.closest("#srApx")){srApx=true;const sc=$("list").scrollTop;renderList();$("list").scrollTop=sc;return}const hb=e.target.closest("[data-hby]");if(hb){hlBy=hb.dataset.hby;store.set("mushaf.hlBy",hlBy);document.querySelectorAll("[data-hby]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.hby===hlBy)));$("hlRows").innerHTML=hlRows();return}const mf=e.target.closest("[data-mf]");if(mf){mFilt=mf.dataset.mf;const sc=$("list").scrollTop;renderList(true);$("list").scrollTop=sc;return}const jm=e.target.closest("[data-jm]");if(jm){const j=+jm.dataset.jm;jmOpen=jmOpen===j?0:j;const old=$("list").querySelector(".jmap");if(old){const t=document.createElement("div");t.innerHTML=jmapHTML();const n=t.firstElementChild;old.replaceWith(n);n.classList.add("re")}return}
-  if(e.target.closest("#qzOpen")){closeIndex();setTimeout(quizOpen,reduce?0:280);return}if(e.target.closest("#spOpen")){closeIndex();setTimeout(spotStart,reduce?0:280);return}if(e.target.closest("#rmRow")){closeIndex();setTimeout(rmHome,reduce?0:280);return}if(e.target.closest("#muOpen")){muOpen();return}if(e.target.closest("#muBack")){muBack();return}{const mj=e.target.closest("[data-mj]");if(mj){muJ=+mj.dataset.mj;renderList();$("list").scrollTop=0;muChip();return}const ms=e.target.closest("[data-ms]");if(ms){setMutSet(ms.dataset.ms);return}}if(e.target.closest("#ecOpen")){const id=pStart(deckPages()[0]||cur);closeIndex();setTimeout(()=>echoStart(id),reduce?0:280);return}const b=e.target.closest("[data-p]");if(!b)return;closeIndex();const a=+b.dataset.a||0;if(b.dataset.memo&&!memo.on)setTimeout(()=>setMemo(true),reduce?0:300);
+  if(e.target.closest("#qzOpen")){closeIndex();setTimeout(quizOpen,reduce?0:280);return}if(e.target.closest("#spOpen")){closeIndex();setTimeout(spotStart,reduce?0:280);return}if(e.target.closest("#rmRow")){closeIndex();setTimeout(rmHome,reduce?0:280);return}if(e.target.closest("#muOpen")){muOpen();return}if(e.target.closest("#muBack")){muBack();return}{const mj=e.target.closest("[data-mj]");if(mj){muJ=+mj.dataset.mj;renderList();$("list").scrollTop=0;muChip();return}const ms=e.target.closest("[data-ms]");if(ms){setMutSet(ms.dataset.ms);return}}if(e.target.closest("#rcOpen")){closeIndex();setTimeout(()=>recOpen(),reduce?0:280);return}if(e.target.closest("#hpOpen")){closeIndex();setTimeout(()=>hpOpen(),reduce?0:280);return}if(e.target.closest("#wkOpen")){closeIndex();setTimeout(()=>wkOpen(),reduce?0:280);return}if(e.target.closest("#ecOpen")){const id=pStart(deckPages()[0]||cur);closeIndex();setTimeout(()=>echoStart(id),reduce?0:280);return}const b=e.target.closest("[data-p]");if(!b)return;closeIndex();const a=+b.dataset.a||0;if(b.dataset.memo&&!memo.on)setTimeout(()=>setMemo(true),reduce?0:300);
   if(b.dataset.note){setTimeout(()=>{goTo(+b.dataset.p);shK="nt";setTimeout(()=>openAyah(a),reduce?0:350)},reduce?0:260);return}
   /* an ayah from «المتشابهات»: its page, then the ayah window on its twins */
   if(b.dataset.mu){setTimeout(()=>{goTo(+b.dataset.p);setTimeout(()=>{lastMs=performance.now();openAyah(a)},reduce?0:350)},reduce?0:260);return}
@@ -11551,7 +11997,7 @@ const SU=[
     act:(x,e)=>{if(e.type==="click"&&x.closest("[data-a=rec]"))rpOpen()},sum:["القارئ",$("recSelN").textContent]},
    suTg("bWl","إضاءة الكلمة مع التلاوة","إضاءة ناعمة تسير مع القارئ على الكلمة التي يقرؤها")];
    if(!$("bgRow").hidden)L.push(suTg("bBg","التلاوة في الخلفية","تستمر التلاوة إذا خرجت من التطبيق أو أطفأت الشاشة"));
-   if(!$("bFollow").hidden){const sub=[["vwRow","bVw","تنبيه الحركات","تصير الكلمة حمراء إذا قرأت حركتها على غير وجهها"],["esRow","bEs","لا تكمل حتى أصحح الخطأ","تتوقف المتابعة عند الخطأ وتعود كلمتين حتى تقرأها صحيحة"],["ebRow","bEb","اهتزاز وصوت عند الخطأ","هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء"]]
+   if(!$("bFollow").hidden){const sub=[["vwRow","bVw","تنبيه الحركات","تصير الكلمة حمراء إذا قرأت حركتها على غير وجهها"],["ebRow","bEb","اهتزاز وصوت عند الخطأ","هزة خفيفة ونغمة هادئة حين تصير الكلمة حمراء"]]
        .filter(([r])=>!$(r).hidden).map(([,id,t,n])=>{const on=$(id).getAttribute("aria-checked")==="true";return `<div class="su-r su-tg" data-a="${id}"><div class="su-t">${t}<small>${n}</small></div><button class="su-sw" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`}).join("");
      L.push({h:`<div class="su-t">تتبّع التلاوة بالصوت<small>اقرأ من حفظك، فيتابعك التطبيق كلمةً كلمة ويلوّن ما أخطأت فيه. يُطلب إذن الميكروفون أول مرة تضغط فيها «تتبّع التلاوة» فقط</small></div>${sub?`<div class="su-sub">${sub}</div>`:""}`,
        act:(x,e)=>{const a=e.type==="click"&&x.closest("[data-a]");if(a&&$(a.dataset.a))$(a.dataset.a).click()}})}
