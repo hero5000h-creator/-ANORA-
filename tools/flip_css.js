@@ -4,7 +4,7 @@
    interface reads from the left as Arabic reads from the right. Never mirrored: the mushaf and every Quran or Arabic
    text box (they stay right to left in English too) and the rules written for English already. */
 const postcss = require("postcss"), rtlcss = require("rtlcss");
-const KEEP = /#book\b|#bookwrap|\.pg\b|\.leaf|#flip|#curl|\.curl|#turn|\.turn|\.fltx|\.fb\b|\.trAr|#shText|\.qtx|#rcTx|\.az-txt|html\.en|\.trEn|\.trN|\.trF|\.az-en|\.shTr|\.trSrc|lang="en"|lang="ar"|#range\b|\.edge\b|#stage\b|\.gut\b|\.ln\b|\.lb\b|\.rub\b|\.sh\b|\.sh-n|\.box\b|\.shd\b|#backwrap|#rehal|#measure|\.hlb\b|\.wbw\b|\.wb-m b|\.wb-r b|\.wb-s q|#rcBig|#rcLens|\.tjv|\.cay\b|#sx\b|\.scrub\b|\.trk\b|#trk|#bubble|\.v-i[a-z]|(^|[\s>+~])q([.:\[\s>]|$)/;
+const KEEP = /#book\b|#bookwrap|\.pg\b|\.leaf|#flip|#curl|\.curl|#turn|\.turn|\.fltx|\.fb\b|\.trAr|#shText|\.qtx|#rcTx|\.az-txt|html\.en|\.trEn|\.trN|\.trF|\.az-en|\.shTr|\.trSrc|lang="en"|lang="ar"|#range\b|\.edge\b|#stage\b|\.gut\b|\.ln\b|\.lb\b|\.rub\b|\.sh\b|\.sh-n|\.box\b|\.shd\b|#backwrap|#rehal|#measure|\.hlb\b|\.wbw\b|\.wb-m b|\.wb-r b|\.wb-s q|#rcBig|#rcLens|\.tjv|\.cay\b|\.scrub\b|\.trk\b|#trk|#bubble|\.v-i[a-z]|(^|[\s>+~])q([.:\[\s>]|$)/;
 /* animations of Arabic letters (the tajweed pictures, the ink that reveals an ayah) and of the mushaf's page */
 const KEEPK = /^(tjM1|tjM2|tjL1|tjL2|inkIn|pageFlap)$/;
 let css = "";
@@ -23,6 +23,14 @@ process.stdin.on("end", () => {
   });
   /* a value the app measures on the screen (a camera cutout, a pointer, a bar's tail) is a real left or right: kept */
   root.walkRules(r => { if (r.nodes.some(d => d.type === "decl" && /var\(--(cut|cam|tx|ox)/.test(d.value)) && !(r.prev() && r.prev().type === "comment")) r.before(postcss.comment({ text: "rtl:ignore" })) });
+  /* a layer the script places with screen coordinates (left:0;top:0 then a translate, or a corner origin) follows those
+     coordinates, not the reading direction: the mode-opening sheet, the reading pills, the sky's words. Kept */
+  root.walkRules(r => {
+    if (r.parent && r.parent.type === "atrule" && /keyframes/.test(r.parent.name)) return;
+    const d = {}; r.each(n => { if (n.type === "decl") d[n.prop] = n.value.trim() });
+    const placed = (d.left === "0" && d.top === "0" && !("right" in d) && !("bottom" in d)) || d["transform-origin"] === "0 0";
+    if (placed && !(r.prev() && r.prev().type === "comment")) r.before(postcss.comment({ text: "rtl:ignore" }));
+  });
   root.walkAtRules(/keyframes/, a => { if (KEEPK.test(a.params)) { a.before(postcss.comment({ text: "rtl:begin:ignore" })); a.after(postcss.comment({ text: "rtl:end:ignore" })) } });
   const out = postcss.parse(rtlcss.process(root.toString(), { autoRename: false }));
   out.walkComments(c => c.remove());
