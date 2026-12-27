@@ -4648,6 +4648,10 @@ function resize(){if(!started)return;
       try{wrap.animate([{transform:`${base} translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${k.toFixed(4)})`},{transform:base}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});resize.gl=performance.now()+320/* the next pages wait for the glide */}catch(e){}}}
 }
 function layoutIdle(){
+  /* the ayahs with their meanings (English's first view, and the large print) cover the mushaf whole: its pages are
+     neither built nor laid out under them. Each page change there built the hidden page and its neighbours (a long
+     task of about 90 ms per turn on a slow phone); leaving that view calls this again and builds them */
+  let fa=false;try{fa=flowActive()}catch(e){}if(fa){clearTimeout(layoutIdle.t);lzDrop();ui();return}
   /* the pages staying on show are never parked in between: that would re-style their whole text */
   park(mode==="spread"?[get(cur),get(cur+1)]:[get(cur)]);
   if(mode==="spread"){place(get(cur),W);place(get(cur+1),0)}
@@ -4948,6 +4952,9 @@ async function autoFlip(kind,target){
   if(target===undefined){if(!canGo(kind))return;target=cur+(kind==="fwd"?1:-1)*(mode==="spread"?2:1)}
   if(target===cur) return;
   const st=turnSt();
+  /* over the ayahs with their meanings (a key, a volume key, auto turn, a search result) the text slides in as a
+     swipe brings it, instead of a whole page turn played out of sight under them */
+  if(flowActive()){hideHint();try{azNudgeHide()}catch(e){}flowDir=target>cur?1:-1;flowShown=false;zoomReset(true);if(typeof atRestart==="function")atRestart();jumpTurn(target);return}
   if(st==="none"){hideHint();try{azNudgeHide()}catch(e){}jumpTurn(target);return}
   busy=true;hzPing();hideHint();paperFx();try{azNudgeHide()}catch(e){}
   if(st==="slide"){const f=setupSlide(kind,target);f.auto=1;f.landing=1;await tween(f,mode==="spread"?580:520,t=>[f.dir*f.vw*eSlide(t),0]);finish(f,true);busy=false;flipNext();return}
@@ -6895,17 +6902,18 @@ function hitRow(r){
    Harakat, Quranic marks and the hamza seat are ignored, and the Uthmani spellings are allowed both ways:
    the small (dagger) alif may be read as an alif or left out (الكتاب / الرحمن), and a small waw or ya as a letter or not. */
 const SMALL={"ۥ":"و","ۦ":"ي","ۧ":"ي"},WDROP=/[ً-ٟۖ-ۭـء]/;
-function wForms(w){const f=[];
-  for(const dag of [0,1])for(const sm of [0,1]){let n="";
-    for(let i=0;i<w.length;i++){const c=w[i];
-      if(c==="و"&&w[i+1]==="ٰ"&&dag)continue; // صلوٰة read صلاة
-      if(c==="ٰ"){if(dag)n+="ا";continue}
-      if(SMALL[c]){if(sm)n+=SMALL[c];continue}
-      if("أإآٱ".includes(c)){n+="ا";continue}
-      if(WDROP.test(c)||/[^؀-ۿ]/.test(c))continue;
-      n+=MAPC[c]||c}
-    if(n&&!f.includes(n))f.push(n)}
-  return f}
+/* each letter is classed once (WFK): kept as itself, mapped, dropped, or a small alif / small waw-ya whose reading
+   differs between the four forms. The four forms are built in one pass; read letter by letter four times over (two
+   regex tests per letter) this was half of the word index's cost, about 0.4 s of a slow phone's idle time */
+const WFK=new Map();
+function wfk(c){let k=WFK.get(c);if(k===undefined){k=c==="ٰ"?1:SMALL[c]?2:"أإآٱ".includes(c)?"ا":(WDROP.test(c)||/[^؀-ۿ]/.test(c))?"":(MAPC[c]||c);WFK.set(c,k)}return k}
+function wForms(w){let a="",b="",c="",d="";/* a: neither, b: small waw/ya read, c: small alif read, d: both */
+  for(let i=0;i<w.length;i++){const ch=w[i],k=wfk(ch);
+    if(k===1){c+="ا";d+="ا";continue}
+    if(k===2){const x=SMALL[ch];b+=x;d+=x;continue}
+    if(ch==="و"&&w[i+1]==="ٰ"){a+=k;b+=k;continue}/* صلوٰة read صلاة: the waw goes where the small alif is read */
+    a+=k;b+=k;c+=k;d+=k}
+  const f=[];for(const n of [a,b,c,d])if(n&&!f.includes(n))f.push(n);return f}
 let WX=null,WXB=null;
 /* the word index takes about a second to build on a mid-range phone, which the first search used to wait for:
    it is now built a few milliseconds at a time while the app sits idle, and a search before it is done finishes it */
@@ -11515,7 +11523,10 @@ root.dir=EN?"ltr":"rtl";root.lang=EN?"en":"ar";
    weak phone), and they came twice a few seconds after every start */
 function bakeTex(){const cs=getComputedStyle(root),out={};
   const V=["--grain","--fiber"].map(v=>[v,/url\(\s*"(data:image\/svg\+xml[^"]*)"/.exec(cs.getPropertyValue(v))]).filter(x=>x[1]);let left=V.length;
-  const fin=()=>{if(--left>0)return;Object.keys(out).forEach(v=>root.style.setProperty(v,`url(${out[v]})`))};
+  /* given to the four layers that draw them, not to the root: a custom property changed on the root restyled every
+     element of the app (about 1,100, a 75 ms stall on a slow phone two seconds after it opened) */
+  const fin=()=>{if(--left>0)return;const k=Object.keys(out);if(!k.length)return;const st=document.createElement("style");st.id="texB";
+    st.textContent="#bookwrap::after,.pg::before,#flow::before,.acard::before{"+k.map(v=>v+":url("+out[v]+")").join(";")+"}";document.head.appendChild(st)};
   V.forEach(([v,m])=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=im.naturalWidth||180;c.height=im.naturalHeight||180;c.getContext("2d").drawImage(im,0,0);
     c.toBlob(b=>{if(b)out[v]=URL.createObjectURL(b);fin()},"image/png");return}catch(e){}fin()};im.onerror=fin;im.src=m[1]})}
 /* the opening screen's rosette is drawn by the main thread (a stroke's dash moves): the app's first build (a second on
