@@ -1424,7 +1424,7 @@ html.electron :focus-visible{outline:2px solid var(--orn);outline-offset:2px}
 .gart{height:150px;display:grid;place-items:center;margin:-4px -4px 8px;border-radius:16px;background:var(--paper)}
 .gart svg{width:150px;height:130px}
 .gcard h2{font-family:var(--f-display);font-size:22px;margin:4px 0 8px}
-.gcard p{margin:0 auto 16px;font-size:15px;line-height:1.8;color:var(--muted);max-width:30ch;min-height:5.4em}
+.gcard p{margin:0 auto 16px;font-size:15px;line-height:1.8;color:var(--muted);max-width:30ch;min-height:5.4em;text-wrap:pretty}
 .gdots{display:flex;justify-content:center;gap:0;margin-bottom:16px}
 .gdots i{width:20px;height:7px;margin-inline:-1px;clip-path:inset(0 6.5px round 4px);background:var(--line);transition:clip-path .25s,background-color .25s}
 .gdots i.on{clip-path:inset(0 0 round 4px);background:var(--orn)}
@@ -11253,7 +11253,9 @@ function sxGo(k,save,cut){if(save&&sxGo.touched){store.set("mushaf.start",$("sxS
   else if(k==="wb")wbOpenUI(sxWbId());
   else if(k==="sky")skyOpen();
   else if(k==="rm"){rmHome();$("rm").classList.add("sxc")}
-  else setCalm(false);
+  else{setCalm(false);
+    /* first time on the mushaf after a new install: the three gesture cards, once the start screen has cleared */
+    if(!store.get("mushaf.intro")&&!navigator.webdriver&&$("guide").hidden)setTimeout(()=>{if(!store.get("mushaf.intro")&&!sxOn&&!suOn)guide(true)},reduce?0:520)}
   if(sec&&k!=="rm"){const z=$(k);if(z)z.classList.remove("in")}
   if(k==="az"||k==="wb"||k==="sky"||k==="rm")sxFrom=k}
 /* a card chosen on the start screen opens into its mode (see #mdV in the style). The mode is opened at once under the start
@@ -11463,11 +11465,14 @@ function suGo(i){clearTimeout(suAct.t);suI=Math.max(0,Math.min(SU.length-1,i));i
   setTimeout(()=>{const t=$("suT");if(t)t.focus({preventScroll:true})},60)}
 function suShow(i){if(suOn)return;suOn=true;suFocus=document.activeElement;showPrefs(false);try{contHide()}catch(e){}hideHint();root.classList.add("suOn");
   const z=$("su");clearTimeout(suHide.t);z.classList.remove("out");z.hidden=false;suGo(i||0);setTimeout(()=>$("suGo").focus({preventScroll:true,focusVisible:false}),80)}
-function suHide(){if(!suOn)return;suPickClose();suOn=false;root.classList.remove("suOn");const z=$("su");z.classList.remove("in");if(reduce){z.hidden=true;return}z.classList.add("out");suHide.t=setTimeout(()=>{if(!suOn){z.hidden=true;z.classList.remove("out")}},230)}
-function suDone(){store.set("mushaf.setup","1");const first=suFirst;suFirst=false;suHide();
-  /* the start choice was made in the setup: the start screen is not shown once more «to introduce it» on a later launch */
-  if(first)store.set("mushaf.sxSeen","1");
-  if(first&&!store.get("mushaf.intro"))setTimeout(()=>{gBoot=true;guide(true)},reduce?0:260);else if(suFocus&&suFocus.focus)suFocus.focus({preventScroll:true})}
+function suHide(){if(!suOn)return;suPickClose();suOn=false;root.classList.remove("suOn");const z=$("su");z.classList.remove("in");if(reduce){z.hidden=true;z.style.animation="";return}z.classList.add("out");suHide.t=setTimeout(()=>{if(!suOn){z.hidden=true;z.classList.remove("out");z.style.animation=""}},230)}
+/* the first run goes from the setup straight to the start screen (Mn 2026-12-27): the start screen comes in over the setup
+   while the setup goes under it, so the mushaf page is never seen between them. The page gestures guide waits for the
+   first time «القرآن الكريم» is opened (sxGo), where it is about the page in front of the reader */
+function suDone(){store.set("mushaf.setup","1");const first=suFirst;suFirst=false;
+  if(first){suPickClose();suOn=false;root.classList.remove("suOn");sxShow();const z=$("su");clearTimeout(suHide.t);
+    suHide.t=setTimeout(()=>{if(!suOn){z.hidden=true;z.classList.remove("in","out");z.style.animation=""}},reduce?0:320);return}
+  suHide();if(suFocus&&suFocus.focus)suFocus.focus({preventScroll:true})}
 /* a new install sees it once (unless a test driver runs the page: ?setup asks for it) */
 const suWant=()=>(!store.get("mushaf.setup")&&!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]setup\b/.test(location.search);
 $("su").dataset.lamp=$("su").querySelector(".su-lamp").outerHTML;$("su").querySelector(".su-lamp").remove();
@@ -11547,7 +11552,9 @@ function start(){if(started)return;started=true;liteSet();liteProbe();setTimeout
   setWarm(store.get("mushaf.warm"));$("bWake").setAttribute("aria-checked",String(wakeOn));$("bSnd").setAttribute("aria-checked",String(sndOn));$("bBuzz").setAttribute("aria-checked",String(buzzOn));wake();
   addEventListener("pointerdown",wake,{passive:true});$("app").classList.toggle("tajweed",tajOn);if(mutOn)setMut(true,true);markView();setCover(root.dataset.cover,false);ornaments();resize();{const l=$("loading"),w=reduce?0:Math.max(0,1750-(performance.now()-splT));setTimeout(()=>{l.classList.add("out");if(!reduce){/* the start screen waited whole under the opening screen: its cards come in as the ground clears */
       if(sxOn){const z=$("sx");setTimeout(()=>{if(sxOn&&!sxPick.on){z.classList.remove("in");z.classList.add("bk");void z.offsetWidth;z.classList.add("in")}},190)}const bw=$("bookwrap");bw.classList.add("intro");setTimeout(()=>bw.classList.remove("intro"),800)}setTimeout(()=>l.remove(),reduce?0:640)},w)}{const n=+store.get("mushaf.hintN")||0;store.set("mushaf.hintN",String(n+1));if(n>=3)hideHint();else setTimeout(hideHint,6000)}
-  if(suWant()){suFirst=true;if(!store.get("mushaf.start"))store.set("mushaf.start","ask");sxMark();setTimeout(()=>suShow(0),reduce?0:700)}
+  /* a new install: the setup waits whole under the opening screen and is uncovered as it fades (it used to fade in 0.7 s
+     later, over the mushaf page that showed between the two) */
+  if(suWant()){suFirst=true;if(!store.get("mushaf.start"))store.set("mushaf.start","ask");sxMark();$("su").style.animation="none";suShow(0)}
   else if((!store.get("mushaf.intro")&&!navigator.webdriver)||/[?&]intro\b/.test(location.search)){if(!store.get("mushaf.start"))store.set("mushaf.start","ask");setTimeout(()=>{gBoot=!/[?&]intro\b/.test(location.search);guide(true)},400)}
   else if(sxBoot());
   else if((hadLast&&!navigator.webdriver)||/[?&]cont\b/.test(location.search))setTimeout(contShow,500);else setCalm(false);
