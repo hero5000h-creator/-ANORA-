@@ -1223,6 +1223,7 @@ html.lite .tjv *{animation:none!important}
 .rm-b button{all:unset;box-sizing:border-box;min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer}
 .rm-b button.q{border:0;color:var(--muted)}
 .wk-f{margin:2px 0 12px}
+.rh-wk{all:unset;cursor:pointer;display:block;margin:6px 2px 0;padding:8px 0;font-size:13px;font-weight:600;color:var(--orn)}
 .wk-l{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,460px);overflow:auto;margin:0 -4px;padding:0 4px}
 .wk-r{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .wk-r.m{opacity:.78}
@@ -3749,7 +3750,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <div class="rh-row rh-sw"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></i><span><b>تنبيه الآيات المتشابهة</b><small>عند الوصول إلى آية لها نظير، يظهر موضع نظيرتها وأين تختلفان</small></span><button class="tg" id="rmMs" role="switch" aria-checked="true" aria-label="تنبيه الآيات المتشابهة"></button></div>
         <section class="rh-rec" aria-labelledby="rmRecH"><h3 class="rh-h" id="rmRecH">سجلّي</h3><div id="rmRec"></div></section>
         <section class="rh-rec" aria-labelledby="hjH"><h3 class="rh-h" id="hjH">رحلتي مع الحفظ</h3><div id="hjBox"></div></section>
-        <section id="rmErrS" aria-labelledby="rmErrH" hidden><h3 class="rh-h" id="rmErrH">كلمات تحتاج إلى مراجعة</h3><ol id="rmErrL" class="rh-sl"></ol></section>
+        <section id="rmErrS" aria-labelledby="rmErrH" hidden><h3 class="rh-h" id="rmErrH">كلمات تحتاج إلى مراجعة</h3><ol id="rmErrL" class="rh-sl"></ol><button id="rmWk" class="rh-wk">كل كلماتي الضعيفة والتدريب عليها</button></section>
         <button id="rmWd" class="rh-row" hidden></button>
         <h3 class="rh-h">السور</h3>
         <input id="rmQ" class="rh-q" type="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="ابحث عن سورة" autocomplete="off">
@@ -8487,7 +8488,7 @@ $("rmTj").onclick=()=>{const on=!rmTjOn();store.set("mushaf.rmTj",on?"1":"0");rm
 $("rmCont").onclick=()=>rmBegin(rmLastId(),RM.last);
 $("rmFind").onclick=()=>rmBegin(rmLastId(),"follow",true);
 $("rmSl").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)rmBegin(SUR[+b.dataset.s][3],RM.last)});
-$("rmErrL").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b)rmBegin(+b.dataset.e,RM.last==="hide"?"hide":"follow",true)});
+$("rmWk").addEventListener("click",()=>wkOpen("o"));$("rmErrL").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(b)rmBegin(+b.dataset.e,RM.last==="hide"?"hide":"follow",true)});
 $("rmQ").addEventListener("input",()=>rmList());
 /* back (Escape, the Android back button): from reciting to the screen's home, from the home out */
 document.addEventListener("keydown",e=>{if(!RM.on||$("quiz").classList.contains("on")||!$("jdBox").hidden)return;
