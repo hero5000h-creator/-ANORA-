@@ -172,8 +172,6 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 .devices .dlist .dv[aria-pressed="true"] span{color:var(--green)}
 .devices .dlist .dv:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .dstage{position:relative;aspect-ratio:1600/907;margin-top:56px}
-.dstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.97);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none}
-.dstage img.on{opacity:1;transform:none}
 @media (max-width:900px){.dstage{margin-top:40px}.devices .dlist .dv:nth-child(odd){border-inline-start:0}}
 @media (max-width:560px){.dstage{aspect-ratio:4/3}}
 
@@ -186,7 +184,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 .xp-i{display:block;width:100%;text-align:start;background:none;border:0;border-inline-start:2px solid rgba(201,164,90,.25);color:inherit;font:inherit;padding:16px 20px;cursor:pointer;transition:border-color .2s var(--ease),background-color .2s var(--ease)}
 .xp-i b{display:block;font:700 22px/1.4 var(--display)}
 .xp-d{display:grid;grid-template-rows:0fr}
-.xp-d>span{overflow:hidden;opacity:0;transition:opacity .3s var(--ease);color:var(--ink2);font-size:16px;line-height:1.7;text-wrap:pretty}
+.xp-d>span{overflow:hidden;max-width:60ch;opacity:0;transition:opacity .3s var(--ease);color:var(--ink2);font-size:16px;line-height:1.7;text-wrap:pretty}
 .xp-dark .xp-d>span{color:#c9d1c8}
 .xp-i[aria-selected="true"]{border-color:var(--gold);background:rgba(201,164,90,.08)}
 .xp-i[aria-selected="true"] .xp-d{grid-template-rows:1fr}
@@ -203,16 +201,52 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   .xp{padding-block:80px}
   .xp-in{grid-template-columns:minmax(0,1fr);gap:0}
   .xp-t{display:contents}
-  .xp-t h2{order:1}.xp-t .lede{order:2}.xp-list{order:3}.xp-stage{order:4;margin-top:28px}.xp-m{order:5}.xp-t .note{order:6}
+  .xp-t h2{order:1}.xp-t .lede{order:2}.xp-list{order:3}.xp-m{order:4}.xp-stage{order:5;margin-top:24px}.xp-t .note{order:6}
   .xp-list{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:24px;padding-bottom:4px;scrollbar-width:none}
   .xp-i{flex:none;width:auto;scroll-snap-align:start;border:1px solid rgba(201,164,90,.35);border-radius:999px;padding:8px 16px;min-height:44px}
   .xp-i b{font:600 15px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif}
   .xp-d{display:none}
   .xp-i[aria-selected="true"]{background:var(--gold);color:var(--green);border-color:var(--gold)}
-  .xp-m{display:block;margin-top:24px;text-align:center;min-height:3.4em;color:var(--ink2);text-wrap:pretty}
+  .xp-m{display:block;margin-top:20px;min-height:3.4em;color:var(--ink2);text-wrap:pretty}
   .xp-dark .xp-m{color:#c9d1c8}
   .xp-ph{width:min(62vw,280px)}
 }
+.fidx{padding-block:96px}
+.fgrid{list-style:none;margin-top:40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.fx{display:flex;flex-direction:column;gap:4px;min-height:100%;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:inherit;text-decoration:none;transition:border-color .2s var(--ease),background-color .2s var(--ease),transform .2s var(--ease)}
+.fx b{font:700 20px/1.4 var(--display)}
+.fx span{color:var(--ink2);font-size:15px}
+.fx:hover{border-color:var(--gold);background:var(--card)}
+.fx:active{transform:scale(.98)}
+.fx:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.xp-i.flash{animation:flash 1.2s var(--ease)}
+@keyframes flash{from{background:rgba(201,164,90,.35)}}
+@media (max-width:560px){.fidx{padding-block:72px}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fx{padding:16px}.fx b{font-size:18px}.fx span{font-size:14px}}
+
+/* devices: the four sit together; a tap carries one to the middle (FLIP on transform) and the others step back */
+.dvw{position:absolute}
+.dvw[data-d="lap"]{left:14%;top:0;width:72%;z-index:1}
+.dvw[data-d="fold"]{left:1%;top:40%;width:22%;z-index:2}
+.dvw[data-d="tab"]{left:55%;top:47%;width:44%;z-index:2}
+.dvw[data-d="phone"]{left:21%;top:45%;width:13%;z-index:3}
+.dvw img{display:block;width:100%;height:auto;filter:drop-shadow(0 20px 28px rgba(0,0,0,.35));transform-origin:0 0;transition:transform .6s var(--ease),opacity .4s var(--ease)}
+.dstage.one .dvw img{opacity:0;transform:scale(.94)}
+.dstage.one .dvw.on img{opacity:1}
+.dstage.one .dvw.on{z-index:4}
+
+/* scroll-driven reveals, where the browser supports them; without support everything simply shows */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    @keyframes rv{from{opacity:0;translate:0 32px}}
+    .fgrid li{animation:rv linear both;animation-timeline:view();animation-range:entry calc(var(--i,0)*4%) entry calc(60% + var(--i,0)*4%)}
+    .dvw{animation:dvIn linear both;animation-timeline:view();animation-range:entry 10% cover 45%}
+    .dvw[data-d="lap"]{--fx:0;--fy:64px}.dvw[data-d="fold"]{--fx:-120px;--fy:24px}.dvw[data-d="tab"]{--fx:120px;--fy:24px}.dvw[data-d="phone"]{--fx:0;--fy:140px}
+    @keyframes dvIn{from{opacity:0;translate:var(--fx) var(--fy)}}
+  }
+}
+.xp-m.swap{animation:mIn .35s var(--ease)}
+@keyframes mIn{from{opacity:0;translate:0 6px}}
 </style>
 </head>
 <body>
@@ -227,8 +261,8 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   <div class="wrap bar">
     <a class="logo" href="#top"><img src="img/icon.png" alt="" width="40" height="40">أنورا</a>
     <ul class="links">
+      <li><a href="#all">المزايا</a></li>
       <li><a href="#devices">الأجهزة</a></li>
-      <li><a href="#features">المزايا</a></li>
       <li><a href="#film">الفيديو</a></li>
       <li><a href="#donate">تبرّع</a></li>
     </ul>
@@ -274,12 +308,35 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   </ul>
 </div>
 
+<section class="fidx" id="all" aria-labelledby="allH">
+  <div class="wrap">
+    <h2 class="rv" id="allH">كل ما في أنورا</h2>
+    <p class="lede rv">اضغط على أي ميزة لتنتقل إليها وترى شاشتها وشرحها</p>
+    <ul class="fgrid">
+      <li style="--i:0"><a class="fx" href="#features" data-go="features:0"><b>متابعة التلاوة</b><span>يقف عند الخطأ في الكلمة والحركة</span></a></li>
+      <li style="--i:1"><a class="fx" href="#features" data-go="features:1"><b>بطاقة الخطأ</b><span>الصواب وتلاوتك متتاليتين</span></a></li>
+      <li style="--i:2"><a class="fx" href="#features" data-go="features:2"><b>طرق التلاوة</b><span>سمّع، أو استمع ثم ردّد</span></a></li>
+      <li style="--i:3"><a class="fx" href="#hifz" data-go="hifz:0"><b>خطة الحفظ والمراجعة</b><span>السبق والسبقي والمنزل</span></a></li>
+      <li style="--i:4"><a class="fx" href="#hifz" data-go="hifz:1"><b>كلماتي الضعيفة</b><span>تدرّب على ما أخطأت فيه</span></a></li>
+      <li style="--i:5"><a class="fx" href="#hifz" data-go="hifz:2"><b>المتشابهات كلها</b><span>جزءاً جزءاً</span></a></li>
+      <li style="--i:6"><a class="fx" href="#hifz" data-go="hifz:3"><b>تسجيلاتي</b><span>آيات صلاة إمامك كلمةً كلمة</span></a></li>
+      <li style="--i:7"><a class="fx" href="#read" data-go="read:0"><b>التفاسير</b><span>ستة بلا إنترنت</span></a></li>
+      <li style="--i:8"><a class="fx" href="#read" data-go="read:1"><b>القرّاء</b><span>٤١ قارئاً والآية تُظلَّل</span></a></li>
+      <li style="--i:9"><a class="fx" href="#read" data-go="read:2"><b>المتشابهات الملوّنة</b><span>في صفحة المصحف</span></a></li>
+      <li style="--i:10"><a class="fx" href="#read" data-go="read:3"><b>كلمة بكلمة</b><span>المعنى والجذر</span></a></li>
+      <li style="--i:11"><a class="fx" href="#read" data-go="read:4"><b>سماء القرآن</b><span>الجذور نجوماً</span></a></li>
+      <li style="--i:12"><a class="fx" href="#read" data-go="read:5"><b>الأذكار والمواقيت</b><span>مع العدّاد والقبلة</span></a></li>
+      <li style="--i:13"><a class="fx" href="#devices" data-go="devices:-1"><b>على كل جهاز</b><span>هاتف ولوحي وحاسوب</span></a></li>
+    </ul>
+  </div>
+</section>
+
 <section class="devices" id="devices">
   <div class="wrap">
     <div class="dhead">
       <div>
-        <h2>على كل شاشة عندك</h2>
-        <p class="lede">الهاتف في يدك، والمصحف مفتوحاً صفحتين على اللوحي والحاسوب والجهاز القابل للطي</p>
+        <h2 class="rv">على كل شاشة عندك</h2>
+        <p class="lede rv">الهاتف في يدك، والمصحف مفتوحاً صفحتين على اللوحي والحاسوب والجهاز القابل للطي</p>
       </div>
       <div class="dlist" role="group" aria-label="اختر جهازاً لترى أنورا عليه">
         <button type="button" class="dv" data-d="phone" aria-pressed="false">الهواتف<span>أندرويد</span></button>
@@ -289,11 +346,10 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
       </div>
     </div>
     <div class="dstage" aria-live="polite">
-      <img class="on" data-d="all" src="img/lineup-night.webp" alt="أنورا على حاسوب بصفحتين متقابلتين، وعلى جهاز لوحي مع خطة الحفظ، وعلى هاتف وجهاز قابل للطي" width="1600" height="907" loading="lazy">
-      <img data-d="phone" src="img/dv-phone.webp" alt="أنورا على هاتف: صفحة من سورة البقرة بالوضع الليلي" width="420" height="890" loading="lazy">
-      <img data-d="fold" src="img/dv-fold.webp" alt="أنورا على جهاز قابل للطي: صفحة البقرة وبجانبها قائمة المتشابهات" width="700" height="866" loading="lazy">
-      <img data-d="tab" src="img/dv-tab.webp" alt="أنورا على جهاز لوحي: صفحتان متقابلتان مع خطة الحفظ والمراجعة" width="1300" height="834" loading="lazy">
-      <img data-d="lap" src="img/dv-lap.webp" alt="أنورا على حاسوب: صفحتان متقابلتان من الفاتحة والبقرة بالوضع الليلي" width="1500" height="856" loading="lazy">
+      <div class="dvw" data-d="lap"><img src="img/dv-lap.webp" alt="أنورا على حاسوب: صفحتان متقابلتان من الفاتحة والبقرة بالوضع الليلي" width="1500" height="856" loading="lazy"></div>
+      <div class="dvw" data-d="fold"><img src="img/dv-fold.webp" alt="أنورا على جهاز قابل للطي: صفحة البقرة وبجانبها قائمة المتشابهات" width="700" height="866" loading="lazy"></div>
+      <div class="dvw" data-d="tab"><img src="img/dv-tab.webp" alt="أنورا على جهاز لوحي: صفحتان متقابلتان مع خطة الحفظ والمراجعة" width="1300" height="834" loading="lazy"></div>
+      <div class="dvw" data-d="phone"><img src="img/dv-phone.webp" alt="أنورا على هاتف: صفحة من سورة البقرة بالوضع الليلي" width="420" height="890" loading="lazy"></div>
     </div>
   </div>
 </section>
@@ -301,12 +357,12 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 <section class="xp xp-paper" id="features">
   <div class="wrap xp-in">
     <div class="xp-t">
-      <h2>اقرأ بصوتك، وأنورا يتابعك</h2>
-      <p class="lede">يجري التعرّف بمحرّك أنورا داخل هاتفك بلا إنترنت، ولا يُسجَّل صوتك ولا يُرسَل</p>
+      <h2 class="rv">اقرأ بصوتك، وأنورا يتابعك</h2>
+      <p class="lede rv">يجري التعرّف بمحرّك أنورا داخل هاتفك بلا إنترنت، ولا يُسجَّل صوتك ولا يُرسَل</p>
       <div class="xp-list" role="tablist" aria-label="اقرأ بصوتك، وأنورا يتابعك" aria-orientation="vertical">
-          <button type="button" class="xp-i" role="tab" id="features-t0" aria-controls="features-s" aria-selected="true" tabindex="0" data-i="0"><b>يتابعك كلمةً كلمة</b><span class="xp-d"><span>يمشي معك في الآية، ويقف عند الخطأ في الكلمة أو في الحركة، ويذكر حكم التجويد حين تصل إليه</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="features-t1" aria-controls="features-s" aria-selected="false" tabindex="-1" data-i="1"><b>بطاقة لكل خطأ</b><span class="xp-d"><span>ترى الكلمة كما في المصحف، وتسمع الصواب بصوت القارئ، ثم تلاوتك والصواب متتاليين</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="features-t2" aria-controls="features-s" aria-selected="false" tabindex="-1" data-i="2"><b>أربع طرق للتلاوة</b><span class="xp-d"><span>اقرأ وأنا أتابعك، أو سمّع من حفظك، أو استمع ثم ردّد، أو استمع فقط</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="features-t0" aria-controls="features-s" aria-selected="true" tabindex="0" data-i="0"><b>يتابعك كلمةً كلمة</b><span class="xp-d"><span>يمشي معك في الآية كلمةً كلمة وأنت تقرأ من حفظك أو من المصحف. إذا أخطأت في كلمة أو في حركة وقف عندها حتى تصحّحها، ويذكر لك حكم التجويد حين تصل إليه، كالغنّة والقلقلة والمدّ. ويعمل كل ذلك داخل هاتفك بلا إنترنت.</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="features-t1" aria-controls="features-s" aria-selected="false" tabindex="-1" data-i="1"><b>بطاقة لكل خطأ</b><span class="xp-d"><span>عند كل خطأ تظهر بطاقة فيها الكلمة كما رُسمت في المصحف، وتسمع الصواب بصوت القارئ، ثم تلاوتك أنت. وزر «قارِن» يُسمعك القراءتين متتاليتين لتعرف الفرق، وإن لم يكن خطأً فاضغط «ليس خطأً».</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="features-t2" aria-controls="features-s" aria-selected="false" tabindex="-1" data-i="2"><b>أربع طرق للتلاوة</b><span class="xp-d"><span>اقرأ وأنا أتابعك والنص ظاهر، أو سمّع من حفظك والآيات مخفية فتظهر كلما قرأت، أو استمع ثم ردّد آيةً آية خلف القارئ، أو استمع فقط والكلمات تُضاء مع الصوت. وفي آخر كل جلسة ملخّص بما قرأت وما أخطأت فيه.</span></span></button>
       </div>
       <p class="xp-m" aria-hidden="true"></p>
         <p class="note">متاح على أندرويد</p>
@@ -324,13 +380,13 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 <section class="xp xp-dark" id="hifz">
   <div class="wrap xp-in">
     <div class="xp-t">
-      <h2>رفيق الحافظ من الحفظ إلى المراجعة</h2>
-      <p class="lede">خطة تقسم لك الحفظ والمراجعة كل يوم، وتحفظ الكلمات التي تخطئ فيها لتعود إليها</p>
+      <h2 class="rv">رفيق الحافظ من الحفظ إلى المراجعة</h2>
+      <p class="lede rv">خطة تقسم لك الحفظ والمراجعة كل يوم، وتحفظ الكلمات التي تخطئ فيها لتعود إليها</p>
       <div class="xp-list" role="tablist" aria-label="رفيق الحافظ من الحفظ إلى المراجعة" aria-orientation="vertical">
-          <button type="button" class="xp-i" role="tab" id="hifz-t0" aria-controls="hifz-s" aria-selected="true" tabindex="0" data-i="0"><b>خطة الحفظ والمراجعة</b><span class="xp-d"><span>السبق والسبقي والمنزل في قائمة واحدة، وتذكير في الأيام التي بقي فيها شيء</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="hifz-t1" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="1"><b>كلماتي الضعيفة</b><span class="xp-d"><span>كل كلمة أخطأت فيها مع عدد مراتها، وتدريب آيةً آية حتى تتقنها</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="hifz-t2" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="2"><b>المتشابهات كلها</b><span class="xp-d"><span>جزءاً جزءاً، من قائمة الحفّاظ أو كل ما يتشابه في المصحف</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="hifz-t3" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="3"><b>تسجيلاتي</b><span class="xp-d"><span>أضف تسجيل صلاة إمامك فيعرض أنورا آياتها كلمةً كلمة، داخل هاتفك</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="hifz-t0" aria-controls="hifz-s" aria-selected="true" tabindex="0" data-i="0"><b>خطة الحفظ والمراجعة</b><span class="xp-d"><span>اختر من أين تبدأ وكم تحفظ في اليوم، فتقسم لك الخطة كل يوم: الحفظ الجديد (السبق)، ومراجعة ما حفظته قريباً (السبقي)، ومراجعة ما حفظته من قبل (المنزل). وتذكّرك في الأيام التي بقي فيها شيء، وترى أيامك في خريطة اثني عشر أسبوعاً.</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="hifz-t1" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="1"><b>كلماتي الضعيفة</b><span class="xp-d"><span>كل كلمة أخطأت فيها في التلاوة تُحفظ هنا مع عدد مرات الخطأ وموضعها. تتدرّب عليها آيةً آية، وإذا قرأتها صحيحة مرتين انتقلت إلى «أتقنتها».</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="hifz-t2" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="2"><b>المتشابهات كلها</b><span class="xp-d"><span>صفحة تجمع الآيات المتشابهة جزءاً جزءاً، ولكل آية ما يشبهها وموضعه. تختار بين قائمة الحفّاظ المعروفة وبين كل ما يتشابه في المصحف، وتنتقل إلى أي آية بنقرة.</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="hifz-t3" aria-controls="hifz-s" aria-selected="false" tabindex="-1" data-i="3"><b>تسجيلاتي</b><span class="xp-d"><span>أضف تسجيلاً من هاتفك لصلاة إمامك أو لتلاوة سمعتها، فيعرف أنورا الفاتحة والسور التي بعدها ويعدّ الركعات، ويعرض الآيات وتُضاء كلماتها مع الصوت. ويجري التعرّف كله داخل هاتفك، فلا يُرفع التسجيل إلى أي مكان.</span></span></button>
       </div>
       <p class="xp-m" aria-hidden="true"></p>
         <p class="note">ومعها: الآية مقطعَ فيديو بصوت القارئ، وتنبيه إذا كان الميكروفون قريباً جداً أو المكان صاخباً</p>
@@ -349,15 +405,15 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 <section class="xp xp-paper" id="read">
   <div class="wrap xp-in">
     <div class="xp-t">
-      <h2>اقرأ وتدبّر واستمع</h2>
-      <p class="lede">كل ما تحتاجه حول الآية في مكانه، يعمل أغلبه بلا إنترنت</p>
+      <h2 class="rv">اقرأ وتدبّر واستمع</h2>
+      <p class="lede rv">كل ما تحتاجه حول الآية في مكانه، يعمل أغلبه بلا إنترنت</p>
       <div class="xp-list" role="tablist" aria-label="اقرأ وتدبّر واستمع" aria-orientation="vertical">
-          <button type="button" class="xp-i" role="tab" id="read-t0" aria-controls="read-s" aria-selected="true" tabindex="0" data-i="0"><b>ستة تفاسير</b><span class="xp-d"><span>اضغط على الآية فترى تفسيرها: الميسّر والمختصر والسعدي والجلالين والبغوي وابن كثير</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="read-t1" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="1"><b>٤١ قارئاً</b><span class="xp-d"><span>الحصري والمنشاوي والعفاسي وغيرهم، والآية تُظلَّل مع الصوت</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="read-t2" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="2"><b>المتشابهات ملوّنة</b><span class="xp-d"><span>المس الكلمة الملوّنة فترى الآيات التي تشبهها، وتنتقل إليها بنقرة</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="read-t3" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="3"><b>كلمة بكلمة</b><span class="xp-d"><span>معنى كل كلمة وجذرها وعدد مواضعه في القرآن</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="read-t4" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="4"><b>سماء القرآن</b><span class="xp-d"><span>كل جذر نجمة تدور حولها كلماته</span></span></button>
-          <button type="button" class="xp-i" role="tab" id="read-t5" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="5"><b>الأذكار والمواقيت</b><span class="xp-d"><span>أذكار اليوم مع عدّاد، ومواقيت الصلاة واتجاه القبلة دون إذن الموقع</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t0" aria-controls="read-s" aria-selected="true" tabindex="0" data-i="0"><b>ستة تفاسير</b><span class="xp-d"><span>اضغط على أي آية فترى تفسيرها في بطاقة تحت الآية. فيه الميسّر والمختصر والسعدي والجلالين والبغوي وابن كثير بلا إنترنت، ويُنزَّل الطبري والقرطبي سورةً سورة حين تفتحهما.</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t1" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="1"><b>٤١ قارئاً</b><span class="xp-d"><span>استمع إلى الحصري والمنشاوي وعبد الباسط والعفاسي وغيرهم، مرتّلاً أو مجوّداً. الآية تُظلَّل مع الصوت والصفحة تقلب وحدها، ويمكنك تكرار آية أو مقطع بعدد تختاره.</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t2" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="2"><b>المتشابهات ملوّنة</b><span class="xp-d"><span>تُلوَّن في الصفحة الكلمات التي تتشابه فيها الآيات. المسها فترى الآيات التي تشبهها وموضع الاختلاف، وتنتقل إليها بنقرة.</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t3" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="3"><b>كلمة بكلمة</b><span class="xp-d"><span>وضع يعرض الآية كلمةً كلمة بخط كبير: معنى كل كلمة من «الميسّر في غريب القرآن»، وجذرها، وصرفها، وعدد مواضع الجذر في القرآن.</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t4" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="4"><b>سماء القرآن</b><span class="xp-d"><span>كل جذر نجمة، وتدور حوله الكلمات المشتقّة منه في القرآن. المس كلمة فتنتقل إلى مواضعها في المصحف.</span></span></button>
+          <button type="button" class="xp-i" role="tab" id="read-t5" aria-controls="read-s" aria-selected="false" tabindex="-1" data-i="5"><b>الأذكار والمواقيت</b><span class="xp-d"><span>أذكار الصباح والمساء والنوم وبعد الصلاة من «حصن المسلم» مع عدّاد ومسبحة. ومعها مواقيت الصلاة واتجاه القبلة، تختار مدينتك دون إذن الموقع، وعلى أندرويد بطاقات على الشاشة الرئيسية.</span></span></button>
       </div>
       <p class="xp-m" aria-hidden="true"></p>
     </div>
@@ -377,8 +433,8 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 <section id="film" style="padding-top:0">
   <div class="wrap film">
     <div>
-      <h2>أنورا في دقيقة</h2>
-      <p class="lede">جولة قصيرة: الاستماع إلى الحصري، وتتبّع التلاوة، والمتشابهات، والمصحف على الشاشة القابلة للطي.</p>
+      <h2 class="rv">أنورا في دقيقة</h2>
+      <p class="lede rv">جولة قصيرة: الاستماع إلى الحصري، وتتبّع التلاوة، والمتشابهات، والمصحف على الشاشة القابلة للطي.</p>
     </div>
     <video src="promo.mp4" poster="img/poster.jpg" controls playsinline preload="metadata" aria-label="فيديو تعريفي بتطبيق أنورا"></video>
   </div>
@@ -389,8 +445,8 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 <section id="donate">
   <div class="wrap support">
     <div>
-      <h2>تبرّع لتطوير أنورا</h2>
-      <p class="lede">أنورا مجاني وسيبقى بلا إعلانات، ويطوّره مطوّر واحد بجهد فردي. وتبرّعك يعين على:</p>
+      <h2 class="rv">تبرّع لتطوير أنورا</h2>
+      <p class="lede rv">أنورا مجاني وسيبقى بلا إعلانات، ويطوّره مطوّر واحد بجهد فردي. وتبرّعك يعين على:</p>
       <ul class="goals">
         <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>تحسين التطبيق ومزاياه</li>
         <li><svg class="star" aria-hidden="true"><use href="#st"/></svg>إطلاقه على أجهزة أخرى</li>
@@ -411,8 +467,8 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 <section class="get" id="get">
   <div class="wrap">
     <img class="ic" src="img/icon.png" alt="أيقونة أنورا: مشكاة ذهبية على أخضر" width="80" height="80">
-    <h2>ابدأ وردك اليوم</h2>
-    <p class="lede">مجاني بالكامل، بلا إعلانات ولا حساب</p>
+    <h2 class="rv">ابدأ وردك اليوم</h2>
+    <p class="lede rv">مجاني بالكامل، بلا إعلانات ولا حساب</p>
     <div class="cta">
       <a class="store p" href="https://play.google.com/store/apps/details?id=app.anora.quran" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l9.3-9.7-9.3-9.7Zm10.4 8.6 2.7-2.8L6.3 1.6c-.4-.2-.8-.3-1.1-.2l9.8 9.5Zm0 2.2-9.8 9.5c.3.1.7 0 1.1-.2l11.4-6.5-2.7-2.8Zm3.9-4.3-2.9 3.2 2.9 3.2 2.9-1.7c.9-.5.9-1.9 0-2.4l-2.9-2.3Z"/></svg>
@@ -466,18 +522,30 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 }
 </script>
 <script>
-(()=>{const bs=[...document.querySelectorAll('.devices .dv')],im=[...document.querySelectorAll('.dstage img')];
+(()=>{const bs=[...document.querySelectorAll('.devices .dv')],st=document.querySelector('.dstage'),ws=[...st.querySelectorAll('.dvw')];
+const place=d=>{ws.forEach(w=>{const im=w.querySelector('img');if(d==='all'||w.dataset.d!==d){im.style.transform='';return}
+  const S=st.getBoundingClientRect(),W=w.getBoundingClientRect(),r=im.naturalWidth?im.naturalHeight/im.naturalWidth:W.height/W.width;
+  let tw=S.width*.8,th=tw*r;if(th>S.height*.96){th=S.height*.96;tw=th/r}
+  const k=tw/W.width;im.style.transform=`translate(${S.left+(S.width-tw)/2-W.left}px,${S.top+(S.height-th)/2-W.top}px) scale(${k})`});
+ st.classList.toggle('one',d!=='all');ws.forEach(w=>w.classList.toggle('on',w.dataset.d===d))};
 bs.forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true',d=on?b.dataset.d:'all';
-bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b&&on)));im.forEach(i=>i.classList.toggle('on',i.dataset.d===d))}))})();
+ bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b&&on)));ws.forEach(w=>w.querySelector('img').loading='eager');place(d)}));
+addEventListener('resize',()=>{const b=bs.find(x=>x.getAttribute('aria-pressed')==='true');place(b?b.dataset.d:'all')})})();
 </script>
 <script>
-(()=>{document.querySelectorAll('.xp').forEach(x=>{const bs=[...x.querySelectorAll('.xp-i')],im=[...x.querySelectorAll('.xp-ph img')],m=x.querySelector('.xp-m');
+(()=>{const XP={};document.querySelectorAll('.xp').forEach(x=>{const bs=[...x.querySelectorAll('.xp-i')],im=[...x.querySelectorAll('.xp-ph img')],m=x.querySelector('.xp-m');
 const pick=(k,f)=>{const b=bs[k];bs.forEach(o=>{const on=o===b;o.setAttribute('aria-selected',on);o.tabIndex=on?0:-1});
  const cur=im.find(i=>i.classList.contains('on')),nx=im[k];if(cur!==nx){im.forEach(i=>i.classList.remove('was'));if(cur){cur.classList.remove('on');cur.classList.add('was')}nx.loading='eager';nx.classList.add('on')}
- if(m)m.textContent=b.querySelector('.xp-d').textContent;if(f){b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'})}};
-bs.forEach((b,k)=>{b.addEventListener('click',()=>pick(k));b.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1,ArrowLeft:1,ArrowRight:-1}[e.key];if(d){e.preventDefault();pick((k+d+bs.length)%bs.length,1)}})});
+ if(m){m.textContent=b.querySelector('.xp-d').textContent;m.classList.remove('swap');void m.offsetWidth;m.classList.add('swap')}if(f){b.focus();b.scrollIntoView({block:'nearest',inline:'nearest'})}};
+XP[x.id]=k=>{pick(k);bs[k].classList.remove('flash');void bs[k].offsetWidth;bs[k].classList.add('flash')};bs.forEach((b,k)=>{b.addEventListener('click',()=>pick(k));b.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1,ArrowLeft:1,ArrowRight:-1}[e.key];if(d){e.preventDefault();pick((k+d+bs.length)%bs.length,1)}})});
 if(m)m.textContent=bs[0].querySelector('.xp-d').textContent;
-new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){im.forEach(i=>i.loading='eager');o.disconnect()}},{rootMargin:'400px'}).observe(x)})})();
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){im.forEach(i=>i.loading='eager');o.disconnect()}},{rootMargin:'400px'}).observe(x)})
+const go=(sec,k)=>{const el=document.getElementById(sec);if(!el)return;if(XP[sec]&&k>=0){XP[sec](k);el.querySelectorAll('.xp-ph img').forEach(i=>i.loading='eager')}
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;el.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});
+ const t=XP[sec]&&k>=0?el.querySelectorAll('.xp-i')[k]:el.querySelector('h2');if(t){t.tabIndex=t.tabIndex<0?-1:t.tabIndex;setTimeout(()=>{t.focus({preventScroll:true});if(t.classList.contains('xp-i'))t.scrollIntoView({block:'nearest',inline:'center'})},rm?0:700)}};
+document.querySelectorAll('.fx').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const [sec,k]=a.dataset.go.split(':');history.replaceState(null,'','#'+sec+(+k>=0?'-'+k:''));go(sec,+k)}));
+const h=/^#(features|hifz|read)-(\d)$/.exec(location.hash);if(h)go(h[1],+h[2]);
+})();
 </script>
 </body>
 </html>
