@@ -41,6 +41,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PlaybackPlugin.class);
         registerPlugin(SpeechPlugin.class);
+        registerPlugin(TapePlugin.class);
         registerPlugin(AudioPlugin.class);
         registerPlugin(WidgetPlugin.class);
         registerPlugin(DisplayPlugin.class);
