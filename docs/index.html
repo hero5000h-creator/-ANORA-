@@ -44,11 +44,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* hero: one scene, day and night */
 .hero{position:relative;min-height:max(680px,100svh);color:var(--hink);overflow:hidden;isolation:isolate;display:flex;flex-direction:column;background:var(--green)}
-.scene{position:absolute;inset:0;z-index:-2}
-.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0% 40%}
-#sD{opacity:calc(1 - var(--k))}
-.shade{position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(to left,color-mix(in srgb,rgba(246,241,230,.55) calc((1 - var(--k))*100%),rgba(15,42,34,.35)) 0%,transparent 55%)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
 .logo{display:flex;align-items:center;gap:12px;font:700 26px/1 var(--display)}
 .logo img{width:40px;height:40px;border-radius:10px}
@@ -59,9 +54,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn.q{border:1px solid color-mix(in srgb,rgba(31,42,36,.2) calc((1 - var(--k))*100%),rgba(243,236,220,.28))}
 .btn.q:hover{background:color-mix(in srgb,rgba(31,42,36,.06) calc((1 - var(--k))*100%),rgba(243,236,220,.08))}
 .heroin{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-.copy{max-width:540px;padding-block:24px 120px}
+.copy{max-width:540px;padding-block:24px 48px}
 h1{font:700 clamp(44px,5.4vw,76px)/1.35 var(--display)}h1,h2,h3{text-wrap:balance}
-h1 em{font-style:normal;color:color-mix(in srgb,var(--goldink) calc((1 - var(--k))*100%),#ddbb74)}
 .sub{margin-top:16px;max-width:30rem;font-size:18px;line-height:1.8;color:var(--hink2)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .store{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:8px 20px;border-radius:12px;transition:background-color .2s var(--ease),transform .2s var(--ease)}
@@ -72,11 +66,7 @@ h1 em{font-style:normal;color:color-mix(in srgb,var(--goldink) calc((1 - var(--k
 .store.p{background:color-mix(in srgb,var(--green) calc((1 - var(--k))*100%),#f3ecdc);color:color-mix(in srgb,#f3ecdc calc((1 - var(--k))*100%),var(--green))}
 .store.s{border:1px solid color-mix(in srgb,rgba(31,42,36,.22) calc((1 - var(--k))*100%),rgba(243,236,220,.3))}
 .store.s:hover{background:color-mix(in srgb,rgba(31,42,36,.05) calc((1 - var(--k))*100%),rgba(243,236,220,.08))}
-.stage{align-self:end;display:flex;justify-content:flex-start}
-.phone{position:relative;width:min(100%,320px);aspect-ratio:1258/2307;margin-bottom:-240px;filter:drop-shadow(0 24px 40px rgba(0,0,0,.32))}
-.phone img{position:absolute;inset:0;width:100%;height:100%}
-#pN{opacity:var(--k)}
-.dock{position:absolute;inset-inline-end:max(24px,calc(50% - 600px));bottom:32px}
+.dock{margin-top:24px}
 .toggle{display:grid;grid-template-columns:1fr 1fr;width:200px;height:48px;padding:4px;border-radius:12px;
   background:color-mix(in srgb,rgba(246,241,230,.7) calc((1 - var(--k))*100%),rgba(15,42,34,.55));border:1px solid color-mix(in srgb,rgba(31,42,36,.14) calc((1 - var(--k))*100%),rgba(243,236,220,.18));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .toggle button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;font-size:15px;font-weight:500}
@@ -143,10 +133,6 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
   .hero{min-height:0}
   .heroin{grid-template-columns:minmax(0,1fr);gap:0}
   .copy{padding-block:24px 32px}
-  .scene img{object-position:8% 30%}
-  .shade{background:linear-gradient(to bottom,color-mix(in srgb,rgba(246,241,230,.82) calc((1 - var(--k))*100%),rgba(15,42,34,.72)) 0%,color-mix(in srgb,rgba(246,241,230,.3) calc((1 - var(--k))*100%),rgba(15,42,34,.25)) 75%)}
-  .stage{justify-content:center}
-  .phone{width:min(70vw,300px);margin-bottom:-120px}
   .dock{position:static;margin-top:24px}
   .film,.support{grid-template-columns:minmax(0,1fr)}
   .hero .heroin{display:flex;flex-direction:column}
@@ -247,17 +233,68 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 }
 .xp-m.swap{animation:mIn .35s var(--ease)}
 @keyframes mIn{from{opacity:0;translate:0 6px}}
+
+/* hero stage: the phone with real pieces of the app around it; they open out of the phone once, then follow the pointer a little */
+/* hero: a lit niche in the wall; what you see through it is the app itself */
+.hero{--stone1:color-mix(in srgb,#e9dcc0 calc((1 - var(--k))*100%),#8a7446);--stone2:color-mix(in srgb,#b99f74 calc((1 - var(--k))*100%),#3b3623)}
+.wall{position:absolute;inset:0;z-index:-2}
+.wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sD{opacity:calc(1 - var(--k))}#sN{transform:scaleX(-1)}
+.heroin{grid-template-columns:minmax(0,1fr) auto;gap:clamp(32px,5vw,80px)}
+.copy{align-self:center}
+.show{align-self:end;display:flex;align-items:center;gap:32px;--t:5s}
+.arch{position:relative;flex:none;height:calc(100svh - 112px);min-height:560px;max-height:920px;aspect-ratio:640/985}
+.arch::before{content:"";position:absolute;inset:-14% -34% -10%;z-index:-1;pointer-events:none;opacity:calc(.25 + var(--k)*.75);
+  background:radial-gradient(closest-side,rgba(240,176,84,.6),rgba(224,150,58,.2) 55%,transparent);animation:kindle 1.8s .1s var(--ease) both}
+@keyframes kindle{from{opacity:0}}
+.rim{position:absolute;left:-5%;top:-3.25%;width:110%;height:auto;overflow:visible;pointer-events:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
+.rim.over{filter:none;z-index:3}
+.view{position:absolute;inset:0;clip-path:url(#archclip);background:color-mix(in srgb,#f7ead0 calc((1 - var(--k))*100%),#4a2c0c);overflow:hidden}
+.sc{position:absolute;inset:0;margin:0;background:var(--c);clip-path:inset(0 0 100% 0);transition:clip-path .9s cubic-bezier(.65,0,.2,1)}
+.sc.on{clip-path:inset(0);z-index:1}.sc.was{clip-path:inset(0);z-index:0;transition:none}
+.sc:not(.on):not(.was){transition:none}
+.sc img,.sc video{position:absolute;left:0;bottom:0;width:100%;height:auto;aspect-ratio:800/918;object-fit:cover}
+.sc.live video{-webkit-mask:linear-gradient(transparent 5%,#000 11%);mask:linear-gradient(transparent 5%,#000 11%)}
+.nt{opacity:var(--k)}.sc .bk{position:absolute;inset:0;opacity:var(--k);background:var(--cn)}
+.halo{position:absolute;left:50%;top:0;width:120%;aspect-ratio:1.25;translate:-50% -14%;z-index:2;pointer-events:none;mix-blend-mode:multiply;
+  background:radial-gradient(closest-side,rgba(240,176,84,.75),rgba(246,205,140,.34) 45%,transparent);opacity:calc(.55 + var(--k)*.45)}
+.show[data-dark="1"] .halo{mix-blend-mode:screen;opacity:.4}
+.lamp{position:absolute;left:50%;top:0;width:9.6%;height:auto;translate:-50% 0;z-index:4;transform-origin:50% 0;animation:sway 7s ease-in-out 6 alternate}
+@keyframes sway{from{rotate:-1.1deg}to{rotate:1.1deg}}
+.arch.in .view{animation:lit 1.5s .25s cubic-bezier(.65,0,.2,1) both}
+@keyframes lit{from{filter:brightness(.12)}}
+.chips{min-width:92px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.chip{position:relative;min-height:48px;padding-inline-start:16px;font-size:17px;white-space:nowrap;color:var(--hink2);text-align:start;transition:color .25s var(--ease)}
+.chip::before,.chip::after{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:2px;background:color-mix(in srgb,rgba(31,42,36,.22) calc((1 - var(--k))*100%),rgba(243,236,220,.2))}
+.chip::after{background:color-mix(in srgb,var(--goldink) calc((1 - var(--k))*100%),#ddbb74);transform:scaleY(0);transform-origin:top}
+.chip:hover{color:var(--hink)}
+.chip.on{color:var(--hink);font-weight:600}.chip.on::after{transform:none}
+.chip.on.run::after{transform:scaleY(0);animation:fill var(--t) linear forwards}
+.show.hold .chip.on.run::after{animation-play-state:paused}
+@keyframes fill{to{transform:none}}
+@media (max-width:1100px) and (min-width:901px){.heroin{gap:32px}.show{gap:16px}.arch{height:auto;min-height:0;width:42vw}.chip{font-size:15px}}
+@media (max-width:900px){
+  .copy{padding-block:16px 24px}
+  .show{flex-direction:column-reverse;align-self:stretch;gap:44px}
+  .arch{height:auto;min-height:0;max-height:none;width:min(88%,440px)}
+  .chips{flex-direction:row;align-self:stretch;overflow-x:auto;gap:24px;margin-inline:-24px;padding-inline:24px;scrollbar-width:none}
+  .chip{flex:none;padding:0;font-size:16px}
+  .chip::before,.chip::after{inset:auto 0 4px;width:auto;height:2px}
+  .chip::after{transform:scaleX(0);transform-origin:right}
+  .chip.on.run::after{transform:scaleX(0)}
+}
+@media (prefers-reduced-motion:reduce){.lamp,.arch::before,.arch.in .view,.chip.on.run::after{animation:none}.chip.on.run::after{transform:none}.sc{transition:none}}
+@media (min-width:1500px){.hero .wrap{width:min(1420px,100% - 48px)}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="st" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l2.6 4.4 5-1.2-1.2 5L22.5 12l-4.1 2.3 1.2 5-5-1.2L12 22.5l-2.6-4.4-5 1.2 1.2-5L1.5 12l4.1-2.3-1.2-5 5 1.2z"/></symbol></defs></svg>
 
 <header class="hero" id="top">
-  <div class="scene" aria-hidden="true">
-    <img id="sN" src="img/scene-night.webp" alt="">
-    <img id="sD" src="img/scene-day.webp" alt="">
+  <div class="wall" aria-hidden="true">
+    <img id="sN" src="img/wall-night.webp" alt="">
+    <img id="sD" src="img/wall-day.webp" alt="">
   </div>
-  <div class="shade" aria-hidden="true"></div>
   <div class="wrap bar">
     <a class="logo" href="#top"><img src="img/icon.png" alt="" width="40" height="40">أنورا</a>
     <ul class="links">
@@ -271,7 +308,7 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
 
   <div class="wrap heroin">
     <div class="copy in">
-      <h1>اقرأ القرآن،<br><em>وأنورا</em> يُصغي إليك</h1>
+      <h1>اقرأ القرآن،<br>وأنورا يُصغي إليك</h1>
       <p class="sub">مصحف المدينة كما تعرفه في الورق، يتابع تلاوتك كلمةً كلمة وينبّهك على الخطأ، مجاناً وبلا إعلانات</p>
       <div class="cta">
         <a class="store p" href="https://play.google.com/store/apps/details?id=app.anora.quran" rel="noopener">
@@ -290,10 +327,30 @@ footer a{transition:color .2s var(--ease)}footer a:hover{color:var(--ink)}
     </div>
   </div>
     </div>
-    <div class="stage in2">
-      <div class="phone">
-        <img id="pD" src="img/day.webp" alt="صفحة من سورة البقرة في أنورا على ورق فاتح" width="620" height="1137">
-        <img id="pN" src="img/night.webp" alt="الصفحة نفسها في الوضع الليلي" width="620" height="1137">
+    <div class="show">
+      <div class="arch in">
+        <svg class="rim" viewBox="-32 -32 704 1017" aria-hidden="true"><defs><clipPath id="archclip" clipPathUnits="objectBoundingBox"><path transform="scale(0.00156250 0.00101523)" d="M0 985V330C0 175 175 95 320 0C465 95 640 175 640 330V985Z"/></clipPath>
+          <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--stone1)"/><stop offset="1" style="stop-color:var(--stone2)"/></linearGradient></defs>
+          <path d="M0 985V330C0 175 175 95 320 0C465 95 640 175 640 330V985Z" fill="none" stroke="url(#stone)" stroke-width="56" stroke-linejoin="round"/></svg>
+        <div class="view">
+          <figure class="sc live on" role="img" aria-label="أنورا يتابع تلاوة أول سورة البقرة كلمةً كلمة، ثم يقف عند كلمة لم تُقرأ كما في المصحف ويعرض الصواب" style="--c:#fffdf8"><video muted playsinline preload="auto" poster="img/follow-day.webp" width="800" height="918"><source src="img/follow-day.webm" type="video/webm"><source src="img/follow-day.mp4" type="video/mp4"></video></figure>
+          <figure class="sc" style="--c:#fffcf8;--cn:#1c1d1f"><span class="bk"></span><img id="pD" src="img/a-page-day.webp" alt="أول سورة البقرة في مصحف المدينة" width="960" height="1102" loading="lazy"><img class="nt" id="pN" src="img/a-page-night.webp" alt="" width="960" height="1102" loading="lazy"></figure>
+          <figure class="sc" style="--c:#ecece8"><img src="img/a-wbw.webp" alt="«كلمة بكلمة»: البسملة بمعنى كل كلمة وجذرها" width="960" height="1102" loading="lazy"></figure>
+          <figure class="sc" style="--c:#071513" data-dark="1"><img src="img/a-sky.webp" alt="سماء القرآن: كل جذر نجمة، وأكبرها الأكثر وروداً" width="960" height="1102" loading="lazy"></figure>
+          <figure class="sc" style="--c:#f7f2e4"><img src="img/a-adhkar.webp" alt="أذكار النوم مع مسبحة من خرز ذهبي" width="960" height="1102" loading="lazy"></figure>
+          <figure class="sc" style="--c:#ffffff"><img src="img/a-mut.webp" alt="قائمة الآيات المتشابهة في القرآن مرتّبة بالأجزاء" width="960" height="1102" loading="lazy"></figure>
+          <div class="halo"></div>
+        </div>
+        <svg class="rim over" viewBox="-32 -32 704 1017" aria-hidden="true"><path d="M0 985V330C0 175 175 95 320 0C465 95 640 175 640 330V985Z" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="5"/><path d="M-9 985V328C-9 168 170 88 320 -11C470 88 649 168 649 328V985" fill="none" stroke="#d9b56a" stroke-width="2.5"/></svg>
+        <img class="lamp" src="img/lamp.webp" alt="" width="110" height="425">
+      </div>
+      <div class="chips" role="tablist" aria-label="شاشات من أنورا">
+        <button class="chip on" type="button" role="tab" aria-selected="true">تتبّع التلاوة</button>
+        <button class="chip" type="button" role="tab" aria-selected="false">المصحف</button>
+        <button class="chip" type="button" role="tab" aria-selected="false">كلمة بكلمة</button>
+        <button class="chip" type="button" role="tab" aria-selected="false">سماء القرآن</button>
+        <button class="chip" type="button" role="tab" aria-selected="false">الأذكار</button>
+        <button class="chip" type="button" role="tab" aria-selected="false">المتشابهات</button>
       </div>
     </div>
   </div>
@@ -546,6 +603,27 @@ const go=(sec,k)=>{const el=document.getElementById(sec);if(!el)return;if(XP[sec
 document.querySelectorAll('.fx').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const [sec,k]=a.dataset.go.split(':');history.replaceState(null,'','#'+sec+(+k>=0?'-'+k:''));go(sec,+k)}));
 const h=/^#(features|hifz|read)-(\d)$/.exec(location.hash);if(h)go(h[1],+h[2]);
 })();
+</script>
+<script>
+(()=>{const sh=document.querySelector('.hero .show'),cs=[...sh.querySelectorAll('.chip')],sc=[...sh.querySelectorAll('.sc')],vs=[...sh.querySelectorAll('video')];
+const auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;let cur=0,seen=true,hold=false;
+const live=()=>auto&&seen&&!hold&&cur===0&&!document.hidden;
+const sync=()=>{vs.forEach(v=>live()?v.play().catch(()=>{}):v.pause());sh.classList.toggle('hold',hold||!seen)};
+const pick=(k,f)=>{const old=sc[cur];
+ cs.forEach((c,j)=>{const on=j===k;c.classList.toggle('on',on);c.classList.remove('run');c.setAttribute('aria-selected',String(on));c.tabIndex=on?0:-1});
+ if(k!==cur){sc.forEach(s=>s.classList.remove('was','on'));void sc[k].offsetWidth;old.classList.add('was');sc[k].classList.add('on')}
+ cur=k;sh.dataset.dark=sc[k].dataset.dark||'0';
+ if(k===0){vs.forEach(v=>v.currentTime=0);cs[0].style.setProperty('--t',(vs[0].duration||12)+'s')}
+ if(auto){void cs[k].offsetWidth;cs[k].classList.add('run')}
+ sync();if(f)cs[k].focus()};
+cs.forEach((c,k)=>{c.addEventListener('click',()=>pick(k));c.addEventListener('animationend',()=>pick((k+1)%cs.length));
+ c.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowLeft:1,ArrowUp:-1,ArrowRight:-1}[e.key];if(d){e.preventDefault();pick((k+d+cs.length)%cs.length,1)}})});
+const box=sh.querySelector('.arch');
+box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hold=true;sync()}});box.addEventListener('pointerleave',()=>{hold=false;sync()});
+sh.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')){hold=true;sync()}});sh.addEventListener('focusout',()=>{hold=false;sync()});
+new IntersectionObserver(es=>{seen=es[0].isIntersecting;sync()}).observe(box);document.addEventListener('visibilitychange',sync);
+vs[0].addEventListener('loadedmetadata',()=>{if(cur===0)pick(0)},{once:true});
+addEventListener('load',()=>sc.forEach(s=>s.querySelectorAll('img').forEach(m=>m.loading='eager')));pick(0)})();
 </script>
 </body>
 </html>
