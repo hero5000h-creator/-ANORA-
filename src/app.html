@@ -8843,12 +8843,17 @@ function nextDue(){const D=!memo.follow?[]:hiddenNext(40).map(x=>x[1]),o={next:D
   /* Tilawa's judge follows a passage of the mushaf: where the reader is, as ayah:word */
   if(tlOn()&&D[0]&&D[0].dataset.a)o.at=mKey(D[0]);return o}
 function biasWords(){return [...new Set(hiddenNext(40).map(x=>x[1].textContent.replace(/[ً-ٟۖ-ࣰۭ-ࣲـ]/g,"").replace(/ٰ/g,"ا").replace(/ٱ/g,"ا")).filter(w=>w.length>1))]}
-function micStop(){const was=LS.on;LS.on=false;tqRun(false);if(FB.q.length)fbFlush();LS.hw=[];LS.hp="";$("mMic").classList.remove("on");$("mMic").setAttribute("aria-pressed","false");try{LS.rec&&LS.rec.stop()}catch(e){}if(was&&LS.nat)nat("Speech","stop").catch(()=>{});LS.nat=false;paintMemo()}
+function micStop(){const was=LS.on;LS.on=false;clearInterval(LS.idleIv);LS.idleIv=0;tqRun(false);if(FB.q.length)fbFlush();LS.hw=[];LS.hp="";$("mMic").classList.remove("on");$("mMic").setAttribute("aria-pressed","false");try{LS.rec&&LS.rec.stop()}catch(e){}if(was&&LS.nat)nat("Speech","stop").catch(()=>{});LS.nat=false;paintMemo()}
 /* Android: the WebView has no speech recognition, so the app's own plugin listens (Speech: heard {text,final}).
    Partial text arrives while the user is still reciting; its words are matched as they come, except the last
    one, which can still change; the final text of the phrase settles the rest. */
 LS.done=0;
-natOn("Speech","heard",d=>{if(!LS.on||!d||!d.text)return;setMemo.flush();
+/* the microphone's sound (Mn 2026-12-27, from Ilmify): a short line under the title says what the reader can fix */
+const MIC_HINT={near:"أبعِد الهاتف قليلًا عن فمك",noisy:"المكان مزعج، والمكان الهادئ يعين على المتابعة",muted:"لا يصلني صوت، تأكد أن الميكروفون غير مكتوم أو مغطّى"};
+natOn("Speech","hint",d=>{const t=d&&MIC_HINT[d.k];if(!t||!LS.on)return;LS.hintT=Date.now();LS.hint=t;
+  if(RM.on&&!RM.note)rmNote({k:"hint",w:null,h:`<div class="rm-r"><div class="rm-t"><b>${escH(t)}</b></div><button class="rm-s q" data-do="x">حسناً</button></div>`});else $("mSub").textContent=micMsg();
+  clearTimeout(LS.hintTo);LS.hintTo=setTimeout(()=>{LS.hint="";if(RM.on&&RM.note&&RM.note.k==="hint")rmNote(null);if(memo.on)$("mSub").textContent=LS.on?micMsg():$("mSub").textContent},6000)});
+natOn("Speech","heard",d=>{if(!LS.on||!d||!d.text)return;LS.heardT=Date.now();setMemo.flush();
   /* the app's own recogniser: each final is new whole words; a partial is the one word being said, lit at once
      when it is exactly the word due (then the final that carries it skips it) */
   if(d.engine==="q"&&String(d.text).trim()[0]==="#"){phraseCheck(String(d.text).trim().slice(1).split(/\s+/).filter(Boolean));return}
@@ -9135,7 +9140,10 @@ natOn("Speech","vowels",d=>{if(!LS.on||!memo.follow)return;const ws=LS.ph.get(d.
   if(d.u){try{vowelCheckU(ws,d.sym||[],d.prob||[])}catch(e){}return}
   hphGet().then(()=>{try{vowelCheck(ws,d.sym||[],d.prob||[])}catch(e){}})});
 natOn("Speech","error",d=>{if(!LS.on)return;const c=d&&d.code;if(c===9){micStop();toast("اسمح للتطبيق باستعمال الميكروفون من إعدادات الجهاز")}else if(c===-2){micStop();toast("انقطع الاستماع، اضغط الميكروفون لتكمل")}else if(c===-3){LS.q=false;LS.fb=true;LS.done=0;$("mSub").textContent=micMsg();toast(d.again?"توقف محرّك القرآن لأن الجهاز احتاج إلى الذاكرة، فأكملنا بمحرّك Google. وسيعود للعمل في المرة القادمة":(d.why&&console.warn("qasr fallback: "+String(d.why).slice(0,200)),"لم يعمل محرّك القرآن على هذا الجهاز، فأكملنا بمحرّك Google"))}else if(c===100)toast("لا يوجد اتصال بالإنترنت، وسأواصل الاستماع إليك من الجهاز نفسه");else if(c===12||c===13)toast("للاستماع بدون إنترنت حمّل اللغة العربية من إعدادات Google ← التعرّف على الكلام بلا إنترنت");else if(c===2||c===4)toast("الاستماع يحتاج إنترنت أو حزمة العربية بدون إنترنت من Google")});
-function micStart(){if(jdAsk())return;LS.pz=null;clearTimeout(errPause.t);setTimeout(()=>flHearShow.pz&&flHearShow.pz(),0);tqRun(true);HJ.seen=null;HJ.bad.clear();HJ.help.clear();LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
+/* ninety seconds with nothing heard: the microphone rests, to spare the battery (Mn 2026-12-27, from Ilmify) */
+function micIdle(){if(!LS.on){clearInterval(LS.idleIv);LS.idleIv=0;return}if(flH.au||player.on||ECHO.ph==="listen"||document.hidden){LS.heardT=Date.now();return}
+  if(Date.now()-(LS.heardT||Date.now())>90000){micStop();toast("توقف الاستماع بعد دقيقة ونصف من الصمت حفاظًا على البطارية. المس الميكروفون لتكمل")}}
+function micStart(){if(jdAsk())return;LS.pz=null;LS.heardT=Date.now();clearInterval(LS.idleIv);LS.idleIv=setInterval(micIdle,5000);clearTimeout(errPause.t);setTimeout(()=>flHearShow.pz&&flHearShow.pz(),0);tqRun(true);HJ.seen=null;HJ.bad.clear();HJ.help.clear();LS.al=false;LS.lit=[];LS.rw=null;LS.tail=null;LS.ph.clear();LS.hw=[];LS.hp="";
   /* the Quran word list for telling a slip from a garbled word: built while the reader starts, not at the first slip */
   if(memo.follow&&!QLX&&!QLB)qSoon(qLexStep,700);
   const SR=PLAT==="electron"?null:window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -9145,13 +9153,13 @@ function micStart(){if(jdAsk())return;LS.pz=null;clearTimeout(errPause.t);setTim
   if(!SR){no(PLAT==="electron"?"التسميع بالصوت متاح في تطبيق الهاتف، ولم يُتح بعد في نسخة "+DESK+". ويمكنك التسميع بإظهار الكلمات واحدة تلو الأخرى.":"التسميع بالصوت غير متاح في هذا المتصفح. جرّبه في Chrome، وسيكون مدمجاً في التطبيق.");return}
   const r=new SR();r.lang="ar-SA";r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
   LS.rec=r;LS.on=true;LS.used=0;LS.miss=0;
-  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;heardWords(bestAlt([...e.results[i]].map(x=>x.transcript)).trim().split(/\s+/),true)}};
+  r.onresult=e=>{LS.heardT=Date.now();for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;heardWords(bestAlt([...e.results[i]].map(x=>x.transcript)).trim().split(/\s+/),true)}};
   r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture")no("لم يُسمح بالميكروفون هنا. في التطبيق سيطلب الإذن مرة واحدة.");else if(e.error!=="no-speech"&&e.error!=="aborted")no("انقطع الاستماع، اضغط الميكروفون لتكمل.")};
   r.onend=()=>{if(LS.on){try{r.start()}catch(e){micStop()}}};
   try{r.start()}catch(e){no("تعذّر تشغيل الاستماع.");return}
   $("mMic").classList.add("on");$("mMic").setAttribute("aria-pressed","true");$("mSub").textContent=micMsg();
 }
-const micMsg=()=>{const eng=LS.q?"محرّك القرآن":LS.dev?"Google على الجهاز":LS.nat?"Google":"",hw=memo.follow&&LS.hw?LS.hw.concat(LS.hp?[LS.hp]:[]).slice(-4):[];
+const micMsg=()=>{if(LS.hint&&Date.now()-(LS.hintT||0)<6000)return LS.hint;const eng=LS.q?"محرّك القرآن":LS.dev?"Google على الجهاز":LS.nat?"Google":"",hw=memo.follow&&LS.hw?LS.hw.concat(LS.hp?[LS.hp]:[]).slice(-4):[];
   /* stopped on a red word: what to do, first */
   if(memo.follow&&LS.hold)return "أعد الكلمة الحمراء صحيحة"+(hw.length?" │ سمعت: "+hw.slice(-2).join(" "):"");
   if(hw.length)return (eng?eng+" │ ":"")+"سمعت: "+hw.join(" ");

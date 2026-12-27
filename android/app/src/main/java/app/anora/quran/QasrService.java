@@ -43,6 +43,8 @@ public class QasrService extends Service {
     static final int START = 1, STOP = 2, RESET = 3, EXPECT = 4, CLIP = 6;
     /** CLIPPED (arg1: the number of the request, data: wav): the last seconds heard, for the reader's own reading on a mistake card */
     static final int CLIPPED = 20;
+    /** HINT (data: k = near | noisy | muted): something about the microphone's sound the reader can fix, at most once in 40 s each */
+    static final int HINT = 21;
     static final int READY = 10, HEARD = 11, ERROR = 12, PHRASE = 13, VOWELS = 14, JUDGED = 15;
     static final String TAG = "qasr";
     static final String SELFTEST = "app.anora.quran.QASR_SELFTEST";
@@ -644,6 +646,7 @@ public class QasrService extends Service {
         listen = l;
         // words that came in between are not lost
         if (expectWords != ew && expectWords != null) l.expect(expectWords, expectSounds, false);
+        MicCheck mic = new MicCheck();
         short[] pcm = new short[rate / 10];
         float[] x = new float[pcm.length];
         long at = 0;
@@ -659,6 +662,12 @@ public class QasrService extends Service {
                 tlHear(pcm, k);
                 at += k;
                 tapeAdd(pcm, k);
+                String h = mic.chunk(pcm, k);
+                if (h != null) {
+                    Bundle hb = new Bundle();
+                    hb.putString("k", h);
+                    send(HINT, 0, hb);
+                }
                 l.feed(x, k);
             }
             if (on && thread == me) send(ERROR, -2, null);
@@ -670,6 +679,54 @@ public class QasrService extends Service {
             ar.release();
             l.close();
             if (listen == l) listen = null;
+        }
+    }
+
+    /**
+     * The microphone's sound, a tenth of a second at a time (Mn 2026-12-27, from Ilmify): too close (the reading is clipped),
+     * a noisy room (the quiet between words stays loud), or no sound at all (a muted or covered microphone). Each is told
+     * once, and again only after 40 s.
+     */
+    static final class MicCheck {
+        long n, quietFrom = -1;
+        int clipRun, loudFloorRun;
+        double peakSince;
+        final double[] rmsWin = new double[50];
+        final java.util.HashMap<String, Long> told = new java.util.HashMap<>();
+
+        String chunk(short[] p, int k) {
+            n++;
+            long e = 0;
+            int peak = 0, clip = 0;
+            for (int i = 0; i < k; i++) {
+                int v = Math.abs((int) p[i]);
+                e += (long) v * v;
+                if (v > peak) peak = v;
+                if (v >= 32000) clip++;
+            }
+            double rms = Math.sqrt((double) e / Math.max(1, k)) / 32768.0;
+            rmsWin[(int) (n % rmsWin.length)] = rms;
+            peakSince = Math.max(peakSince, peak);
+            // clipped: more than a few samples at full scale in three chunks out of the last few
+            clipRun = clip > k / 400 ? clipRun + 1 : Math.max(0, clipRun - 1);
+            if (clipRun >= 3) { clipRun = 0; return tell("near"); }
+            // muted: four seconds after the start and still almost nothing at all
+            if (n == 40 && peakSince < 40) return tell("muted");
+            // noisy: the quietest tenth of a second in the last five is still loud, for five seconds more (a reader always breathes)
+            if (n >= rmsWin.length) {
+                double lo = 1;
+                for (double r : rmsWin) lo = Math.min(lo, r);
+                loudFloorRun = lo > 0.035 ? loudFloorRun + 1 : 0;
+                if (loudFloorRun >= 50) { loudFloorRun = 0; return tell("noisy"); }
+            }
+            return null;
+        }
+
+        String tell(String k) {
+            Long t = told.get(k);
+            if (t != null && n - t < 400) return null;
+            told.put(k, n);
+            return k;
         }
     }
 }
