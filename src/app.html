@@ -4051,7 +4051,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
   <div class="sbh"><b id="sbTitle">مشاركة الآية</b><button class="ib" id="sbClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="sbr"><label>من الآية<select id="sbFrom"></select></label><label>إلى الآية<select id="sbTo"></select></label></div>
   <div class="sbp"><img id="sbImg" alt="معاينة صورة الآية"></div>
-  <p class="sbn" id="sbNote" hidden>الآيات أطول من أن تتسع لها صورة واحدة؛ اختر «قصة (طولي)» أو قلّل الآيات، أو شاركها نصاً.</p>
+  <p class="sbn" id="sbNote" hidden>الآيات أطول من أن تتسع لها صورة واحدة؛ اختر «قصة (طولي)» أو قلّل الآيات، أو شاركها نصاً. أما الفيديو فيعرض كل آية في بطاقتها.</p>
   <div class="seg" id="sbFmt"><button class="sw" data-fmt="wd">عريض</button><button class="sw" data-fmt="sq">مربّع</button><button class="sw" data-fmt="st">قصة (طولي)</button></div>
   <div class="seg" id="sbSty"><button class="sw" data-sty="light"><i style="background:#faf7f0;color:#2b2824">بسم</i>فاتح</button><button class="sw" data-sty="sepia"><i style="background:#f3e9d4;color:#3a3026">بسم</i>دافئ</button><button class="sw" data-sty="night"><i style="background:#1c1d1f;color:#cfc9bc">بسم</i>ليلي</button></div>
   <div class="sbo"><button class="sbtf" id="sbTf" aria-pressed="true"><i></i>مع التفسير الميسّر</button><button class="sbtf" id="sbBare" aria-pressed="false"><i></i>النص دون تشكيل</button></div>
@@ -6883,16 +6883,16 @@ async function sbSlice(url,st,en,ac){const get=h=>fetch(url,h?{headers:{Range:h}
   const r2=await get(`bytes=${from}-${to}`);if(r2.status!==206)throw new Error("range");
   return {ab:await ac.decodeAudioData(await r2.arrayBuffer()),t0:(from-id3)/rate*1000}}
 function sbVidUI(t,busy){const b=$("sbVid");b.textContent=t;b.classList.toggle("busy",!!busy);$("sbVidSv").hidden=!!busy}
-async function sbVideo(save){if(sbVid.on){sbVid.stop=true;return}if(!sbFit||!sbDraw.cv)return;
+async function sbVideo(save){if(sbVid.on){sbVid.stop=true;return}
   const C=HTMLCanvasElement.prototype;if(!window.MediaRecorder||!C.captureStream||!(window.AudioContext||window.webkitAudioContext)){toast("صنع الفيديو غير متاح على هذا الجهاز");return}
-  const id=sbId,to=sbTo,base=sbDraw.cv,box=sbDraw.box.slice(),S=sbDraw.S;sbVid.on=true;sbVid.stop=false;sbVidUI("جارٍ التحضير… (المس للإيقاف)",true);
+  const id=sbId,to=sbTo,base=sbFit?sbDraw.cv:null,box=base?sbDraw.box.slice():[],S=SB_STY[sbSty];sbVid.on=true;sbVid.stop=false;sbVidUI("جارٍ التحضير… (المس للإيقاف)",true);
   /* the audio context is made at the tap itself: made later, after the downloads, a web view may keep it asleep */
   let ac=null,rec=null,au=null;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   const fail=m=>{sbVid.on=false;sbVidUI("مشاركة الفيديو");try{au&&(au.pause(),au.removeAttribute("src"),au.load())}catch(e){}try{ac&&ac.close()}catch(e){}if(m)toast(m)};
   if(!ac)return fail("صنع الفيديو غير متاح على هذا الجهاز");
   try{if(!aud){const d=await audData(reciter);if(d&&!aud)aud=d}if(!aud)return fail("تعذّر تحميل توقيت القارئ. تحقق من الاتصال");await wtLoad(reciter);
     const rows=aud.surahs[sOf(id)+1],r0=rows&&rows.find(x=>x[0]===aOf(id)),r1=rows&&rows.find(x=>x[0]===aOf(to));if(!r0||!r1)return fail("صوت هذه الآية غير متاح الآن");
-    const st=Math.max(0,r0[1]-150),en=r1[2]+250;if(en-st>120000)return fail("المقطع أطول من دقيقتين، قلّل الآيات");
+    const st=Math.max(0,r0[1]-150),en=r1[2]+250;if(en-st>300000)return fail("المقطع أطول من خمس دقائق، قلّل الآيات");
     let A;try{A=await sbAudio(id)}catch(e){return fail(sbVid.stop?"":"تعذّر تحميل التلاوة، تأكد من الإنترنت")}if(sbVid.stop)return fail();
     /* only the part of the file around the ayah is read and decoded (a few seconds either side), then played from
        memory on the audio context's own clock: steady on every phone, where a playing media element can be paused or
@@ -6900,17 +6900,22 @@ async function sbVideo(save){if(sbVid.on){sbVid.stop=true;return}if(!sbFit||!sbD
     let P;try{P=await sbSlice(A.url,st,en,ac)}catch(e){console.warn("video audio",e);return fail(sbVid.stop?"":"تعذّر قراءة التلاوة لصنع المقطع")}if(sbVid.stop)return fail();
     try{await ac.resume()}catch(e){}if(sbVid.stop)return fail();
     /* the words' times: each ayah's own, or its time shared by how long each word sounds */
-    const T=[];for(let i=id;i<=to;i++){const t=wlTimes(i);if(!t)continue;t.forEach((ms,k)=>{const b=box.findIndex(x=>x.a===i&&x.k===k);if(b>=0)T.push([ms,b])})}T.sort((a,b)=>a[0]-b[0]);
+    const Tof=bx=>{const T=[];for(let i=id;i<=to;i++){const t=wlTimes(i);if(!t)continue;t.forEach((ms,k)=>{const b=bx.findIndex(x=>x.a===i&&x.k===k);if(b>=0)T.push([ms,b])})}return T.sort((a,b)=>a[0]-b[0])};
+    /* Arabic: the picture itself when the ayat fit on it; when they don't, a picture per ayah, one after another */
+    const CA=[];if(!EN){if(base)CA.push({at:0,cv:base,box,T:Tof(box)});else{const k0=[sbId,sbTo,sbTf];
+        try{sbTf=false;for(let i=id;i<=to;i++){sbId=sbTo=i;await sbDraw();if(!sbDraw.cv)throw new Error("fit "+i);const bx=sbDraw.box.slice(),rw=rows.find(x=>x[0]===aOf(i));CA.push({at:rw?rw[1]:0,cv:sbDraw.cv,box:bx,T:Tof(bx)});if(sbVid.stop)break}}
+        catch(e){console.warn("video cards",e)}finally{[sbId,sbTo,sbTf]=k0;sbFit=false;sbDraw.cv=null;sbDraw.box=[]}
+        if(sbVid.stop)return fail();if(CA.length<to-id+1)return fail("إحدى الآيات أطول من أن تتسع لها بطاقة؛ اختر «قصة (طولي)»")}}
     /* English: a card per ayah in the translation view's look, the words lit one by one as the reciter says them */
     const CE=EN?[]:null;if(EN){const W=1080,H=sbFmt==="st"?1920:1350;for(let i=id;i<=to;i++){const rw=rows.find(x=>x[0]===aOf(i));CE.push({i,at:rw?rw[1]:0,tm:wlTimes(i)||[],...await sbCardEn(i,W,H)});if(sbVid.stop)return fail()}}
-    const bw=EN?CE[0].cv.width:base.width,bh=EN?CE[0].cv.height:base.height;
+    const bw=(EN?CE:CA)[0].cv.width,bh=(EN?CE:CA)[0].cv.height;
     const k=Math.min(1,720/bw),vc=document.createElement("canvas");vc.width=Math.round(bw*k/2)*2;vc.height=Math.round(bh*k/2)*2;const c=vc.getContext("2d");
     const drawEn=now=>{let j=0;for(let q=0;q<CE.length;q++)if(CE[q].at<=now)j=q;const C=CE[j];c.drawImage(C.cv,0,0,vc.width,vc.height);
       let cw=-1;C.tm.forEach((ms,q)=>{if(ms<=now)cw=q});const past=j<CE.length-1&&CE[j+1].at<=now;
       c.save();c.scale(k,k);c.font=C.font;c.textAlign="center";c.textBaseline="middle";c.direction="rtl";
       for(const w of C.words){if(w.k<0){c.globalAlpha=.9;c.fillStyle=C.P.gold}else if(w.k===cw&&!past){c.globalAlpha=1;c.fillStyle=C.P.gold}else{c.globalAlpha=w.k<cw||past?1:.4;c.fillStyle=C.P.ar}c.fillText(w.t,w.x,w.y)}
       c.restore();c.globalAlpha=.55;c.fillStyle=C.P.gold;c.fillRect(0,vc.height-4,vc.width*Math.min(1,Math.max(0,(now-st)/(en-st))),4);c.globalAlpha=1};
-    const draw=EN?drawEn:now=>{c.drawImage(base,0,0,vc.width,vc.height);let j=-1;for(let q=0;q<T.length;q++){if(T[q][0]<=now)j=q;else break}
+    const draw=EN?drawEn:now=>{let ci=0;for(let q=0;q<CA.length;q++)if(CA[q].at<=now)ci=q;const{cv:base,box,T}=CA[ci];c.drawImage(base,0,0,vc.width,vc.height);let j=-1;for(let q=0;q<T.length;q++){if(T[q][0]<=now)j=q;else break}
       if(j>=0){const b=box[T[j][1]],nx=T[j+1],f=Math.min(1,(now-T[j][0])/180);c.save();c.scale(k,k);c.globalAlpha=.22*f;c.fillStyle=S.gold;
         const r=b.h*.22;c.beginPath();if(c.roundRect)c.roundRect(b.x-b.h*.08,b.y,b.w+b.h*.16,b.h,r);else c.rect(b.x-b.h*.08,b.y,b.w+b.h*.16,b.h);c.fill();
         c.globalAlpha=.9*f;c.fillRect(b.x,b.y+b.h-3,b.w,3);c.restore()}
@@ -6918,7 +6923,7 @@ async function sbVideo(save){if(sbVid.on){sbVid.stop=true;return}if(!sbFit||!sbD
     const stream=vc.captureStream(30),dest=ac.createMediaStreamDestination(),src=ac.createBufferSource(),gn=ac.createGain();src.buffer=P.ab;src.connect(gn).connect(dest);
     dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
     const types=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"],mime=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
-    rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:2500000,audioBitsPerSecond:128000}:{});const parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:en-st>120000?1200000:2500000,audioBitsPerSecond:128000}:{});const parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
     let early=false;const done=new Promise(res=>{rec.onstop=res});rec.onerror=e=>{console.warn("video rec",e&&e.error);early=true};draw(st);rec.start(500);
     const len=(en-st)/1000,off=Math.max(0,(st-P.t0)/1000),t0=ac.currentTime+.2,g=gn.gain;
     g.setValueAtTime(0,t0);g.linearRampToValueAtTime(1,t0+.12);g.setValueAtTime(1,Math.max(t0+.12,t0+len-.25));g.linearRampToValueAtTime(0,t0+len);
@@ -6928,7 +6933,7 @@ async function sbVideo(save){if(sbVid.on){sbVid.stop=true;return}if(!sbFit||!sbD
     await new Promise(res=>{const tick=()=>{const tt=ac.currentTime,now=st+Math.max(0,tt-t0)*1000;draw(now);sbVidUI(`يُصنع المقطع ${ar(Math.round(100*Math.max(0,Math.min(1,(now-st)/(en-st)))))}٪ (المس للإيقاف)`,true);
       still=tt===last?still+1:0;last=tt;if(rec.state!=="recording")early=true;
       if(sbVid.stop||early||now>=en+150||still>90)res();else setTimeout(tick,1000/30)};tick()});
-    try{src.stop()}catch(e){}if(rec.state!=="inactive")rec.stop();await done;try{ac.close()}catch(e){}
+    try{src.stop()}catch(e){}if(rec.state!=="inactive")rec.stop();await done;try{ac.close()}catch(e){}P=null;
     if(!sbVid.stop&&(early||still>90))return fail("توقّف صنع المقطع قبل نهاية الآية، حاول مرة أخرى");
     if(sbVid.stop)return fail("أُوقف صنع المقطع");
     const ext=/mp4/.test(rec.mimeType||mime)?"mp4":"webm";let blob=new Blob(parts,{type:(rec.mimeType||mime||"video/webm").split(";")[0]});
