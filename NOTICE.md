@@ -27,7 +27,7 @@ The ANORA app code is licensed under the GNU GPL v3 or later (see `LICENSE`), wi
 | LiteRT (runs the harakat judge on the phone) | [google-ai-edge/LiteRT](https://github.com/google-ai-edge/LiteRT) 1.4.0, `com.google.ai.edge.litert:litert` | Apache 2.0 |
 | TajweedFormer (hears the recitation in the follow-along; only in builds made with its key: a pull request's trial app and the Google Play bundle) | [Quran Lab](https://github.com/Quran-Lab) SDK 4.1.2, `ai.quranlab:tajweedformer`, fetched from Maven Central when the app is built, not kept in this repository; the model is downloaded by the SDK on the phone | NonProfit Open License 1.3 (NPL-1.3); its core library is closed. The permission to combine it with ANORA's code is in `LICENSE-EXCEPTION.md` |
 | ONNX Runtime (runs the recogniser on the phone) | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) 1.22.0, `onnxruntime-android` | MIT (`licenses/MIT.txt`) |
-| UI fonts: Amiri, Amiri Quran, Scheherazade New, IBM Plex Sans Arabic, Alexandria (bundled in the app for the clean look) | Google Fonts | SIL OFL 1.1 (`licenses/OFL-1.1.txt`) |
+| UI fonts: Amiri, Amiri Quran, Scheherazade New, IBM Plex Sans Arabic, Alexandria (bundled in the app for the clean look); Fraunces (English meanings in English mode) | Google Fonts | SIL OFL 1.1 (`licenses/OFL-1.1.txt`) |
 
 Open item: the Waqf GPL 2.0 and GPL-3.0 compatibility still has to be confirmed against the Waqf licence text.
 
