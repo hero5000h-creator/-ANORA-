@@ -384,6 +384,12 @@ const lay=async(p,m,want)=>{const o=await p.evaluate(LAYOUT,want||[]);ok(!o.leng
       ok(md==="مدّ منفصل,مدّ متّصل,مدّ منفصل,مدّ لازم,مدّ لازم,مدّ لازم,مدّ متّصل",`${name}: each madd is called by its right name ${md}`);
       const g=await p.evaluate(()=>({on:document.getElementById("app").classList.contains("follow"),big:!document.getElementById("rcBig").hidden,sub:document.getElementById("rmSub").textContent,last:localStorage.getItem("mushaf.last")}));
       ok(g.on&&g.big&&g.sub.includes("الرحمن")&&g.last===last0,`${name}: a surah chosen there begins at its first ayah and leaves the mushaf's own place alone ${JSON.stringify(g)}`);
+      /* Mn 2026-12-28: the recitation shows the whole page, between the header and the dock, and the header's button grows it into the large text */
+      {const v=await p.evaluate(async()=>{const W=z=>new Promise(r=>setTimeout(r,z)),T=document.getElementById("rmTop").getBoundingClientRect(),D=document.getElementById("rmDock").getBoundingClientRect(),
+          ps=[...document.querySelectorAll("#book .pg")].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().width>0),cs=id=>getComputedStyle(document.getElementById(id)).visibility,
+          o={page:cs("bookwrap"),big:cs("rcBig"),fit:ps.length>0&&ps.every(e=>{const r=e.getBoundingClientRect();return r.top>=T.bottom-1&&r.bottom<=D.top+1})};
+        document.getElementById("rmPgB").click();await W(900);o.page2=cs("bookwrap");o.big2=cs("rcBig");document.getElementById("rmPgB").click();await W(1000);o.page3=cs("bookwrap");o.big3=cs("rcBig");o.pairs=__smk.rc().pairs.length;return o});
+        ok(v.page==="visible"&&v.big==="hidden"&&v.fit&&v.page2==="hidden"&&v.big2==="visible"&&v.page3==="visible"&&v.big3==="hidden"&&v.pairs>0,`${name}: the recitation shows the whole page between its header and dock, and its button switches to the large text and back ${JSON.stringify(v)}`)}
       const r=await p.evaluate(async v=>{const vis=eval(v),W=z=>new Promise(r=>setTimeout(r,z));__smk.rmStart("follow");await W(300);
         const F={"أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ى":"ي","ئ":"ي","ؤ":"و","ة":"ه"},L="ءابتثجحخدذرزسشصضطظعغفقكلمنهوي",bare=t=>[...t].map(c=>F[c]||c).filter(c=>L.includes(c)).join("");
         const RC=__smk.rc(),src=()=>{const c=RC.pairs.find(x=>x[1]===RC.cur);return c&&c[0]};const a=src();if(!a)return {err:"no cursor"};
