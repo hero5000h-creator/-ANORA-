@@ -2393,5 +2393,8 @@
 "المس الذكر ليعدّ لك، وينتقل للتالي حين يكتمل. وبالسهمين أو بالسحب تنتقل إلى الذكر التالي أو السابق دون أن يضيع العدد.": "Touch the dhikr to count it; it moves to the next when complete. The arrows or a swipe take you to the next or previous dhikr without losing the count.",
 "مواقيت الصلاة تُحسب على جهازك: اختر مدينتك، وفعّل تنبيه دخول الوقت وتذكير أذكار الصباح والمساء. و«اتجاه القبلة» يُحسب من موقعك نفسه.": "Prayer times are calculated on your device: choose your city and turn on the prayer-time alert and the morning and evening adhkar reminders. “Qibla direction” is worked out from the same location.",
 "الأداء «تلقائي» يخفّف الحركة وحده في توفير البطارية وعلى الأجهزة الأبطأ، ويمكنك اختيار «خفيف» دائماً.": "With performance on “Auto”, motion lightens by itself in battery saver and on slower devices, and you can choose “Light” all the time.",
-"يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي": "A madd you made shorter than your own length elsewhere in the same sentence (a madd written with ~ above it) gets an orange line. Experimental"
+"يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي": "A madd you made shorter than your own length elsewhere in the same sentence (a madd written with ~ above it) gets an orange line. Experimental",
+"اسمع تسجيلًا والمصحف يتابعه": "Play a recording and the mushaf follows it",
+"تسجيلاتي: اسمع تسجيلًا وتابعه": "My recordings: play one and follow it",
+"صلاة إمامك أو تلاوة من ملفات هاتفك، يتابعها المصحف كلمةً كلمة": "Your imam's prayer or a recitation from your phone's files, followed by the mushaf word by word"
 }
