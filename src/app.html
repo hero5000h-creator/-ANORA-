@@ -131,8 +131,8 @@ html.lite .pg::before,html.lite #flow::before{display:none}
 html.lite #guide,html.lite #keysBox{-webkit-backdrop-filter:none;backdrop-filter:none}
 .lite-why{display:block;margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--muted)}
 #prefs h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 #prefs .seg .sw{min-height:44px;align-content:center}/* (r54) the label sat at the top of the tall chip: centred */
 .posture{min-height:48px}
 /* reciter picker: the phone's own list, dressed as an ANORA field */
@@ -330,7 +330,7 @@ html[data-theme="dark"][data-cover="green"]{--cover:#1d2622}html[data-theme="dar
 /* a phone held half open has little room above the hinge: a slimmer stand leaves the page larger */
 @media (max-width:599px){#app.table #rehal{left:-10px;right:-10px;top:-6px;bottom:-12px}#app.table #rehal::after{height:9px;bottom:2px}}
 :root[data-paper="night"],:root[data-paper="black"]{--wood-l:#4a3220;--wood-d:#2c1c10}
-.seg.c5{grid-template-columns:repeat(5,1fr);gap:8px}.seg.c4{grid-template-columns:repeat(4,1fr)}.seg.c4 .sw{font-size:13px;padding:8px 2px}#ambV{margin-top:12px}
+.seg.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.seg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.c4 .sw{font-size:13px;padding:8px 2px}#ambV{margin-top:12px}
 .seg.c5 .sw{font-size:12px;padding:8px 2px}
 .sw i.cv{width:26px;height:30px;border-radius:4px 8px 8px 4px;border:0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15),inset 0 0 0 3px color-mix(in srgb,var(--gold) 70%,transparent),inset 3px 0 0 3px rgba(0,0,0,.18)}
 #measure{position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none}
@@ -950,6 +950,11 @@ html.thumb.uzL #repBox.side{grid-template-columns:minmax(0,1fr);grid-template-ro
 .tg[aria-checked="true"]::after{transform:translateX(-18px)}
 .tg::before{content:"معطّل";position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;pointer-events:none}
 .tg[aria-checked="true"]::before{content:"مفعّل";color:var(--orn)}
+/* English words (Translation, Bookmark page) are longer than the Arabic labels: the four top tiles become two rows of two, icon beside the label like the tiles below */
+html.en #prefs .qa.q4:not(.qn){grid-template-columns:repeat(2,minmax(0,1fr))}html.en #prefs .qa.q4:not(.qn)>.qt.qp:not(.qw){grid-column:span 1}
+html.en #prefs .qa.q4>.qt:not(.qp){flex-direction:row;justify-content:flex-start;gap:8px;min-height:48px;padding:8px 12px}
+html.en #prefs .qa.q4>.qt:not(.qp) span{text-align:start}html.en #prefs .qa.q4>.qt:not(.qp) svg{width:20px;height:20px}
+html.en.uzL .ptabs button[role=tab]{font-size:11px;padding-inline:2px}html.en.uzL #prefs .qa.q4>.qt span{font-size:12px}
 html.en .tg::before{content:"Off";left:auto;right:calc(100% + 8px)}html.en svg.txFlip{transform:scaleX(-1)}html.en .tg[aria-checked="true"]::before{content:"On"}
 html.en #app.memo .dk-h::after{content:"Tafsir is hidden while memorising"}
 html.en .az-note .fd::before{content:"Its virtue: "}
@@ -1639,7 +1644,7 @@ html.uzL #cont{--czf:var(--uz,1)}
 .ptabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:var(--sel);margin-top:2px}
 .ptabs button{position:relative;z-index:1;height:32px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
 .ptabs button[aria-selected="true"]{color:var(--orn);font-weight:600}
-.pgrp{display:grid;gap:16px}
+.pgrp{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}/* a long English label (Saheeh International) once widened the whole column past the panel */
 .pgrp[hidden]{display:none}
 .pgrp:not([hidden]){animation:fadeUp .26s var(--ease)}
 /* the menu and index buttons share one height and one soft fill, so the bar reads balanced */
@@ -1897,7 +1902,7 @@ html[data-paper="sky"] #sx{background:
   radial-gradient(1px 1px at 61px 131px,rgba(190,210,255,.55) 50%,transparent 51%) 0 0/173px 191px,
   radial-gradient(90% 60% at 12% 10%,rgba(70,110,125,.2),transparent 70%),radial-gradient(80% 55% at 92% 30%,rgba(150,95,70,.14),transparent 70%),#06080d}
 .sw i.sk{background:radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 75% 65%,#fff 0 .8px,transparent 1.3px),radial-gradient(circle at 60% 20%,#fff 0 .7px,transparent 1.2px),linear-gradient(135deg,#1a2a3c,#06080d 60%,#2a1a18);color:#e2d8c3;border-color:#2a3348}
-.seg.c6{grid-template-columns:repeat(3,1fr)}
+.seg.c6{grid-template-columns:repeat(3,minmax(0,1fr))}
 #sxSeg{grid-template-columns:repeat(2,1fr)}
 #sxSeg .sw[data-start="ask"]{grid-column:1/-1}/* (r54) five choices in two columns: «each time» takes the whole first row, no empty cell */
 /* v48 today card: greeting, hijri date, where you stopped, wird, adhkar, ayah of the day */
@@ -2607,7 +2612,7 @@ html.phoneM #app>.foot{background:linear-gradient(var(--b-bg),var(--bar));border
 html.phoneM #app>.foot::after{content:"";position:absolute;left:10px;right:10px;top:3px;height:1px;background:var(--b-soft);pointer-events:none}
 html.phoneM .pnum{min-width:60px;min-height:44px;padding:2px 12px;border-radius:999px;background:var(--bar);border:1px solid var(--b-rim);box-shadow:inset 0 0 0 2px var(--bar),inset 0 0 0 3px var(--b-soft)}
 html.phoneM .pnum b{font-size:17px;color:var(--bar-ink)}
-html.phoneM .pnum small{font-size:12px;color:color-mix(in srgb,var(--bar-ink) 65%,var(--bar))}
+html.phoneM .pnum small{font-size:12px;color:color-mix(in srgb,var(--bar-ink) 78%,var(--bar))}
 html.phoneM .scrub,html.phoneM #range,html.phoneM #range::-webkit-slider-runnable-track{height:44px}
 html.phoneM .trk{height:3px;margin-top:-1.5px;background:var(--b-soft)}
 html.phoneM .trk>i{background:var(--gold)}
