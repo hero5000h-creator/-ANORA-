@@ -45,6 +45,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AudioPlugin.class);
         registerPlugin(WidgetPlugin.class);
         registerPlugin(DisplayPlugin.class);
+        registerPlugin(GalleryPlugin.class);
         /* Edge to edge on every Android version, as Android 15+ already does for apps that target it: the page
            reaches under the bars and the camera, and watchCutout() tells it where they are. Google Play asks for
            this call instead of setting bar colours on the window, which Android 15 deprecated.
