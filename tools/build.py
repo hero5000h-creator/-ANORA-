@@ -30,7 +30,7 @@ def asjson(src):
         except ValueError:
             out.append(f'const {m.group(1)}={m.group(2).rstrip().rstrip(";")};')
     return '\n'.join(out) + '\n'
-fontcss = unfont(open(S('font.css'), encoding='utf-8').read(), 'mushaf') + unfont(open(S('amiri.css'), encoding='utf-8').read(), 'amiri') + unfont(open(S('suranames.css'), encoding='utf-8').read(), 'suranames') + unfont(open(S('qurantitles.css'), encoding='utf-8').read(), 'qurantitles') + unfont(open(S('alexandria.css'), encoding='utf-8').read(), 'alexandria')
+fontcss = unfont(open(S('font.css'), encoding='utf-8').read(), 'mushaf') + unfont(open(S('amiri.css'), encoding='utf-8').read(), 'amiri') + unfont(open(S('suranames.css'), encoding='utf-8').read(), 'suranames') + unfont(open(S('qurantitles.css'), encoding='utf-8').read(), 'qurantitles') + unfont(open(S('alexandria.css'), encoding='utf-8').read(), 'alexandria') + unfont(open(S('enfont.css'), encoding='utf-8').read(), 'fraunces')
 # ---- English: en.js carries the interface's words (src/i18n/en.json, Arabic → English) and the surah names; it is
 #      loaded only when English is chosen, so the Arabic app is unchanged ----
 def en_js():

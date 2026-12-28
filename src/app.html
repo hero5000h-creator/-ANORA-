@@ -1665,40 +1665,53 @@ html.uzL #cont{--czf:var(--uz,1)}
 @keyframes flInR{from{opacity:0;transform:translateX(40px)}}
 .fltx{text-wrap:pretty;font-family:var(--f-quran);font-size:calc(26px * var(--flz,1));line-height:2.25;text-align:justify;text-align-last:center;margin:0 0 8px;-webkit-text-stroke:.01em currentColor}
 /* English: the ayah and its meaning, one block each, apart */
-/* each ayah is one block: the Arabic as in the mushaf, a quiet gap, then its meaning beside a gold medallion with
-   the ayah's number. Blocks are parted by a hairline that fades at both ends; wide screens set the two side by side */
-html.en #flBody{max-width:calc(680px * var(--flz,1));container:fl/inline-size}
-@media (min-width:820px){html.en #flBody{max-width:calc(1080px * var(--flz,1))}}
-.tra{display:block;position:relative;padding:20px 12px 24px;margin:0 -12px;border-radius:14px}
-.tra+.tra::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--rule) 25%,var(--rule) 75%,transparent)}
-.tra.sel::before,.tra.press::before,.tra.hk::before,.tra.sel+.tra::before,.tra.press+.tra::before,.tra.hk+.tra::before{opacity:0}
-.trAr{margin:0 0 12px;font-size:calc(25px * var(--flz,1));line-height:2.1;text-align:right;text-align-last:auto}
-.trEn{position:relative;margin:0;padding-left:calc(44px * var(--flz,1));min-height:calc(34px * var(--flz,1));font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-size:calc(17px * var(--flz,1));line-height:1.7;color:color-mix(in srgb,var(--ink) 86%,var(--paper));text-align:left;-webkit-user-select:text;user-select:text}
-.trB{text-align:center;margin:0;padding:0;min-height:0;font-size:calc(15px * var(--flz,1));font-style:italic;color:var(--muted)}
+/* English reading view, «night focus» (Mn's pick, 2026-12-28): a night sky, and one ayah at a time in the middle of the
+   screen, the Arabic as in the mushaf with its meaning under it, apart. The ayahs snap one by one as the reader scrolls;
+   the one in the middle is bright, its neighbours dim. A thin ring around the ayah's number fills with the surah. Open
+   Fold, tablets and phones on their side: the meaning on the left and the Arabic on the right. Only in English */
+html.en.flow{--desk:#0a1219;--bar:#0f1d24;--bar-ink:#e9dfc9;--muted:#a3b1ab;--paper:#0d1a21;--paper-edge:#16262d;--ink:#efe6d2;--orn:#e2c27c;--gold:#e2c27c;--rule:rgba(239,230,210,.14);--line:rgba(239,230,210,.10);--sel:rgba(226,194,124,.13);--tint:rgba(226,194,124,.06);--scrim:rgba(3,8,11,.6);--shadow:rgba(0,0,0,.55);--grain-o:0;color-scheme:dark}
+html.en #flow{container:fv/size;scroll-snap-type:y mandatory;background:radial-gradient(90% 55% at 50% 12%,#173a3a 0%,#0e2029 46%,#0a1219 100%) fixed}
+html.en #flow::before{opacity:1;background:radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.5) 50%,transparent),radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.4) 50%,transparent),radial-gradient(1.4px 1.4px at 64% 32%,rgba(255,255,255,.45) 50%,transparent),radial-gradient(1px 1px at 30% 44%,rgba(255,255,255,.3) 50%,transparent),radial-gradient(1.2px 1.2px at 88% 58%,rgba(255,255,255,.4) 50%,transparent),radial-gradient(1px 1px at 18% 72%,rgba(255,255,255,.3) 50%,transparent),radial-gradient(1.3px 1.3px at 52% 86%,rgba(255,255,255,.4) 50%,transparent),radial-gradient(1px 1px at 40% 8%,rgba(255,255,255,.45) 50%,transparent)}
+html:root.en.flow{--k-bg:#0a1219;--k-sf:#0d1a21;--k-ink:#efe6d2;--k-mut:#a3b1ab;--k-chip:#16282f;--k-hair:rgba(239,230,210,.09);--k-hair2:rgba(239,230,210,.16);--k-gold:#e2c27c;--k-on:#e2c27c;--k-ontx:#10232a;--k-sel:#efe6d2;--k-seltx:#10232a;--k-off:rgba(239,230,210,.3);--md-g:#e2c27c;--md-gd:#c9a865;--md-hd:#c9a865}
+html:root.en.flow .flbar{background:transparent;border-bottom:0}
+html:root.en.flow #app>:is(.bar,.foot),html:root.en.flow.phoneM #app>:is(.bar,.foot){border-color:rgba(239,230,210,.08)}
+html.en #flBody{max-width:calc(620px * var(--flz,1));padding:0 max(22px,6vw);container:fl/inline-size}
+@media (min-width:820px){html.en #flBody{max-width:calc(1120px * var(--flz,1))}}
+/* each section fills the screen under the size bar and snaps to its middle */
+.foS{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:calc(100cqh - 60px);box-sizing:border-box;padding:24px 0 32px;scroll-snap-align:center;text-align:center;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.foS:not(.cur){opacity:.26;transform:scale(.95)}
+html.lite .foS:not(.cur){transform:none}
+.tra{position:relative;margin:0;border-radius:24px}
+#flBody .tra.sel,#flBody .tra.press{background:none}
+.tra .trRing{border-radius:50%;transition:box-shadow .3s var(--ease)}.tra.sel .trRing{box-shadow:0 0 0 6px rgba(226,194,124,.13)}
+/* the ayah panel over the night view: the framed card in the night's colours */
+html.en.flow .acard{border-image:none;border:1px solid rgba(226,194,124,.35);border-radius:20px;background:#0f2028}html.en.flow .acard::before{display:none}
+.trAr{margin:0;font-size:calc(31px * var(--flz,1));line-height:2.05;text-align:center;text-align-last:center;color:#f6eedb}
+.trAr .w{transition:color .25s var(--ease)}
+.tra.lis .trAr .w{color:rgba(246,238,219,.42)}.tra.lis .trAr .w.wd{color:#f6eedb}.tra.lis .trAr .w.wl{color:var(--gold);transition:none}
+.trEn{margin:20px 0 0;max-width:30ch;font-family:Fraunces,"Noto Serif",Georgia,serif;font-size:calc(19px * var(--flz,1));line-height:1.6;color:rgba(239,230,210,.80);text-align:center;-webkit-user-select:text;user-select:text}
+.trB{margin:14px 0 0;font-size:calc(15.5px * var(--flz,1));font-style:italic;color:rgba(239,230,210,.62)}
 .trN{display:inline-block;min-width:2.6em;margin-right:.5em;padding:1px 8px;border-radius:999px;font:600 12px/1.6 var(--f-ui,system-ui),sans-serif;color:var(--orn);border:1px solid color-mix(in srgb,var(--orn) 45%,transparent);text-align:center;vertical-align:.15em}
-#flBody .trN{position:absolute;left:0;top:calc(-1px * var(--flz,1));display:grid;place-items:center;width:calc(34px * var(--flz,1));height:calc(34px * var(--flz,1));min-width:0;margin:0;padding:1px 0 0;box-sizing:border-box;border:0;border-radius:50%;background:var(--o-num) center/contain no-repeat;font:600 calc(11.5px * var(--flz,1))/1 var(--f-ui,system-ui),sans-serif;font-variant-numeric:tabular-nums;color:var(--orn);transition:color .25s var(--ease),transform .3s var(--ease)}
-#flBody .trN.n3{left:calc(-3px * var(--flz,1));top:calc(-4px * var(--flz,1));width:calc(40px * var(--flz,1));height:calc(40px * var(--flz,1));font-size:calc(11px * var(--flz,1));letter-spacing:-.03em}
-#flBody .tra.sel .trN{color:var(--ink);transform:scale(1.08)}
-/* the surah's opening: its band, then a quiet line under it (number, where it came down, how many ayahs) */
-.trHd{margin:8px 0 4px}.trHd .fh{margin:16px 0 0}
-.trMeta{margin:8px 0 0;text-align:center;font:500 calc(12.5px * var(--flz,1))/1.4 var(--f-ui,system-ui),sans-serif;color:var(--muted);letter-spacing:.01em}
-.trBs{padding:16px 0 8px}.trBs .fb{margin:0 0 4px}
-/* wide screens (open Fold, tablet, phone on its side): the meaning on the left and the Arabic on the right, row by row */
-@container fl (min-width:700px){#flBody:not(.z2) .tra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:40px;align-items:center;padding:24px 16px}
-  #flBody:not(.z2) .tra .trAr{grid-column:2;grid-row:1;margin:0}
-  #flBody:not(.z2) .tra .trEn{grid-column:1;grid-row:1}
-  #flBody:not(.z2) .tra+.tra::before{left:4%;right:4%}}
-/* the way in (see trReveal): the Arabic leads, its meaning follows a little after and moves less, the medallion only fades */
-#flBody .rv:not(.rvOn){opacity:0}
-#flBody .rvOn{animation:trInA .5s var(--ease) var(--d,0ms) both}
-#flBody .rvOn.tra{animation:none}
-#flBody .rvOn.tra>.trAr{animation:trInA .5s var(--ease) var(--d,0ms) both}
-#flBody .rvOn.tra>.trEn{animation:trInB .5s var(--ease) calc(var(--d,0ms) + 80ms) both}
-#flBody .rvOn.tra .trN{animation:trInC .45s var(--ease) calc(var(--d,0ms) + 140ms) both}
-@keyframes trInA{from{opacity:0;transform:translate(var(--rx,0px),var(--ry,14px))}}
-@keyframes trInB{from{opacity:0;transform:translate(calc(var(--rx,0px) * .6),calc(var(--ry,14px) * .6))}}
-@keyframes trInC{from{opacity:0}}
-html.lite #flBody .rv:not(.rvOn){opacity:1}
+/* the ring: the ayah's number, and how far into the surah it is */
+.trRing{position:relative;display:grid;place-items:center;width:calc(54px * var(--flz,1));height:calc(54px * var(--flz,1));margin:0 0 calc(22px * var(--flz,1))}
+.trRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:2}
+.trRing .rb{stroke:rgba(239,230,210,.13)}.trRing .rf{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .9s var(--ease) .1s}
+.cur .trRing .rf{stroke-dashoffset:calc(100 - var(--p) * 100)}
+#flBody .trRing .trN{all:unset;font:600 calc(14px * var(--flz,1))/1 var(--f-ui,system-ui),sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
+.tra.hk .trRing .rb,.tra.hk .trRing .rf{stroke:var(--c)}.tra.hk .trRing .trN{color:var(--c)}
+.tra.hk .trAr{text-decoration:underline 2px color-mix(in srgb,var(--c) 60%,transparent);text-underline-offset:.45em}
+/* the surah's opening: its title in thuluth, its English name and a quiet line, then the basmala */
+.trHd .trTt{display:block;font:400 calc(80px * var(--flz,1))/1.1 "QuranTitles";color:var(--gold)}
+.trNm{margin:8px 0 0;font:italic 400 calc(25px * var(--flz,1))/1.2 Fraunces,"Noto Serif",Georgia,serif;color:var(--ink)}
+.trMeta{margin:8px 0 0;font:500 calc(13px * var(--flz,1))/1.4 var(--f-ui,system-ui),sans-serif;color:var(--muted)}
+.trHd .fb{margin:calc(36px * var(--flz,1)) 0 0;font-size:calc(28px * var(--flz,1));color:#f6eedb}
+.trEnd{min-height:calc(60cqh);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;scroll-snap-align:center}
+.trNx{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;background:var(--gold);color:#10232a;font:600 15px var(--f-ui,system-ui),sans-serif}
+/* wide screens: the meaning on the left, the Arabic on the right, the ring above both */
+@container fl (min-width:700px){#flBody:not(.z2) .tra{display:grid;align-content:center;row-gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto;column-gap:56px;align-items:center;justify-items:center;padding-inline:8px}
+  #flBody:not(.z2) .tra .trRing{grid-column:1/-1;grid-row:1}
+  #flBody:not(.z2) .tra .trAr{grid-column:2;grid-row:2;font-size:calc(36px * var(--flz,1));text-align:right;text-align-last:auto;justify-self:stretch}
+  #flBody:not(.z2) .tra .trEn{grid-column:1;grid-row:2;margin:0;max-width:34ch;text-align:left;font-size:calc(20px * var(--flz,1))}}
 .trF{all:unset;cursor:pointer;display:inline-block;min-width:1.4em;padding:0 2px;margin:0 1px;border-radius:5px;font:600 max(11px,.68em)/1.3 system-ui,sans-serif;vertical-align:super;color:var(--orn);background:color-mix(in srgb,var(--orn) 12%,transparent);text-align:center}
 .trF[aria-expanded="true"]{background:var(--orn);color:var(--paper)}
 .trFs{display:block;margin-top:8px;padding:8px 12px;border-left:3px solid var(--orn);background:color-mix(in srgb,var(--orn) 7%,transparent);border-radius:0 8px 8px 0;font-size:.86em;line-height:1.55}
@@ -5506,38 +5519,39 @@ function renderFlow(){
   const B=AW[1].join(" ");let h="",para=[];
   const flush=()=>{if(para.length)h+=`<p class="fltx">${para.join(" ")}</p>`;para=[]};
   for(let p=cur;p<=last;p++){
-    flush();h+=`<div class="flpg">صفحة ${ar(p)}</div>`;const MC=mutOn&&MUT?mutCols(p):null;
+    flush();if(!EN)h+=`<div class="flpg">صفحة ${ar(p)}</div>`;const MC=mutOn&&MUT?mutCols(p):null;
     for(let id=pStart(p);id<=pEnd(p);id++){
       const si=sOf(id);
-      if(aOf(id)===1){flush();h+=EN?`<div class="trHd"><div class="fh" lang="en">${EN.sur[si][0]}<small>${EN.sur[si][1]}</small></div><p class="trMeta" dir="ltr" lang="en">Surah ${si+1} · ${SUR[si][2]?"Meccan":"Medinan"} · ${SUR[si][1]} ayahs</p></div>`:`<div class="fh">سورة ${SUR[si][0]}</div>`;if(si!==0&&si!==8)h+=EN?`<div class="trBs"><p class="fb">${escH(B)}</p>${TR?`<p class="trEn trB" dir="ltr" lang="en">${trHtml(1).replace(/<button[^>]*>.*?<\/button>|<span class="trFs"[\s\S]*$/g,"")}</p>`:""}</div>`:`<p class="fb">${escH(B)}</p>`}
+      if(aOf(id)===1){flush();const bs=si!==0&&si!==8;if(EN)h+=`<div class="trHd foS"><b class="trTt" aria-hidden="true">${qtGlyph(si+1)}</b><h3 class="trNm" lang="en">${EN.sur[si][0]}</h3><p class="trMeta" dir="ltr" lang="en">${EN.sur[si][1]} · ${SUR[si][2]?"Meccan":"Medinan"} · ${SUR[si][1]} ayahs</p>${bs?`<p class="fb" dir="rtl" lang="ar">${escH(B)}</p>${TR?`<p class="trEn trB" dir="ltr" lang="en">${trHtml(1).replace(/<button[^>]*>.*?<\/button>|<span class="trFs"[\s\S]*$/g,"")}</p>`:""}`:""}</div>`;else{h+=`<div class="fh">سورة ${SUR[si][0]}</div>`;if(bs)h+=`<p class="fb">${escH(B)}</p>`}}
       /* English: each ayah is its own block, the Arabic as in the mushaf and its meaning under it, apart */
-      if(EN){const k=hlK(id);h+=`<div class="fa tra${id===selA?" sel":""}${k?" hk":""}" data-a="${id}"${k?` style="--c:${hlC(k)}"`:""}><p class="fltx trAr" dir="rtl" lang="ar">${MC&&MC.has(id)?mutLine(id,MC.get(id)):AW[id].map(w=>escH(qY(w))).join(" ")}&nbsp;<span class="an">۝${ar(aOf(id))}</span></p><p class="trEn" dir="ltr" lang="en"><b class="trN${aOf(id)>99?" n3":""}" title="${si+1}:${aOf(id)}" aria-label="Ayah ${si+1}:${aOf(id)}">${aOf(id)}</b>${TR?trHtml(id):'<i class="trWait"></i>'}</p></div>`;continue}
+      if(EN){const k=hlK(id),na=aOf(id);h+=`<div class="fa tra foS${id===selA||id===playA?" sel":""}${k?" hk":""}" data-a="${id}"${k?` style="--c:${hlC(k)}"`:""}><span class="trRing" style="--p:${(na/SUR[si][1]).toFixed(3)}" role="img" aria-label="Ayah ${si+1}:${na}"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="rb" cx="24" cy="24" r="21"/><circle class="rf" cx="24" cy="24" r="21" pathLength="100"/></svg><b class="trN" aria-hidden="true">${na}</b></span><p class="fltx trAr" dir="rtl" lang="ar">${MC&&MC.has(id)?mutLine(id,MC.get(id)):AW[id].map((w,i)=>`<span class="w" data-w="${i}">${escH(qY(w))}</span>`).join(" ")}&nbsp;<span class="an">۝${ar(na)}</span></p><p class="trEn" dir="ltr" lang="en">${TR?trHtml(id):'<i class="trWait"></i>'}</p></div>`;continue}
       para.push(`<span class="fa${id===selA?" sel":""}${hlK(id)?" hk":""}" data-a="${id}"${hlK(id)?` style="--c:${hlC(hlK(id))}"`:""}>${MC&&MC.has(id)?mutLine(id,MC.get(id)):AW[id].map(w=>escH(qY(w))).join(" ")}&nbsp;<span class="an">۝${ar(aOf(id))}</span></span>`);
     }
   }
   flush();
-  h+=`<div class="flend"><i></i>${cur+(mode==="spread"?1:0)<NP?"اسحب لليمين للصفحة التالية":"تمّ المصحف"}</div>`;
+  const more=cur+(mode==="spread"?1:0)<NP;
+  h+=EN?`<div class="trEnd"><button type="button" class="trNx"${more?"":" hidden"}>Next page<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><small class="trMeta">${more?"Or swipe sideways":"The end of the Quran"}</small></div>`:`<div class="flend"><i></i>${more?"اسحب لليمين للصفحة التالية":"تمّ المصحف"}</div>`;
   const b=$("flBody"),pk=cur+"|"+last,fresh=EN&&!!TR&&renderFlow.pk!==pk;if(fresh)renderFlow.pk=pk;b.innerHTML=h;b.style.setProperty("--flz",FLZ);b.classList.toggle("z2",FLZ>=1.4);
-  /* English: a new page's ayahs come in as they reach the screen, the Arabic first and its meaning just after */
-  if(fresh)trReveal(b,dir);
+  if(EN)trFocus(b,fresh);
   const id=pStart(cur);$("flInfo").textContent=`سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))} │ ${last>cur?`الصفحتان ${ar(cur)}–${ar(last)}`:`صفحة ${ar(cur)}`}`;
   /* set only when the reader had scrolled: writing it lays the whole page out at once, inside the frozen frame of the switch */
-  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce&&!(fresh&&trReveal.on)){b.classList.remove("in","inr");/* restarted without reading the layout back: the forced restyle of the whole new text sat inside the swipe */
+  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");/* restarted without reading the layout back: the forced restyle of the whole new text sat inside the swipe */
     try{if(renderFlow.an)renderFlow.an.cancel();renderFlow.an=b.animate([{opacity:0,transform:`translateX(${dir*SWD>0?-40:40}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}}
 }
-/* English reading view: each block (surah head, basmala, ayah) comes in once, when it first reaches the screen.
-   The blocks already on screen come as one short wave (the first few a little apart, the rest together, about
-   a third of a second in all); the ones below come as the reader scrolls to them. After a swipe they come from
-   the side the page came from. Opacity and transform only, so the compositor carries it; none at all in light
-   motion (weak phones, battery saver), opacity only when the phone asks for reduced motion */
-function trReveal(b,dir){trReveal.on=false;if(trReveal.io)trReveal.io.disconnect();
-  if(LITE.on||!("IntersectionObserver" in window))return;
-  const els=b.querySelectorAll(".trHd,.trBs,.tra");if(!els.length)return;trReveal.on=true;
-  b.style.setProperty("--rx",reduce?"0px":dir?(dir*SWD>0?"-28px":"28px"):"0px");b.style.setProperty("--ry",reduce||dir?"0px":"14px");
-  let n=0,t0=performance.now();const D=[0,70,130,180,220];
-  const io=trReveal.io=new IntersectionObserver(es=>{const now=performance.now();if(now-t0>200){n=0;t0=now}
-    for(const e of es){if(!e.isIntersecting)continue;const el=e.target;io.unobserve(el);el.style.setProperty("--d",(reduce?0:D[Math.min(n,4)])+"ms");n++;el.classList.add("rvOn")}},{root:$("flow"),rootMargin:"0px 0px -6% 0px"});
-  els.forEach(el=>{el.classList.add("rv");io.observe(el)})}
+/* English reading view (night focus): the section in the middle of the screen is the bright one («cur»). A new page
+   starts at the selected or recited ayah if it is on it, otherwise at its top */
+function trFocus(b,fresh){const f=$("flow");if(trFocus.io)trFocus.io.disconnect();
+  const els=[...b.querySelectorAll(".foS")];if(!els.length)return;
+  const set=el=>{if(trFocus.el===el)return;if(trFocus.el)trFocus.el.classList.remove("cur");trFocus.el=el;el.classList.add("cur")};
+  trFocus.el=null;const s=b.querySelector(".tra.sel");set(s||els[0]);
+  if(fresh&&s)requestAnimationFrame(()=>s.scrollIntoView({block:"center"}));
+  if(!("IntersectionObserver" in window))return;
+  trFocus.io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)set(e.target)},{root:f,rootMargin:"-40% 0px -40% 0px"});els.forEach(el=>trFocus.io.observe(el))}
+/* the recited word lit in the English reading view: the words before it read, the rest waiting */
+function trWord(id,i){const a=$("flBody").querySelector(`.tra[data-a="${id}"]`);if(trWord.a&&trWord.a!==a)trWlOff();if(!a)return;trWord.a=a;a.classList.add("lis");
+  a.querySelectorAll(".trAr .w").forEach(w=>{const k=+w.dataset.w;w.classList.toggle("wd",k<i);w.classList.toggle("wl",k===i)})}
+function trWlOff(){const a=trWord.a;trWord.a=null;if(!a)return;a.classList.remove("lis");a.querySelectorAll(".trAr .w").forEach(w=>w.classList.remove("wd","wl"))}
+$("flBody").addEventListener("click",e=>{const b=e.target.closest(".trNx");if(!b)return;e.stopPropagation();flowPage(1)},true);
 /* a soft cross-fade for changes that repaint the whole screen (paper, cover, layout, large print) */
 /* light mode for slower phones (a Note 20 and its age): the screen held at 60 Hz, no paper grain, no glass blur,
    no full-screen cross-fades and a leaner page turn. "auto" watches the page turns: when more of their
@@ -6369,7 +6383,9 @@ let selA=0,playA=0;
 function pressBands(id){pressOff();hlBands(id,"press")}
 function pressOff(){book.querySelectorAll(".hlb.press").forEach(b=>b.remove())}
 function paintHL(){
-  if(flowShown){const d=hl.get();$("flBody").querySelectorAll(".fa").forEach(x=>{const a=+x.dataset.a,v=d[a];x.classList.toggle("sel",a===selA||a===playA);x.classList.toggle("hk",!!v);if(v)x.style.setProperty("--c",hlC(v.k));else x.style.removeProperty("--c")})}
+  if(flowShown){const d=hl.get();$("flBody").querySelectorAll(".fa").forEach(x=>{const a=+x.dataset.a,v=d[a];x.classList.toggle("sel",a===selA||a===playA);x.classList.toggle("hk",!!v);if(v)x.style.setProperty("--c",hlC(v.k));else x.style.removeProperty("--c")});
+    /* English night focus: the recited ayah comes to the middle of the screen */
+    if(EN&&playA&&playA!==paintHL.pa){const t=$("flBody").querySelector(`.tra[data-a="${playA}"]`);if(t)t.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"})}paintHL.pa=playA}
   /* while a leaf turns, the reader's own colours stay on it; only the selection and recitation bands go */
   if(flip){cache.forEach(pg=>pg.querySelectorAll(".hlb.m,.hlb.p,.hlb.press").forEach(b=>b.remove()));return}
   cache.forEach(pg=>pg.querySelectorAll(".hlb").forEach(b=>b.remove()));
@@ -7829,8 +7845,8 @@ function wlTimes(id){if(!aud)return null;const rows=aud.surahs[sOf(id)+1],r=rows
   const real=wtReal(id);if(real)return real.map(x=>r[1]+x);
   const t=wbTimes(id);return t?t.cum.slice(0,-1).map(c=>t.s+c*(t.e-t.s)):null}
 function wlEl(){let el=$("wlB");if(!el){el=document.createElement("i");el.id="wlB";el.setAttribute("aria-hidden","true");el.className="off"}return el}
-function wlHide(){clearTimeout(wlTick.t);const el=$("wlB");if(el)el.classList.add("off")}
-function wlShow(id,i){const el=wlEl();let w=null;
+function wlHide(){clearTimeout(wlTick.t);const el=$("wlB");if(el)el.classList.add("off");if(EN)trWlOff()}
+function wlShow(id,i){if(EN&&flowActive()){trWord(id,i);return}const el=wlEl();let w=null;
   for(const x of book.querySelectorAll(`:scope>.pg:not(.pk) [data-a="${id}"][data-w="${i}"]`)){const q=x.getBoundingClientRect();if(q.width&&q.right>0&&q.left<innerWidth){w=x;break}}
   if(!w||flip||busy){el.classList.add("off");return}
   const pg=w.closest(".pg"),jump=el.parentNode!==pg||el.classList.contains("off");if(el.parentNode!==pg)pg.appendChild(el);
