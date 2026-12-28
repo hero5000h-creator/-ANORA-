@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes the site: docs/index.html (Arabic) and docs/en/index.html (English) from content.py.
-Style and motion are shared: docs/site.css and docs/site.js. Run: python3 tools/site/build.py"""
+Style and motion are shared: docs/site.css and docs/site.js. The privacy pages (privacy.html in each language) are PRIVACY.md word for word, so run this again after editing it.
+Run: python3 tools/site/build.py"""
 import hashlib, html, json, pathlib, re, sys
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
@@ -88,7 +89,7 @@ def page(L):
     more = f'<section class="more" id="more"><header class="sh"><h2>{t(M["h"])}</h2></header><ul>{mo}</ul></section>'
 
     R = C.TRUST
-    trust = f'<section class="trust" id="trust"><div>{ic("lock")}<h2>{t(R["h"])}</h2><p>{t(R["p"])}</p><p class="nt">{t(R["note"])}</p><a href="{C.PRIV}">{t(R["link"])}</a></div></section>'
+    trust = f'<section class="trust" id="trust"><div>{ic("lock")}<h2>{t(R["h"])}</h2><p>{t(R["p"])}</p><p class="nt">{t(R["note"])}</p><a href="privacy.html">{t(R["link"])}</a></div></section>'
     G = C.DONATE
     don = f'<section class="donate" id="donate"><div><div><h2>{t(G["h"])}</h2><p>{t(G["p"])}</p><p class="dua">{t(G["dua"])}</p></div><div class="acc"><small>{t(G["l"])}</small><bdi dir="ltr" id="acc">{C.ACCOUNT}</bdi><button type="button" id="cp" data-ok="{html.escape(G["ok"][L])}">{ic("copy")}<span aria-live="polite">{t(G["copy"])}</span></button></div></div></section>'
     Q = C.FAQ
@@ -149,8 +150,53 @@ def page(L):
 {don}
 {end}
 </main>
-<footer><p>{t(E["foot"])}</p><nav><a href="{C.PRIV}">{t(R["link"])}</a><a href="{C.BUGS[:-7]}">{t(E["src"])}</a>{lang}</nav><small>{t(E["by"])}</small></footer>
+<footer><p>{t(E["foot"])}</p><nav><a href="privacy.html">{t(R["link"])}</a>{lang}</nav><small>{t(E["by"])}</small></footer>
 <script src="{root}site.js?v={ver("site.js")}" defer></script>
+</body>
+</html>
+'''
+
+def md(text):
+    """the little Markdown that PRIVACY.md uses"""
+    out, ul = [], False
+    def inl(x):
+        x = html.escape(x, quote=False)
+        x = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", x)
+        return re.sub(r"https://[^\s<]+", lambda m: f'<a href="{m[0]}" dir="ltr">{m[0]}</a>', x)
+    for l in text.strip().splitlines():
+        li = l.startswith("- ")
+        if ul and not li: out.append("</ul>")
+        if li and not ul: out.append("<ul>")
+        ul = li
+        if li: out.append(f"<li>{inl(l[2:])}</li>")
+        elif l.startswith("## "): out.append(f"<h2>{inl(l[3:])}</h2>")
+        elif l.startswith("# "): out.append(f"<h1>{inl(l[2:])}</h1>")
+        elif l.strip(): out.append(f"<p>{inl(l)}</p>")
+    return "\n".join(out + (["</ul>"] if ul else []))
+
+def privacy(L):
+    a, e = (DOCS.parent / "PRIVACY.md").read_text(encoding="utf8").split("\n---\n")
+    root = "" if L == 0 else "../"; g = lambda p: html.escape(p[L]); u = lambda k: g(C.UI[k]); V = C.PRIVACY
+    return f'''<!DOCTYPE html>
+<!-- written by tools/site/build.py from PRIVACY.md: edit that, not this file -->
+<html lang="{u("lang")}" dir="{u("dir")}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{g(V["title"])}</title>
+<meta name="description" content="{g(V["desc"])}">
+<meta name="theme-color" content="#fbf5e8">
+<link rel="canonical" href="{SITE}{("", "en/")[L]}privacy.html">
+<link rel="alternate" hreflang="ar" href="{SITE}privacy.html"><link rel="alternate" hreflang="en" href="{SITE}en/privacy.html">
+<link rel="icon" type="image/png" href="{root}img/favicon.png"><link rel="apple-touch-icon" href="{root}img/icon.png">
+<link rel="stylesheet" href="{root}site.css?v={ver("site.css")}">
+</head>
+<body class="doc">
+<header class="top on"><a class="logo" href="./"><img src="{root}img/icon.png" alt="" width="34" height="34"><b>{u("name")}</b></a><div><a class="lg" href="{("en/", "../")[L]}privacy.html" lang="{C.UI["otherlang"][L]}" hreflang="{C.UI["otherlang"][L]}">{u("other")}</a></div></header>
+<main>
+{md((a, e)[L])}
+<a class="back" href="./">{g(V["back"])}</a>
+</main>
 </body>
 </html>
 '''
@@ -158,3 +204,4 @@ def page(L):
 if __name__ == "__main__":
     for L, f in enumerate(("index.html", "en/index.html")):
         (DOCS / f).write_text(page(L), encoding="utf8"); print(f, (DOCS / f).stat().st_size)
+        q = DOCS / f.replace("index", "privacy"); q.write_text(privacy(L), encoding="utf8"); print(q.relative_to(DOCS), q.stat().st_size)

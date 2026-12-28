@@ -3,8 +3,6 @@ Every pair is (Arabic, English). Pictures live in docs/s/ar and docs/s/en under 
 
 PLAY = "https://play.google.com/store/apps/details?id=app.anora.quran"
 MS = "https://apps.microsoft.com/detail/9PJQ4C88P5XQ"
-PRIV = "https://github.com/hero5000h-creator/-anora-/blob/main/PRIVACY.md"
-BUGS = "https://github.com/hero5000h-creator/-anora-/issues"
 ACCOUNT = "7164088093"
 
 UI = {
@@ -184,5 +182,6 @@ FAQ = {"h": ("أسئلة شائعة", "Common questions"), "items": [
  ]}
 
 END = {"h": ("ابدأ من حيث توقّفت", "Begin where you left off"), "p": ("نزّل أنورا وافتح المصحف.", "Download ANORA and open the mushaf."),
- "foot": ("لا تنسونا من صالح دعائكم.", "Please keep us in your duas."), "by": ("تطوير مصطفى نصير عبد العكيدي", "Made by Mustafa Naseer Abd Al-Ukaidi"),
- "src": ("الشيفرة على GitHub", "Source on GitHub")}
+ "foot": ("لا تنسونا من صالح دعائكم.", "Please keep us in your duas."), "by": ("تطوير مصطفى نصير عبد العكيدي", "Made by Mustafa Naseer Abd Al-Ukaidi")}
+
+PRIVACY = {"title": ("سياسة الخصوصية | أنورا", "Privacy policy | ANORA"), "back": ("العودة إلى الموقع", "Back to the site"), "desc": ("ما الذي يبقى على جهازك، وما الذي يتصل بالإنترنت في أنورا.", "What stays on your device, and what goes online, in ANORA.")}
