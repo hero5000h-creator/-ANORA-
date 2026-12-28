@@ -4253,8 +4253,12 @@ const TX_FL=new WeakMap(),txChev=t=>{const v=t.nodeValue;if(TX_FL.get(t)===v)ret
 function txEl(el){if(el.nodeType===3){const v=el.nodeValue;if(v==="‹"||v==="›"){txChev(el);return}if(/[\u0600-\u06FF]/.test(v)){const p=el.parentElement;if(p&&p.closest(TX_SKIP))return;const t=tx(v);if(t!==v)el.nodeValue=t}return}
   if(el.nodeType!==1||el.closest('[lang="ar"],script,style'))return;
   for(const a of ["aria-label","title","placeholder","alt"]){const v=el.getAttribute(a);if(v&&/[\u0600-\u06FF]/.test(v)){const t=tx(v);if(t!==v)el.setAttribute(a,t)}}
-  const w=document.createTreeWalker(el,5,{acceptNode:n=>n.nodeType===1&&n.matches('[lang="ar"],script,style')?2:1});let n;const T=[],E=[];
-  const sk=el.closest(TX_SKIP);txFlip(el);while(n=w.nextNode())if(n.nodeType===1){E.push(n);txFlip(n)}else if(!sk&&!n.parentElement.closest(TX_SKIP))T.push(n);
+  /* one walk that carries «inside a box never translated» down the tree: a closest() up to the root for every text node
+     cost an English index tab ~70 ms on a weak phone (2026-12-28). TX_SKIP holds [lang="ar"],script,style too, so the
+     narrower test runs only on the few that match it */
+  const T=[],E=[],go=(p,sk)=>{for(let n=p.firstChild;n;n=n.nextSibling){const t=n.nodeType;if(t===3){if(!sk)T.push(n)}
+    else if(t===1){const m=n.matches(TX_SKIP);if(m&&n.matches('[lang="ar"],script,style'))continue;E.push(n);txFlip(n);go(n,sk||m)}}};
+  txFlip(el);go(el,!!el.closest(TX_SKIP));
   for(const t of T)if(t.nodeValue==="‹"||t.nodeValue==="›")txChev(t);
   for(const t of T){const v=t.nodeValue;if(/[\u0600-\u06FF]/.test(v)){const r=tx(v);if(r!==v)t.nodeValue=r}}
   for(const e of E)for(const a of ["aria-label","title","placeholder","alt"]){const v=e.getAttribute(a);if(v&&/[\u0600-\u06FF]/.test(v)){const r=tx(v);if(r!==v)e.setAttribute(a,r)}}}
