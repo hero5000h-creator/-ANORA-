@@ -1745,6 +1745,7 @@ html.en.flow .acard{border-image:none;border:1px solid rgba(226,194,124,.35);bor
 html.en.flow[data-theme="light"]{--desk:#f4efe4;--bar:#fffdf8;--bar-ink:#22302f;--muted:#6b7570;--paper:#fffdf8;--paper-edge:#efe8da;--ink:#1d2a2c;--orn:#8a6420;--gold:#8a6420;--rule:rgba(29,42,44,.12);--line:rgba(29,42,44,.09);--sel:rgba(138,100,32,.10);--tint:rgba(138,100,32,.05);--scrim:rgba(20,24,24,.35);--shadow:rgba(60,45,20,.16);color-scheme:light}
 html:root.en.flow[data-theme="light"]{--k-bg:#f7f3ea;--k-sf:#fffdf8;--k-ink:#1d2a2c;--k-mut:#6b7570;--k-chip:#f1ebdf;--k-hair:rgba(29,42,44,.08);--k-hair2:rgba(29,42,44,.14);--k-gold:#8a6420;--k-on:#8a6420;--k-ontx:#fffdf8;--k-sel:#1d2a2c;--k-seltx:#fffdf8;--k-off:rgba(29,42,44,.28);--md-g:#8a6420;--md-gd:#7a5718;--md-hd:#7a5718}
 html.en.flow[data-theme="light"] #flow{background:radial-gradient(90% 55% at 50% 10%,#fffefb 0%,#fbf7ee 55%,#f4eee2 100%) fixed}
+html.en.flow[data-paper="sepia"]{--paper:#f8f0de;--bar:#f8f0de}
 html.en.flow[data-paper="sepia"] #flow{background:radial-gradient(90% 55% at 50% 10%,#fcf6e8 0%,#f6edd8 55%,#efe3c8 100%) fixed}
 html.en.flow[data-theme="light"] #flow::before{display:none}
 html:root.en.flow[data-theme="light"] #app>:is(.bar,.foot),html:root.en.flow[data-theme="light"].phoneM #app>:is(.bar,.foot){border-color:rgba(29,42,44,.08)}
@@ -2920,6 +2921,10 @@ html.vtN body,html.vtN #stage,html.vtN #bookwrap::after,html.vtN :is(button,a,i,
 html.vtL::view-transition{background:var(--desk)}
 html.vtL::view-transition-old(root){animation:vtO .16s cubic-bezier(.4,0,1,1) both;mix-blend-mode:normal}
 html.vtL::view-transition-new(root){animation:vtI .32s cubic-bezier(.2,.8,.2,1) .12s both;mix-blend-mode:normal}
+html.vtE::view-transition{background:none}
+html.vtE::view-transition-old(root){animation:vtEO .32s cubic-bezier(.4,0,.2,1) both;mix-blend-mode:normal}
+html.vtE::view-transition-new(root){animation:vtEI .56s cubic-bezier(.2,.8,.2,1) both;mix-blend-mode:normal}
+@keyframes vtEO{to{opacity:0;transform:scale(1.012)}}@keyframes vtEI{from{opacity:0;transform:scale(.985)}}
 html.vtL #app>.bar{view-transition-name:vbar}html.vtL #app>.foot{view-transition-name:vfoot}
 @keyframes vtO{to{opacity:0}}@keyframes vtI{from{opacity:0;transform:scale(.985)}}
 @keyframes sideIn{from{transform:translateX(-100%)}}@keyframes sideInR{from{transform:translateX(100%)}}
@@ -5667,15 +5672,17 @@ function liteTell(){if(LITE.mode!=="auto")return;
    layer fades away over the new look. One layer, two opacity fades: cheap on any phone */
 function vtDip(fn){const v=document.createElement("div"),cs=getComputedStyle(root),c=cs.getPropertyValue("--paper").trim()||getComputedStyle(document.body).backgroundColor;
   v.className="vtDip";v.setAttribute("aria-hidden","true");v.style.background=c;document.body.appendChild(v);let done=false;
-  const go=()=>{if(done)return;done=true;try{fn()}finally{requestAnimationFrame(()=>{const a=v.animate([{opacity:1},{opacity:0}],{duration:240,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});a.finished.catch(()=>{}).finally(()=>v.remove());setTimeout(()=>v.remove(),600)})}};
+  const go=()=>{if(done)return;done=true;try{fn()}finally{requestAnimationFrame(()=>{const c2=EN&&(getComputedStyle(root).getPropertyValue("--paper").trim()||c),a=v.animate(EN?[{opacity:1,backgroundColor:c},{opacity:0,backgroundColor:c2}]:[{opacity:1},{opacity:0}],{duration:240,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});a.finished.catch(()=>{}).finally(()=>v.remove());setTimeout(()=>v.remove(),600)})}};
   v.animate([{opacity:0},{opacity:1}],{duration:130,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}).finished.then(go,go);setTimeout(go,300)}
 function vt(fn,lay){if(reduce)return fn();if(LITE.on||!document.startViewTransition)return vtDip(fn);
   /* a change of layout (flow, study, one/two pages) dips through the paper: the old page is gone before the new one comes */
-  if(lay)root.classList.add("vtL");
+  /* the English translation view and the mushaf page cross-fade straight into each other (no dip through the desk):
+     night and paper are far apart, and a gap between them flashed */
+  if(lay===2&&EN)root.classList.add("vtE");else if(lay)root.classList.add("vtL");
   /* the cross-fade already carries the change: the buttons' own colour transitions (about 180 of them at a paper or
      night switch) would keep changing inside the new picture after the fade, so the screen settled in two steps. The
      desk's and the body's background fades too: under the cross-fade they repainted the whole screen every frame */
-  root.classList.add("vtN");const done=()=>root.classList.remove("vtL","vtN");
+  root.classList.add("vtN");const done=()=>root.classList.remove("vtL","vtN","vtE");
   try{const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{}).finally(done)}catch(e){done();fn()}}
 function setFlow(on){flowOn=on;store.set(FLK,on?"1":"0");flowShown=false;renderFlow.pk="";renderFlow();if(!on)layoutIdle()}
 function flowPage(step){
@@ -5686,8 +5693,8 @@ function flowPage(step){
 /* the large print's spaces come from a small font file loaded on first use: fetched before the switch, so the text is
    not laid out a second time (and its spacing does not jump) in the middle of the fade */
 const flowFont=()=>{const F='1em "Scheherazade New"';try{if(document.fonts.check(F,"\u00a0"))return null;return Promise.race([document.fonts.load(F,"\u00a0"),new Promise(r=>setTimeout(r,150))]).catch(()=>{})}catch(e){return null}};
-$("bFlow").onclick=()=>{showPrefs(false);const on=!flowOn,go=()=>vt(()=>setFlow(on),1),w=on&&flowFont();w?w.then(go):go();toast(EN?(on?"Ayahs with their meanings │ swipe sideways to turn the page":"Back to the mushaf page"):on?"القراءة بخط كبير │ اسحب للجانب لتقلب الصفحة":"عدت إلى صفحة المصحف")};
-$("flBack").onclick=()=>vt(()=>setFlow(false),1);
+$("bFlow").onclick=()=>{showPrefs(false);const on=!flowOn,go=()=>vt(()=>setFlow(on),2),w=on&&flowFont();w?w.then(go):go();toast(EN?(on?"Ayahs with their meanings │ swipe sideways to turn the page":"Back to the mushaf page"):on?"القراءة بخط كبير │ اسحب للجانب لتقلب الصفحة":"عدت إلى صفحة المصحف")};
+$("flBack").onclick=()=>vt(()=>setFlow(false),2);
 const flSize=d=>{FLZ=Math.round(Math.max(.8,Math.min(1.8,FLZ+d))*10)/10;store.set("mushaf.flz",String(FLZ));$("flBody").style.setProperty("--flz",FLZ)};
 $("flMinus").onclick=()=>flSize(-.1);$("flPlus").onclick=()=>flSize(.1);
 {let fd=null;const fl=$("flow");fl.addEventListener("scroll",()=>{flowY=fl.scrollTop},{passive:true});
