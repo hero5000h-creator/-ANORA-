@@ -10770,7 +10770,7 @@ const PT_CITY_M={"الكويت":"kuwait","الدوحة":"qatar","دبي":"dubai"
 const geoErr=e=>e&&e.code===1?"لم يُسمح بمعرفة الموقع، اختر مدينتك من القائمة":"فعّل خدمة الموقع في الهاتف ثم أعد المحاولة، أو اختر مدينتك من القائمة";
 const ptDefM=(g,n)=>PT_CITY_M[n]||((PT_SUGG[g]||[]).length===1?PT_SUGG[g][0]:"");
 const PT_SUGG={"العراق":["mwl","egypt"],"السعودية":["umm"],"الخليج":["kuwait","qatar","dubai","umm"],"الشام ومصر":["egypt","mwl"],"إيران وتركيا":["tehran","turkey"],"أوروبا وأمريكا":["mwl","isna"]};
-function ptGet(){const p=jget("mushaf.pt",{});return {lat:null,lng:null,city:"",cc:"",m:"",hz:false,adj:{},n:false,np:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},...p,/* a method no longer offered (the Jafari one was removed) asks the person to pick again */m:PT_M.some(x=>x.k===p.m)?p.m:""}}
+function ptGet(){const p=jget("mushaf.pt",{});return {lat:null,lng:null,city:"",cc:"",m:"",hz:false,adj:{},n:false,rm:false,np:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},...p,/* a method no longer offered (the Jafari one was removed) asks the person to pick again */m:PT_M.some(x=>x.k===p.m)?p.m:""}}
 function ptSave(p){store.set("mushaf.pt",JSON.stringify(p))}
 const ptReady=p=>p.lat!=null&&p.m&&typeof adhan!=="undefined";
 /* the six times of a day (Date objects shifted by the person's own minute corrections) */
@@ -10834,7 +10834,8 @@ function ptPanel(){const p=ptGet(),sug=PT_SUGG[p.cc]||[];
    <h4>تعديل الدقائق</h4><div class="az-set">${PT_KEYS.map(k=>{const v=(p.adj||{})[k]||0;return `<div class="adj"><span>${PT_NAMES[k]}</span><button data-adj="${k}" data-d="-1" aria-label="${PT_NAMES[k]} دقيقة أقل">−</button><b>${v?(v>0?"+":"−")+ar(Math.abs(v)):"٠"} د</b><button data-adj="${k}" data-d="1" aria-label="${PT_NAMES[k]} دقيقة أكثر">+</button></div>`}).join("")}</div>
    <p class="note">المرجع هو أذان مسجد بلدك. إذا اختلف وقت هنا عن مسجدك فعدّله بالدقائق.</p>
    <h4>تنبيه عند دخول الوقت</h4><div class="az-set"><div class="az-row"><span>إشعار لكل صلاة<small>${PLAT==="electron"?"إشعار من "+DESK+" ما دام أنورا مفتوحاً أو مصغّراً":NATIVE?"إشعار قصير بصوت الهاتف │ افتح التطبيق مرة كل أسبوع ليبقى التنبيه مضبوطاً":"التنبيه يعمل في تطبيق الهاتف"}</small></span><button class="az-sw" data-ps="n" role="switch" aria-checked="${NATIVE&&!!p.n}" ${NATIVE?"":"disabled"} aria-label="إشعار لكل صلاة"></button></div></div>
-   ${p.n&&NATIVE?`<div class="chips">${PT_SAL.map(k=>`<button class="az-chip" data-np="${k}" aria-pressed="${!!p.np[k]}">${PT_NAMES[k]}</button>`).join("")}</div>`:""}
+   ${p.n&&NATIVE?`<div class="chips">${PT_SAL.map(k=>`<button class="az-chip" data-np="${k}" aria-pressed="${!!p.np[k]}">${PT_NAMES[k]}</button>`).join("")}</div>
+   <div class="az-set"><div class="az-row"><span>تذكير بعد الأذان بنصف ساعة<small>إشعار يسألك: هل صلّيت؟ للصلوات المختارة أعلاه</small></span><button class="az-sw" data-ps="rm" role="switch" aria-checked="${!!p.rm}" aria-label="تذكير بعد الأذان بنصف ساعة"></button></div></div>`:""}
    ${p.n&&PLAT==="android"&&PT_ADHAN?`<h4>صوت التنبيه</h4><button class="opt" role="radio" aria-checked="${!p.snd}" data-snd="0"><span>إشعار قصير<small>صوت الإشعار المضبوط في هاتفك</small></span></button><button class="opt" role="radio" aria-checked="${!!p.snd}" data-snd="1"><span>الأذان كاملاً<small>يُرفع الأذان عند دخول الوقت، ويتوقف إذا سحبت الإشعار. يتبع صوت الرنين في هاتفك</small></span></button>`:""}`;
   $("azPS").classList.remove("out");$("azPS").hidden=false}
 function ptChanged(p){ptSave(p);ptCache.d="";ptCard();try{azMarkDue()}catch(e){}ptPanel();ptNotify()}
@@ -10871,22 +10872,30 @@ $("azPSO").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(b.dataset.ps==="n"){if(!p.n){let ok=false;try{let q=await nat("LocalNotifications","checkPermissions");if(q.display!=="granted")q=await nat("LocalNotifications","requestPermissions");ok=q.display==="granted"}catch(x){}
       if(!ok){toast((PLAT==="electron"?"اسمح لأنورا بالإشعارات من إعدادات "+DESK:"اسمح لأنورا بالإشعارات من إعدادات الهاتف")+" حتى يصلك التنبيه");return}}
     p.n=!p.n;ptChanged(p);if(p.n)toast("سيصلك إشعار عند دخول وقت كل صلاة");return}
+  if(b.dataset.ps==="rm"){p.rm=!p.rm;ptChanged(p);toast(p.rm?"سيصلك تذكير بالصلاة بعد نصف ساعة من الأذان":"أُطفئ التذكير بعد الأذان");return}
 });
 /* the region of the nearest listed city, only to suggest a method */
 function ptNear(a,b){let best=["",1e9];for(const [g,L] of PT_CITIES)for(const [,x,y] of L){const d=(x-a)**2+(y-b)**2;if(d<best[1])best=[g,d]}return best[1]<25?best[0]:""}
-/* notifications: the next twelve days are scheduled at once (iOS keeps at most 64), and again each time the app opens */
-const PT_ID0=7200;
+/* notifications: the next twelve days are scheduled at once (iOS keeps at most 64), and again each time the app opens.
+   Ids: PT_ID0 + day*10 + prayer (0-4) for the adhan, + 5 + prayer for the reminder half an hour later (PT_RM_MS) */
+const PT_ID0=7200,PT_RM_MS=30*60000;
 /* the full adhan rides on its own notification channel whose sound is android/app/src/main/res/raw/adhan.mp3 */
 const PT_ADHAN=true;
 /* one run at a time (a quick double toggle could leave a muted prayer scheduled); each run schedules 12 days */
 function ptNotify(){return ptNotify.q=(ptNotify.q||Promise.resolve()).then(ptNotifyRun,ptNotifyRun)}
 async function ptNotifyRun(){if(!NATIVE)return;ptNotify.at=Date.now();const p=ptGet();
   try{await nat("LocalNotifications","cancel",{notifications:Array.from({length:120},(_,i)=>({id:PT_ID0+i}))})}catch(e){}
-  if(!p.n||!ptReady(p))return;const now=Date.now(),list=[],adh=PLAT==="android"&&PT_ADHAN&&!!p.snd;
+  if(!p.n||!ptReady(p))return;const now=Date.now(),list=[],adh=PLAT==="android"&&PT_ADHAN&&!!p.snd,rm=!!p.rm,
+    /* iOS keeps 64 pending notifications: with the reminders on, six days (60) instead of twelve */
+    days=rm&&PLAT==="ios"?6:12;
   /* days by the calendar, not by 24 hours: on the 25-hour day of a clock change a day was counted twice (two adhans) */
-  const b0=new Date(now);for(let d=0;d<12;d++){const t=ptTimes(new Date(b0.getFullYear(),b0.getMonth(),b0.getDate()+d,12),p);if(!t)continue;PT_SAL.forEach((k,i)=>{if(!p.np[k]||t[k]<=now+30000)return;
-    list.push({id:PT_ID0+d*10+i,title:`حان وقت صلاة ${PT_NAMES[k]}`,body:`${p.city||"موقعي"}، ${ptFmt(t[k])}`,channelId:adh?"prayer_adhan":"prayer",...(adh?{sound:"adhan.mp3"}:{}),smallIcon:"ic_stat_anora",iconColor:"#D9B46C",extra:{az:"pt"},schedule:{at:new Date(t[k]),allowWhileIdle:true}})})}
-  if(PLAT==="android"){try{await nat("LocalNotifications","createChannel",adh?{id:"prayer_adhan",name:"الأذان",description:"يُرفع الأذان كاملاً عند دخول وقت كل صلاة",importance:4,visibility:1,vibration:true,sound:"adhan.mp3"}:{id:"prayer",name:"مواقيت الصلاة",description:"إشعار عند دخول وقت كل صلاة",importance:4,visibility:1,vibration:true})}catch(e){}}
+  const b0=new Date(now);for(let d=0;d<days;d++){const t=ptTimes(new Date(b0.getFullYear(),b0.getMonth(),b0.getDate()+d,12),p);if(!t)continue;PT_SAL.forEach((k,i)=>{if(!p.np[k])return;
+    if(t[k]>now+30000)list.push({id:PT_ID0+d*10+i,title:`حان وقت صلاة ${PT_NAMES[k]}`,body:`${p.city||"موقعي"}، ${ptFmt(t[k])}`,channelId:adh?"prayer_adhan":"prayer",...(adh?{sound:"adhan.mp3"}:{}),smallIcon:"ic_stat_anora",iconColor:"#D9B46C",extra:{az:"pt"},schedule:{at:new Date(t[k]),allowWhileIdle:true}});
+    /* the reminder always comes with the short sound, even when the adhan itself is the full recording */
+    if(rm&&t[k]+PT_RM_MS>now+30000)list.push({id:PT_ID0+d*10+5+i,title:`هل صلّيت ${PT_NAMES[k]}؟`,body:`مضت نصف ساعة على أذان ${PT_NAMES[k]}`,channelId:"prayer",smallIcon:"ic_stat_anora",iconColor:"#D9B46C",extra:{az:"pt"},schedule:{at:new Date(t[k]+PT_RM_MS),allowWhileIdle:true}})})}
+  if(PLAT==="android"){
+    if(adh)try{await nat("LocalNotifications","createChannel",{id:"prayer_adhan",name:"الأذان",description:"يُرفع الأذان كاملاً عند دخول وقت كل صلاة",importance:4,visibility:1,vibration:true,sound:"adhan.mp3"})}catch(e){}
+    if(!adh||rm)try{await nat("LocalNotifications","createChannel",{id:"prayer",name:"مواقيت الصلاة",description:"إشعار عند دخول وقت كل صلاة وتذكير بعده",importance:4,visibility:1,vibration:true})}catch(e){}}
   try{if(list.length)await nat("LocalNotifications","schedule",{notifications:list})}catch(e){toast("تعذّر ضبط تنبيه الصلاة")}}
 setTimeout(ptNotify,4000);
 /* reminders switched on (or brought over by a restore to a new phone) while notifications are not allowed: say so once,
