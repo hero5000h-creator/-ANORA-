@@ -2392,5 +2392,20 @@
 "المس الذكر ليعدّ لك، وينتقل للتالي حين يكتمل. وبالسهمين أو بالسحب تنتقل إلى الذكر التالي أو السابق دون أن يضيع العدد.": "Touch the dhikr to count it; it moves to the next when complete. The arrows or a swipe take you to the next or previous dhikr without losing the count.",
 "مواقيت الصلاة تُحسب على جهازك: اختر مدينتك، وفعّل تنبيه دخول الوقت وتذكير أذكار الصباح والمساء. و«اتجاه القبلة» يُحسب من موقعك نفسه.": "Prayer times are calculated on your device: choose your city and turn on the prayer-time alert and the morning and evening adhkar reminders. “Qibla direction” is worked out from the same location.",
 "الأداء «تلقائي» يخفّف الحركة وحده في توفير البطارية وعلى الأجهزة الأبطأ، ويمكنك اختيار «خفيف» دائماً.": "With performance on “Auto”, motion lightens by itself in battery saver and on slower devices, and you can choose “Light” all the time.",
-"يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي": "A madd you made shorter than your own length elsewhere in the same sentence (a madd written with ~ above it) gets an orange line. Experimental"
+"يُعلَّم بخط برتقالي المدّ الذي قصّرته عن طول تلاوتك في الجملة نفسها (المدّ المرسوم فوقه ~). تجريبي": "A madd you made shorter than your own length elsewhere in the same sentence (a madd written with ~ above it) gets an orange line. Experimental",
+"تذكير بعد الأذان بنصف ساعة": "Reminder half an hour after the adhan",
+"إشعار يسألك: هل صلّيت؟ للصلوات المختارة أعلاه": "A notification asking: have you prayed? For the prayers chosen above",
+"سيصلك تذكير بالصلاة بعد نصف ساعة من الأذان": "You'll get a prayer reminder half an hour after the adhan",
+"أُطفئ التذكير بعد الأذان": "Reminder after the adhan turned off",
+"إشعار عند دخول وقت كل صلاة وتذكير بعده": "A notification at the start of each prayer time, and a reminder after it",
+"هل صلّيت الفجر؟": "Have you prayed Fajr?",
+"مضت نصف ساعة على أذان الفجر": "Half an hour has passed since the Fajr adhan",
+"هل صلّيت الظهر؟": "Have you prayed Dhuhr?",
+"مضت نصف ساعة على أذان الظهر": "Half an hour has passed since the Dhuhr adhan",
+"هل صلّيت العصر؟": "Have you prayed Asr?",
+"مضت نصف ساعة على أذان العصر": "Half an hour has passed since the Asr adhan",
+"هل صلّيت المغرب؟": "Have you prayed Maghrib?",
+"مضت نصف ساعة على أذان المغرب": "Half an hour has passed since the Maghrib adhan",
+"هل صلّيت العشاء؟": "Have you prayed Isha?",
+"مضت نصف ساعة على أذان العشاء": "Half an hour has passed since the Isha adhan"
 }
