@@ -4213,7 +4213,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
 <script>/* English: the interface's words load only when English is chosen; Arabic loads nothing more */
 /* Mn 2026-12-27: English is put aside for now and the app ships Arabic only. Its choice (settings and first run) is
    hidden and a stored "en" is not read; set this to true to bring English back as it was */
-var ANORA_EN_ON=false;
+var ANORA_EN_ON=true;
 try{if(ANORA_EN_ON&&localStorage.getItem("anora.lang")==="en"){document.write('<script src="en.js"><\/script>');document.documentElement.lang="en";document.documentElement.dir="ltr";
   /* the interface mirrored left to right: en.css (the main style through tools/flip_css.js) takes the main style's place */
   const st=document.getElementById("appCss");if(st){document.write('<link rel="stylesheet" href="en.css">');st.media="not all"}}}catch(e){}
