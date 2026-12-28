@@ -17,20 +17,31 @@ UI = {
  "menu": ("القائمة", "Menu"), "close": ("إغلاق", "Close"), "get": ("حمّل أنورا", "Get ANORA"),
  "play": ("احصل عليه من Google Play", "Get it on Google Play"), "ms": ("احصل عليه من Microsoft Store", "Get it from Microsoft Store"),
  "on": ("متوفّر على", "Get it on"),
- "h1a": ("المصحف الذي", "The mushaf"), "h1b": ("يستمع إليك", "that listens to you"),
+ "h1": ("القرآن معك من الفجر إلى العشاء", "The Quran with you from Fajr to Isha"),
+ "sun": ("ساعة اليوم", "Time of day"),
  "free": ("مجاني، وبلا إعلانات", "Free, with no ads"),
- "fan": ("يومك مع القرآن في تطبيق واحد", "Your whole day with the Quran"),
- "say": ("اقرأ بصوتك، فيتابعك أنورا كلمةً كلمة، ويريك موضع الخطأ وصوابه، ثم يحفظ لك أين توقّفت.",
-         "Recite aloud, and ANORA follows you word by word, shows you the slip and its correction, then keeps your place for next time."),
- "steps": ("ميزات هذا القسم", "Features in this section"),
 }
 
-MENU = [("mushaf", ("المصحف", "Mushaf")), ("recite", ("التلاوة", "Recitation")), ("hifz", ("الحفظ والمراجعة", "Memorisation")),
-        ("listen", ("الاستماع", "Listening")), ("widgets", ("الشاشة الرئيسية", "Home screen")), ("prayer", ("الأذكار والصلاة", "Adhkar and prayer")),
-        ("words", ("كلمات القرآن", "Words of the Quran")), ("looks", ("ألوان الورق", "Paper colours")), ("devices", ("الأجهزة", "Devices")),
-        ("more", ("كل الميزات", "Every feature")), ("faq", ("أسئلة شائعة", "Questions")), ("donate", ("ادعم أنورا", "Support ANORA"))]
+# the day of the first screen: hour, chapter it leads to, its name, picture, line
+HOURS = [
+ (("الفجر", "Fajr"), "prayer", ("الأذكار والصلاة", "Adhkar and prayer"), "adhkar", ("أذكار الصباح على هاتفك، وعدّاد يحسب معك.", "Morning adhkar on your phone, with a counter that keeps up.")),
+ (("الضحى", "Duha"), "mushaf", ("المصحف", "Mushaf"), "land-page", ("اقلب الهاتف، فيُفتح المصحف صفحتين.", "Turn the phone sideways and the mushaf opens to two pages.")),
+ (("الظهر", "Dhuhr"), "listen", ("الاستماع والتفسير", "Listening and tafsir"), "fold-ltf", ("استمع على المطوي، والتفسير ينتقل مع القارئ.", "Listen on your foldable while the tafsir moves with the reciter.")),
+ (("العصر", "Asr"), "hifz", ("الحفظ والمراجعة", "Memorisation"), "tab-plan", ("خطة الحفظ والمراجعة على اللوحي، مقسومة على أيامك.", "Your memorisation plan on the tablet, split over your days.")),
+ (("المغرب", "Maghrib"), "recite", ("التلاوة", "Recitation"), "video:recite", ("اقرأ بصوتك، فيمتلئ الحبر مع كل كلمة.", "Recite aloud and the ink fills in with each word.")),
+ (("العشاء", "Isha"), "words", ("كلمات القرآن", "Words of the Quran"), "desk-page-night", ("ورق ليلي على الحاسوب، يريح عينيك آخر اليوم.", "Night paper on your computer, easy on the eyes at the end of the day.")),
+]
+MENU = [("more", ("كل الميزات", "Every feature")), ("devices", ("الأجهزة", "Devices")), ("looks", ("ألوان الورق", "Paper colours")),
+        ("faq", ("أسئلة شائعة", "Questions")), ("donate", ("ادعم أنورا", "Support ANORA"))]
 
-# pinned sections: id, dark, small title, items (picture, title, text); picture may be a pair, "video:" plays the recording
+# where the gold thread lands on each picture, in percent of the Arabic one. A third value True: the English picture is not mirrored there
+SPOT = {"page": (50, 62, 1), "tajweed": (50, 50, 1), "fold-sheet": (75, 60), "big": (50, 40, 1), "flow2": (50, 45, 1), "desk-search": (25, 25), "tab-hl-p": (50, 25, 1), "share": (50, 38), "info": (50, 45),
+ "video:recite": (36, 40, 1), "rmhome": (80, 31), "tab-rmhome-p": (80, 31), "r-mistake": (52, 46, 1), "r-tajweed": (72, 39, 1), "r-similar": (87, 81), "sum": (50, 76), "rec": (25, 96),
+ "tab-play": (88, 64, 1), "desk-reciters": (50, 45), "repeat": (50, 78), "echo": (50, 93), "fold-ltf": (25, 74),
+ "memo": (50, 45, 1), "plan": (50, 78), "weak": (50, 50), "fold-mut": (25, 45, 1), "mutall": (50, 60), "quiz": (50, 88), "journey": (50, 17), "khatma": (50, 33),
+ "adhkar": (50, 41), "prayer": (50, 30), "qibla": (50, 30), "dhikr": (50, 33), "tasbih": (50, 63)}
+
+# chapters with notes in the margin: id, dark, title, items (picture, title, text); picture may be a pair, "video:" plays the recording
 PINS = [
  ("mushaf", False, ("المصحف كما تعرفه", "The mushaf as you know it"), [
   ("page", ("صفحات مصحف المدينة", "The pages of the Madinah mushaf"),
@@ -44,17 +55,17 @@ PINS = [
    ("النص بحروف واسعة تكبّرها كما تحب، لمن يتعبه الخط الصغير.", "One ayah at a time with its meaning under it, on light or night paper.")),
   ("desk-search", ("بحث بلا تشكيل", "Search the Quran"),
    ("اكتب الكلمة كما تنطقها، أو «حزب ١٠» أو «صفحة ٢٠٠»، وتصل إليها مباشرة.", "Type an Arabic word without vowel marks, or a page, juz or hizb number, and go straight to it.")),
-  ("tab-hl", ("تظليل وعلامات وملاحظات", "Highlights, marks and notes"),
+  ("tab-hl-p", ("تظليل وعلامات وملاحظات", "Highlights, marks and notes"),
    ("ستة ألوان تسمّيها بنفسك، وخاطرة تكتبها عند الآية، وكلها مجموعة في سجلّك.", "Six colours you can name yourself, a note beside any ayah, all gathered in your record.")),
   ("share", ("مشاركة صورةً أو فيديو", "Share as a picture or a video"),
    ("آية أو عدة آيات في بطاقة جميلة، أو مقطع تُكتب فيه الآية مع صوت القارئ.", "One ayah or several on a fine card, or a clip where the ayah is written along with the reciter.")),
   ("info", ("بطاقة السورة والمفضّلة", "Surah card and favourites"),
    ("سبب التسمية والموضوع وعدد الآيات، وسورك المفضّلة في أول الفهرس.", "Why it has its name, its theme and its length, with your favourite surahs first in the index.")),
  ]),
- ("recite", True, ("وضع التلاوة", "Recitation mode"), [
+ ("recite", True, ("اقرأ بصوتك، وأنورا يتابعك", "Recite aloud, and ANORA follows"), [
   ("video:recite", ("يتابعك كلمةً كلمة", "It follows you word by word"),
    ("تقرأ بصوتك فيمتلئ الحبر مع كل كلمة. هذا تسجيل من التطبيق نفسه.", "Recite aloud and the ink fills in with each word. This is a recording of the app itself.")),
-  ("tab-rmhome", ("أربع طرق للتلاوة", "Four ways to recite"),
+  ("tab-rmhome-p", ("أربع طرق للتلاوة", "Four ways to recite"),
    ("اقرأ والنص ظاهر، أو سمّع من حفظك، أو استمع ثم ردّد، أو استمع فقط.", "Read with the text shown, recite from memory, listen then repeat, or just listen.")),
   ("r-mistake", ("بطاقة الخطأ", "The mistake card"),
    ("الكلمة الصحيحة بصوت القارئ، وتلاوتك بجانبها، لتسمع الفرق وتقارن.", "The right word in the reciter's voice beside your own, so you can hear the difference.")),
@@ -67,8 +78,8 @@ PINS = [
   ("rec", ("تسجيلاتي", "My recordings"),
    ("أضف تسجيل صلاة إمامك، فيجد أنورا آياته ويقسمه إلى ركعاته ويضيء كل كلمة.", "Add a recording of your imam's prayer. ANORA finds its ayahs, splits it into rak'ahs and lights each word.")),
  ]),
- ("listen", True, ("الاستماع", "Listening"), [
-  ("tab-play", ("الكلمة مضاءة مع القارئ", "Each word lit with the reciter"),
+ ("listen", True, ("استمع والكلمة مضاءة", "Listen, with each word lit"), [
+  ("tab-play", ("مع القارئ كلمةً كلمة", "Word by word with the reciter"),
    ("تتلوّن الآية وتضيء الكلمة المقروءة، وتنقلب الصفحة وحدها، والتلاوة مستمرة والشاشة مطفأة.",
     "The ayah is tinted, the word being read is lit and the page turns by itself. It plays on with the screen off.")),
   ("desk-reciters", ("٤١ قارئاً", "41 reciters"),
@@ -121,14 +132,15 @@ LOOKS = {"h": ("اختر لون الورق", "Choose your paper"), "p": ("أو �
  "items": [("page", "#fffdf8", "#ffffff", ("فاتح", "Light")), ("page-sepia", "#f3e7d3", "#f8f0e2", ("دافئ", "Warm")), ("page-night", "#23262a", "#e9ebec", ("ليلي", "Night")),
            ("page-black", "#000000", "#e6e6e6", ("أسود", "Black")), ("page-sky", "#101a33", "#e4e9f4", ("سماء", "Sky"))]}
 
-DEVICES = {"h": ("على كل شاشة عندك", "On every screen you own"),
- "items": [("page", "smartphone", ("هاتف", "Phone"), ("الهاتف", "Your phone"), ("صفحة كاملة واضحة، تقرؤها بيد واحدة.", "One full, clear page, easy to read with one hand.")),
-           ("land-page", "rotate-cw-square", ("بالعرض", "Sideways"), ("اقلبه فتصير صفحتان", "Turn it for two pages"), ("المصحف مفتوحاً أمامك، صفحةً بجانب صفحة.", "The mushaf open in front of you, page beside page.")),
-           ("fold-sheet", "book-open", ("مطوي", "Foldable"), ("الهاتف القابل للطي", "Foldables"), ("الصفحة في جهة، والتفسير في الجهة الأخرى.", "The page on one half, its meaning on the other.")),
-           ("tab-page", "tablet", ("لوحي", "Tablet"), ("الأجهزة اللوحية وChromebook", "Tablets and Chromebooks"), ("صفحتان متقابلتان بحجم المصحف.", "Two facing pages at the size of a printed mushaf.")),
-           ("desk-page-night", "laptop", ("حاسوب", "Computer"), ("حاسوب Windows", "Windows computers"), ("من Microsoft Store، بلوحة المفاتيح والفأرة.", "From the Microsoft Store, with keyboard and mouse."))]}
+DEVICES = {"h": ("المصحف على قدر شاشتك", "A mushaf that fits your screen"),
+ "p": ("اسحب المقبض الذهبي، ويتّسع الورق من الهاتف إلى الحاسوب.", "Pull the gold handle and the paper widens from phone to computer."), "aria": ("حجم الشاشة", "Screen size"),
+ "items": [("page", ("هاتف", "Phone"), ("صفحة كاملة واضحة، تقرؤها بيد واحدة.", "One full, clear page, easy to read with one hand.")),
+           ("land-page", ("هاتف بالعرض", "Phone, sideways"), ("المصحف مفتوحاً أمامك، صفحةً بجانب صفحة.", "The mushaf open in front of you, page beside page.")),
+           ("fold-sheet", ("مطوي", "Foldable"), ("الصفحة في جهة، والتفسير في الجهة الأخرى.", "The page on one half, its meaning on the other.")),
+           ("tab-page", ("لوحي", "Tablet"), ("صفحتان متقابلتان بحجم المصحف، وعلى Chromebook أيضاً.", "Two facing pages at the size of a printed mushaf, on Chromebooks too.")),
+           ("desk-page-night", ("حاسوب", "Computer"), ("على Windows من Microsoft Store، بلوحة المفاتيح والفأرة.", "On Windows from the Microsoft Store, with keyboard and mouse."))]}
 
-MORE = {"h": ("وكل هذا أيضاً", "And all of this too"), "items": [
+MORE = {"h": ("وكل هذا معك", "And all of this too"), "items": [
   ("pen-line", ("الكتابة بالقلم", "Write with a pen"), ("اكتب الآيات بيدك فوق صفحة باهتة على الأجهزة ذات القلم.", "Trace the ayahs by hand over a faint page, on devices with a pen.")),
   ("wifi-off", ("بلا إنترنت", "Works offline"), ("المصحف وأغلب الميزات تعمل دون اتصال.", "The mushaf and most features need no connection.")),
   ("cloud-rain", ("صوت خلفي هادئ", "Quiet background sound"), ("مطر أو نسيم أو أمواج، ويهدأ حين تسمع التلاوة.", "Rain, breeze or waves, softer when a recitation plays.")),
@@ -155,12 +167,12 @@ TRUST = {"h": ("تلاوتك تُسمع على جهازك", "Your recitation is 
 
 DONATE = {"h": ("ساعد أنورا على الوصول إلى أجهزة أخرى", "Help ANORA reach more devices"),
  "p": ("أنورا مجاني وسيبقى كذلك. تبرّعك يعين على تحسينه وإطلاقه على أجهزة أخرى، ولا يفتح أي ميزة، فكلها لك.",
-       "ANORA is free and will stay free. A donation helps improve it and bring it to more devices. It unlocks nothing, because everything is already yours."),
+       "ANORA is free and will stay free. A donation helps improve it and bring it to more devices. Every feature is already yours, so it opens nothing extra."),
  "l": ("رقم الحساب", "Account number"), "copy": ("نسخ الرقم", "Copy number"), "ok": ("نُسخ الرقم", "Copied"),
  "dua": ("ودعاؤك أحبّ إلينا.", "And your dua is dearer to us.")}
 
 FAQ = {"h": ("أسئلة شائعة", "Common questions"), "items": [
- (("هل أنورا مجاني فعلاً؟", "Is ANORA really free?"), ("نعم، بكل ميزاته وبلا إعلانات. التبرّع اختياري ولا يفتح شيئاً.", "Yes, every feature, with no ads. Donating is optional and unlocks nothing.")),
+ (("هل أنورا مجاني فعلاً؟", "Is ANORA really free?"), ("نعم، بكل ميزاته وبلا إعلانات. التبرّع اختياري ولا يفتح شيئاً.", "Yes, every feature, with no ads. Donating is optional and changes nothing in the app.")),
  (("هل يعمل بلا إنترنت؟", "Does it work offline?"), ("المصحف والبحث والحفظ والأذكار والمواقيت تعمل دون اتصال. وتحتاج الإنترنت لتنزيل التلاوات وتفسيري الطبري والقرطبي ومحرّك المتابعة أول مرة.",
    "The mushaf, search, memorisation, adhkar and prayer times all do. You need a connection to download recitations, two of the longer tafsirs and, the first time, the recitation engine.")),
  (("ما الرواية والطبعة؟", "Which reading and print is it?"), ("رواية حفص عن عاصم، بترتيب صفحات مصحف المدينة النبوية في ٦٠٤ صفحات.", "Hafs from Asim, with the 604-page layout of the Madinah mushaf.")),
