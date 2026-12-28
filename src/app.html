@@ -1673,7 +1673,8 @@ html.en.flow{--desk:#0a1219;--bar:#0f1d24;--bar-ink:#e9dfc9;--muted:#a3b1ab;--pa
 html.en #flow{container:fv/size;scroll-snap-type:y mandatory;background:radial-gradient(90% 55% at 50% 12%,#173a3a 0%,#0e2029 46%,#0a1219 100%) fixed}
 html.en #flow::before{opacity:1;background:radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.5) 50%,transparent),radial-gradient(1px 1px at 78% 12%,rgba(255,255,255,.4) 50%,transparent),radial-gradient(1.4px 1.4px at 64% 32%,rgba(255,255,255,.45) 50%,transparent),radial-gradient(1px 1px at 30% 44%,rgba(255,255,255,.3) 50%,transparent),radial-gradient(1.2px 1.2px at 88% 58%,rgba(255,255,255,.4) 50%,transparent),radial-gradient(1px 1px at 18% 72%,rgba(255,255,255,.3) 50%,transparent),radial-gradient(1.3px 1.3px at 52% 86%,rgba(255,255,255,.4) 50%,transparent),radial-gradient(1px 1px at 40% 8%,rgba(255,255,255,.45) 50%,transparent)}
 html:root.en.flow{--k-bg:#0a1219;--k-sf:#0d1a21;--k-ink:#efe6d2;--k-mut:#a3b1ab;--k-chip:#16282f;--k-hair:rgba(239,230,210,.09);--k-hair2:rgba(239,230,210,.16);--k-gold:#e2c27c;--k-on:#e2c27c;--k-ontx:#10232a;--k-sel:#efe6d2;--k-seltx:#10232a;--k-off:rgba(239,230,210,.3);--md-g:#e2c27c;--md-gd:#c9a865;--md-hd:#c9a865}
-html:root.en.flow .flbar{background:transparent;border-bottom:0}
+html:root.en.flow .flbar{background:linear-gradient(rgba(12,27,33,.96) calc(100% - 16px),rgba(12,27,33,0));border-bottom:0;padding-bottom:20px;margin-bottom:-12px}
+html:root.en.flow[data-theme="light"] .flbar{background:linear-gradient(rgba(254,252,247,.96) calc(100% - 16px),rgba(254,252,247,0))}
 /* the way back to the mushaf page, named and plain to see (Mn: «دكمة اطلع وضع الترانسليشن»); the label shows only in English */
 .flbW{display:none}
 html.en #flBack{display:inline-flex;align-items:center;gap:7px;width:auto;height:40px;padding:0 15px 0 11px;border:1px solid rgba(226,194,124,.42);border-radius:999px;color:var(--gold);background:rgba(13,26,33,.55)}
@@ -1727,6 +1728,42 @@ html.en.flow .acard{border-image:none;border:1px solid rgba(226,194,124,.35);bor
 .trFn{display:block}.trFn b{color:var(--orn);margin-right:4px}
 .trWait{display:block;position:relative;overflow:hidden;height:2.6em;border-radius:6px}.trWait::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 7%,transparent),transparent);transform:translateX(-100%);animation:trW 1.2s linear infinite}
 @keyframes trW{to{transform:translateX(100%)}}
+/* the same view in daylight (Mn: «سوي ثيم ابيش للترنسليت»): with the light or warm paper it is white paper and dark ink,
+   the same layout and motion; night, black and sky keep the night sky */
+html.en.flow[data-theme="light"]{--desk:#f4efe4;--bar:#fffdf8;--bar-ink:#22302f;--muted:#6b7570;--paper:#fffdf8;--paper-edge:#efe8da;--ink:#1d2a2c;--orn:#8a6420;--gold:#8a6420;--rule:rgba(29,42,44,.12);--line:rgba(29,42,44,.09);--sel:rgba(138,100,32,.10);--tint:rgba(138,100,32,.05);--scrim:rgba(20,24,24,.35);--shadow:rgba(60,45,20,.16);color-scheme:light}
+html:root.en.flow[data-theme="light"]{--k-bg:#f7f3ea;--k-sf:#fffdf8;--k-ink:#1d2a2c;--k-mut:#6b7570;--k-chip:#f1ebdf;--k-hair:rgba(29,42,44,.08);--k-hair2:rgba(29,42,44,.14);--k-gold:#8a6420;--k-on:#8a6420;--k-ontx:#fffdf8;--k-sel:#1d2a2c;--k-seltx:#fffdf8;--k-off:rgba(29,42,44,.28);--md-g:#8a6420;--md-gd:#7a5718;--md-hd:#7a5718}
+html.en.flow[data-theme="light"] #flow{background:radial-gradient(90% 55% at 50% 10%,#fffefb 0%,#fbf7ee 55%,#f4eee2 100%) fixed}
+html.en.flow[data-paper="sepia"] #flow{background:radial-gradient(90% 55% at 50% 10%,#fcf6e8 0%,#f6edd8 55%,#efe3c8 100%) fixed}
+html.en.flow[data-theme="light"] #flow::before{display:none}
+html:root.en.flow[data-theme="light"] #app>:is(.bar,.foot),html:root.en.flow[data-theme="light"].phoneM #app>:is(.bar,.foot){border-color:rgba(29,42,44,.08)}
+html.en.flow[data-theme="light"] #flBack{border-color:rgba(138,100,32,.45);background:rgba(255,253,248,.7)}
+html.en.flow[data-theme="light"] .acard{border-color:rgba(138,100,32,.3);background:#fffdf8}
+html.en.flow[data-theme="light"] .trAr,html.en.flow[data-theme="light"] .trHd .fb,html.en.flow[data-theme="light"] .tra.lis .trAr .w.wd{color:#1a2426}
+html.en.flow[data-theme="light"] .tra.lis .trAr .w{color:rgba(26,36,38,.36)}
+html.en.flow[data-theme="light"] .tra.lis .trAr .w.wl{color:var(--gold)}
+html.en.flow[data-theme="light"] .trEn{color:rgba(29,42,44,.80)}
+html.en.flow[data-theme="light"] .trB{color:rgba(29,42,44,.62)}
+html.en.flow[data-theme="light"] .trRing .rb{stroke:rgba(29,42,44,.12)}
+html.en.flow[data-theme="light"] .tra.sel .trRing{box-shadow:0 0 0 6px rgba(138,100,32,.12)}
+html.en.flow[data-theme="light"] .foS:not(.cur){opacity:.32}
+html.en.flow[data-theme="light"] .trNx{color:#fffdf8}
+/* bars hidden: the size bar keeps clear of the camera and the status bar (Mn's clip, 2026-12-28) */
+html.en.android #app.ovl.calm #flow .flbar{padding-top:calc(8px + var(--cutT,0px))}
+html.en:not(.android) #app.ovl.calm #flow .flbar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+/* narrow phones: «A− A+» in place of the words, so the surah name has room beside the way back */
+@container fv (max-width:480px){html.en #flow .ib.fz{min-width:48px;padding:0 6px}html.en #flow .ib.fz .fzw{display:none}html.en #flow .ib.fz .aa{display:inline;font-size:0}html.en #flow .ib.fz .aa::before{content:"A";font:600 16px/1 var(--f-ui,system-ui),sans-serif}html.en #flow .ib.fz sub{display:inline;font-size:14px}}
+/* short screens (phones on their side): a smaller ring and tighter lines, so a long ayah fits between the bars */
+@container fv (max-height:520px){html.en .foS{padding:8px 0 12px;min-height:calc(100cqh - 52px)}html.en #flBody .trRing{width:40px;height:40px;margin-bottom:8px}html.en #flBody .trAr{font-size:calc(25px * var(--flz,1));line-height:1.85}html.en #flBody .trEn{font-size:calc(17px * var(--flz,1));line-height:1.5}html.en #flBody .trHd .trTt{font-size:calc(56px * var(--flz,1))}html.en #flow .flbar{padding-top:4px;padding-bottom:12px}html.en #flBody:not(.z2) .tra .trAr{font-size:calc(26px * var(--flz,1));line-height:1.8}html.en #flBody:not(.z2) .tra .trEn{font-size:calc(17px * var(--flz,1))}}
+/* while the reciter reads an ayah: its ring breathes and a short arc runs around it */
+@keyframes trBr{50%{box-shadow:0 0 0 10px rgba(226,194,124,.10),0 0 28px rgba(226,194,124,.28)}}
+@keyframes trBrL{50%{box-shadow:0 0 0 10px rgba(138,100,32,.09),0 0 24px rgba(138,100,32,.18)}}
+@keyframes trRun{to{stroke-dashoffset:-100}}
+.tra.pl .trRing{animation:trBr 2.6s ease-in-out infinite}
+html.en.flow[data-theme="light"] .tra.pl .trRing{animation-name:trBrL}
+.tra.pl .trRing .rf{stroke-dasharray:22 78;stroke-dashoffset:0;animation:trRun 2.6s linear infinite;transition:none}
+html.lite .tra.pl .trRing,html.lite .tra.pl .trRing .rf{animation:none}
+html.lite .tra.pl .trRing .rf{stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p) * 100)}
+@media (prefers-reduced-motion:reduce){.tra.pl .trRing,.tra.pl .trRing .rf{animation:none}}
 .fh[lang="en"]{gap:.45em;font-family:"Noto Serif",Georgia,serif;font-size:calc(16px * var(--flz,1));letter-spacing:.01em}
 .fh[lang="en"] small{font:500 calc(12px * var(--flz,1))/1 "Noto Serif",Georgia,serif;color:var(--muted)}
 .fh[lang="en"] small::before{content:"· ";font-style:normal}
@@ -6388,7 +6425,7 @@ let selA=0,playA=0;
 function pressBands(id){pressOff();hlBands(id,"press")}
 function pressOff(){book.querySelectorAll(".hlb.press").forEach(b=>b.remove())}
 function paintHL(){
-  if(flowShown){const d=hl.get();$("flBody").querySelectorAll(".fa").forEach(x=>{const a=+x.dataset.a,v=d[a];x.classList.toggle("sel",a===selA||a===playA);x.classList.toggle("hk",!!v);if(v)x.style.setProperty("--c",hlC(v.k));else x.style.removeProperty("--c")});
+  if(flowShown){const d=hl.get();$("flBody").querySelectorAll(".fa").forEach(x=>{const a=+x.dataset.a,v=d[a];x.classList.toggle("sel",a===selA||a===playA);if(EN)x.classList.toggle("pl",a===playA&&!$("player").hidden);x.classList.toggle("hk",!!v);if(v)x.style.setProperty("--c",hlC(v.k));else x.style.removeProperty("--c")});
     /* English night focus: the recited ayah comes to the middle of the screen */
     if(EN&&playA&&playA!==paintHL.pa){const t=$("flBody").querySelector(`.tra[data-a="${playA}"]`);if(t)t.scrollIntoView({block:"center",behavior:reduce?"auto":"smooth"})}paintHL.pa=playA}
   /* while a leaf turns, the reader's own colours stay on it; only the selection and recitation bands go */
@@ -7881,7 +7918,8 @@ function wlShow(id,i){if(EN&&flowActive()){trWord(id,i);return}const el=wlEl();l
   glideBox(el,x,y,wd,h,jump,260,"cubic-bezier(.25,.8,.25,1)");el.classList.remove("off")}
 function wlTick(){clearTimeout(wlTick.t);const g=player.seg,id=player.id;
   /* paused, the bubble stays on the word where the reciter stopped (the ayah band is not drawn any more) */
-  if(!wlOn||!g||$("player").hidden||memo.on){wlHide();return}
+  /* the English night focus lights its words with the reciter whatever the mushaf setting: it is this view's own motion */
+  if(!(wlOn||EN&&flowActive())||!g||$("player").hidden||memo.on){wlHide();return}
   if(!(reciter in WTD)){wtLoad(reciter).then(()=>wlKick());return}
   const T=wlTimes(id);if(!T||!T.length){if(!HPH)hphGet().then(()=>wlKick());wlHide();return}
   const t=AU.currentTime*1000;let i=0;while(i+1<T.length&&t>=T[i+1])i++;
