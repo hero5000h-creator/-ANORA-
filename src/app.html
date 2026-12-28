@@ -1748,7 +1748,8 @@ html.en.flow .acard{border-image:none;border:1px solid rgba(226,194,124,.35);bor
 .trF[aria-expanded="true"]{background:var(--orn);color:var(--paper)}
 .trFs{display:block;margin-top:8px;padding:8px 12px;border-left:3px solid var(--orn);background:color-mix(in srgb,var(--orn) 7%,transparent);border-radius:0 8px 8px 0;font-size:.86em;line-height:1.55}
 .trFs[hidden],.trFn[hidden]{display:none}
-.shTr{margin:4px 0 12px;font-size:17px;padding:12px 2px 0;border-top:1px solid var(--rule)}
+/* in the ayah panel the meaning takes the panel's own ink and width: .trEn's pale ink is for the night view only, and on a light paper it could not be read */
+.shTr{margin:4px 0 12px;max-width:none;font-size:17px;padding:12px 2px 0;border-top:1px solid var(--rule);color:color-mix(in srgb,var(--ink) 88%,transparent)}
 .shTr[hidden]{display:none}
 .trSrc{display:block;margin-top:8px;font:500 11px/1.3 var(--f-ui,system-ui),sans-serif;color:var(--muted)}
 .trFn{display:block}.trFn b{color:var(--orn);margin-right:4px}
@@ -3559,7 +3560,9 @@ html.lite .wbw.on q{text-shadow:none}
 .sky-exb button[aria-pressed="true"]{background:var(--skg);color:#1d1609}
 .sky-ex small{display:block;font-size:calc(12px * var(--uz,1));color:#9fb5ab}
 .sky-in .sky-ft{margin-top:12px}
-.sky-exb{flex-wrap:wrap}.sky-exb:empty{display:none}.sky-rl{font-family:"Amiri",serif;font-weight:600}
+.sky-exb{flex-wrap:wrap}.sky-exb:empty{display:none}.sky-rl{font-family:"Amiri",serif;font-weight:600;unicode-bidi:isolate}
+/* English: an Arabic line keeps its own direction (its brackets and full stop fell on the wrong side) */
+html.en :is(.sky-exm,.wb-m small){unicode-bidi:plaintext}
 .sky-ay-p{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0%,rgba(38,76,66,.55),rgba(6,19,17,0) 70%),#061311;touch-action:pan-y}
 .sky-ay-p[hidden]{display:none}.sky-ay-p.in{animation:azIn .3s var(--ease)}.sky-ay-p.out{animation:azOut .2s cubic-bezier(.5,0,.75,.4) forwards;pointer-events:none}
 .sky-ayh{display:flex;align-items:center;gap:8px;padding:calc(max(env(safe-area-inset-top,0px),var(--cutT,0px)) + 8px) 16px 8px;border-bottom:1px solid rgba(243,213,142,.12)}
@@ -4511,6 +4514,7 @@ const TJ_RULES={
   ls:["s","لام شمسية","لام «ال» قبل حرف شمسي: تُدغم فيه فلا تُنطق","ٱلشَّمْسِ"],
   hw:["s","همزة وصل","تُنطق عند البدء بها وتسقط في وصل الكلام","بِٱللَّهِ"],
   sz:["s","حرف لا يُنطق","عليه دائرة صغيرة: يُكتب ولا يُقرأ","أُو۟لَٰٓئِكَ"]};
+if(EN)TJ_RULES.ik[1]="Ikhfa";/* «إخفاء» alone is also the word on the buttons that hide something, and was shown as "Hide" */
 /* how each rule is said, for the card that comes up while reciting («وضع التلاوة», Mn 2026-12-23) */
 const TJ_HOW={
   ml:"مُدّ الصوت ستّ حركات تامّة، ثم انطق الحرف الساكن أو المشدّد بعده",
@@ -7669,7 +7673,7 @@ const spotGrade=x=>x.r===0?["ممتاز","حفظ متقن، ما شاء الله
 function spotShow(x){const sh=$("quiz"),g=spotGrade(x),L=spotLog().slice(-10),good=L.filter(y=>y.r===0).length;
   $("qzTitle").textContent="اختبرني بصوتي";$("qzMeta").textContent=L.length>1?`${L.length===2?"آخر اختبارين":"آخر "+numW(L.length,"","","اختبارات","اختباراً")}: ${ar(good)} بلا خطأ`:"";
   $("qzBody").innerHTML=`<div class="qz-s sp-g" data-g="${x.r===0?0:x.r<=1?1:x.r<=3?2:3}">${g[0]}</div><p class="kh-p" style="text-align:center">${g[1]}</p>
-    <p class="qz-p sp-w">سورة ${SUR[sOf(x.a)][0]} │ ${x.a===x.b?`الآية ${ar(aOf(x.a))}`:`الآيتان ${ar(aOf(x.a))} و${ar(aOf(x.b))}`}<br><small>${numW(x.n,"كلمة واحدة","كلمتان","كلمات","كلمة")} │ ${x.r?`${ar(x.r)} ${x.r===1?"خطأ":x.r===2?"خطآن":"أخطاء"}`:"بلا أخطاء"}</small></p>
+    <p class="qz-p sp-w">سورة ${SUR[sOf(x.a)][0]} │ ${x.a===x.b?`الآية ${ar(aOf(x.a))}`:`الآيتان ${ar(aOf(x.a))} ${EN?"and ":"و"}${ar(aOf(x.b))}`}<br><small>${numW(x.n,"كلمة واحدة","كلمتان","كلمات","كلمة")} │ ${x.r?`${ar(x.r)} ${x.r===1?"خطأ":x.r===2?"خطآن":"أخطاء"}`:"بلا أخطاء"}</small></p>
     <div class="qz-f"><button class="kh-x" id="spSee" data-sp="${x.a}">افتح الموضع</button><button class="kh-go" id="spAgain">موضع ثانٍ</button></div>`;
   if(sh.hidden){dockSide();sh.hidden=false;$("ascrim").hidden=false;sheetAt=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add("on")))}}
 
@@ -8804,7 +8808,7 @@ function rmRule(w){if(!w||!w.isConnected)return null;if(RM_RC.has(w))return RM_R
   let ks=T?T.ks.filter(k=>TJ_HOW[k]&&TJ_RULES[k]&&(m?TJ_RULES[k][0]!=="md":true)):[];if(ks.length>cap)ks=ks.filter(k=>JN[k]).concat(ks.filter(k=>!JN[k])).slice(0,cap);
   const stop=!!(m&&m.c===4&&!/متّصل/.test(m.t)&&AW[+w.dataset.a]&&+w.dataset.w===AW[+w.dataset.a].length-1);if(stop)m={t:"مدّ منفصل",s:"حركتان عند الوقف",c:2};
   const col=c=>c==="s"?"var(--tjs2)":`var(--tj-${c})`;
-  const R=!m&&!ks.length?null:{m,ks,T,stop,col,name:(m?[m.t]:[]).concat(ks.map(k=>TJ_RULES[k][1])).join(" │ "),c:m?"var(--tj-md)":col(TJ_RULES[ks[0]][0])};
+  const R=!m&&!ks.length?null:{m,ks,T,stop,col,name:(m?[m.t]:[]).concat(ks.map(k=>TJ_RULES[k][1])).map(t=>EN?tx(t):t).join(" │ "),c:m?"var(--tj-md)":col(TJ_RULES[ks[0]][0])};
   RM_RC.set(w,R);return R}
 /* the rules stay with their words (Mn 2026-12-23): the words just ahead already wear their rule's colours and name, so the
    reader sees a rule before reaching it, and the two words just read keep theirs a little longer. No card can hide them. */
@@ -11018,7 +11022,7 @@ const ptFmt=ms=>{const d=new Date(ms);let h=d.getHours(),m=d.getMinutes();return
 function ptNext(){const now=Date.now(),t=ptToday();if(!t)return null;for(const k of PT_SAL)if(t[k]>now)return {k,at:t[k],t};
   const tm=ptTimes(new Date(Date.now()+864e5));return tm?{k:"fajr",at:tm.fajr,t,tomorrow:true}:null}
 function ptLeft(ms){const m=Math.max(0,Math.round((ms-Date.now())/60000));if(m<1)return "الآن";const h=Math.floor(m/60),r=m%60;
-  return "بعد "+[h?numW(h,"ساعة","ساعتين","ساعات","ساعة"):"",r?numW(r,"دقيقة","دقيقتين","دقائق","دقيقة"):""].filter(Boolean).join(" و")}
+  return "بعد "+[h?numW(h,"ساعة","ساعتين","ساعات","ساعة"):"",r?numW(r,"دقيقة","دقيقتين","دقائق","دقيقة"):""].filter(Boolean).join(EN?" and ":" و")}
 function ptCard(){const box=$("azPt");if(!box)return;const p=ptGet();
   if(!ptReady(p)){box.innerHTML=`<div class="top"><div><div class="nx">مواقيت الصلاة</div><p class="un">تُحسب على هاتفك بلا إنترنت</p></div><button class="set sm" data-pt="set">حدّد مدينتك</button></div>`;return}
   const nx=ptNext();if(!nx)return;const t=nx.t,now=Date.now();
