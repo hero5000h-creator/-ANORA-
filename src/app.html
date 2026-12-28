@@ -1665,13 +1665,41 @@ html.uzL #cont{--czf:var(--uz,1)}
 @keyframes flInR{from{opacity:0;transform:translateX(40px)}}
 .fltx{text-wrap:pretty;font-family:var(--f-quran);font-size:calc(26px * var(--flz,1));line-height:2.25;text-align:justify;text-align-last:center;margin:0 0 8px;-webkit-text-stroke:.01em currentColor}
 /* English: the ayah and its meaning, one block each, apart */
-.tra{display:block;padding:12px 12px 16px;margin:0 -12px 4px;border-bottom:1px solid var(--rule);border-radius:0}.tra.sel,.tra.press,.tra.hk{border-radius:10px}
-.tra:last-of-type{border-bottom:0}
-.trAr{margin:0 0 8px;font-size:calc(23px * var(--flz,1));line-height:2.05;text-align:right;text-align-last:auto}
-.trEn{margin:0;font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-size:calc(17px * var(--flz,1));line-height:1.62;color:var(--ink);text-align:left;opacity:.92;-webkit-user-select:text;user-select:text}
-.trB{text-align:center;margin:-4px 0 12px;font-size:calc(15px * var(--flz,1));color:var(--muted)}
+/* each ayah is one block: the Arabic as in the mushaf, a quiet gap, then its meaning beside a gold medallion with
+   the ayah's number. Blocks are parted by a hairline that fades at both ends; wide screens set the two side by side */
+html.en #flBody{max-width:calc(680px * var(--flz,1));container:fl/inline-size}
+@media (min-width:820px){html.en #flBody{max-width:calc(1080px * var(--flz,1))}}
+.tra{display:block;position:relative;padding:20px 12px 24px;margin:0 -12px;border-radius:14px}
+.tra+.tra::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--rule) 25%,var(--rule) 75%,transparent)}
+.tra.sel::before,.tra.press::before,.tra.hk::before,.tra.sel+.tra::before,.tra.press+.tra::before,.tra.hk+.tra::before{opacity:0}
+.trAr{margin:0 0 12px;font-size:calc(25px * var(--flz,1));line-height:2.1;text-align:right;text-align-last:auto}
+.trEn{position:relative;margin:0;padding-left:calc(44px * var(--flz,1));min-height:calc(34px * var(--flz,1));font-family:"Noto Serif",Georgia,"Times New Roman",serif;font-size:calc(17px * var(--flz,1));line-height:1.7;color:color-mix(in srgb,var(--ink) 86%,var(--paper));text-align:left;-webkit-user-select:text;user-select:text}
+.trB{text-align:center;margin:0;padding:0;min-height:0;font-size:calc(15px * var(--flz,1));font-style:italic;color:var(--muted)}
 .trN{display:inline-block;min-width:2.6em;margin-right:.5em;padding:1px 8px;border-radius:999px;font:600 12px/1.6 var(--f-ui,system-ui),sans-serif;color:var(--orn);border:1px solid color-mix(in srgb,var(--orn) 45%,transparent);text-align:center;vertical-align:.15em}
-.trF{all:unset;cursor:pointer;display:inline-block;min-width:1.4em;padding:0 2px;margin:0 1px;border-radius:5px;font:600 .62em/1.3 system-ui,sans-serif;vertical-align:super;color:var(--orn);background:color-mix(in srgb,var(--orn) 12%,transparent);text-align:center}
+#flBody .trN{position:absolute;left:0;top:calc(-1px * var(--flz,1));display:grid;place-items:center;width:calc(34px * var(--flz,1));height:calc(34px * var(--flz,1));min-width:0;margin:0;padding:1px 0 0;box-sizing:border-box;border:0;border-radius:50%;background:var(--o-num) center/contain no-repeat;font:600 calc(11.5px * var(--flz,1))/1 var(--f-ui,system-ui),sans-serif;font-variant-numeric:tabular-nums;color:var(--orn);transition:color .25s var(--ease),transform .3s var(--ease)}
+#flBody .trN.n3{left:calc(-3px * var(--flz,1));top:calc(-4px * var(--flz,1));width:calc(40px * var(--flz,1));height:calc(40px * var(--flz,1));font-size:calc(11px * var(--flz,1));letter-spacing:-.03em}
+#flBody .tra.sel .trN{color:var(--ink);transform:scale(1.08)}
+/* the surah's opening: its band, then a quiet line under it (number, where it came down, how many ayahs) */
+.trHd{margin:8px 0 4px}.trHd .fh{margin:16px 0 0}
+.trMeta{margin:8px 0 0;text-align:center;font:500 calc(12.5px * var(--flz,1))/1.4 var(--f-ui,system-ui),sans-serif;color:var(--muted);letter-spacing:.01em}
+.trBs{padding:16px 0 8px}.trBs .fb{margin:0 0 4px}
+/* wide screens (open Fold, tablet, phone on its side): the meaning on the left and the Arabic on the right, row by row */
+@container fl (min-width:700px){#flBody:not(.z2) .tra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:40px;align-items:center;padding:24px 16px}
+  #flBody:not(.z2) .tra .trAr{grid-column:2;grid-row:1;margin:0}
+  #flBody:not(.z2) .tra .trEn{grid-column:1;grid-row:1}
+  #flBody:not(.z2) .tra+.tra::before{left:4%;right:4%}}
+/* the way in (see trReveal): the Arabic leads, its meaning follows a little after and moves less, the medallion only fades */
+#flBody .rv:not(.rvOn){opacity:0}
+#flBody .rvOn{animation:trInA .5s var(--ease) var(--d,0ms) both}
+#flBody .rvOn.tra{animation:none}
+#flBody .rvOn.tra>.trAr{animation:trInA .5s var(--ease) var(--d,0ms) both}
+#flBody .rvOn.tra>.trEn{animation:trInB .5s var(--ease) calc(var(--d,0ms) + 80ms) both}
+#flBody .rvOn.tra .trN{animation:trInC .45s var(--ease) calc(var(--d,0ms) + 140ms) both}
+@keyframes trInA{from{opacity:0;transform:translate(var(--rx,0px),var(--ry,14px))}}
+@keyframes trInB{from{opacity:0;transform:translate(calc(var(--rx,0px) * .6),calc(var(--ry,14px) * .6))}}
+@keyframes trInC{from{opacity:0}}
+html.lite #flBody .rv:not(.rvOn){opacity:1}
+.trF{all:unset;cursor:pointer;display:inline-block;min-width:1.4em;padding:0 2px;margin:0 1px;border-radius:5px;font:600 max(11px,.68em)/1.3 system-ui,sans-serif;vertical-align:super;color:var(--orn);background:color-mix(in srgb,var(--orn) 12%,transparent);text-align:center}
 .trF[aria-expanded="true"]{background:var(--orn);color:var(--paper)}
 .trFs{display:block;margin-top:8px;padding:8px 12px;border-left:3px solid var(--orn);background:color-mix(in srgb,var(--orn) 7%,transparent);border-radius:0 8px 8px 0;font-size:.86em;line-height:1.55}
 .trFs[hidden],.trFn[hidden]{display:none}
@@ -5480,20 +5508,35 @@ function renderFlow(){
     flush();h+=`<div class="flpg">صفحة ${ar(p)}</div>`;const MC=mutOn&&MUT?mutCols(p):null;
     for(let id=pStart(p);id<=pEnd(p);id++){
       const si=sOf(id);
-      if(aOf(id)===1){flush();h+=EN?`<div class="fh" lang="en">${EN.sur[si][0]}<small>${EN.sur[si][1]}</small></div>`:`<div class="fh">سورة ${SUR[si][0]}</div>`;if(si!==0&&si!==8)h+=`<p class="fb">${escH(B)}</p>`+(EN&&TR?`<p class="trEn trB" dir="ltr" lang="en">${trHtml(1).replace(/<button[^>]*>.*?<\/button>|<span class="trFs"[\s\S]*$/g,"")}</p>`:"")}
+      if(aOf(id)===1){flush();h+=EN?`<div class="trHd"><div class="fh" lang="en">${EN.sur[si][0]}<small>${EN.sur[si][1]}</small></div><p class="trMeta" dir="ltr" lang="en">Surah ${si+1} · ${SUR[si][2]?"Meccan":"Medinan"} · ${SUR[si][1]} ayahs</p></div>`:`<div class="fh">سورة ${SUR[si][0]}</div>`;if(si!==0&&si!==8)h+=EN?`<div class="trBs"><p class="fb">${escH(B)}</p>${TR?`<p class="trEn trB" dir="ltr" lang="en">${trHtml(1).replace(/<button[^>]*>.*?<\/button>|<span class="trFs"[\s\S]*$/g,"")}</p>`:""}</div>`:`<p class="fb">${escH(B)}</p>`}
       /* English: each ayah is its own block, the Arabic as in the mushaf and its meaning under it, apart */
-      if(EN){const k=hlK(id);h+=`<div class="fa tra${id===selA?" sel":""}${k?" hk":""}" data-a="${id}"${k?` style="--c:${hlC(k)}"`:""}><p class="fltx trAr" dir="rtl" lang="ar">${MC&&MC.has(id)?mutLine(id,MC.get(id)):AW[id].map(w=>escH(qY(w))).join(" ")}&nbsp;<span class="an">۝${ar(aOf(id))}</span></p><p class="trEn" dir="ltr" lang="en"><b class="trN">${si+1}:${aOf(id)}</b>${TR?trHtml(id):'<i class="trWait"></i>'}</p></div>`;continue}
+      if(EN){const k=hlK(id);h+=`<div class="fa tra${id===selA?" sel":""}${k?" hk":""}" data-a="${id}"${k?` style="--c:${hlC(k)}"`:""}><p class="fltx trAr" dir="rtl" lang="ar">${MC&&MC.has(id)?mutLine(id,MC.get(id)):AW[id].map(w=>escH(qY(w))).join(" ")}&nbsp;<span class="an">۝${ar(aOf(id))}</span></p><p class="trEn" dir="ltr" lang="en"><b class="trN${aOf(id)>99?" n3":""}" title="${si+1}:${aOf(id)}" aria-label="Ayah ${si+1}:${aOf(id)}">${aOf(id)}</b>${TR?trHtml(id):'<i class="trWait"></i>'}</p></div>`;continue}
       para.push(`<span class="fa${id===selA?" sel":""}${hlK(id)?" hk":""}" data-a="${id}"${hlK(id)?` style="--c:${hlC(hlK(id))}"`:""}>${MC&&MC.has(id)?mutLine(id,MC.get(id)):AW[id].map(w=>escH(qY(w))).join(" ")}&nbsp;<span class="an">۝${ar(aOf(id))}</span></span>`);
     }
   }
   flush();
   h+=`<div class="flend"><i></i>${cur+(mode==="spread"?1:0)<NP?"اسحب لليمين للصفحة التالية":"تمّ المصحف"}</div>`;
-  const b=$("flBody");b.innerHTML=h;b.style.setProperty("--flz",FLZ);
+  const b=$("flBody"),pk=cur+"|"+last,fresh=EN&&!!TR&&renderFlow.pk!==pk;if(fresh)renderFlow.pk=pk;b.innerHTML=h;b.style.setProperty("--flz",FLZ);b.classList.toggle("z2",FLZ>=1.4);
+  /* English: a new page's ayahs come in as they reach the screen, the Arabic first and its meaning just after */
+  if(fresh)trReveal(b,dir);
   const id=pStart(cur);$("flInfo").textContent=`سورة ${SUR[sOf(id)][0]} │ الجزء\u00a0${ar(jOf(id))} │ ${last>cur?`الصفحتان ${ar(cur)}–${ar(last)}`:`صفحة ${ar(cur)}`}`;
   /* set only when the reader had scrolled: writing it lays the whole page out at once, inside the frozen frame of the switch */
-  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce){b.classList.remove("in","inr");/* restarted without reading the layout back: the forced restyle of the whole new text sat inside the swipe */
+  if(!samePage){if(flowY)f.scrollTop=0;if(dir&&!reduce&&!(fresh&&trReveal.on)){b.classList.remove("in","inr");/* restarted without reading the layout back: the forced restyle of the whole new text sat inside the swipe */
     try{if(renderFlow.an)renderFlow.an.cancel();renderFlow.an=b.animate([{opacity:0,transform:`translateX(${dir*SWD>0?-40:40}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}catch(e){}}}
 }
+/* English reading view: each block (surah head, basmala, ayah) comes in once, when it first reaches the screen.
+   The blocks already on screen come as one short wave (the first few a little apart, the rest together, about
+   a third of a second in all); the ones below come as the reader scrolls to them. After a swipe they come from
+   the side the page came from. Opacity and transform only, so the compositor carries it; none at all in light
+   motion (weak phones, battery saver), opacity only when the phone asks for reduced motion */
+function trReveal(b,dir){trReveal.on=false;if(trReveal.io)trReveal.io.disconnect();
+  if(LITE.on||!("IntersectionObserver" in window))return;
+  const els=b.querySelectorAll(".trHd,.trBs,.tra");if(!els.length)return;trReveal.on=true;
+  b.style.setProperty("--rx",reduce?"0px":dir?(dir*SWD>0?"-28px":"28px"):"0px");b.style.setProperty("--ry",reduce||dir?"0px":"14px");
+  let n=0,t0=performance.now();const D=[0,70,130,180,220];
+  const io=trReveal.io=new IntersectionObserver(es=>{const now=performance.now();if(now-t0>200){n=0;t0=now}
+    for(const e of es){if(!e.isIntersecting)continue;const el=e.target;io.unobserve(el);el.style.setProperty("--d",(reduce?0:D[Math.min(n,4)])+"ms");n++;el.classList.add("rvOn")}},{root:$("flow"),rootMargin:"0px 0px -6% 0px"});
+  els.forEach(el=>{el.classList.add("rv");io.observe(el)})}
 /* a soft cross-fade for changes that repaint the whole screen (paper, cover, layout, large print) */
 /* light mode for slower phones (a Note 20 and its age): the screen held at 60 Hz, no paper grain, no glass blur,
    no full-screen cross-fades and a leaner page turn. "auto" watches the page turns: when more of their
@@ -5560,7 +5603,7 @@ function vt(fn,lay){if(reduce)return fn();if(LITE.on||!document.startViewTransit
      desk's and the body's background fades too: under the cross-fade they repainted the whole screen every frame */
   root.classList.add("vtN");const done=()=>root.classList.remove("vtL","vtN");
   try{const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.catch(()=>{}).finally(done)}catch(e){done();fn()}}
-function setFlow(on){flowOn=on;store.set(FLK,on?"1":"0");flowShown=false;renderFlow();if(!on)layoutIdle()}
+function setFlow(on){flowOn=on;store.set(FLK,on?"1":"0");flowShown=false;renderFlow.pk="";renderFlow();if(!on)layoutIdle()}
 function flowPage(step){
   const n=mode==="spread"?2:1,t=cur+step*n;
   if(t<1||t>NP||(mode==="spread"&&t+1>NP+1))return;
