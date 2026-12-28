@@ -5,8 +5,9 @@
    text box (they stay right to left in English too) and the rules written for English already. */
 const postcss = require("postcss"), rtlcss = require("rtlcss");
 const KEEP = /#book\b|#bookwrap|\.pg\b|\.leaf|#flip|#curl|\.curl|#turn|\.turn|\.fltx|\.fb\b|\.trAr|#shText|\.qtx|#rcTx|\.az-txt|html\.en|\.trEn|\.trN|\.trF|\.az-en|\.shTr|\.trSrc|lang="en"|lang="ar"|#range\b|\.edge\b|#stage\b|\.gut\b|\.ln\b|\.lb\b|\.rub\b|\.sh\b|\.sh-n|\.box\b|\.shd\b|#backwrap|#rehal|#measure|\.hlb\b|\.wbw\b|\.wb-m b|\.wb-r b|\.wb-s q|#rcBig|#rcLens|\.tjv|\.cay\b|\.scrub\b|\.trk\b|#trk|#bubble|\.v-i[a-z]|(^|[\s>+~])q([.:\[\s>]|$)/;
-/* animations of Arabic letters (the tajweed pictures, the ink that reveals an ayah) and of the mushaf's page */
-const KEEPK = /^(tjM1|tjM2|tjL1|tjL2|inkIn|pageFlap)$/;
+/* animations of Arabic letters (the tajweed pictures, the ink that reveals an ayah), of the mushaf's page, and the
+   English reading view's way in (its side comes from the script, already for the reading direction) */
+const KEEPK = /^(tjM1|tjM2|tjL1|tjL2|inkIn|pageFlap|trInA|trInB)$/;
 let css = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", d => css += d);
