@@ -1104,6 +1104,15 @@ html.lite #rcTx .w.nx{transform:none}
 :root:is([data-paper="night"],[data-paper="black"]) #app.rm.rmPg.memo.follow #book .lb [data-a].nx:not(.err),:root:is([data-paper="night"],[data-paper="black"]) #app.rm.rmPg.memo.follow #book .lb [data-a].nx:not(.err) *{color:#e0b660}
 #app.rm.rmPg.flhide #book .lb [data-a].hid:not(.pkw){background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:.25em}
 #app.rm.rmPg #flPill.tj{background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent) inset}
+/* the rules on the whole page, as on the large text: the name over the word due, the nearest ahead and the one just read
+   (it sits on the line above, which the reader has already passed), and a line in the rule's colour under the words ahead */
+#book .ptg{position:absolute;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font:700 var(--ps,11px)/1.55 var(--f-ui);padding:0 .65em;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,var(--paper));color:color-mix(in srgb,var(--c) 78%,#000);box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--c) 70%,transparent);-webkit-text-stroke:0;transition:opacity .3s ease,background-color .3s ease,color .3s ease;animation:ptgIn .24s ease-out both}
+#book .ptg.now{background:color-mix(in srgb,var(--c) 86%,#000);color:#fff;box-shadow:none}
+#book .ptg.old{opacity:.5}
+:root[data-theme="dark"] #book .ptg{color:var(--c)}:root[data-theme="dark"] #book .ptg.now{color:#14161b;background:var(--c)}
+@keyframes ptgIn{from{opacity:0;transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){#book .ptg{animation:none}}
+#app.rm.rmPg.memo.follow #book .lb [data-a].rtu:not(.err):not(.msh){background:linear-gradient(var(--c),var(--c)) left 88%/100% 2px no-repeat}
 #rmPgB{flex:none;width:40px;height:40px;padding:0;justify-content:center}
 #rmPgB .zl,#app.rmPg #rmPgB .zp{display:none}#app.rmPg #rmPgB .zl{display:block}
 #app.rm #rcIn{padding-top:18vh;padding-bottom:60vh}
@@ -8295,14 +8304,31 @@ if(PLAT==="electron")$("bFollow").hidden=true;
 /* not over the large words of «وضع التلاوة»: the mushaf lies hidden under them there, and measuring its pill forced a layout for each word.
    It does show when that screen shows the whole page */
 function flPill(){let el=$("flPill");const act=memoAct(),pg=cache.get(act),w=memo.on&&memo.follow&&(!RM.on||rmPgV())&&pg&&pg.querySelector(".nx");
-  if(!w){if(el)el.hidden=true;return}
+  if(!w){if(el)el.hidden=true;if(RPM.tg.size||RPM.u.size)rmPgMarks(null);return}
   if(!el){el=document.createElement("i");el.id="flPill";el.setAttribute("aria-hidden","true")}
   const jump=el.parentNode!==pg||el.hidden;if(el.parentNode!==pg)pg.appendChild(el);el.hidden=false;
   const pr=pg.getBoundingClientRect(),r=w.getBoundingClientRect(),k=pr.width/(pg.offsetWidth||pr.width)||1,ln=w.closest(".ln"),lr=ln?ln.getBoundingClientRect():r;
   const h=Math.min(r.height,lr.height)*.78/k,x=(r.left-pr.left)/k-3,y=(lr.top+lr.height/2-pr.top)/k-h/2,wd=r.width/k+6;
   glideBox(el,x,y,wd,h,jump,260,"cubic-bezier(.25,.8,.25,1)");
   /* in «وضع التلاوة» the pill takes the colour of the word's tajweed rule (its name is on the card: a tag over a word of the page would sit on the line above) */
-  if(RM.on){const R=rmTjOn()&&!(RM.hide&&w.classList.contains("hid"))?rmRule(w):null;el.classList.toggle("tj",!!R);if(R)el.style.setProperty("--c",R.c)}else el.classList.remove("tj")}
+  if(RM.on){const R=rmTjOn()&&!(RM.hide&&w.classList.contains("hid"))?rmRule(w):null;el.classList.toggle("tj",!!R);if(R)el.style.setProperty("--c",R.c);rmPgMarks(w,pg,k)}else el.classList.remove("tj")}
+/* the rules on the whole page (Mn 2026-12-28, «نفس لمن يظهر عند التقريب»): as rmMarks does on the large text. Names go over
+   the word due first, then the nearest ahead, then the one just read; a name that would sit on another is left out. The
+   words ahead that carry a rule get a line in its colour under them (the page's own letters are never rewritten). */
+const RPM={tg:new Map(),u:new Set()};
+function rmPgMarks(w,pg,k){if(!w||!rmTjOn()||!rmPgV()){RPM.tg.forEach(b=>b.remove());RPM.tg.clear();RPM.u.forEach(x=>x.classList.remove("rtu"));RPM.u.clear();return}
+  const ws=pageWords(memoAct()),i=ws.indexOf(w),want=[],U=new Set();
+  for(let j=Math.max(0,i-1);j<=Math.min(ws.length-1,i+4);j++){const x=ws[j];if(j>i&&RM.hide&&x.classList.contains("hid"))continue;const R=rmRule(x);if(R)want.push({j,x,R})}
+  want.forEach(o=>{if(o.j>i){U.add(o.x);o.x.classList.add("rtu");o.x.style.setProperty("--c",o.R.c)}});
+  RPM.u.forEach(x=>{if(!U.has(x))x.classList.remove("rtu")});RPM.u=U;
+  const pr=pg.getBoundingClientRect(),W=pg.offsetWidth,put=[],keep=new Set(),pri=o=>o.j===i?0:o.j>i?o.j-i:10;
+  want.sort((a,b)=>pri(a)-pri(b)).slice(0,3).forEach(o=>{const r=o.x.getBoundingClientRect(),ln=o.x.closest(".ln"),lr=ln?ln.getBoundingClientRect():r;
+    let b=RPM.tg.get(o.x);if(!b||b.parentNode!==pg){if(b)b.remove();b=document.createElement("b");b.className="ptg";b.setAttribute("aria-hidden","true");pg.appendChild(b)}
+    b.style.setProperty("--ps",Math.max(9,Math.min(15,lr.height/k*.27)).toFixed(1)+"px");if(b.textContent!==o.R.name)b.textContent=o.R.name;b.style.setProperty("--c",o.R.c);b.classList.toggle("now",o.j===i);b.classList.toggle("old",o.j<i);
+    const bw=b.offsetWidth,bh=b.offsetHeight,l=Math.max(2,Math.min(W-bw-2,(r.left+r.width/2-pr.left)/k-bw/2)),t=Math.max(1,(r.top-pr.top)/k-bh*.8);
+    if(put.some(q=>Math.abs(q.t-t)<bh&&l<q.l+q.w+4&&q.l<l+bw+4)){b.remove();RPM.tg.delete(o.x);return}
+    put.push({l,t,w:bw});b.style.left=l.toFixed(1)+"px";b.style.top=t.toFixed(1)+"px";RPM.tg.set(o.x,b);keep.add(o.x)});
+  RPM.tg.forEach((b,x)=>{if(!keep.has(x)){b.remove();RPM.tg.delete(x)}})}
 const rmPgV=()=>RM.on&&!RM.hm&&$("app").classList.contains("rmPg");
 /* a pill gliding to a new box by transform alone: it takes the new size at once and a scale, from the box it shows now
    (mid-glide too), eases back to 1. Animating its width laid the page out again every frame of every word */
@@ -8710,13 +8736,13 @@ function rmTap(w){if(!RM.on)return false;if(w.classList.contains("err")){const n
    header's button) grows the page into the word due, as the follow-along's large text; a pinch in gives the page back.
    The large text is the screen's source for its cards and words heard, so it is kept in both: unseen under the page. */
 const rmPgOn=()=>store.get("mushaf.rmPg")!=="0";
-function rmFit(){const a=$("app");if(!a.classList.contains("rmS")){a.classList.remove("rmPg","rmPgH");return}a.classList.remove("rmS","rmPg","rmPgH");if(started)requestAnimationFrame(resize)}
+function rmFit(){const a=$("app");if(!a.classList.contains("rmS")){a.classList.remove("rmPg","rmPgH");return}a.classList.remove("rmS","rmPg","rmPgH");rmPgMarks(null);if(started)requestAnimationFrame(resize)}
 function rmPgPaint(){const pg=$("app").classList.contains("rmPg"),b=$("rmPgB");b.setAttribute("aria-label",pg?"خط كبير":"الصفحة كاملة");b.title=pg?"خط كبير":"الصفحة كاملة"}
 function rmPgHint(){if(!rmPgV()||store.get("mushaf.rmPgHint"))return;store.set("mushaf.rmPgHint","1");setTimeout(()=>{if(rmPgV())toast("باعِد بإصبعين على الصفحة لتكبير الخط")},1400)}
 function rmView(pg,how){if(!RM.on||RM.hm)return;pg=!!pg;const a=$("app");store.set("mushaf.rmPg",pg?"1":"0");
   if(pg===a.classList.contains("rmPg")){rmPgPaint();return}clearTimeout(rmView.t);
   if(!pg){/* the page grows into the word due and the large lines take its place */
-    if(RC.on)rcSet(false,"none");a.classList.remove("rmPg","rmPgH");rmPgPaint();$("flPill")&&($("flPill").hidden=true);
+    if(RC.on)rcSet(false,"none");a.classList.remove("rmPg","rmPgH");rmPgPaint();$("flPill")&&($("flPill").hidden=true);rmPgMarks(null);
     rcSet(true,how||"zoom");RM.mm=null;RC.uy=0;requestAnimationFrame(()=>{if(RM.on&&RC.on&&!rmPgV()){RC.lineY=-1;rcLens(true);if(RM.mi>=0)rmMarks(RM.mi)}});return}
   /* the large word shrinks back into its place on the page, and the page comes up round it */
   rmMarks(-1);a.classList.add("rmPg");rmPgPaint();if(RC.on)rcSet(false,how||"zoom");flPill();
