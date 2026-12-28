@@ -1700,7 +1700,9 @@ html.en.flow .acard{border-image:none;border:1px solid rgba(226,194,124,.35);bor
 .trAr{margin:0;font-size:calc(31px * var(--flz,1));line-height:2.05;text-align:center;text-align-last:center;color:#f6eedb}
 .trAr .w{transition:color .25s var(--ease)}
 .tra.lis .trAr .w{color:rgba(246,238,219,.42)}.tra.lis .trAr .w.wd{color:#f6eedb}.tra.lis .trAr .w.wl{color:var(--gold);transition:none}
-.trEn{margin:20px 0 0;max-width:30ch;font-family:Fraunces,"Noto Serif",Georgia,serif;font-size:calc(19px * var(--flz,1));line-height:1.6;color:rgba(239,230,210,.80);text-align:center;-webkit-user-select:text;user-select:text}
+.trEn{margin:20px 0 0;max-width:30ch;font-family:Fraunces,"Noto Serif",Georgia,serif;font-size:calc(19px * var(--flz,1));line-height:1.6;color:var(--ink);text-align:center;-webkit-user-select:text;user-select:text}
+/* the same words stand on the ayah panel and the word screen too, on their own paper: only the translation view is night-coloured */
+html.en.flow #flow .trEn{color:rgba(239,230,210,.80)}
 .trB{margin:14px 0 0;font-size:calc(15.5px * var(--flz,1));font-style:italic;color:rgba(239,230,210,.62)}
 .trN{display:inline-block;min-width:2.6em;margin-right:.5em;padding:1px 8px;border-radius:999px;font:600 12px/1.6 var(--f-ui,system-ui),sans-serif;color:var(--orn);border:1px solid color-mix(in srgb,var(--orn) 45%,transparent);text-align:center;vertical-align:.15em}
 /* the ring: the ayah's number, and how far into the surah it is */
@@ -1747,7 +1749,7 @@ html.en.flow[data-theme="light"] .acard{border-color:rgba(138,100,32,.3);backgro
 html.en.flow[data-theme="light"] .trAr,html.en.flow[data-theme="light"] .trHd .fb,html.en.flow[data-theme="light"] .tra.lis .trAr .w.wd{color:#1a2426}
 html.en.flow[data-theme="light"] .tra.lis .trAr .w{color:rgba(26,36,38,.36)}
 html.en.flow[data-theme="light"] .tra.lis .trAr .w.wl{color:var(--gold)}
-html.en.flow[data-theme="light"] .trEn{color:rgba(29,42,44,.9)}
+html.en.flow[data-theme="light"] #flow .trEn{color:rgba(29,42,44,.9)}
 html.en.flow[data-theme="light"] :is(.trSrc,.trMeta){color:#4f5955}
 html.en.flow[data-theme="light"] .trB{color:rgba(29,42,44,.74)}
 html.en.flow[data-theme="light"] .trRing .rb{stroke:rgba(29,42,44,.12)}
