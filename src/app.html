@@ -1034,7 +1034,7 @@ html[data-theme=dark] #app.memo.follow{--fl:color-mix(in srgb,var(--ink) 70%,#8f
 #app.memo.follow:not(.flhide) #book .lb [data-a].hid.pv:not(.err),#app.memo.follow:not(.flhide) #book .lb [data-a].hid.pv:not(.err) *,#app:not(.flhide) #rcTx .w.hid.pv:not(.err){color:color-mix(in srgb,var(--fl) 58%,transparent);transition:color .12s}
 :root:is([data-paper="night"],[data-paper="black"]) #app.memo.follow{--flp:color-mix(in srgb,#5b8cff 30%,transparent)}
 #app.follow #memo .mb.step:not(#mReset),#app.follow #memo .rate{display:none}
-#memo .mb.fo,#memo .ib.fo{display:none}#app.follow #memo #mRec:not([hidden]){display:inline-flex}#mRec.on{color:var(--orn)}
+#memo .mb.fo{display:none}#app.follow #memo #mRec:not([hidden]){display:inline-flex;align-items:center;gap:6px}#mRec svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}#mRec.on{background:var(--orn);color:var(--bar)}
 #rcFl{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:2px;padding:4px;border-radius:24px;background:var(--bar);color:var(--ink);border:1px solid color-mix(in srgb,var(--orn) 55%,transparent);box-shadow:0 8px 22px var(--shadow);max-width:calc(100vw - 32px)}
 #rcFl[hidden],#app:not(.follow) #rcFl{display:none}
 #rcFl .ib{width:40px;height:40px;min-width:40px}#rcFl .rf-t{display:flex;flex-direction:column;min-width:0;padding-inline:8px;line-height:1.3}
@@ -3810,6 +3810,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <button class="rk" role="radio" data-k="echo" aria-checked="false"><i><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-4.9M5 4v3.5h3.5"/></svg></i><span><b>استمع ثم ردّد</b><small>آية من القارئ، ثم آية منك</small></span></button>
         <button class="rk" role="radio" data-k="listen" aria-checked="false"><i><svg viewBox="0 0 24 24"><path d="M4.5 9.5v5h3.5l4.5 4V5.5l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></i><span><b>استمع فقط</b><small>تتبّع القارئ كلمة بكلمة</small></span></button>
         </div>
+        <button id="rmRecs" class="rh-row" hidden><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4M7.5 7v10M11 4.5v15M14.5 8v8M18 10.5v3M21 11.5v1"/></svg></i><span><b>تسجيلاتي: اسمع تسجيلًا وتابعه</b><small>صلاة إمامك أو تلاوة من ملفات هاتفك، يتابعها المصحف كلمةً كلمة</small></span></button>
         <button id="rmFind" class="rh-row"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></i><span><b>اقرأ من أي موضع</b><small>ابدأ التلاوة، وسأعرف الآية وأتابعك منها</small></span></button>
         <div class="rh-row rh-sw"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></i><span><b>أحكام التجويد أثناء التلاوة</b><small>يظهر حكم الكلمة وطريقة نطقه حين تصل إليها</small></span><button class="tg" id="rmTj" role="switch" aria-checked="true" aria-label="أحكام التجويد أثناء التلاوة"></button></div>
         <div class="rh-row rh-sw"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 7h11l-3-3M16 17H5l3 3"/></svg></i><span><b>تنبيه الآيات المتشابهة</b><small>عند الوصول إلى آية لها نظير، يظهر موضع نظيرتها وأين تختلفان</small></span><button class="tg" id="rmMs" role="switch" aria-checked="true" aria-label="تنبيه الآيات المتشابهة"></button></div>
@@ -3844,7 +3845,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
       <button class="mb step" id="mAyah">أظهر الآية</button>
       <button class="mb step" id="mAll">أظهر الكل</button>
       <button class="ib" id="mBig" aria-pressed="false" title="خط كبير" aria-label="خط كبير"><svg viewBox="0 0 24 24"><path d="M4 4h5M4 4v5M20 4h-5M20 4v5M4 20h5M4 20v-5M20 20h-5M20 20v-5"/><path d="M9.5 15.5l2.5-7 2.5 7M10.4 13h3.2"/></svg></button>
-      <button class="ib fo" id="mRec" title="تسجيلاتي" aria-label="تسجيلاتي: اسمع تسجيلًا والمصحف يتابعه" hidden><svg viewBox="0 0 24 24"><path d="M4 10v4M7.5 7v10M11 4.5v15M14.5 8v8M18 10.5v3M21 11.5v1"/></svg></button>
+      <button class="mb fo" id="mRec" title="اسمع تسجيلًا والمصحف يتابعه" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M7.5 7v10M11 4.5v15M14.5 8v8M18 10.5v3M21 11.5v1"/></svg>تسجيلاتي</button>
       <button class="mb step" id="mReset" aria-label="أخفِ الصفحة من جديد">أخفِ</button>
       <button class="mb fo" id="mHide" aria-pressed="false" title="أخفِ الكلمات القادمة كلياً لتسمّع من حفظك">إخفاء</button>
       <button class="mb fo" id="mPeek" title="اكشف الكلمة التالية لحظة، وتُحسب خطأً">لمحة</button>
@@ -9540,7 +9541,9 @@ function recFlPaint(){const c=$("rcFl"),a=REC.au;if(!c||!a||!REC.cur)return;cons
   c.querySelector("b").textContent=REC.cur.r.title;c.querySelector("small").textContent=mmss(a.currentTime*1000)+" / "+mmss(REC.cur.r.dur);
   {const f=document.querySelector("#app>.foot"),r=f&&f.getBoundingClientRect();c.style.bottom=Math.max(12,r&&r.height?innerHeight-r.top+10:12)+"px"}}
 function recFlStop(){const c=$("rcFl");if(!c||c.hidden)return;c.hidden=true;if(memo.on&&memo.follow&&!LS.on)$("mSub").textContent="اضغط الميكروفون واقرأ، أو المس كلمة لتبدأ منها";$("mRec").classList.remove("on");recStop();REC.cur=null;document.querySelectorAll("#book .rcw").forEach(x=>x.classList.remove("rcw"))}
-$("mRec").hidden=!recOK();$("mRec").onclick=()=>{if(REC.au&&$("rcFl")&&!$("rcFl").hidden){recFlStop();return}recOpen(true)};
+$("mRec").hidden=!recOK();$("rmRecs").hidden=!recOK();
+/* from «وضع التلاوة»: back to the mushaf in follow-along (microphone off), with the recordings to pick from */
+$("rmRecs").onclick=()=>{rmLeave();setTimeout(()=>{if(!(memo.on&&memo.follow)){memo.range=null;memo.follow=true;setMemo(true,true)}recOpen(true)},reduce?0:320)};$("mRec").onclick=()=>{if(REC.au&&$("rcFl")&&!$("rcFl").hidden){recFlStop();return}recOpen(true)};
 $("qzBody").addEventListener("click",e=>{if(!$("qzBody").querySelector(".rc"))return;
   if(e.target.closest("#rcX")){quizClose();return}
   if(e.target.closest("#rcAdd")){recPick();return}
