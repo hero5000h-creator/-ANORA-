@@ -1727,6 +1727,25 @@ html.en.flow .acard{border-image:none;border:1px solid rgba(226,194,124,.35);bor
 .trFn{display:block}.trFn b{color:var(--orn);margin-right:4px}
 .trWait{display:block;position:relative;overflow:hidden;height:2.6em;border-radius:6px}.trWait::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 7%,transparent),transparent);transform:translateX(-100%);animation:trW 1.2s linear infinite}
 @keyframes trW{to{transform:translateX(100%)}}
+/* the same view in daylight (Mn: «سوي ثيم ابيش للترنسليت»): with the light or warm paper it is white paper and dark ink,
+   the same layout and motion; night, black and sky keep the night sky */
+html.en.flow[data-theme="light"]{--desk:#f4efe4;--bar:#fffdf8;--bar-ink:#22302f;--muted:#6b7570;--paper:#fffdf8;--paper-edge:#efe8da;--ink:#1d2a2c;--orn:#8a6420;--gold:#8a6420;--rule:rgba(29,42,44,.12);--line:rgba(29,42,44,.09);--sel:rgba(138,100,32,.10);--tint:rgba(138,100,32,.05);--scrim:rgba(20,24,24,.35);--shadow:rgba(60,45,20,.16);color-scheme:light}
+html:root.en.flow[data-theme="light"]{--k-bg:#f7f3ea;--k-sf:#fffdf8;--k-ink:#1d2a2c;--k-mut:#6b7570;--k-chip:#f1ebdf;--k-hair:rgba(29,42,44,.08);--k-hair2:rgba(29,42,44,.14);--k-gold:#8a6420;--k-on:#8a6420;--k-ontx:#fffdf8;--k-sel:#1d2a2c;--k-seltx:#fffdf8;--k-off:rgba(29,42,44,.28);--md-g:#8a6420;--md-gd:#7a5718;--md-hd:#7a5718}
+html.en.flow[data-theme="light"] #flow{background:radial-gradient(90% 55% at 50% 10%,#fffefb 0%,#fbf7ee 55%,#f4eee2 100%) fixed}
+html.en.flow[data-paper="sepia"] #flow{background:radial-gradient(90% 55% at 50% 10%,#fcf6e8 0%,#f6edd8 55%,#efe3c8 100%) fixed}
+html.en.flow[data-theme="light"] #flow::before{display:none}
+html:root.en.flow[data-theme="light"] #app>:is(.bar,.foot),html:root.en.flow[data-theme="light"].phoneM #app>:is(.bar,.foot){border-color:rgba(29,42,44,.08)}
+html.en.flow[data-theme="light"] #flBack{border-color:rgba(138,100,32,.45);background:rgba(255,253,248,.7)}
+html.en.flow[data-theme="light"] .acard{border-color:rgba(138,100,32,.3);background:#fffdf8}
+html.en.flow[data-theme="light"] .trAr,html.en.flow[data-theme="light"] .trHd .fb,html.en.flow[data-theme="light"] .tra.lis .trAr .w.wd{color:#1a2426}
+html.en.flow[data-theme="light"] .tra.lis .trAr .w{color:rgba(26,36,38,.36)}
+html.en.flow[data-theme="light"] .tra.lis .trAr .w.wl{color:var(--gold)}
+html.en.flow[data-theme="light"] .trEn{color:rgba(29,42,44,.80)}
+html.en.flow[data-theme="light"] .trB{color:rgba(29,42,44,.62)}
+html.en.flow[data-theme="light"] .trRing .rb{stroke:rgba(29,42,44,.12)}
+html.en.flow[data-theme="light"] .tra.sel .trRing{box-shadow:0 0 0 6px rgba(138,100,32,.12)}
+html.en.flow[data-theme="light"] .foS:not(.cur){opacity:.32}
+html.en.flow[data-theme="light"] .trNx{color:#fffdf8}
 .fh[lang="en"]{gap:.45em;font-family:"Noto Serif",Georgia,serif;font-size:calc(16px * var(--flz,1));letter-spacing:.01em}
 .fh[lang="en"] small{font:500 calc(12px * var(--flz,1))/1 "Noto Serif",Georgia,serif;color:var(--muted)}
 .fh[lang="en"] small::before{content:"· ";font-style:normal}
