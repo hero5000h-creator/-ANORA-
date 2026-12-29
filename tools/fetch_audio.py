@@ -34,6 +34,7 @@ BYID = {
     'kurdi': (221, 'رعد'), 'shirzad': (38, 'شيرزاد'), 'peshawa': (268, 'بيشه'),
     'nufais': (259, 'النفيس'),
     'dakhin': (273, 'الدخين'),   # Mn 2026-12-14
+    'sufi': (258, 'صوفي'),   # Mn 2026-12-29: Abdul Rashid Sufi, Hafs read (his other MP3Quran reads are other riwayat)
 }
 FIXED = {118: 'husary', 123: 'alafasy'}
 # Mn asked for Mustafa Raad Al-Azzawi (2026-12-14): list his reciter entry and timing read, and take the read if there is one
@@ -50,12 +51,6 @@ print('DAKHIN timing reads:', [(r.get('id'), r.get('name'), r.get('folder_url'))
 _azr = [r for r in (reads or []) if _AZ.search(json.dumps(r, ensure_ascii=False))]
 print('AZZAWI timing reads:', [(r.get('id'), r.get('name'), r.get('folder_url')) for r in _azr])
 if _azr: BYID['azzawi'] = (_azr[0].get('id') or _azr[0].get('read_id'), 'العزاوي' if 'العزاوي' in json.dumps(_azr[0], ensure_ascii=False) else _AZ.search(json.dumps(_azr[0], ensure_ascii=False)).group(0))
-# Mn asked for Abdul Rashid Sufi (2026-12-29): list his reciter entries (riwayah per moshaf) and timing reads
-_SF = __import__('re').compile('صوفي|صوفى|Sufi|Soufi|Sofi', __import__('re').I)
-for r in (rec or {}).get('reciters', []):
-    if _SF.search(r.get('name', '')):
-        print('SUFI reciter', r.get('id'), r.get('name'), [(m.get('id'), m.get('name'), m.get('server'), m.get('surah_total')) for m in r.get('moshaf', [])])
-print('SUFI timing reads:', [(r.get('id'), r.get('name'), r.get('folder_url')) for r in (reads or []) if _SF.search(json.dumps(r, ensure_ascii=False))])
 # Mn asked for Muhammad Demidrov (2026-11-10): list every reciter and timing read that could be him
 import re as _re
 _DM = _re.compile('ديبيروف|دبيروف|Dibirov|Dibir|ديمي|دميد|ديميد|ديميتر|دمتر|ميدر|ميدروف|دروف|Demid|Dmit|Demed', _re.I)
