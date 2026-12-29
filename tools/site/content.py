@@ -77,7 +77,7 @@ PINS = [
    ("أضف تسجيل صلاة إمامك، فيجد أنورا آياته ويقسمه إلى ركعاته ويضيء كل كلمة.", "Add a recording of your imam's prayer. ANORA finds its ayahs, splits it into rak'ahs and lights each word.")),
  ]),
  ("listen", True, ("استمع والكلمة مضاءة", "Listen, with each word lit"), [
-  ("tab-play", ("مع القارئ كلمةً كلمة", "Word by word with the reciter"),
+  ("tab-play", ("مع القارئ كلمةً كلمة", "Each word as it is recited"),
    ("تتلوّن الآية وتضيء الكلمة المقروءة، وتنقلب الصفحة وحدها، والتلاوة مستمرة والشاشة مطفأة.",
     "The ayah is tinted, the word being read is lit and the page turns by itself. It plays on with the screen off.")),
   ("desk-reciters", ("٤١ قارئاً", "41 reciters"),
@@ -130,7 +130,7 @@ LOOKS = {"h": ("اختر لون الورق", "Choose your paper"), "p": ("أو �
  "items": [("page", "#fffdf8", "#ffffff", ("فاتح", "Light")), ("page-sepia", "#f3e7d3", "#f8f0e2", ("دافئ", "Warm")), ("page-night", "#23262a", "#e9ebec", ("ليلي", "Night")),
            ("page-black", "#000000", "#e6e6e6", ("أسود", "Black")), ("page-sky", "#101a33", "#e4e9f4", ("سماء", "Sky"))]}
 
-DEVICES = {"h": ("المصحف على قدر شاشتك", "A mushaf that fits your screen"),
+DEVICES = {"h": ("المصحف على قدر شاشتك", "Sized to the screen in your hand"),
  "p": ("اسحب المقبض الذهبي، ويتّسع الورق من الهاتف إلى الحاسوب.", "Pull the gold handle and the paper widens from phone to computer."), "aria": ("حجم الشاشة", "Screen size"),
  "items": [("page", ("هاتف", "Phone"), ("صفحة كاملة واضحة، تقرؤها بيد واحدة.", "One full, clear page, easy to read with one hand.")),
            ("land-page", ("هاتف بالعرض", "Phone, sideways"), ("المصحف مفتوحاً أمامك، صفحةً بجانب صفحة.", "The mushaf open in front of you, page beside page.")),

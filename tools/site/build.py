@@ -201,7 +201,19 @@ def privacy(L):
 </html>
 '''
 
+def iso(h):
+    """Latin words inside Arabic sentences go in <bdi>, so they do not drag the punctuation around them"""
+    top, body = h.split("<body", 1); out, off = [], 0
+    for x in re.split(r"(<[^>]+>)", body):
+        if x.startswith("<"):
+            if re.match(r"<(script|bdi|a [^>]*dir=\"ltr\")", x): off = 1
+            elif re.match(r"</(script|bdi|a)>", x): off = 0
+        elif not off and re.search("[\u0600-\u06ff]", x):
+            x = re.sub(r"(?<![&A-Za-z0-9])[A-Za-z][A-Za-z0-9.+-]*(?: [A-Za-z0-9]+)*(?<!\.)", lambda m: f"<bdi>{m[0]}</bdi>", x)
+        out.append(x)
+    return top + "<body" + "".join(out)
+
 if __name__ == "__main__":
     for L, f in enumerate(("index.html", "en/index.html")):
-        (DOCS / f).write_text(page(L), encoding="utf8"); print(f, (DOCS / f).stat().st_size)
-        q = DOCS / f.replace("index", "privacy"); q.write_text(privacy(L), encoding="utf8"); print(q.relative_to(DOCS), q.stat().st_size)
+        (DOCS / f).write_text((page(L) if L else iso(page(L))), encoding="utf8"); print(f, (DOCS / f).stat().st_size)
+        q = DOCS / f.replace("index", "privacy"); q.write_text((privacy(L) if L else iso(privacy(L))), encoding="utf8"); print(q.relative_to(DOCS), q.stat().st_size)
