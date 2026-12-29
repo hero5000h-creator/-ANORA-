@@ -1162,6 +1162,7 @@ html.lite #rcTx .w.nx{transform:none}
 #rmCard{overflow:hidden;position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:620px;box-sizing:border-box;border-radius:24px;padding:16px;
   background:color-mix(in srgb,var(--paper) 88%,#fff);box-shadow:0 10px 34px rgba(60,42,12,.18),inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent);opacity:0;transform:translateY(10px);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}
 #rmCard.on{opacity:1;transform:none}
+#rmCard.ctop:not(.on){transform:translateY(-12px)}
 #rmCard[hidden]{display:none}
 .rm-r{display:flex;align-items:center;gap:12px}
 .rm-t{flex:1;min-width:0;display:grid;line-height:1.45}
@@ -5593,7 +5594,8 @@ function ui(){fitGuard();
 /* ---------- large print: the visible page(s) as flowing text, swipe sideways for the next page ---------- */
 /* in English the ayahs open with their meanings (the translation view) unless the reader chose the mushaf page */
 const FLK=EN?"anora.trView":"mushaf.flow";let flowOn=EN?store.get(FLK)!=="0":store.get(FLK)==="1",flowShown=false,flowP=0,flowY=0,flowDir=0,FLZ=Math.max(.8,Math.min(1.8,+store.get("mushaf.flz")||1));
-const flowActive=()=>flowOn&&!memo.on&&!inTable&&!inStudy;
+/* not under «وضع التلاوة»: it shows the mushaf page itself (Mn 2026-12-29, English opens on the ayahs with their meanings) */
+const flowActive=()=>flowOn&&!memo.on&&!inTable&&!inStudy&&!document.documentElement.classList.contains("rmo");
 function renderFlow(){
   const f=$("flow"),on=flowActive(),dir=flowDir;flowDir=0;f.hidden=!on;root.classList.toggle("flow",on);
   $("bFlow").setAttribute("aria-pressed",String(flowOn));
@@ -8537,7 +8539,7 @@ function flPill(){let el=$("flPill");const act=memoAct(),pg=cache.get(act),w=mem
   const h=Math.min(r.height,lr.height)*.78/k,x=(r.left-pr.left)/k-3,y=(lr.top+lr.height/2-pr.top)/k-h/2,wd=r.width/k+6;
   glideBox(el,x,y,wd,h,jump,260,"cubic-bezier(.25,.8,.25,1)");
   /* in «وضع التلاوة» the pill takes the colour of the word's tajweed rule (its name is on the card: a tag over a word of the page would sit on the line above) */
-  if(RM.on){const R=rmTjOn()&&!(RM.hide&&w.classList.contains("hid"))?rmRule(w):null;el.classList.toggle("tj",!!R);if(R)el.style.setProperty("--c",R.c);rmPgMarks(w,pg,k)}else el.classList.remove("tj")}
+  if(RM.on){const R=rmTjOn()&&!(RM.hide&&w.classList.contains("hid"))?rmRule(w):null;el.classList.toggle("tj",!!R);if(R)el.style.setProperty("--c",R.c);rmPgMarks(w,pg,k);if(!$("rmCard").hidden)rmCardPlace()}else el.classList.remove("tj")}
 /* the rules on the whole page (Mn 2026-12-28, «نفس لمن يظهر عند التقريب»): as rmMarks does on the large text. Names go over
    the word due first, then the nearest ahead, then the one just read; a name that would sit on another is left out. The
    words ahead that carry a rule get a line in its colour under them (the page's own letters are never rewritten). */
@@ -8703,7 +8705,7 @@ function rmPaint(){if(!RM.on||RM.hm)return;rmKeep();rmMaddGuide();{const i=rmCur
   m.setAttribute("aria-label",lis?(on?"إيقاف مؤقت":"متابعة الاستماع"):on?"إيقاف الاستماع إليك":"ابدأ التلاوة");
   $("rmLab").textContent=lis?(k==="echo"?`القارئ: الآية ${ar(aOf(ECHO.a||id))}`:(RECS[reciter]||"القارئ")):k==="echo"&&ECHO.ph==="say"?`دورك: الآية ${ar(aOf(ECHO.a))}`:!on?"المس الميكروفون":k==="hide"?"أتابع تسميعك":"أتابع تلاوتك";
   {const i=RC.cur?RC.pairs.findIndex(x=>x[1]===RC.cur):RC.pairs.length,h0=RM.hs?RC.pairs.findIndex(x=>x[0]===RM.hs):-1,ws=RC.pairs.slice(Math.max(0,h0),Math.max(0,i)).filter(x=>!x[0].classList.contains("hid")).slice(-4).map(x=>x[0].textContent);
-    const h=lis&&RC.cur?[rmPair(RC.cur)[0].textContent]:ws;$("rmHeard").textContent=h.length?h.join(" "):k==="echo"?"اقرأ بصوتك":"اقرأ من أي موضع، وسأجد الآية"}
+    const h=lis&&RC.cur?[rmPair(RC.cur)[0].textContent]:ws;$("rmHeard").textContent=h.length?h.join(" "):(t=>EN&&window.__tx?window.__tx(t):t)(k==="echo"?"اقرأ بصوتك":"اقرأ من أي موضع، وسأجد الآية")/* a line of the screen, not words heard: <q> is left out of the English pass */}
   $("rmHear").hidden=!(k==="follow"||k==="hide");const s=$("rmSide");s.hidden=!(k==="hide"||k==="listen"||k==="echo");$("rm").classList.toggle("sd",!s.hidden);
   s.querySelector("span").textContent=k==="hide"?"ذكّرني":k==="listen"?"دوري":"أعدها لي";if(s.dataset.k!==k)s.querySelector("svg").innerHTML=k==="listen"?'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>':k==="echo"?'<path d="M5 12a7 7 0 1 0 2-4.9M5 4v3.5h3.5"/>':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>';s.dataset.k=k}
 /* the screen's home: a screen of its own (like word by word and the adhkar), opened from the start screen or the menu;
@@ -8711,7 +8713,7 @@ function rmPaint(){if(!RM.on||RM.hm)return;rmKeep();rmMaddGuide();{const i=rmCur
 /* what lies under the screen is out of reach of touch, keys and TalkBack: 1 all of it (home), 2 all but the large text, 0 none */
 function rmInert(n){["#app>.bar","#stage","#app>.foot","#deck"].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=!!n&&!(n===2&&q==="#stage")})}
 function rmHome(){const was=$("rm").hidden||$("rmHm").hidden;showPrefs(false);prefsGhostOff();contHide();if(!RM.on){if(memo.on)setMemo(false);if(player.on||!$("player").hidden)stopPlay();RM.on=true;RM.back=cur;sxFrom=""}
-  RM.k="";RM.hm=true;RM.hide=false;rmNote(null);rmFit();const r=$("rm");$("app").classList.add("rm");document.documentElement.classList.add("rmo");rmInert(1);try{azNudgeHide()}catch(e){}
+  RM.k="";RM.hm=true;RM.hide=false;rmNote(null);rmFit();const r=$("rm");$("app").classList.add("rm");{const fw=flowActive();document.documentElement.classList.add("rmo");if(fw){renderFlow();layoutIdle()}}rmInert(1);try{azNudgeHide()}catch(e){}
   clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("ses","sxc");r.hidden=false;r.classList.add("rmH");r.classList.remove("lis");$("rmHm").hidden=false;flHidePaint();rmHomeFill();
   /* a screen coming out of display:none starts its opening by itself; forcing a restyle to restart it styled and laid
      out the whole screen twice in the tap (about 0.3 s on a slow phone before anything moved) */
@@ -8805,7 +8807,8 @@ function rmNote(n){const c=$("rmCard");RM.note=n;clearTimeout(RM.nt);
   /* a touch opens the rule's full line (or the twin ayah's text), a second one closes the card */
   c.onclick=/^(tj|mg|ms)$/.test(n.k)?e=>{e.stopPropagation();if(RM.note!==n)return;if(c.classList.contains("more")||(n.k==="ms"&&RM.hide))rmNote(null);else{clearTimeout(RM.tjT);n.x=performance.now()+6000;c.classList.add("more");
     /* opened, it still stops short of the word being read */
-    const L=$("rcLens");if(L){c.style.maxHeight=Math.max(120,c.getBoundingClientRect().bottom-L.getBoundingClientRect().bottom-12)+"px";c.style.overflowY="auto"}}}:null;
+    const rm=rmCardRoom();if(rm!=null){c.style.maxHeight=Math.max(120,rm)+"px";c.style.overflowY="auto"}}}:null;
+  rmCardPlace();
   if(n.k==="madd")RM.nt=setTimeout(()=>{if(RM.note===n)rmNote(null)},6000)}
 function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNote(null)}
   else if(d==="hear"&&w){flH.id=+w.dataset.a;flHearPlay()}
@@ -8958,6 +8961,19 @@ function rmOnMadd(w){if(!RM.on)return;rmNote({k:"madd",w,h:`<div class="rm-r"><d
 /* a tap on a marked word opens its card; on another word the follow-along starts again from it (as before) */
 function rmTap(w){if(!RM.on)return false;if(w.classList.contains("err")){const n=rmErrNote(w);if(n){rmNote(n);return true}}
   if(w.classList.contains("msh")){rmOnMadd(w);return true}return false}
+/* the card never covers the words being recited (Mn 2026-12-29, «والصورة تغطي القران»): on the whole page it moves over the
+   other page of an open spread, or, on one page, up under the header when the reading is in the page's lower half
+   (the lines above it are already read); on the large text the reading line stays above it as before */
+function rmDueEl(){if(!rmPgV())return $("rcLens");for(const p of deckPages()){const g=cache.get(p),w=g&&g.querySelector(".nx");if(w)return w}return null}
+function rmCardPlace(){const c=$("rmCard"),st=c.style,reset=()=>{st.left=st.right=st.top=st.bottom=st.maxWidth="";c.classList.remove("ctop")};
+  if(c.hidden||!RM.on||!rmPgV()){reset();return}const w=rmDueEl();if(!w){reset();return}
+  if(mode==="spread"){const o=deckPages().map(p=>cache.get(p)).find(g=>g&&!g.contains(w));if(o){const q=o.getBoundingClientRect();if(q.width>200){c.classList.remove("ctop");st.top=st.bottom="";
+    st.left=Math.max(8,q.left+10).toFixed(0)+"px";st.right=Math.max(8,innerWidth-q.right+10).toFixed(0)+"px";st.maxWidth="none";return}}}
+  reset();const r=w.getBoundingClientRect(),T=$("rmTop").getBoundingClientRect().bottom,D=$("rmDock").getBoundingClientRect().top;
+  if(r.top+r.height/2>(T+D)/2){c.classList.add("ctop");st.top=(T+8).toFixed(0)+"px";st.bottom="auto"}}
+/* the room an opened card has before it reaches the word due */
+function rmCardRoom(){const c=$("rmCard"),w=rmDueEl();if(!w)return null;const a=c.getBoundingClientRect(),r=w.getBoundingClientRect();if(!r.height)return null;
+  if(c.classList.contains("ctop"))return r.top-a.top-12;if(a.right<r.left||a.left>r.right)return null;return a.bottom-r.bottom-12}
 /* «الصفحة كاملة» or «خط كبير» (Mn 2026-12-28): the recitation shows the whole mushaf page, and a pinch out (or the
    header's button) grows the page into the word due, as the follow-along's large text; a pinch in gives the page back.
    The large text is the screen's source for its cards and words heard, so it is kept in both: unseen under the page. */
@@ -8980,7 +8996,7 @@ function rmClose(){if(!RM.on)return;if(RM.hm){rmExit();return}const show=memo.on
 function rmSessStop(){if(RM.au){RM.au.pause();RM.au=null}clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
   if(ECHO.on)echoStop();if(player.on||!$("player").hidden)stopPlay();rcSet(false,"none");if(memo.on)setMemo(false)}
 function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}if(flH.au){flH.was=false;flHearDone(true)}RM.mw=null;RM.mm=null;RM.mi=-1;rmMarks(-1);RM.on=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
-  RM.hm=false;rmFit();$("app").classList.remove("rm");document.documentElement.classList.remove("rmo");const r=$("rm");r.hidden=true;clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("lis","rmH","in","ses");$("rmHm").hidden=true;flHidePaint()}
+  RM.hm=false;rmFit();$("app").classList.remove("rm");document.documentElement.classList.remove("rmo");if(flowOn){flowShown=false;renderFlow()}const r=$("rm");r.hidden=true;clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("lis","rmH","in","ses");$("rmHm").hidden=true;flHidePaint()}
 $("rmX").onclick=()=>rmClose();
 $("rmHx").onclick=()=>rmExit();
 $("rmModes").addEventListener("click",e=>{const b=e.target.closest(".rk");if(!b)return;$("rmModes").querySelectorAll(".rk").forEach(x=>{x.setAttribute("aria-checked",String(x===b));x.tabIndex=x===b?0:-1});RM.last=b.dataset.k;store.set("mushaf.rmK",b.dataset.k)});
