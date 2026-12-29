@@ -162,6 +162,7 @@ def md(text):
     def inl(x):
         x = html.escape(x, quote=False)
         x = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", x)
+        x = re.sub(r"[\w.]+@[\w.]+\w", lambda m: f'<a href="mailto:{m[0]}" dir="ltr">{m[0]}</a>', x)
         return re.sub(r"https://[^\s<]+", lambda m: f'<a href="{m[0]}" dir="ltr">{m[0]}</a>', x)
     for l in text.strip().splitlines():
         li = l.startswith("- ")
