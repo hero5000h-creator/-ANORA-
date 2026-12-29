@@ -1,6 +1,6 @@
 # سياسة الخصوصية — أنورا (ANORA)
 
-آخر تحديث: ٢٦ ديسمبر ٢٠٢٦
+آخر تحديث: ٢٩ ديسمبر ٢٠٢٦
 
 أنورا مصحف مجاني، بلا إعلانات، وبلا حساب ولا تسجيل دخول.
 
@@ -12,6 +12,7 @@
 
 ## الاتصال بالإنترنت
 - **التلاوة:** تُشغَّل ملفات التلاوة من خوادم موقع MP3Quran.net مباشرة (بإذن منهم). يرى خادمهم ما يراه أي موقع: عنوان IP وطلب الملف. ما تحمّله للاستماع بلا إنترنت يُحفظ على جهازك.
+- **التفسير:** يُنزَّل تفسيرا الطبري والقرطبي من GitHub ‏(raw.githubusercontent.com)، سورةً سورة، عند أول فتح لكل منها، ثم يُحفظان على جهازك. ويرى GitHub عنوان IP وطلب الملف.
 - **الخطوط:** كل الخطوط داخل التطبيق، لا يُطلب أي خط من الإنترنت.
 - **نموذج Quran Lab:** في النسخ التي تتضمنه، كما هو مذكور أدناه.
 - لا يرسل التطبيق شيئاً غير ذلك.
@@ -42,13 +43,13 @@
 لا نجمع نحن بيانات من أحد، صغيراً كان أو كبيراً. وما ترسله مكتبة Quran Lab مذكور أعلاه، وهو لا يتضمن اسماً ولا صوتاً، ويمكن إطفاؤه من الإعدادات.
 
 ## التواصل
-للأسئلة أو الإبلاغ عن خطأ: https://github.com/hero5000h-creator/-ANORA-/issues
+للأسئلة أو الإبلاغ عن خطأ: hero5000h@gmail.com
 
 ---
 
 # Privacy Policy — ANORA
 
-Last updated: 26 December 2026
+Last updated: 29 December 2026
 
 ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
@@ -68,4 +69,4 @@ ANORA is a free Quran mushaf app with no ads, no account and no sign-in.
 
 **Error reports:** the «report a mistake» button opens a GitHub page in your browser with a ready text you see first; nothing is sent unless you send it yourself. The «send a bug report» button in the «More» menu lets you write what happened and shows the whole report before it leaves your device. You can attach device details (app version, the device model and system as the web view reports them, screen size, language, the open page) and the app's recent errors, or leave them out. The app keeps its last eight script errors on the device for this purpose only and never sends them by itself. You then send the report yourself on GitHub (where it is public) or copy it.
 
-**Contact:** https://github.com/hero5000h-creator/-ANORA-/issues
+**Contact:** hero5000h@gmail.com
