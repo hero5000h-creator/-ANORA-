@@ -7939,7 +7939,7 @@ const RECS={husary:"محمود خليل الحصري",alafasy:"مشاري الع
   dibirov:"محمد ديبيروف",
   bukhatir:"صلاح بو خاطر",hrifai:"هاني الرفاعي",qasim:"عبد المحسن القاسم",thubaiti:"عبد الباري الثبيتي",haneef:"عبد الودود حنيف",naina:"أحمد نعينع",baleela:"بندر بليلة",akhdar:"إبراهيم الأخضر",nufais:"أحمد النفيس",
   kurdi:"رعد محمد الكردي",shirzad:"شيرزاد عبد الرحمن طاهر",peshawa:"بيشه وا قادر الكردي",
-  dakhin:"هيثم الدخين",azzawi:"مصطفى رعد العزاوي"};
+  dakhin:"هيثم الدخين",azzawi:"مصطفى رعد العزاوي",sufi:"عبد الرشيد صوفي"};
 {const e=$("srcRecs");if(e)e.textContent=Object.values(RECS).map(n=>n.replace(" │ مجوّد"," (مجوّد)")).filter((n,i,a)=>a.indexOf(n)===i).join("، ")}
 let reciter=RECS[store.get("mushaf.reciter")]?store.get("mushaf.reciter"):"husary",aud=null,auSrc="";
 /* On Android the recitation plays in the app's own player (AudioPlugin.kt, Media3), not in the web view.

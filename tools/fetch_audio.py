@@ -34,6 +34,7 @@ BYID = {
     'kurdi': (221, 'رعد'), 'shirzad': (38, 'شيرزاد'), 'peshawa': (268, 'بيشه'),
     'nufais': (259, 'النفيس'),
     'dakhin': (273, 'الدخين'),   # Mn 2026-12-14
+    'sufi': (258, 'صوفي'),   # Mn 2026-12-29: Abdul Rashid Sufi, Hafs read (his other MP3Quran reads are other riwayat)
     'dibirov': (10921, 'ديبيروف'),   # Mn 2026-12-30: Muhammad Dibirov, Hafs murattal; MP3Quran has only some surahs of him
 }
 # reciters MP3Quran has only some surahs of: their file keeps just those surahs (the app says the rest are missing)
