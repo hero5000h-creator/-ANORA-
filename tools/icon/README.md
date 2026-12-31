@@ -1,12 +1,12 @@
-# App icon («مشكاة النور»)
+# App icon (المشكاة المُحسّنة)
 
-Original artwork, chosen 2026-12-31: a mishkat in its first sense, a niche in a wall, holding a glass with an
-eight-point star of light (the Verse of Light: niche, glass, shining star). Gold on dark green.
-Drawn and tested with logo-design-skill (github.com/kaankiziltug/logo-design-skill, MIT): built in a 256 box,
-passes the skill's SVG audit at 100/100 and still reads at 16 px and in one colour.
+Original artwork: the hanging mishkat lamp with an eight-point star of light, gold on dark green.
+Redrawn 2026-12-31 with logo-design-skill (github.com/kaankiziltug/logo-design-skill, MIT): one hanger instead
+of three thin chains, a bolder glass outline and a larger true khatam star, so it reads at small sizes and in one
+colour. The Windows .ico uses a simpler cut (no hanger, larger star) for 16, 24 and 32 px.
 
-`icons.js` holds the SVG (`iconNiche`, 108 dp adaptive-icon viewBox, art inside the 66 dp safe circle).
-The older options (mushaf, hanging lamp, letters) stay in the file for reference.
+`icons.js` holds the SVG (`iconLampBold`, 108 dp adaptive-icon viewBox, art inside the 66 dp safe circle).
+The other options (mushaf, thin lamp, niche, letters) stay in the file for reference.
 
 Regenerate every icon from the repo root:
 
@@ -14,5 +14,5 @@ Regenerate every icon from the repo root:
 
 It writes Android adaptive fg/bg/monochrome + legacy + launch splash, iOS 1024, desktop png, Microsoft Store
 tiles (desktop/build/appx), the website icons (docs/img) and store/play/icon-512.png.
-Then rebuild `desktop/build/icon.ico` from `_ico256.png` with Pillow and delete `_ico256.png`.
+Then pack `desktop/build/icon.ico` with Pillow from `_ico256.png` plus `_ico16/24/32.png` as append_images, and delete the `_ico*.png` files.
 The three in-app drawings in src/app.html (.spi on the opening screen, .sx-lamp, .su-lamp) are the same art.

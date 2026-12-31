@@ -1,5 +1,5 @@
 // usage: node tools/icon/render.js <bg: green|navy> <repo root>
-// Renders every app icon from iconNiche() in icons.js: Android adaptive + legacy + splash,
+// Renders every app icon from iconLampBold() in icons.js: Android adaptive + legacy + splash,
 // iOS, desktop (png, ico source), Microsoft Store tiles, website icons and the Play 512 icon.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const BG=process.argv[2]||'green', OUT=process.argv[3]||'.';
@@ -8,10 +8,10 @@ const SPLASH='#12291f';            // splash screen colour (same as before)
 await p.setContent('<html><body style="margin:0;background:transparent"></body></html>');
 await p.addScriptTag({path:path.join(__dirname,'icons.js')});
 // mode: full | fg | bg | mono ; shape: none | sq (22% corners) | round
-async function shot(mode,px,shape,file,{w=px,h=px,fill=null,tile=px}={}){
+async function shot(mode,px,shape,file,{w=px,h=px,fill=null,tile=px,small=false}={}){
   await p.setViewportSize({width:w,height:h});
-  await p.evaluate(({mode,tile,shape,BG,w,h,fill})=>{
-    const svg=iconNiche('x',BG,mode==='mono');
+  await p.evaluate(({mode,tile,shape,BG,w,h,fill,small})=>{
+    const svg=iconLampBold('x',BG,mode==='mono',small);
     document.body.innerHTML=`<div style="width:${w}px;height:${h}px;display:flex;align-items:center;justify-content:center;background:${fill||'transparent'}"><div id="t" style="width:${tile}px;height:${tile}px;overflow:hidden;border-radius:${shape==='round'?'50%':shape==='sq'?'22%':'0'}">${svg}</div></div>`;
     const s=document.querySelector('svg');s.setAttribute('width',tile);s.setAttribute('height',tile);s.style.display='block';
     // non-adaptive icons show the same 72 dp middle that Android launchers show
@@ -19,7 +19,7 @@ async function shot(mode,px,shape,file,{w=px,h=px,fill=null,tile=px}={}){
     const rect=s.querySelector(':scope > rect');
     if(mode==='fg'||mode==='mono'||mode==='art')rect.remove();
     if(mode==='bg'){[...s.children].forEach(c=>{if(c.tagName!=='defs'&&c!==rect)c.remove()})}
-  },{mode,tile,shape,BG,w,h,fill});
+  },{mode,tile,shape,BG,w,h,fill,small});
   fs.mkdirSync(path.dirname(file),{recursive:true});
   await p.screenshot({path:file,omitBackground:!fill,clip:{x:0,y:0,width:w,height:h}});
 }
@@ -43,6 +43,7 @@ await shot('full',0,'sq',R+'drawable/splash.png',{w:480,h:320,fill:SPLASH,tile:1
 await shot('full',1024,'none',OUT+'/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png');
 await shot('full',512,'sq',OUT+'/desktop/build/icon.png');
 await shot('full',256,'sq',OUT+'/_ico256.png');
+for(const n of [16,24,32])await shot('full',n,'sq',OUT+`/_ico${n}.png`,{small:true});
 // Microsoft Store tiles (rounded tile on transparent, inset as before)
 const A=OUT+'/desktop/build/appx/';
 await shot('full',44,'sq',A+'Square44x44Logo.png');
