@@ -1162,6 +1162,7 @@ html.lite #rcTx .w.nx{transform:none}
 #rmCard{overflow:hidden;position:absolute;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:620px;box-sizing:border-box;border-radius:24px;padding:16px;
   background:color-mix(in srgb,var(--paper) 88%,#fff);box-shadow:0 10px 34px rgba(60,42,12,.18),inset 0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent);opacity:0;transform:translateY(10px);transition:opacity .22s,transform .3s cubic-bezier(.2,.8,.2,1)}
 #rmCard.on{opacity:1;transform:none}
+#rmCard.ctop:not(.on){transform:translateY(-12px)}
 #rmCard[hidden]{display:none}
 .rm-r{display:flex;align-items:center;gap:12px}
 .rm-t{flex:1;min-width:0;display:grid;line-height:1.45}
@@ -5035,13 +5036,14 @@ function setupFlip(kind,target,peek){
   park();
   const f={kind,target,spineX:W,cy:H};
   if(mode==="spread"){
-    f.mirror=true;
+    f.mirror=true;f.sl=slOn();
     if(kind==="fwd"){f.a=1;f.sx0=0;place(get(cur),W,1);f.under=place(get(target+1),0,1);f.front=place(get(cur+1),0,2);f.back=get(target);f.bo=W}
     else{f.a=-1;f.sx0=2*W;place(get(cur+1),0,1);f.under=place(get(target),W,1);f.front=place(get(cur),W,2);f.back=get(target+1);f.bo=0}
   }else{
     f.mirror=false;f.a=1;f.sx0=0;
     if(kind==="fwd"){f.under=place(get(target),0,1);f.front=place(get(cur),0,2)}
     else{f.under=place(get(cur),0,1);f.front=place(get(target),0,2);f.reverse=true}
+    f.sl=slOn();/* the sliding sheet (drawSlideGL); the canvas roll without the GPU keeps its own way */
     /* the GPU roll draws the leaf's back from a picture: the page is not copied word by word for a back nobody sees */
     f.back=f.front.cloneNode(!(GLC.ok===true&&!reduce));f.back.classList.add("ghost");f.bo=0;
   }
@@ -5059,7 +5061,7 @@ function setupFlip(kind,target,peek){
     const pf=+f.front.dataset.p,sp=mode==="spread",pb=sp?+f.back.dataset.p:0;
     /* the next two pages in the same direction come in the same picture, nearly free, so quick turns that follow don't wait;
        two pages: the leaf's two faces (the page turning and the page it lands as) and the two of the next turn the same way */
-    /* one page: the leaf's back is the page two on (see curlSetup), drawn in the same picture, with the next turn's face */
+    /* one page: the faces of the next two turns the same way, drawn in the same picture */
     const nx=(sp?[pb,pf+2*f.a,pb+2*f.a]:[2,1].map(i=>pf+(f.reverse?-i:i))).filter(p=>p>=1&&p<=NP&&!rimg(p));nx.forEach(p=>get(p));
     f.ready=Promise.race([Promise.resolve(rimg(pf)&&!nx.length?[rimg(pf)]:rasterPages([pf,...nx])),new Promise(r=>setTimeout(()=>r([]),1800))]).then(a=>{/* a picture that never comes (a font or image load that never settles) must not hold the turn and every later one */const c=a[0]||rimg(pf),ov={[pf]:c};nx.forEach((p,i)=>{if(a[i+1])ov[p]=a[i+1]});if(flip!==f)return;f.wait=false;
       /* the picture just drawn is used even if a redraw request has since thrown the stored ones away */
@@ -5231,7 +5233,7 @@ async function autoFlip(kind,target){
   const f=setupFlip(kind,target), sx=f.reverse?2*W:0, ex=f.reverse?0:2*W;f.auto=1;
   /* the corner rises early and is laid down flat before the leaf arrives, so it lands without a slap */
   if(f.wait){await f.ready;if(flip!==f)return}
-  if(f.curl&&f.curl.gl){const a=f.reverse?2*W:0,z=f.reverse?0:2*W;f.landing=1;await tween(f,reduce?0:900,t=>[a+(z-a)*eCalmA(t),f.cy]);if(flip===f){finish(f,true);busy=false;flipNext()}return}
+  if(f.curl&&f.curl.gl){const a=f.reverse?2*W:0,z=f.reverse?0:slEnd(f);f.landing=1;await tween(f,reduce?0:(f.sl?650:900),t=>[a+(z-a)*eCalmA(t),f.cy]);if(flip===f){finish(f,true);busy=false;flipNext()}return}
   const bk=f.single;await tween(f,reduce?0:(mode==="spread"?780:bk?600:820),t=>{const e=(mode==="spread"||bk?eTurn3:eTurn)(t);return [sx+(ex-sx)*e,H-Math.pow(Math.sin(Math.PI*Math.min(1,e*1.06)),1.3)*H*(mode==="spread"?.035:.08)]});
   finish(f,true);busy=false;flipNext();
 }
@@ -5310,7 +5312,7 @@ stage.addEventListener("pointermove",e=>{
   if(f.wait||(f.curl&&f.curl.gl)){
     const sp=mode==="spread",bk=sp&&f.a<0,x=Math.min(sp?2*W:W,Math.max(0,b[0])),t=(f.reverse||bk)?Math.max(0,down.x-x):Math.max(0,x-down.x);
     /* two pages, turning back: the right-hand leaf, the way left to the spread's far edge */
-    const q=f.reverse?1-t/Math.max(down.x,8):bk?t/Math.max(down.x,8):t/Math.max(2*W-down.x,8);/* Lumo: how far the finger has gone of the way left to the far edge of the spread */
+    const q=f.reverse?1-t/Math.max(down.x,8):bk?t/Math.max(down.x,8):f.sl&&!sp?.5*Math.min(1,t/Math.max(W-down.x,W*.5)):t/Math.max(2*W-down.x,8);/* one page sliding: gone when the finger has crossed what was left of the page, or half of it *//* Lumo: how far the finger has gone of the way left to the far edge of the spread */
     /* (Mn 2026-12-17 «فيزيائية أكثر») the leaf is tied to the finger by a quick critically damped spring (about 30 ms):
        a sheet with a little weight, which irons out uneven touch events and catches up smoothly after a wait, never jumps */
     f.T=[2*W*Math.min(1,Math.max(0,q)),f.cy];f.fy=Math.min(1,Math.max(0,b[1]/H));if(f.fy0==null)f.fy0=Math.min(1,Math.max(0,down.y/H));
@@ -5377,14 +5379,15 @@ function release(e){
   if(f.wait||(f.curl&&f.curl.gl)){cancelAnimationFrame(f.raf);
     /* Lumo: the turn completes past 40% or on a flick of 650 px/s toward it; the rest of the way then takes 1.3 s per whole
        turn, 420 ms to 1 s (Lumo's 0.8 s, 180-650 ms looked hurried to Mn), settling softly, falling back easing out */
-    const x0=f.P[0],vt=(f.reverse||(mode==="spread"&&f.a<0))?-v:v,pr=f.reverse?1-x0/(2*W):x0/(2*W);
-    const done=pr>(mode==="spread"?.4:.2)||vt>.65,/* Lumo's 40% is of a two-page spread: on one page the finger crosses half that */x1=done?(f.reverse?0:2*W):(f.reverse?2*W:0);
+    const E=slEnd(f),x0=f.P[0],vt=(f.reverse||(mode==="spread"&&f.a<0))?-v:v,pr=f.reverse?1-x0/(2*W):x0/E;
+    const done=pr>(mode==="spread"?.4:.2)||vt>.65,/* Lumo's 40% is of a two-page spread: on one page the finger crosses half that */x1=done?(f.reverse?0:E):(f.reverse?2*W:0);
     /* the leaf leaves the finger at the speed it had (a Hermite curve that starts at that speed and comes to rest with none),
        so letting go never jerks or stalls; a still finger lets it start from rest. A fast flick shortens the way, a calm
        release keeps Mn's unhurried landing */
     const ph=f.ph||[];let vp=0;if(ph.length>1&&(e.timeStamp||performance.now())-ph[ph.length-1][0]<=90){const a=ph[0],z=ph[ph.length-1];vp=(z[1]-a[1])/Math.max(8,z[0]-a[0])}
     const gap=Math.abs(x1-x0),vt2=gap>1?vp*Math.sign(x1-x0):0;
-    let dur=Math.max(420,Math.min(1000,(done?1-pr:pr)*1300));if(vt2>0&&vt2*dur/gap>2.2)dur=Math.max(260,2.2*gap/vt2);
+    /* one page sliding (the reference recording): the sheet goes on at the hand's speed and is gone in about a quarter to half a second */
+    let dur=f.sl?Math.max(280,Math.min(600,(done?1-pr:pr)*800)):Math.max(420,Math.min(1000,(done?1-pr:pr)*1300));if(vt2>0&&vt2*dur/gap>2.2)dur=Math.max(260,2.2*gap/vt2);
     const s0=gap>1?Math.max(0,Math.min(3,vt2*dur/gap)):0,/* up to 3 the curve still lands without overshooting */ease=s0>.15?eHand(s0):(done?eCalm:(t=>t*(2-t)));
     busy=true;f.landing=done?1:-1;if(done){setTimeout(paperFx,reduce?0:dur*.55);try{azNudgeHide()}catch(e){}if(d.peek===null&&typeof atRestart==="function")atRestart()}
     tween(f,reduce?0:dur,t=>[x0+(x1-x0)*ease(t),f.cy]).then(()=>{if(flip!==f)return;finish(f,done);busy=false;flipNext()});return}
@@ -5591,7 +5594,8 @@ function ui(){fitGuard();
 /* ---------- large print: the visible page(s) as flowing text, swipe sideways for the next page ---------- */
 /* in English the ayahs open with their meanings (the translation view) unless the reader chose the mushaf page */
 const FLK=EN?"anora.trView":"mushaf.flow";let flowOn=EN?store.get(FLK)!=="0":store.get(FLK)==="1",flowShown=false,flowP=0,flowY=0,flowDir=0,FLZ=Math.max(.8,Math.min(1.8,+store.get("mushaf.flz")||1));
-const flowActive=()=>flowOn&&!memo.on&&!inTable&&!inStudy;
+/* not under «وضع التلاوة»: it shows the mushaf page itself (Mn 2026-12-29, English opens on the ayahs with their meanings) */
+const flowActive=()=>flowOn&&!memo.on&&!inTable&&!inStudy&&!document.documentElement.classList.contains("rmo");
 function renderFlow(){
   const f=$("flow"),on=flowActive(),dir=flowDir;flowDir=0;f.hidden=!on;root.classList.toggle("flow",on);
   $("bFlow").setAttribute("aria-pressed",String(flowOn));
@@ -5955,11 +5959,16 @@ function curlSetup(f,ov){
      printed and readable once it has turned over. (Mn 2026-12-17: the back showed its text on some turns and plain paper on
      others, whenever its picture was not drawn yet.) The leaf now waits for the back's picture as it waits for its face,
      so every turn shows the print; only the first and last pages, with nothing behind them, are plain paper */
-  if(mode!=="spread"){const tg=+(f.reverse?f.front:f.under).dataset.p,bp=tg+(f.reverse?-1:1),has=bp>=1&&bp<=NP,bk=has?im(bp):null;
+  /* (Mn 2026-12-29, a screen recording of a reading app: «يصير نفس هذا», on every screen «عدا الوندوز») the leaf slides toward
+     the spine and rolls away over it there, so on one page its back is never seen and the turn needs only the page's own
+     picture. The Windows app keeps the roll above */
+  if(mode!=="spread"&&f.sl){if(glCurlSetup(f,fi,fi,true,paper))return;f.sl=false}
+  else if(mode!=="spread"){const tg=+(f.reverse?f.front:f.under).dataset.p,bp=tg+(f.reverse?-1:1),has=bp>=1&&bp<=NP,bk=has?im(bp):null;
     if(has&&!bk&&!ov)return;/* once drawn, a back whose picture failed is plain paper, never the slow fold */
     if(glCurlSetup(f,fi,bk||fi,!bk,paper))return}
   /* two pages, as in Lumo's book: the leaf's face is the page turning, its back the page it lands as on the other side */
   else if(glCurlSetup(f,fi,bi,false,paper))return;
+  f.sl=false;
   const cv=document.createElement("canvas"),dpr=pgDpr(),bw=mode==="spread"?2*W:W;
   cv.width=Math.round(bw*dpr);cv.height=Math.round(H*dpr);cv.style.cssText=`position:absolute;left:0;top:0;width:${bw}px;height:${H}px;z-index:4;pointer-events:none;will-change:transform`;
   book.appendChild(cv);
@@ -5974,6 +5983,8 @@ function curlSetup(f,ov){
    how it turns to the light: a sheen along the top of the bend, darkening as it stands on edge, a thin shade at
    the paper's cut edges, the shadow the roll throws on the page it uncovers and a soft contact shadow where the
    flat back meets the page. Falls back to the canvas roll when the GPU or the page pictures cannot be used. */
+/* the sliding leaf (drawSlideGL) on every screen but the Windows app, which keeps the roll */
+const slOn=()=>GLC.ok!==false&&!reduce&&!(window.__anora&&window.__anora.os==="win32");
 const GLC={cv:null,g:null,pr:null,ok:null,tx:[],q:[1,.8,.66].includes(+store.get("mushaf.glq"))?+store.get("mushaf.glq"):1,bad:0,good:0};
 /* (Mn 2026-12-17: «تقطيع» as the leaf lands) the page pictures are drawn on the screen's own pixel grid: drawn at twice the size and
    stretched to a 2.6x screen, the letters came out softer and about a pixel off, so the whole page jumped as the turn began and
@@ -5997,7 +6008,7 @@ function glCurlInit(){
        crease; paper keeps its length round the roll, the back of the leaf shows the page beneath it mirrored, and the
        light is mostly frontal from the upper left */
     const fs=`precision highp float;varying vec2 v;
-uniform sampler2D fT,bT;uniform vec2 sz,dir;uniform float pa,crease,R,lean,prog,glowK,hasB,fy,amb,shK,ctK,edK,ghA,flp;uniform vec3 paper;
+uniform sampler2D fT,bT;uniform vec2 sz,dir;uniform float pa,crease,R,lean,prog,glowK,hasB,fy,amb,shK,ctK,edK,ghA,flp,sty,D;uniform vec3 paper;
 const float PI=3.14159265,AA=.002;
 const vec3 L=vec3(-.12,-.16,.98);
 vec3 img(sampler2D t,vec2 q){vec4 c=texture2D(t,clamp(q,0.,1.));return mix(paper,c.rgb,c.a);}
@@ -6020,6 +6031,33 @@ void main(){
   vec2 f=vec2(v.x*sz.x,(1.-v.y)*sz.y)/sz.y;if(flp>.5)f.x=2.*pa-f.x;
   bool off=f.x>pa;/* two pages: the other page of the spread stays the live page under the canvas */
   if(prog<.001){gl_FragColor=off?vec4(0.):vec4(front(f),1.);return;}
+  if(sty>.5){/* one page: the sheet lies flat and slides toward the spine (x=pa) by D; by the spine it rises round a roll of
+    radius R (its print drawn closer together as it turns away) and goes over it out of sight. It leans a little about the
+    spine, and throws a soft shadow on the page it uncovers, deepening as the turn goes on */
+    vec2 pv=vec2(pa,fy),q=f-pv;q=vec2(dir.x*q.x+dir.y*q.y,-dir.y*q.x+dir.x*q.y)+pv;
+    float xc=pa-R,u=-1.,dk=0.;
+    if(q.x<=xc)u=q.x-D;
+    else if(R>1e-5){float ph=asin(clamp((q.x-xc)/R,0.,1.));u=xc-D+R*ph;dk=(1.-amb)*(1.-cos(ph));
+      if(hasB<.5)q.y=.5+(q.y-.5)*(1.+3.5*R*(1.-cos(ph)));}/* going away round the roll, the print also draws in from top and bottom */
+    float a=smoothstep(-AA,AA,u)*(1.-smoothstep(pa-AA,pa+AA,u))*smoothstep(-AA,AA,q.y)*(1.-smoothstep(1.-AA,1.+AA,q.y))*(1.-smoothstep(pa-AA,pa+AA,q.x));
+    vec3 c=front(vec2(clamp(u,0.,pa),q.y))*(1.-dk-edK*(1.-smoothstep(0.,.004,u)));
+    /* two pages (Mn's Fold recording 2026-12-29): print squeezed into the spine from both sides read as a tangle, so there the
+       roll keeps its height and its print fades into the shaded paper as it turns away */
+    if(hasB>.5&&dk>0.)c=mix(c,paper*(1.-dk),.75*dk/(1.-amb));
+    float dd=D-q.x,sw=.075*pa,sk=shK*(.4+.6*smoothstep(0.,.3,prog));
+    float sd=(dd>0.&&q.y>0.&&q.y<1.)?sk*pow(1.-smoothstep(0.,sw,dd),1.4):0.;
+    if(hasB>.5&&off){/* two pages: what went over the spine comes out on the other side as the leaf's back (the page it lands
+      as), unrolling from a roll by the spine, its free edge D from the spine, a soft shadow beyond it on the live page */
+      vec2 r=f-pv;r=vec2(dir.x*r.x-dir.y*r.y,dir.y*r.x+dir.x*r.y)+pv;/* leans the other way, as a mirror of the leaving side */
+      float w=r.x-pa,v=-1.,dk2=0.,ry=r.y;
+      if(w>=R)v=w+pa-D;
+      else if(R>1e-5){float ph=asin(clamp((R-w)/R,0.,1.));v=R+pa-D-R*ph;dk2=(1.-amb)*(1.-cos(ph));}
+      float b=smoothstep(-AA,AA,v)*(1.-smoothstep(pa-AA,pa+AA,v))*smoothstep(-AA,AA,ry)*(1.-smoothstep(1.-AA,1.+AA,ry))*(1.-smoothstep(pa-AA,pa+AA,w));
+      vec3 bc=img(bT,vec2(flp>.5?1.-clamp(v,0.,pa)/pa:clamp(v,0.,pa)/pa,ry))*(1.-dk2-edK*(1.-smoothstep(0.,.004,pa-v)));
+      if(dk2>0.)bc=mix(bc,paper*(1.-dk2),.75*dk2/(1.-amb));
+      float d2=w-D,s2=(d2>0.&&r.y>0.&&r.y<1.)?sk*pow(1.-smoothstep(0.,sw,d2),1.4):0.;
+      float B=b+s2*(1.-b);gl_FragColor=vec4(bc*b,B);return;}
+    float A=a+sd*(1.-a);gl_FragColor=vec4(c*a,A);return;}
   vec2 cr=vec2(-dir.y,dir.x),lift=-dir,piv=vec2(crease,fy),sp=f-piv;
   float along=dot(sp,cr),seen=dot(sp,lift);vec2 base=piv+along*cr;
   vec3 l=normalize(vec3(dot(L.xy,cr),lean*L.z,L.z));
@@ -6051,7 +6089,7 @@ void main(){
     GLC.tx=[0,1].map(i=>{const t=g.createTexture();g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,t);
       [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(([k,v])=>g.texParameteri(g.TEXTURE_2D,k,v));return t});
     g.uniform1i(g.getUniformLocation(pr,"fT"),0);g.uniform1i(g.getUniformLocation(pr,"bT"),1);
-    GLC.u={};["sz","dir","pa","crease","R","lean","prog","glowK","hasB","paper","fy","amb","shK","ctK","edK","ghA","flp"].forEach(k=>GLC.u[k]=g.getUniformLocation(pr,k));
+    GLC.u={};["sz","dir","pa","crease","R","lean","prog","glowK","hasB","paper","fy","amb","shK","ctK","edK","ghA","flp","sty","D"].forEach(k=>GLC.u[k]=g.getUniformLocation(pr,k));
     cv.addEventListener("webglcontextlost",e=>{e.preventDefault();GLC.ok=null;GLC.cv=null;GLC.last=[null,null];
       if(flip&&flip.curl&&flip.curl.gl){flip.front.style.visibility="";flip.curl=null;flip.wait=false;flip.w=0}},false);
     Object.assign(GLC,{cv,g,pr,ok:true,last:[null,null]});
@@ -6077,7 +6115,8 @@ function glCurlSetup(f,fi,bi,ghost,paper){
      soft shadow); on dark paper the fold shows by a narrow warm crest line and a deeper shadow */
   const dk=luma<.5,mx=(a,b)=>a+(b-a)*Math.min(1,Math.max(0,luma));
   g.uniform1f(U.glowK,.16);g.uniform1f(U.amb,.72);g.uniform1f(U.shK,.55);g.uniform1f(U.ctK,.45);g.uniform1f(U.edK,.35);g.uniform1f(U.ghA,dk?.03:.04);/* Lumo's light and shadows, the same on every paper */
-  f.curl={cv,gl:g,dpr,fi,bi,ghost,paper};
+  const sl=!!f.sl;g.uniform1f(U.sty,sl?1:0);if(sl){g.uniform1f(U.amb,.78);g.uniform1f(U.shK,.42);g.uniform1f(U.edK,.12)}
+  f.curl={cv,gl:g,dpr,fi,bi,ghost,paper};f.sl=sl;
   f.back.style.visibility="hidden";$("backwrap").style.filter="none";
   return true;
 }
@@ -6094,7 +6133,21 @@ function glCurlSetup(f,fi,bi,ghost,paper){
    height was nearly half the page and the leaf read as a tube, not as a page turning over */
 const LUMO_PA=1.083;
 const curlGeo=p=>{const pa=W/H,sp=mode==="spread",bend=Math.sin(Math.PI*Math.max(0,p)),r=.2*(sp?1:Math.min(1,pa/LUMO_PA))*Math.pow(Math.max(bend,0),.7),c=(2*p*pa+Math.PI*r+2*.3*r)/2;return [bend,r,sp?Math.min(c,pa):c]};
+/* one page: how far the sheet has slid (0 at rest, 1 gone over the spine). Forward the free edge keeps under the finger and is
+   gone when the leaf position reaches one page width; back, the earlier page comes in from the spine over the whole way */
+const slEnd=f=>f.sl&&!f.reverse&&mode!=="spread"?W:2*W;
+function drawSlideGL(f){
+  const g=GLC.g,U=GLC.u,p=Math.min(1,Math.max(0,f.P[0]/slEnd(f))),pa=W/H,bend=Math.sin(Math.PI*p);
+  /* the roll by the spine swells as the sheet starts to move and is gone as it leaves; a quicker hand lifts it a little more */
+  const now=performance.now();if(f.vt!=null){const dt=Math.max(1,now-f.vt),iv=(p-f.vp)/dt;f.vel=(f.vel||0)+(iv-(f.vel||0))*Math.min(1,dt/60)}f.vt=now;f.vp=p;
+  const r=(mode==="spread"?.055:.1)*pa*Math.pow(Math.max(bend,0),.7)*(1+Math.min(.25,Math.abs(f.vel||0)*90));
+  /* it leans about a degree, its free edge a little lower, and the way the hand pulls it up or down */
+  const pull=f.fy0==null?0:Math.max(-.03,Math.min(.03,(f.fy-f.fy0)*.08)),t=-(.022+pull)*bend,l=Math.hypot(1,t);
+  g.uniform1f(U.prog,Math.max(p,.0011));g.uniform1f(U.R,r);g.uniform1f(U.D,p*pa);g.uniform2f(U.dir,1/l,t/l);g.uniform1f(U.fy,.5);
+  g.drawArrays(g.TRIANGLE_STRIP,0,4);
+}
 function drawCurlGL(f){
+  if(f.sl){drawSlideGL(f);return}
   const g=GLC.g,U=GLC.u,p=Math.min(1,Math.max(0,f.P[0]/(2*W))),[bend,r0,crease]=curlGeo(p);
   /* (Mn 2026-12-17 «فيزيائية أكثر») paper meets the air: the faster the leaf travels, the fuller its roll (up to a quarter more),
      easing back as it slows to land; and it leans a little the way the hand pulls it up or down. Speed is smoothed over
@@ -8494,7 +8547,7 @@ function flPill(){let el=$("flPill");const act=memoAct(),pg=cache.get(act),w=mem
   const h=Math.min(r.height,lr.height)*.78/k,x=(r.left-pr.left)/k-3,y=(lr.top+lr.height/2-pr.top)/k-h/2,wd=r.width/k+6;
   glideBox(el,x,y,wd,h,jump,260,"cubic-bezier(.25,.8,.25,1)");
   /* in «وضع التلاوة» the pill takes the colour of the word's tajweed rule (its name is on the card: a tag over a word of the page would sit on the line above) */
-  if(RM.on){const R=rmTjOn()&&!(RM.hide&&w.classList.contains("hid"))?rmRule(w):null;el.classList.toggle("tj",!!R);if(R)el.style.setProperty("--c",R.c);rmPgMarks(w,pg,k)}else el.classList.remove("tj")}
+  if(RM.on){const R=rmTjOn()&&!(RM.hide&&w.classList.contains("hid"))?rmRule(w):null;el.classList.toggle("tj",!!R);if(R)el.style.setProperty("--c",R.c);rmPgMarks(w,pg,k);if(!$("rmCard").hidden)rmCardPlace()}else el.classList.remove("tj")}
 /* the rules on the whole page (Mn 2026-12-28, «نفس لمن يظهر عند التقريب»): as rmMarks does on the large text. Names go over
    the word due first, then the nearest ahead, then the one just read; a name that would sit on another is left out. The
    words ahead that carry a rule get a line in its colour under them (the page's own letters are never rewritten). */
@@ -8660,7 +8713,7 @@ function rmPaint(){if(!RM.on||RM.hm)return;rmKeep();rmMaddGuide();{const i=rmCur
   m.setAttribute("aria-label",lis?(on?"إيقاف مؤقت":"متابعة الاستماع"):on?"إيقاف الاستماع إليك":"ابدأ التلاوة");
   $("rmLab").textContent=lis?(k==="echo"?`القارئ: الآية ${ar(aOf(ECHO.a||id))}`:(RECS[reciter]||"القارئ")):k==="echo"&&ECHO.ph==="say"?`دورك: الآية ${ar(aOf(ECHO.a))}`:!on?"المس الميكروفون":k==="hide"?"أتابع تسميعك":"أتابع تلاوتك";
   {const i=RC.cur?RC.pairs.findIndex(x=>x[1]===RC.cur):RC.pairs.length,h0=RM.hs?RC.pairs.findIndex(x=>x[0]===RM.hs):-1,ws=RC.pairs.slice(Math.max(0,h0),Math.max(0,i)).filter(x=>!x[0].classList.contains("hid")).slice(-4).map(x=>x[0].textContent);
-    const h=lis&&RC.cur?[rmPair(RC.cur)[0].textContent]:ws;$("rmHeard").textContent=h.length?h.join(" "):k==="echo"?"اقرأ بصوتك":"اقرأ من أي موضع، وسأجد الآية"}
+    const h=lis&&RC.cur?[rmPair(RC.cur)[0].textContent]:ws;$("rmHeard").textContent=h.length?h.join(" "):(t=>EN&&window.__tx?window.__tx(t):t)(k==="echo"?"اقرأ بصوتك":"اقرأ من أي موضع، وسأجد الآية")/* a line of the screen, not words heard: <q> is left out of the English pass */}
   $("rmHear").hidden=!(k==="follow"||k==="hide");const s=$("rmSide");s.hidden=!(k==="hide"||k==="listen"||k==="echo");$("rm").classList.toggle("sd",!s.hidden);
   s.querySelector("span").textContent=k==="hide"?"ذكّرني":k==="listen"?"دوري":"أعدها لي";if(s.dataset.k!==k)s.querySelector("svg").innerHTML=k==="listen"?'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>':k==="echo"?'<path d="M5 12a7 7 0 1 0 2-4.9M5 4v3.5h3.5"/>':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>';s.dataset.k=k}
 /* the screen's home: a screen of its own (like word by word and the adhkar), opened from the start screen or the menu;
@@ -8668,7 +8721,7 @@ function rmPaint(){if(!RM.on||RM.hm)return;rmKeep();rmMaddGuide();{const i=rmCur
 /* what lies under the screen is out of reach of touch, keys and TalkBack: 1 all of it (home), 2 all but the large text, 0 none */
 function rmInert(n){["#app>.bar","#stage","#app>.foot","#deck"].forEach(q=>{const e=document.querySelector(q);if(e)e.inert=!!n&&!(n===2&&q==="#stage")})}
 function rmHome(){const was=$("rm").hidden||$("rmHm").hidden;showPrefs(false);prefsGhostOff();contHide();if(!RM.on){if(memo.on)setMemo(false);if(player.on||!$("player").hidden)stopPlay();RM.on=true;RM.back=cur;sxFrom=""}
-  RM.k="";RM.hm=true;RM.hide=false;rmNote(null);rmFit();const r=$("rm");$("app").classList.add("rm");document.documentElement.classList.add("rmo");rmInert(1);try{azNudgeHide()}catch(e){}
+  RM.k="";RM.hm=true;RM.hide=false;rmNote(null);rmFit();const r=$("rm");$("app").classList.add("rm");{const fw=flowActive();document.documentElement.classList.add("rmo");if(fw){renderFlow();layoutIdle()}}rmInert(1);try{azNudgeHide()}catch(e){}
   clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("ses","sxc");r.hidden=false;r.classList.add("rmH");r.classList.remove("lis");$("rmHm").hidden=false;flHidePaint();rmHomeFill();
   /* a screen coming out of display:none starts its opening by itself; forcing a restyle to restart it styled and laid
      out the whole screen twice in the tap (about 0.3 s on a slow phone before anything moved) */
@@ -8762,7 +8815,8 @@ function rmNote(n){const c=$("rmCard");RM.note=n;clearTimeout(RM.nt);
   /* a touch opens the rule's full line (or the twin ayah's text), a second one closes the card */
   c.onclick=/^(tj|mg|ms)$/.test(n.k)?e=>{e.stopPropagation();if(RM.note!==n)return;if(c.classList.contains("more")||(n.k==="ms"&&RM.hide))rmNote(null);else{clearTimeout(RM.tjT);n.x=performance.now()+6000;c.classList.add("more");
     /* opened, it still stops short of the word being read */
-    const L=$("rcLens");if(L){c.style.maxHeight=Math.max(120,c.getBoundingClientRect().bottom-L.getBoundingClientRect().bottom-12)+"px";c.style.overflowY="auto"}}}:null;
+    const rm=rmCardRoom();if(rm!=null){c.style.maxHeight=Math.max(120,rm)+"px";c.style.overflowY="auto"}}}:null;
+  rmCardPlace();
   if(n.k==="madd")RM.nt=setTimeout(()=>{if(RM.note===n)rmNote(null)},6000)}
 function rmDo(d,w){if(d==="back"&&w&&w.isConnected){followFromW(w);RC.uy=0;rmNote(null)}
   else if(d==="hear"&&w){flH.id=+w.dataset.a;flHearPlay()}
@@ -8915,6 +8969,19 @@ function rmOnMadd(w){if(!RM.on)return;rmNote({k:"madd",w,h:`<div class="rm-r"><d
 /* a tap on a marked word opens its card; on another word the follow-along starts again from it (as before) */
 function rmTap(w){if(!RM.on)return false;if(w.classList.contains("err")){const n=rmErrNote(w);if(n){rmNote(n);return true}}
   if(w.classList.contains("msh")){rmOnMadd(w);return true}return false}
+/* the card never covers the words being recited (Mn 2026-12-29, «والصورة تغطي القران»): on the whole page it moves over the
+   other page of an open spread, or, on one page, up under the header when the reading is in the page's lower half
+   (the lines above it are already read); on the large text the reading line stays above it as before */
+function rmDueEl(){if(!rmPgV())return $("rcLens");for(const p of deckPages()){const g=cache.get(p),w=g&&g.querySelector(".nx");if(w)return w}return null}
+function rmCardPlace(){const c=$("rmCard"),st=c.style,reset=()=>{st.left=st.right=st.top=st.bottom=st.maxWidth="";c.classList.remove("ctop")};
+  if(c.hidden||!RM.on||!rmPgV()){reset();return}const w=rmDueEl();if(!w){reset();return}
+  if(mode==="spread"){const o=deckPages().map(p=>cache.get(p)).find(g=>g&&!g.contains(w));if(o){const q=o.getBoundingClientRect();if(q.width>200){c.classList.remove("ctop");st.top=st.bottom="";
+    st.left=Math.max(8,q.left+10).toFixed(0)+"px";st.right=Math.max(8,innerWidth-q.right+10).toFixed(0)+"px";st.maxWidth="none";return}}}
+  reset();const r=w.getBoundingClientRect(),T=$("rmTop").getBoundingClientRect().bottom,D=$("rmDock").getBoundingClientRect().top;
+  if(r.top+r.height/2>(T+D)/2){c.classList.add("ctop");st.top=(T+8).toFixed(0)+"px";st.bottom="auto"}}
+/* the room an opened card has before it reaches the word due */
+function rmCardRoom(){const c=$("rmCard"),w=rmDueEl();if(!w)return null;const a=c.getBoundingClientRect(),r=w.getBoundingClientRect();if(!r.height)return null;
+  if(c.classList.contains("ctop"))return r.top-a.top-12;if(a.right<r.left||a.left>r.right)return null;return a.bottom-r.bottom-12}
 /* «الصفحة كاملة» or «خط كبير» (Mn 2026-12-28): the recitation shows the whole mushaf page, and a pinch out (or the
    header's button) grows the page into the word due, as the follow-along's large text; a pinch in gives the page back.
    The large text is the screen's source for its cards and words heard, so it is kept in both: unseen under the page. */
@@ -8937,7 +9004,7 @@ function rmClose(){if(!RM.on)return;if(RM.hm){rmExit();return}const show=memo.on
 function rmSessStop(){if(RM.au){RM.au.pause();RM.au=null}clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
   if(ECHO.on)echoStop();if(player.on||!$("player").hidden)stopPlay();rcSet(false,"none");if(memo.on)setMemo(false)}
 function rmChrome(on){if(on)return;if(RM.au){RM.au.pause();RM.au=null}if(flH.au){flH.was=false;flHearDone(true)}RM.mw=null;RM.mm=null;RM.mi=-1;rmMarks(-1);RM.on=false;clearInterval(RM.iv);clearInterval(RM.lt);RM.iv=RM.lt=0;clearInterval(ECHO.iv);ECHO.iv=0;rmNote(null);
-  RM.hm=false;rmFit();$("app").classList.remove("rm");document.documentElement.classList.remove("rmo");const r=$("rm");r.hidden=true;clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("lis","rmH","in","ses");$("rmHm").hidden=true;flHidePaint()}
+  RM.hm=false;rmFit();$("app").classList.remove("rm");document.documentElement.classList.remove("rmo");if(flowOn){flowShown=false;renderFlow()}const r=$("rm");r.hidden=true;clearTimeout(rmBegin.t);$("rmHm").classList.remove("out");r.classList.remove("lis","rmH","in","ses");$("rmHm").hidden=true;flHidePaint()}
 $("rmX").onclick=()=>rmClose();
 $("rmHx").onclick=()=>rmExit();
 $("rmModes").addEventListener("click",e=>{const b=e.target.closest(".rk");if(!b)return;$("rmModes").querySelectorAll(".rk").forEach(x=>{x.setAttribute("aria-checked",String(x===b));x.tabIndex=x===b?0:-1});RM.last=b.dataset.k;store.set("mushaf.rmK",b.dataset.k)});
