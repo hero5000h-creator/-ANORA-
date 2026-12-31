@@ -93,6 +93,27 @@ function iconNiche(id, bg, mono) {
   ${nicheArt(id, mono)}</svg>`;
 }
 
+// 5. «المشكاة الحالية مُحسّنة» (chosen 2026-12-31, replaces «مشكاة النور»): the hanging lamp of 2a redrawn
+// with logo-design-skill: one hanger instead of three thin chains, glass outline 3.5 instead of 2.2,
+// larger true khatam star (inner .5412). small=true drops the hanger and enlarges the star for 16-32 px.
+function lampArt(id, mono, small) {
+  const g = mono ? '#fff' : `url(#gd${id})`;
+  const body = 'M39 33 H69 C66.5 36 62 38.5 60.5 43 C70 46.5 72.5 59 65 66.5 C62.5 69 59 70.5 54 70.5 C49 70.5 45.5 69 43 66.5 C35.5 59 38 46.5 47.5 43 C46 38.5 41.5 36 39 33 Z';
+  const sy = 57.5, sr = small ? 9.2 : 7.3;
+  const t = small ? 'translate(54 54) scale(1.08) translate(-54 -54.5)' : 'translate(54 54) scale(.98) translate(-54 -50.5)';
+  return `<g transform="${t}">
+  ${mono ? '' : `<circle cx="54" cy="${sy}" r="30" fill="url(#glow${id})" opacity=".55"/>`}
+  ${small ? '' : `<path d="M54 25 V33" stroke="${g}" stroke-width="2.2"/><circle cx="54" cy="22.6" r="2.1" fill="none" stroke="${g}" stroke-width="1.7"/>`}
+  <path d="${body}" fill="${mono ? 'none' : `url(#gh${id})`}" fill-opacity=".15" stroke="${g}" stroke-width="${small ? 4.2 : 3.5}" stroke-linejoin="round"/>
+  <path d="M49 70 H59 L60.554 75.8 H47.446 Z" fill="${g}"/>
+  ${mono ? '' : `<circle cx="54" cy="${sy}" r="${sr + 3}" fill="url(#glow${id})"/>`}
+  <polygon points="${star8(54, sy, sr, 0.541196)}" fill="${mono ? '#fff' : '#fff3c9'}"/>
+  </g>`;
+}
+function iconLampBold(id, bg, mono, small) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">${defs(id, bg)}${lampArt(id, mono, small)}</svg>`;
+}
+
 // 3. Letter in round ornament
 function iconLetter(id, bg, letter, dy = 0, size = 34) {
   const g = `url(#gd${id})`;
@@ -115,6 +136,7 @@ const ICONS = [
   { key: 'current', title: 'الحالية', sub: 'النجمة الحالية', img: 'current.png' },
   { key: 'book-green', title: '١أ مصحف مفتوح', sub: 'أخضر غامق', svg: (i) => iconBook(i, 'green') },
   { key: 'book-navy', title: '١ب مصحف مفتوح', sub: 'كحلي', svg: (i) => iconBook(i, 'navy') },
+  { key: 'lamp-bold', title: 'المشكاة مُحسّنة', sub: 'أخضر غامق', svg: (i) => iconLampBold(i, 'green') },
   { key: 'niche-green', title: 'مشكاة النور', sub: 'أخضر غامق', svg: (i) => iconNiche(i, 'green') },
   { key: 'lamp-green', title: '٢أ مشكاة', sub: 'أخضر غامق', svg: (i) => iconLamp(i, 'green') },
   { key: 'lamp-navy', title: '٢ب مشكاة', sub: 'كحلي', svg: (i) => iconLamp(i, 'navy') },
