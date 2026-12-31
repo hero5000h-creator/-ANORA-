@@ -7936,6 +7936,7 @@ const natOn=(pl,ev,fn)=>{try{NATIVE&&CAP.addListener&&CAP.addListener(pl,ev,fn)}
 const RECS={husary:"محمود خليل الحصري",alafasy:"مشاري العفاسي",minshawi:"محمد صدّيق المنشاوي",abdulbasit:"عبد الباسط عبد الصمد",shatri:"أبو بكر الشاطري",abkar:"إدريس أبكر",amer:"أحمد محمد عامر",qari:"محمد خليل القارئ",
   sudais:"عبد الرحمن السديس",shuraim:"سعود الشريم",muaiqly:"ماهر المعيقلي",ghamdi:"سعد الغامدي",ydosari:"ياسر الدوسري",qatami:"ناصر القطامي",abbad:"فارس عبّاد",ajmi:"أحمد بن علي العجمي",juhani:"عبد الله عوّاد الجهني",hudhaifi:"علي الحذيفي",budair:"صلاح البدير",jalil:"خالد الجليل",ayyub:"محمد أيوب",jaber:"علي جابر",basfar:"عبد الله بصفر",khayyat:"عبد الله خيّاط",tablawi:"محمد محمود الطبلاوي",
   banna:"محمود علي البنا │ مجوّد",mismail:"مصطفى إسماعيل │ مجوّد",abdulbasitm:"عبد الباسط عبد الصمد │ مجوّد",husarym:"محمود خليل الحصري │ مجوّد",
+  dibirov:"محمد ديبيروف",
   bukhatir:"صلاح بو خاطر",hrifai:"هاني الرفاعي",qasim:"عبد المحسن القاسم",thubaiti:"عبد الباري الثبيتي",haneef:"عبد الودود حنيف",naina:"أحمد نعينع",baleela:"بندر بليلة",akhdar:"إبراهيم الأخضر",nufais:"أحمد النفيس",
   kurdi:"رعد محمد الكردي",shirzad:"شيرزاد عبد الرحمن طاهر",peshawa:"بيشه وا قادر الكردي",
   dakhin:"هيثم الدخين",azzawi:"مصطفى رعد العزاوي",sufi:"عبد الرشيد صوفي"};
@@ -7975,7 +7976,10 @@ const setRate=r=>{try{AU.playbackRate=r;AU.preservesPitch=true}catch(e){}};setRa
    recitation there, so each gap gets the time between its neighbours, split by the length of the ayat; a missing last
    ayah runs to the end of the file. */
 function audFill(d){const L=t=>t.replace(/[^\u0621-\u064A]/g,"").length||1;
-  for(let s=1;s<=114;s++){const rows=(d.surahs[s]||[]).filter(r=>r[0]<=Q[s-1].length),n=Q[s-1].length,have=new Map(rows.map(r=>[r[0],r])),len=a=>L(Q[s-1][a-1]);
+  /* a reciter MP3Quran has only some surahs of (محمد ديبيروف): his file lists just those, and the rest stay missing
+     instead of being filled with guessed times for a recording that is not there */
+  const part=Object.keys(d.surahs).length<114?Object.keys(d.surahs).map(Number).sort((a,b)=>a-b):null;d.part=part;
+  for(let s=1;s<=114;s++){if(part&&!d.surahs[s])continue;const rows=(d.surahs[s]||[]).filter(r=>r[0]<=Q[s-1].length),n=Q[s-1].length,have=new Map(rows.map(r=>[r[0],r])),len=a=>L(Q[s-1][a-1]);
     let a=1;while(a<=n&&have.has(a))a++;if(a>n){d.surahs[s]=rows;continue}
     let ms=0,ch=0;rows.forEach(r=>{if(r[0]>0&&r[2]!=null){ms+=r[2]-r[1];ch+=len(r[0])}});const rate=ch?ms/ch:90,out=rows.slice();
     for(;a<=n;a++){if(have.has(a))continue;let b=a;while(b<n&&!have.has(b+1))b++;
@@ -7984,6 +7988,9 @@ function audFill(d){const L=t=>t.replace(/[^\u0621-\u064A]/g,"").length||1;
       for(let k=a;k<=b;k++){const e=t+span*len(k)/ch2;out.push([k,Math.round(t),k===b?(nx?nx[1]:null):Math.round(e)]);t=e}a=b}
     out.sort((x,y)=>x[0]-y[0]);d.surahs[s]=out}return d}
 const AUDD={},audData=r=>AUD[r]||(AUD[r]=fetch(`audio/${r}.json`).then(x=>{if(!x.ok)throw 0;return x.json()}).then(audFill).then(d=>{AUDD[r]=d;try{dlUI()}catch(e){}return d}).catch(()=>{delete AUD[r];return null}));
+/* surahs a reciter has: all 114, or the few of a partial reciter (RPART counts them before his file has loaded) */
+const RPART={dibirov:24},recHas=(r,s)=>{const d=AUDD[r];return!d||!d.part||d.part.includes(s)},recTot=r=>{const d=AUDD[r];return d&&d.part?d.part.length:RPART[r]||114},
+  recMiss=s=>toast(`سورة ${SUR[s-1][0]} غير متوفرة بصوت ${RECS[reciter]}`);
 const fmtSize=b=>b>=1e9?`${ar((b/1073741824).toFixed(1)).replace(".","٫")} غيغا`:`${ar(Math.max(1,Math.round(b/1048576)))} ميغا`;
 function recUI(){{const e=$("pRec");if(e.textContent!==RECS[reciter]){e.textContent=RECS[reciter];e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}}if(typeof dlUI==="function"&&$("dlBox"))try{dlUI()}catch(e){}{const n=$("recSelN");if(n)n.textContent=RECS[reciter]}if(!$("recPick").hidden)rpFill()}
 /* the slice of the surah file for one ayah; ayah 1 starts at 0 so the basmala/isti'adha before it is heard */
@@ -8021,6 +8028,7 @@ function playFrom(id){
   if(aud)setPlaying(true);else audData(reciter).then(d=>{aud=d;if(!$("player").hidden&&player.id===id)setPlaying(true)});
 }
 function startAyah(resume,flow){
+  if(aud&&aud.part&&!aud.surahs[sOf(player.id)+1]){recMiss(sOf(player.id)+1);stopPlay();return}
   const id=player.id,prev=playA;playA=id;paintHL();
   /* the reader turned away during the recitation (to look something up): the next ayah does not pull the page back.
      The page follows again once they come back to the ayah being recited, or press its title */
@@ -8162,7 +8170,7 @@ function setReciter(r){if(!RECS[r]||r===reciter)return;const was=player.on;
 /* the reciter list: a sheet from the bottom on a phone, a card in the middle on a wide screen */
 /* the picker groups the reciters: murattal, mujawwad, and those from Iraq and Kurdistan */
 const RECG=[["مرتّل",k=>!RECS[k].includes(" │ ")&&!RIRAQ.has(k)],["مجوّد",k=>RECS[k].includes(" │ ")],["من العراق",k=>RIRAQ.has(k)]],RIRAQ=new Set(["kurdi","shirzad","peshawa","azzawi"]);
-function rpFill(){const row=([k,n])=>`<button type="button" class="rp-o" role="radio" data-rec="${k}" aria-checked="${k===reciter}"><span class="rd" aria-hidden="true"></span><b>${n.split(" │ ")[0]}${n.includes(" │ ")?`<em class="rp-t">${n.split(" │ ")[1]}</em>`:""}</b>${DL[k]&&DL[k].size?`<small>${ar(DL[k].size)} سورة محمّلة</small>`:""}</button>`;
+function rpFill(){const row=([k,n])=>`<button type="button" class="rp-o" role="radio" data-rec="${k}" aria-checked="${k===reciter}"><span class="rd" aria-hidden="true"></span><b>${n.split(" │ ")[0]}${n.includes(" │ ")?`<em class="rp-t">${n.split(" │ ")[1]}</em>`:""}</b>${DL[k]&&DL[k].size?`<small>${ar(DL[k].size)} سورة محمّلة</small>`:RPART[k]?`<small>${ar(RPART[k])} سورة فقط</small>`:""}</button>`;
   $("rpL").innerHTML=RECG.map(([g,f],gi)=>{const ks=Object.keys(RECS).filter(f);return ks.length?`<div class="rp-g" role="presentation" data-g="${gi}">${g}<span>${ar(ks.length)}</span></div>`+ks.map(k=>row([k,RECS[k]]).replace('class="rp-o"',`class="rp-o" data-g="${gi}"`)).join(""):""}).join("");if($("rpQ").value)rpFilter()}
 const rpNorm=t=>t.replace(/[ًٌٍَُِّْـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[ڤپ]/g,"ب").replace(/\s+/g,"");
 function rpFilter(){const q=rpNorm($("rpQ").value.trim());let n=0;$("rpL").querySelectorAll(".rp-o").forEach(o=>{const hit=!q||rpNorm(o.querySelector("b").textContent).includes(q);o.hidden=!hit;n+=hit});$("rpL").querySelectorAll(".rp-g").forEach(g=>g.hidden=!$("rpL").querySelector(`.rp-o[data-g="${g.dataset.g}"]:not([hidden])`));$("rpN").hidden=n>0}
@@ -8222,18 +8230,18 @@ if(NATIVE)nat("Filesystem","getUri",{path:"audio",directory:"DATA"}).then(r=>{au
 const curSur=()=>sOf(pStart(cur))+1;
 /* the surah being recited if the player is open, otherwise the one on the page */
 const dlTarget=()=>!$("player").hidden&&player.id?sOf(player.id)+1:curSur();
-function dlUI(){const r=reciter,n=DL[r].size,mb=(+store.get("mushaf.dlb."+r)||0),s=dlTarget(),z=(AUDD[r]||{}).sizes;$("dlBox").hidden=!NATIVE;
+function dlUI(){const r=reciter,T=recTot(r),pt=T<114,n=DL[r].size,mb=(+store.get("mushaf.dlb."+r)||0),s=dlTarget(),z=(AUDD[r]||{}).sizes;$("dlBox").hidden=!NATIVE;
   const left=z?Object.entries(z).filter(([k])=>!DL[r].has(+k)).reduce((t,[,v])=>t+v,0):0,one=z&&z[s];
-  $("dlInfo").textContent=dlRun?`جارٍ تحميل سورة ${SUR[dlRun.s-1]?SUR[dlRun.s-1][0]:""} │ ${ar(Math.round(100*(dlRun.f||0)))}٪ │ محمّل ${ar(n)} من ${ar(114)} سورة`
-    :n?`محمّل ${ar(n)} من ${ar(114)} سورة بصوت ${RECS[r]}${mb?` │ ${fmtSize(mb)}`:""}`:`حمّل تلاوة ${RECS[r]} وتسمعها بدون إنترنت`;
-  $("dlAll").textContent=dlRun?(dlRun.stop?"يتوقف بعد هذه السورة…":"أوقف التحميل"):n>=114?"المصحف محمّل كاملاً ✓":`حمّل المصحف كاملاً${left?` (${fmtSize(left)})`:""}`;$("dlAll").disabled=dlRun?!!dlRun.stop:n>=114;
-  $("dlSur").textContent=DL[r].has(s)?`سورة ${SUR[s-1][0]} محمّلة ✓`:`حمّل سورة ${SUR[s-1][0]}${one?` (${fmtSize(one)})`:""}`;$("dlSur").disabled=!!dlRun||DL[r].has(s);
-  {const b=$("pDl"),ps=player.id?sOf(player.id)+1:s,has=DL[r].has(ps),busy=dlRun&&dlRun.s===ps;b.hidden=!NATIVE;$("player").classList.toggle("nodl",!NATIVE);b.classList.toggle("done",has);
+  $("dlInfo").textContent=dlRun?`جارٍ تحميل سورة ${SUR[dlRun.s-1]?SUR[dlRun.s-1][0]:""} │ ${ar(Math.round(100*(dlRun.f||0)))}٪ │ محمّل ${ar(n)} من ${ar(T)} سورة`
+    :n?`محمّل ${ar(n)} من ${ar(T)} سورة بصوت ${RECS[r]}${mb?` │ ${fmtSize(mb)}`:""}`:`حمّل تلاوة ${RECS[r]} وتسمعها بدون إنترنت`;
+  $("dlAll").textContent=dlRun?(dlRun.stop?"يتوقف بعد هذه السورة…":"أوقف التحميل"):n>=T?(pt?"السور المتوفرة محمّلة كلها ✓":"المصحف محمّل كاملاً ✓"):`${pt?"حمّل السور المتوفرة كلها":"حمّل المصحف كاملاً"}${left?` (${fmtSize(left)})`:""}`;$("dlAll").disabled=dlRun?!!dlRun.stop:n>=T;
+  $("dlSur").textContent=!recHas(r,s)?`سورة ${SUR[s-1][0]} غير متوفرة بصوت ${RECS[r]}`:DL[r].has(s)?`سورة ${SUR[s-1][0]} محمّلة ✓`:`حمّل سورة ${SUR[s-1][0]}${one?` (${fmtSize(one)})`:""}`;$("dlSur").disabled=!!dlRun||DL[r].has(s)||!recHas(r,s);
+  {const b=$("pDl"),ps=player.id?sOf(player.id)+1:s,has=DL[r].has(ps),busy=dlRun&&dlRun.s===ps;b.hidden=!NATIVE||!recHas(r,ps);$("player").classList.toggle("nodl",b.hidden);b.classList.toggle("done",has);
     $("pDlIco").innerHTML=has?'<path d="M6.5 12.5l3.5 3.5 7.5-8"/>':busy?'<path d="M9 9h6v6H9z"/>':'<path d="M12 5v10M7.5 10.5L12 15l4.5-4.5M6 19h12"/>';
     $("pDlRg").style.strokeDashoffset=busy?(88*(1-(dlRun.f||0))).toFixed(1):"88";
     $("pDlCap").textContent=has?"محمّلة":busy?`${ar(Math.round(100*(dlRun.f||0)))}٪`:"تحميل";
     b.setAttribute("aria-label",has?`سورة ${SUR[ps-1][0]} محمّلة`:busy?"أوقف التحميل":`تحميل سورة ${SUR[ps-1][0]} للاستماع بدون إنترنت`)}
-  $("dlDel").hidden=!n||!!dlRun;$("dlBar").parentNode.hidden=!dlRun;$("dlBar").style.transform=`scaleX(${((n+(dlRun&&dlRun.f||0))/114).toFixed(3)})`}
+  $("dlDel").hidden=!n||!!dlRun;$("dlBar").parentNode.hidden=!dlRun;$("dlBar").style.transform=`scaleX(${((n+(dlRun&&dlRun.f||0))/T).toFixed(3)})`}
 natOn("FileTransfer","progress",p=>{if(!dlRun||!p||!p.lengthComputable||!p.contentLength)return;dlRun.f=Math.min(1,p.bytes/p.contentLength);dlRun.len=p.contentLength;const t=performance.now();if(t-dlT>250){dlT=t;dlUI()}});
 async function dlOne(r,s){const d=await audData(r);if(!d)throw new Error("no data");const pad=String(s).padStart(3,"0");
   await nat("Filesystem","mkdir",{path:`audio/${r}`,directory:"DATA",recursive:true}).catch(()=>{});
@@ -8245,11 +8253,11 @@ async function dlMany(list){if(dlRun){dlRun.stop=true;$("dlAll").textContent="ي
   const r=reciter,run={stop:false,s:list[0],f:0};dlRun=run;dlUI();let ok=true;
   for(const s of list){if(run.stop)break;if(DL[r].has(s))continue;run.s=s;run.f=0;run.len=0;dlUI();
     try{await dlOne(r,s)}catch(e){ok=false;toast("توقف التحميل، تأكد من الإنترنت وحاول مرة أخرى");break}}
-  dlRun=null;dlUI();if(ok&&!run.stop)toast(list.length>1?"تمّ تحميل المصحف كاملاً":"تمّ التحميل، ويمكنك الاستماع الآن بدون إنترنت")}
-$("pDl").onclick=e=>{e.stopPropagation();const s=sOf(player.id)+1;if(DL[reciter].has(s)){toast(`سورة ${SUR[s-1][0]} محمّلة وتُسمع بلا إنترنت`);return}
+  dlRun=null;dlUI();if(ok&&!run.stop)toast(list.length>1?(recTot(r)<114?"تمّ تحميل السور المتوفرة كلها":"تمّ تحميل المصحف كاملاً"):"تمّ التحميل، ويمكنك الاستماع الآن بدون إنترنت")}
+$("pDl").onclick=e=>{e.stopPropagation();const s=sOf(player.id)+1;if(!recHas(reciter,s)){recMiss(s);return}if(DL[reciter].has(s)){toast(`سورة ${SUR[s-1][0]} محمّلة وتُسمع بلا إنترنت`);return}
   if(dlRun){if(dlRun.s===s)dlRun.stop=true;else toast("انتظر حتى ينتهي التحميل الحالي");return}toast(`جارٍ تحميل سورة ${SUR[s-1][0]}…`);dlMany([s])};
-$("dlSur").onclick=e=>{e.stopPropagation();dlMany([dlTarget()])};
-$("dlAll").onclick=e=>{e.stopPropagation();dlMany(Array.from({length:114},(_,i)=>i+1))};
+$("dlSur").onclick=e=>{e.stopPropagation();if(!recHas(reciter,dlTarget())){recMiss(dlTarget());return}dlMany([dlTarget()])};
+$("dlAll").onclick=e=>{e.stopPropagation();if(dlRun){dlMany([]);return}const r=reciter;audData(r).then(()=>{if(r===reciter&&!dlRun)dlMany(Array.from({length:114},(_,i)=>i+1).filter(s=>recHas(r,s)))})};
 $("dlDel").onclick=e=>{e.stopPropagation();const b=$("dlDel");if(!b.dataset.sure){b.dataset.sure="1";b.textContent="هل أنت متأكد؟ اضغط مرة أخرى للحذف";setTimeout(()=>{delete b.dataset.sure;b.textContent="احذف تحميل هذا القارئ"},4000);return}
   delete b.dataset.sure;b.textContent="احذف تحميل هذا القارئ";const r=reciter;
   nat("Filesystem","rmdir",{path:`audio/${r}`,directory:"DATA",recursive:true}).catch(()=>{}).then(()=>{DL[r].clear();dlSave(r);store.set("mushaf.dlb."+r,"0");if(auSrc&&!/^https?:\/\/cdn/.test(auSrc))auSrc="";dlUI();toast("حُذف التحميل")})};

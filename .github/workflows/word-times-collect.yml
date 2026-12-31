@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 env:
-  RUN: '52560745217' # Abdul Rashid Sufi (sufi)
+  RUN: '52864674068' # Muhammad Dibirov (dibirov)
 
 permissions:
   contents: write
