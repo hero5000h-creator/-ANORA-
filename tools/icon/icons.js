@@ -73,6 +73,26 @@ function iconLamp(id, bg) {
   </g></svg>`;
 }
 
+// 4. «مشكاة النور» (chosen 2026-12-31): a mishkat is a niche in a wall. Niche > glass > shining star (Verse of Light).
+// Drawn in tools/icon/ with logo-design-skill: built in a 256 box, scaled by .28 into the 66 dp safe circle.
+function nicheArt(id, mono) {
+  const k = 0.28, oy = -0.6, X = (v) => +(54 + (v - 128) * k).toFixed(3), Y = (v) => +(54 + (v - 128) * k + oy).toFixed(3);
+  const R = +(98.1 * k).toFixed(3), gx = X(128), gy = Y(150), gr = +(42 * k).toFixed(3);
+  const niche = `M${X(64)} ${Y(226)} V${Y(122)} A${R} ${R} 0 0 1 ${X(128)} ${Y(30)} A${R} ${R} 0 0 1 ${X(192)} ${Y(122)} V${Y(226)} Z`
+    + ` M${gx - gr} ${gy} A${gr} ${gr} 0 1 0 ${gx + gr} ${gy} A${gr} ${gr} 0 1 0 ${gx - gr} ${gy} Z`;
+  const star = star8(gx, gy, +(26 * k).toFixed(3), 0.541196);
+  if (mono) return `<path d="${niche}" fill="#fff"/><polygon points="${star}" fill="#fff"/>`;
+  return `<ellipse cx="54" cy="${gy - 4}" rx="31" ry="34" fill="url(#glow${id})" opacity=".42"/>
+  <path d="${niche}" fill="url(#gd${id})"/>
+  <circle cx="${gx}" cy="${gy}" r="${gr + 0.2}" fill="url(#gl${id})"/>
+  <polygon points="${star}" fill="#a8741f"/>`;
+}
+function iconNiche(id, bg, mono) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">${defs(id, bg)}<defs>
+  <radialGradient id="gl${id}" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fffbe9"/><stop offset=".7" stop-color="#fff0c2"/><stop offset="1" stop-color="#f3d58a"/></radialGradient></defs>
+  ${nicheArt(id, mono)}</svg>`;
+}
+
 // 3. Letter in round ornament
 function iconLetter(id, bg, letter, dy = 0, size = 34) {
   const g = `url(#gd${id})`;
@@ -95,6 +115,7 @@ const ICONS = [
   { key: 'current', title: 'الحالية', sub: 'النجمة الحالية', img: 'current.png' },
   { key: 'book-green', title: '١أ مصحف مفتوح', sub: 'أخضر غامق', svg: (i) => iconBook(i, 'green') },
   { key: 'book-navy', title: '١ب مصحف مفتوح', sub: 'كحلي', svg: (i) => iconBook(i, 'navy') },
+  { key: 'niche-green', title: 'مشكاة النور', sub: 'أخضر غامق', svg: (i) => iconNiche(i, 'green') },
   { key: 'lamp-green', title: '٢أ مشكاة', sub: 'أخضر غامق', svg: (i) => iconLamp(i, 'green') },
   { key: 'lamp-navy', title: '٢ب مشكاة', sub: 'كحلي', svg: (i) => iconLamp(i, 'navy') },
   { key: 'letter-anora', title: '٣أ حرف «أ»', sub: 'لاسم أنورا', svg: (i) => iconLetter(i, 'teal', 'أ', 4, 34) },
