@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 env:
-  RUN: '47101020018' # all 41 reciters
+  RUN: '52864674068' # Muhammad Dibirov (dibirov)
 
 permissions:
   contents: write
