@@ -3813,7 +3813,7 @@ html.android #repBox.top{top:calc(var(--bh,56px) + 10px + var(--cutT,0px))}
         <button class="sw" data-start="sky">سماء القرآن</button>
         <button class="sw" data-start="rm">وضع التلاوة</button>
       </div></div>
-      <div><h3>تقليب الصفحة</h3><div class="seg" id="turnSeg">
+      <div id="turnRow"><h3>تقليب الصفحة</h3><div class="seg" id="turnSeg">
         <button class="sw" data-turn="slide">انزلاق</button>
         <button class="sw" data-turn="curl">تقليب الورقة</button>
       </div></div>
@@ -5172,7 +5172,10 @@ if(!store.get("mushaf.turn4")){if(store.get("mushaf.turn")==="book")store.set("m
 /* two ways only since 2026-12-13 (Mn): the glide and the rolled leaf; «كتاب» and «بدون حركة» readers move to the glide
    (the system's reduced-motion setting still changes the page at once) */
 if(!store.get("mushaf.turn5")){if(["book","none"].includes(store.get("mushaf.turn")))store.set("mushaf.turn","slide");store.set("mushaf.turn5","1")}
-const turnPick=()=>store.get("mushaf.turn")==="curl"?"curl":"slide";
+/* (Mn 2026-12-31 «تقليب الورق الغي خلي بس للفولد وللوندوز») the paper turn is offered only on folding phones and in the Windows
+   app; elsewhere the pages slide, whatever was chosen before (the choice is kept, should the same backup reach a Fold) */
+const curlOK=()=>(window.__anora&&window.__anora.os==="win32")||store.get("mushaf.foldDev")==="1";
+const turnPick=()=>curlOK()&&store.get("mushaf.turn")==="curl"?"curl":"slide";
 const turnSt=()=>reduce?"none":turnPick();
 function setupSlide(kind,target){
   park();
@@ -5820,7 +5823,8 @@ markLook();
 function setCover(c,save){if(c)root.dataset.cover=c;else delete root.dataset.cover;if(save)store.set("mushaf.cover",c);
   document.querySelectorAll("[data-cover].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cover===c)))}
 function markView(){const v=store.get("mushaf.view")||"auto";document.querySelectorAll("[data-view].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)));
-  const t=turnPick();document.querySelectorAll("[data-turn].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.turn===t)))}
+  const t=turnPick();document.querySelectorAll("[data-turn].sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.turn===t)));
+  {const r=$("turnRow");if(r)r.hidden=!curlOK()}/* one choice left on other phones: no row for it */}
 
 
 /* ---------- cylinder curl ----------
@@ -10717,7 +10721,12 @@ const arD=t=>String(t).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
 let penJS=0,penNat=0;addEventListener("pointermove",e=>{if(e.pointerType==="pen"&&!e.buttons)penJS++},{passive:true});
 {const h=window.__penHover;window.__penHover=(x,y)=>{if(x>=0)penNat++;return h&&h(x,y)}}
 let natVer="";
-if(NATIVE&&PLAT==="android"){nat("Display","info",{}).then(r=>{if(r&&r.ver){natVer=r.ver+" ("+r.code+")";$("devVer").textContent=arD(r.ver)+" ("+arD(r.code)+")";$("penChkW").hidden=false}}).catch(()=>{})}
+/* a folding phone: a hinge, and a wide inner screen seen at least once (a flip phone has a hinge too) or a Fold by its model */
+const foldChk=r=>{if(!r||r.hinge==null)return;const big=Math.min(innerWidth,innerHeight)>=560;if(r.hinge&&big)store.set("mushaf.foldSeen","1");
+  const f=!!r.hinge&&(store.get("mushaf.foldSeen")==="1"||/fold|SM-F9/i.test(r.model||""))&&!/flip|razr|SM-F7/i.test(r.model||"");
+  if(store.get("mushaf.foldDev")!==(f?"1":"0")){store.set("mushaf.foldDev",f?"1":"0");markView()}
+  if(r.hinge&&!big&&!foldChk.on){foldChk.on=1;addEventListener("resize",()=>{if(Math.min(innerWidth,innerHeight)>=560&&store.get("mushaf.foldSeen")!=="1")foldChk(r)})}};
+if(NATIVE&&PLAT==="android"){nat("Display","info",{}).then(r=>{foldChk(r);if(r&&r.ver){natVer=r.ver+" ("+r.code+")";$("devVer").textContent=arD(r.ver)+" ("+arD(r.code)+")";$("penChkW").hidden=false}}).catch(()=>{})}
 /* the pen check: hover the pen over the page for five seconds; it says whether the phone hands the hovering pen to the app */
 $("penChk").onclick=()=>{const b=$("penChk"),o=$("penRes");b.disabled=true;const j0=penJS,n0=penNat;let a0=null;
   nat("Display","info",{}).then(r=>{a0=r}).catch(()=>{});o.textContent="قرّب رأس القلم من الشاشة دون أن تلمسها، وحرّكه خمس ثوانٍ…";
