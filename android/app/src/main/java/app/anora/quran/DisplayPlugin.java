@@ -127,6 +127,9 @@ public class DisplayPlugin extends Plugin {
         MainActivity a = MainActivity.inst;
         r.put("pen", a != null ? a.penCount : 0);
         r.put("penAny", a != null ? a.hoverAny : 0);
+        /* a folding phone: the paper page turn is offered only there (and in the Windows app) */
+        r.put("hinge", getContext().getPackageManager().hasSystemFeature("android.hardware.sensor.hinge_angle"));
+        r.put("model", Build.MODEL);
         call.resolve(r);
     }
 }
