@@ -34,7 +34,11 @@ BYID = {
     'kurdi': (221, 'رعد'), 'shirzad': (38, 'شيرزاد'), 'peshawa': (268, 'بيشه'),
     'nufais': (259, 'النفيس'),
     'dakhin': (273, 'الدخين'),   # Mn 2026-12-14
+    'sufi': (258, 'صوفي'),   # Mn 2026-12-29: Abdul Rashid Sufi, Hafs read (his other MP3Quran reads are other riwayat)
+    'dibirov': (10921, 'ديبيروف'),   # Mn 2026-12-30: Muhammad Dibirov, Hafs murattal; MP3Quran has only some surahs of him
 }
+# reciters MP3Quran has only some surahs of: their file keeps just those surahs (the app says the rest are missing)
+PARTIAL = {'dibirov'}
 FIXED = {118: 'husary', 123: 'alafasy'}
 # Mn asked for Mustafa Raad Al-Azzawi (2026-12-14): list his reciter entry and timing read, and take the read if there is one
 _AZ = _re_az = __import__('re').compile('العزاوي|العزاوى|Azzawi|Azawi|Al-Azzawi', __import__('re').I)
@@ -90,7 +94,8 @@ for rid, key in PICK.items():
     p = f'{out}/timing-{rid}.json'
     if not os.path.exists(p): continue
     d = json.load(open(p))
-    if sum(len(v or []) for v in d['timing'].values()) < 6000: print('skip, timings incomplete', key); continue
+    if key not in PARTIAL and sum(len(v or []) for v in d['timing'].values()) < 6000: print('skip, timings incomplete', key); continue
+    if key in PARTIAL: print('PARTIAL', key, 'surahs with timings:', [s for s, v in d['timing'].items() if v])
     print('sample', key, json.dumps(d['timing']['1'][:3]), json.dumps(d['timing']['2'][:2]))
     S = {}
     for s, rows in d['timing'].items():
@@ -101,7 +106,7 @@ for rid, key in PICK.items():
             en = x.get('end_time', x.get('end'))
             if a is None or st is None: continue
             rr.append([int(a), int(st), int(en) if en is not None else None])
-        S[s] = rr
+        if rr or key not in PARTIAL: S[s] = rr
     json.dump({'reader': d['read']['name'], 'folder': d['read']['folder_url'], 'surahs': S},
               open(f'data/audio/{key}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     print('wrote', key, sum(len(v) for v in S.values()))
@@ -119,6 +124,7 @@ for key in PICK.values():
     p = f'data/audio/{key}.json'
     if not os.path.exists(p): continue
     d = json.load(open(p))
-    d['sizes'] = dict(zip((str(s) for s in range(1, 115)), POOL.map(lambda s: size(f"{d['folder']}{s:03d}.mp3"), range(1, 115))))
+    ss = [s for s in range(1, 115) if str(s) in d['surahs']] if key in PARTIAL else list(range(1, 115))
+    d['sizes'] = dict(zip((str(s) for s in ss), POOL.map(lambda s: size(f"{d['folder']}{s:03d}.mp3"), ss)))
     json.dump(d, open(p, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('sizes', key, round(sum(d['sizes'].values()) / 1048576), 'MB')
